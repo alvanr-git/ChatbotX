@@ -16,8 +16,13 @@ import { env } from "@/env"
  * keeping single-domain deployments unchanged.
  */
 export function getBrokerOrigin(): string {
-  return new URL(env.NEXT_PUBLIC_BROKER_URL ?? env.NEXT_PUBLIC_BUILDER_URL)
-    .origin
+  const runtimeEnv = process.env
+  const brokerUrl =
+    runtimeEnv["NEXT_PUBLIC_BROKER_URL"] ||
+    runtimeEnv["NEXT_PUBLIC_BUILDER_URL"] ||
+    env.NEXT_PUBLIC_BROKER_URL ||
+    env.NEXT_PUBLIC_BUILDER_URL
+  return new URL(brokerUrl).origin
 }
 
 /** Build an absolute callback URL on the broker host for the given path. */
