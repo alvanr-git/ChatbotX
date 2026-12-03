@@ -22,6 +22,8 @@ import {
   maskContactForCaller,
 } from "@/lib/public-api/member-scope"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
+import { CONTACTS_SEARCH_TOKEN_PATH } from "../../lib/api-paths"
+import { withContactInboxProfiles } from "../../lib/contact-inbox-profiles"
 import { resolveContactAvatars } from "../../queries/resolve-contact-avatars"
 import {
   createContactRequest,
@@ -60,9 +62,15 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts",
       summary: "List contacts",
       description:
-        "Use this to find contacts by name, keyword, or filter before inspecting one with `contacts.get` or sending a message with `contacts.sendMessage`. Supports `include` and `withCount` to shape the response. Call `contacts.listFilterFields` first to discover `contactFilter` fields, including custom fields.",
+        "Use this to find contacts by name, keyword, or filter before inspecting one with `contacts.get` or sending a message with `contacts.sendMessage`. Supports `include` and `withCount` to shape the response. Call `contacts.listFilterFields` first to discover `contactFilter` fields, including custom fields. Look a contact up by `contactId` or a channel id (WhatsApp ID, BSUID, PSID, IGSID, ...) with those filter fields. For a long filter (many ids) use `contacts.search`, which takes it in the request body.",
       tags: ["Contacts"],
-      spec: mcpSpec({ visibility: "default" }),
+      spec: mcpSpec({
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+        readOnlyHint: true,
+        visibility: "default",
+      }),
     })
     .input(listContactsPublicRequest)
     .output(listContactsResponse)
@@ -86,19 +94,17 @@ export const contactsCrudPublicRouter = {
       }
     }),
 
-  // Deprecated — use `contacts.list` instead (same filter shape, as a
-  // query-string request). Kept for backward compatibility with the
-  // pre-consolidation `/search` path; hidden from MCP/CLI tool listings.
+  // The route for long filters: the same filter as `contacts.list`, in the
+  // request body, so e.g. `in` with hundreds of ids is not capped by URL length.
   search: workspaceTokenAuthAPI
     .route({
       method: "POST",
-      path: "/v1/contacts/search",
+      path: CONTACTS_SEARCH_TOKEN_PATH,
       summary: "Search contacts with filter body",
       description:
-        "Deprecated — `contacts.list` accepts the identical `contactFilter` shape as a query-string request; this POST-with-body variant is kept only for callers that have not migrated.",
+        "Use this instead of `contacts.list` when the `contactFilter` is long, for example an `in` condition on `contactId` or a channel id such as `whatsappId` with hundreds of values (up to 500 per condition). Takes the identical `contactFilter` shape in the request body instead of the query string, and supports `include` and `withCount` the same way.",
       spec: mcpSpec({ hitlPolicy: "none", readOnlyHint: true }),
       tags: ["Contacts"],
-      deprecated: true,
     })
     .input(listContactsPublicRequest)
     .output(listContactsResponse)
@@ -149,9 +155,15 @@ export const contactsCrudPublicRouter = {
       path: "/v1/contacts/{identifier}",
       summary: "Get contact",
       description:
-        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result.",
+        "Use this to look up a contact by email, phone, or id after locating a prefixed identifier. Call `contacts.list` to search first, or use `contacts.sendMessage` to contact the result. On channels with profile facts (Instagram), `contactInboxes[].followsBusiness` and `followerCount` are read live from the channel like the `ig_follow_business` / `ig_followers` system fields, falling back to the stored values when the channel fails or is slow.",
       tags: ["Contacts"],
-      spec: mcpSpec({ visibility: "default" }),
+      spec: mcpSpec({
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+        readOnlyHint: true,
+        visibility: "default",
+      }),
     })
     .input(
       z.object({
@@ -166,12 +178,14 @@ export const contactsCrudPublicRouter = {
         id: contactId,
         workspaceId: context.workspace.id,
       })
-      const [resolved] = await resolveContactAvatars(
-        [contact],
-        context.workspace.id,
-        { publicUrls: true },
-      )
-      return maskContactForCaller(context, resolved)
+      const [[resolved], contactInboxes] = await Promise.all([
+        resolveContactAvatars([contact], context.workspace.id, {
+          publicUrls: true,
+          contactInboxes: contact.contactInboxes,
+        }),
+        withContactInboxProfiles(contact.contactInboxes, context.workspace.id),
+      ])
+      return maskContactForCaller(context, { ...resolved, contactInboxes })
     }),
 
   create: workspaceTokenAuthAPI
@@ -182,7 +196,13 @@ export const contactsCrudPublicRouter = {
       description:
         "Adds a contact to the inbox given by `inboxId` and opens its conversation, so `contacts.sendMessage` works right after. Use `contacts.list` to check for an existing contact first.",
       tags: ["Contacts"],
-      spec: mcpSpec({ visibility: "default" }),
+      spec: mcpSpec({
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+        readOnlyHint: false,
+        visibility: "default",
+      }),
     })
     .input(createContactRequest)
     .output(contactResponse)

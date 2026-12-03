@@ -34,12 +34,20 @@ export const ScheduleJobData = {
   reconcileMac: "reconcileMac",
   maintainMacPartitions: "maintainMacPartitions",
   maintainLeaderboardPartitions: "maintainLeaderboardPartitions",
+  maintainChannelPostMetricPartitions: "maintainChannelPostMetricPartitions",
   finishOverdueLeaderboards: "finishOverdueLeaderboards",
   maintainLeaderboardRankings: "maintainLeaderboardRankings",
   scanCoexistRuns: "scanCoexistRuns",
   scanContactScans: "scanContactScans",
+  scanChannelPostSyncs: "scanChannelPostSyncs",
+  refreshSocialAccountTokens: "refreshSocialAccountTokens",
+  enqueueSocialPostTargets: "enqueueSocialPostTargets",
+  recoverSocialPostTargets: "recoverSocialPostTargets",
+  materializeSocialPostRecurrences: "materializeSocialPostRecurrences",
+  scanSocialPostFeeds: "scanSocialPostFeeds",
   pollSmtpInboxes: "pollSmtpInboxes",
   scanAiHandoverBulkRuns: "scanAiHandoverBulkRuns",
+  scanContactSyncRuns: "scanContactSyncRuns",
   reconcileMetaCatalogSyncs: "reconcileMetaCatalogSyncs",
   purgeCoexistStaging: "purgeCoexistStaging",
   purgeWhatsappSignupSessions: "purgeWhatsappSignupSessions",
@@ -49,6 +57,7 @@ export const ScheduleJobData = {
   clearExpiredSupportAccess: "clearExpiredSupportAccess",
   googleAdsHousekeeping: "googleAdsHousekeeping",
   googleAdsSyncSetups: "googleAdsSyncSetups",
+  metaCapiHousekeeping: "metaCapiHousekeeping",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -67,6 +76,12 @@ export const ScheduleJobData = {
   purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
   sweepStaleWhatsappCalls: "sweepStaleWhatsappCalls",
   dispatchProfileSnapshots: "dispatchProfileSnapshots",
+  // Temporary files (staged uploads delivered to a destination).
+  recoverTemporaryFiles: "recoverTemporaryFiles",
+  purgeTemporaryFiles: "purgeTemporaryFiles",
+  // Meta Business Agent reply watches (test-only mode).
+  recoverStaleReplyWatches: "recoverStaleReplyWatches",
+  clearExpiredReplyWatchOutcomes: "clearExpiredReplyWatchOutcomes",
 } as const
 
 /**
@@ -267,6 +282,42 @@ export type ScheduleJobScanContactScans = {
   data: Record<string, never>
 }
 
+/** Queues the channel post syncs that are due, and takes over stalled ones. */
+export type ScheduleJobScanChannelPostSyncs = {
+  type: typeof ScheduleJobData.scanChannelPostSyncs
+  data: Record<string, never>
+}
+
+/** Refreshes the tokens of connected social accounts that expire soon. */
+export type ScheduleJobRefreshSocialAccountTokens = {
+  type: typeof ScheduleJobData.refreshSocialAccountTokens
+  data: Record<string, never>
+}
+
+/** Hands the composed-post targets that are due to the `postPublish` queue. */
+export type ScheduleJobEnqueueSocialPostTargets = {
+  type: typeof ScheduleJobData.enqueueSocialPostTargets
+  data: Record<string, never>
+}
+
+/** Takes over composed-post targets whose lease ran out (crashed worker, container to read again). */
+export type ScheduleJobRecoverSocialPostTargets = {
+  type: typeof ScheduleJobData.recoverSocialPostTargets
+  data: Record<string, never>
+}
+
+/** Turns each due slot of a repeating post into a scheduled post. */
+export type ScheduleJobMaterializeSocialPostRecurrences = {
+  type: typeof ScheduleJobData.materializeSocialPostRecurrences
+  data: Record<string, never>
+}
+
+/** Hands the RSS/Atom feeds that are due to the `postPublish` queue, one job per feed. */
+export type ScheduleJobScanSocialPostFeeds = {
+  type: typeof ScheduleJobData.scanSocialPostFeeds
+  data: Record<string, never>
+}
+
 /** Enqueues one IMAP poll per due SMTP inbox. */
 export type ScheduleJobPollSmtpInboxes = {
   type: typeof ScheduleJobData.pollSmtpInboxes
@@ -275,6 +326,11 @@ export type ScheduleJobPollSmtpInboxes = {
 
 export type ScheduleJobScanAiHandoverBulkRuns = {
   type: typeof ScheduleJobData.scanAiHandoverBulkRuns
+  data: Record<string, never>
+}
+
+export type ScheduleJobScanContactSyncRuns = {
+  type: typeof ScheduleJobData.scanContactSyncRuns
   data: Record<string, never>
 }
 
@@ -295,6 +351,11 @@ export type ScheduleJobMaintainMacPartitions = {
 
 export type ScheduleJobMaintainLeaderboardPartitions = {
   type: typeof ScheduleJobData.maintainLeaderboardPartitions
+  data: Record<string, never>
+}
+
+export type ScheduleJobMaintainChannelPostMetricPartitions = {
+  type: typeof ScheduleJobData.maintainChannelPostMetricPartitions
   data: Record<string, never>
 }
 
@@ -334,6 +395,11 @@ export type ScheduleJobClearExpiredSupportAccess = {
 
 export type ScheduleJobGoogleAdsHousekeeping = {
   type: typeof ScheduleJobData.googleAdsHousekeeping
+  data: Record<string, never>
+}
+
+export type ScheduleJobMetaCapiHousekeeping = {
+  type: typeof ScheduleJobData.metaCapiHousekeeping
   data: Record<string, never>
 }
 
@@ -425,6 +491,30 @@ export type ScheduleJobPurgeExpiredContactExports = {
   data: Record<string, never>
 }
 
+/** Every 5 minutes: expires, re-queues and reconciles temporary files whose next action is due. */
+export type ScheduleJobRecoverTemporaryFiles = {
+  type: typeof ScheduleJobData.recoverTemporaryFiles
+  data: Record<string, never>
+}
+
+/** Daily retention sweep: deletes the stored object of ended temporary files, then the rows past their retention. */
+export type ScheduleJobPurgeTemporaryFiles = {
+  type: typeof ScheduleJobData.purgeTemporaryFiles
+  data: Record<string, never>
+}
+
+/** Every 5 minutes: re-queues the job of a stale "no reply seen" watch. */
+export type ScheduleJobRecoverStaleReplyWatches = {
+  type: typeof ScheduleJobData.recoverStaleReplyWatches
+  data: Record<string, never>
+}
+
+/** Daily: clears the old `autoTaken` reply-watch outcomes. */
+export type ScheduleJobClearExpiredReplyWatchOutcomes = {
+  type: typeof ScheduleJobData.clearExpiredReplyWatchOutcomes
+  data: Record<string, never>
+}
+
 /** Daily retention sweep: deletes expired call recordings' S3 objects and clears the columns. */
 export type ScheduleJobPurgeExpiredCallRecordings = {
   type: typeof ScheduleJobData.purgeExpiredCallRecordings
@@ -477,12 +567,20 @@ export type ScheduleJobData =
   | ScheduleJobReconcileMac
   | ScheduleJobMaintainMacPartitions
   | ScheduleJobMaintainLeaderboardPartitions
+  | ScheduleJobMaintainChannelPostMetricPartitions
   | ScheduleJobFinishOverdueLeaderboards
   | ScheduleJobMaintainLeaderboardRankings
   | ScheduleJobScanCoexistRuns
   | ScheduleJobScanContactScans
+  | ScheduleJobScanChannelPostSyncs
+  | ScheduleJobRefreshSocialAccountTokens
+  | ScheduleJobEnqueueSocialPostTargets
+  | ScheduleJobRecoverSocialPostTargets
+  | ScheduleJobMaterializeSocialPostRecurrences
+  | ScheduleJobScanSocialPostFeeds
   | ScheduleJobPollSmtpInboxes
   | ScheduleJobScanAiHandoverBulkRuns
+  | ScheduleJobScanContactSyncRuns
   | ScheduleJobReconcileMetaCatalogSyncs
   | ScheduleJobPurgeCoexistStaging
   | ScheduleJobPurgeWhatsappSignupSessions
@@ -491,6 +589,7 @@ export type ScheduleJobData =
   | ScheduleJobPurgeDeletedUsers
   | ScheduleJobClearExpiredSupportAccess
   | ScheduleJobGoogleAdsHousekeeping
+  | ScheduleJobMetaCapiHousekeeping
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens
@@ -509,6 +608,10 @@ export type ScheduleJobData =
   | ScheduleJobPurgeExpiredContactExports
   | ScheduleJobPurgeExpiredCallRecordings
   | ScheduleJobSweepStaleWhatsappCalls
+  | ScheduleJobRecoverTemporaryFiles
+  | ScheduleJobPurgeTemporaryFiles
+  | ScheduleJobRecoverStaleReplyWatches
+  | ScheduleJobClearExpiredReplyWatchOutcomes
 
 export const scheduleQueue = isNoRedisEnv()
   ? fakeQueue

@@ -20,7 +20,10 @@ import {
   uploader,
   uploadMultipleFiles,
 } from "@chatbotx.io/filesystem"
-import type { SendProductsContent } from "@chatbotx.io/flow-config"
+import type {
+  SendChannelPostContent,
+  SendProductsContent,
+} from "@chatbotx.io/flow-config"
 import {
   RealtimeEventType,
   routeForConversation,
@@ -41,8 +44,10 @@ import {
   IntegrationJobAction,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import { channelPostShareService } from "../channel-post/share.service"
 import { contactInboxService } from "../contact-inbox/service"
 import { conversationService } from "../conversation/service"
+import { conversationParticipantService } from "../conversation-participant/service"
 import {
   ChatbotXException,
   ImagesNotSupportedOnChannelError,
@@ -62,6 +67,7 @@ import { recordAgentReply } from "../working-hours/agent-reply-metric"
 type CreateOutgoingInput = (
   | { flowId: string; nodeId?: string }
   | { products: SendProductsContent }
+  | { channelPost: SendChannelPostContent }
   | {
       text?: string
       files?: File[]
@@ -99,6 +105,14 @@ type CreateOutgoingInput = (
    * accepted from `messages.create` input.
    */
   quickReplies?: MessageButtonTemplate[]
+  /**
+   * The text keyword/automated-response rules match against instead of the
+   * stored `text`. Inbox translation sends the customer-language translation
+   * as the message and passes the agent's own sentence here, so an automation
+   * keyed on what the agent typed still fires. Server-side only — not accepted
+   * from `messages.create` input.
+   */
+  automationText?: string
 }
 
 /**
@@ -374,14 +388,26 @@ export const createOutgoing = async (props: {
     })
     // Claimed only after a successful enqueue so a failed send keeps the
     // window open. An inbox "send flow" counts as a human reply.
-    await recordAgentReply({
-      conversationId: conversation.id,
-      workspaceId: conversation.workspaceId,
-      contactInbox,
-      at: new Date(),
-      sender,
-      eventId: `reply:flow:${createId()}`,
-    })
+    // Sending the flow is the member's reply even if it later branches or
+    // delays, so it is recorded here, not when each step is delivered.
+    const repliedAt = new Date()
+    await Promise.all([
+      recordAgentReply({
+        conversationId: conversation.id,
+        workspaceId: conversation.workspaceId,
+        contactInbox,
+        at: repliedAt,
+        sender,
+        eventId: `reply:flow:${createId()}`,
+      }),
+      user &&
+        conversationParticipantService.recordReply({
+          workspaceId: conversation.workspaceId,
+          conversationId: conversation.id,
+          userId: user.id,
+          at: repliedAt,
+        }),
+    ])
     return null
   }
 
@@ -409,6 +435,29 @@ export const createOutgoing = async (props: {
         })
       : undefined
 
+  // A post share is a standalone DM, like products.
+  if (
+    "channelPost" in parsedInput &&
+    (parsedInput.replyToMessageId || parsedInput.isPrivateReply)
+  ) {
+    throw validationException(
+      "channelPost",
+      "A post can't be sent as a comment reply",
+    )
+  }
+  // Resolved and checked before any row exists, so a post the channel cannot
+  // send (removed, another inbox's, no link) leaves nothing behind. The worker
+  // checks it again when the queued send runs.
+  const channelPostShare =
+    "channelPost" in parsedInput
+      ? await channelPostShareService.prepareOutgoing({
+          workspaceId: conversation.workspaceId,
+          inboxId: contactInbox.inboxId,
+          channel: contactInbox.channel,
+          channelPostId: parsedInput.channelPost.channelPostId,
+        })
+      : undefined
+
   // Resolved and checked before any row or object exists, so a send the
   // channel cannot deliver is refused instead of silently losing its images.
   // Device files win over media library ids (as the upload branch below
@@ -419,6 +468,7 @@ export const createOutgoing = async (props: {
   assertChannelAcceptsImages({
     channel: contactInbox.channel,
     kind: resolveInboxReplyKind({
+      channel: channelTypes.safeParse(contactInbox.channel).data,
       hasReplyTarget: Boolean(parsedInput.replyToMessageId),
       isPrivateReply: Boolean(parsedInput.isPrivateReply),
     }),
@@ -441,6 +491,16 @@ export const createOutgoing = async (props: {
         sourceId: null,
       })
     : conversation
+
+  const isSmtpEmailReply =
+    contactInbox.channel === "smtp" && Boolean(parsedInput.replyToMessageId)
+  if (isSmtpEmailReply && parsedInput.replyToMessageId) {
+    await conversationService.findEmailReplyParent({
+      conversation: targetConversation,
+      contactInboxId: contactInbox.id,
+      replyToMessageId: parsedInput.replyToMessageId,
+    })
+  }
 
   let uploadedFiles: UploadedFile[] = []
   if (
@@ -465,14 +525,37 @@ export const createOutgoing = async (props: {
   }
 
   const repository = await createMessageRepository()
-
-  const parentId = parsedInput.replyToMessageId ?? null
+  const parentId = isSmtpEmailReply
+    ? null
+    : (parsedInput.replyToMessageId ?? null)
 
   const plainText = "text" in parsedInput ? (parsedInput.text ?? null) : null
 
   const now = new Date()
+  const baseContentAttributes = withSentFromInbox(
+    withReplyTargetCreatedAt(
+      withBypassThreadControlLock(
+        productMessage?.contentAttributes ??
+          channelPostShare?.contentAttributes ??
+          parsedInput.contentAttributes ??
+          (parsedInput.isPrivateReply ? { isPrivateReply: true } : null),
+        parsedInput.bypassThreadControlLock,
+      ),
+      parsedInput.isPrivateReply,
+      parsedInput.replyToMessageCreatedAt,
+    ),
+    sendFrom,
+  )
+  const contentAttributes = isSmtpEmailReply
+    ? {
+        ...(baseContentAttributes ?? {}),
+        emailReplyToMessageId: parsedInput.replyToMessageId,
+      }
+    : baseContentAttributes
   const messageInput = {
-    text: productMessage ? productMessage.text : plainText,
+    text: productMessage
+      ? productMessage.text
+      : (channelPostShare?.text ?? plainText),
     messageType: "outgoing" as const,
     workspaceId: conversation.workspaceId,
     conversationId: targetConversation.id,
@@ -481,23 +564,12 @@ export const createOutgoing = async (props: {
     contactInboxId: contactInbox.id,
     contentType: "text" as const,
     createdAt: now,
-    type: parsedInput.replyToMessageId
-      ? ("comment" as const)
-      : ("message" as const),
+    type:
+      parsedInput.replyToMessageId && !isSmtpEmailReply
+        ? ("comment" as const)
+        : ("message" as const),
     parentId,
-    contentAttributes: withSentFromInbox(
-      withReplyTargetCreatedAt(
-        withBypassThreadControlLock(
-          productMessage?.contentAttributes ??
-            parsedInput.contentAttributes ??
-            (parsedInput.isPrivateReply ? { isPrivateReply: true } : null),
-          parsedInput.bypassThreadControlLock,
-        ),
-        parsedInput.isPrivateReply,
-        parsedInput.replyToMessageCreatedAt,
-      ),
-      sendFrom,
-    ),
+    contentAttributes,
   }
 
   const attachmentInputs = uploadedFiles.map((file) => ({
@@ -569,7 +641,7 @@ export const createOutgoing = async (props: {
           : []),
       ),
     },
-    ...(user && messageInput.text && !productMessage
+    ...(user && messageInput.text && !productMessage && !channelPostShare
       ? [
           {
             jobType: ChatJobAction.checkOutboundAutomatedResponse,
@@ -580,7 +652,10 @@ export const createOutgoing = async (props: {
                 data: {
                   conversation: targetConversation,
                   contactInbox,
-                  message: { id: message.id, text: messageInput.text },
+                  message: {
+                    id: message.id,
+                    text: parsedInput.automationText ?? messageInput.text,
+                  },
                 },
               },
             ),

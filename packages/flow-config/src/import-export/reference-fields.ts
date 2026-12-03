@@ -56,6 +56,16 @@ export const REFERENCE_FIELD_ENTITY_KIND: Record<string, string> = {
   // install has no Mini App adapter, and the worker drops a button whose Mini
   // App is not in the sending workspace.
   miniAppId: "miniApp",
+  // A flow link or a leaderboard names a minigame; its settings name the rest.
+  minigameId: "minigame",
+  sharingFlowId: "flow",
+  referralWelcomeFlowId: "flow",
+  prizeNameCustomFieldId: "customField",
+  // The store settings and a vendor name a schedule; the settings name three flows.
+  openHoursId: "openHours",
+  abandonedCartFlowId: "flow",
+  checkoutFlowId: "flow",
+  orderConfirmationFlowId: "flow",
   // Pipeline flow step (steps/pipeline.ts). The template pipelines manifest
   // fills all three maps; unresolved ids only warn.
   pipelineId: "pipeline",
@@ -66,6 +76,11 @@ export const REFERENCE_FIELD_ENTITY_KIND: Record<string, string> = {
   // Find places near me step (steps/find-places-near-me.ts). The template's
   // `placeCategories` manifest finds or creates the category by name.
   placeCategoryId: "placeCategory",
+  // Find/Add ZaloUser step (steps/zalo-personal.ts): where the found user's
+  // id, name and avatar are saved.
+  zaloUserIdFieldId: "customField",
+  zaloNameFieldId: "customField",
+  zaloAvatarFieldId: "customField",
 }
 
 // `flowId` shows up both as a cross-flow jump target (steps/start-external-flow.ts,
@@ -89,6 +104,10 @@ export const REFERENCE_ARRAY_FIELD_ENTITY_KIND: Record<string, string> = {
   // Trigger addSequence / removeSequence actions.
   sequenceIds: "sequence",
   addonProductIds: "product",
+  // A minigame's tag groups.
+  openerTagIds: "tag",
+  playerTagIds: "tag",
+  newFriendTagIds: "tag",
   productIds: "product",
   pipelineFieldIds: "pipelineField",
   // Pipelines step assignees. Members and teams never travel between
@@ -233,6 +252,8 @@ export const REFERENCE_KIND_POLICY: Readonly<Record<string, ReferencePolicy>> =
     questionnaire: "copy",
     couponTopic: "copy",
     reflink: "copy",
+    minigame: "copy",
+    openHours: "copy",
     automatedResponse: "copy",
     customField: "naturalKey",
     [FieldReferenceKind.botField]: "naturalKey",
@@ -260,6 +281,9 @@ export const REFERENCE_KIND_POLICY: Readonly<Record<string, ReferencePolicy>> =
     spreadsheet: "verifyInTarget",
     miniApp: "verifyInTarget",
     leaderboard: "verifyInTarget",
+    // Polls ship with a template (remapped by `idMaps.poll`); otherwise an id
+    // is kept only when it is the target workspace's own.
+    poll: "verifyInTarget",
     webhook: "verifyInTarget",
     decisionProfile: "verifyInTarget",
     userPersistentMenu: "verifyInTarget",
@@ -267,6 +291,9 @@ export const REFERENCE_KIND_POLICY: Readonly<Record<string, ReferencePolicy>> =
     messengerTemplate: "verifyInTarget",
     whatsappTemplate: "verifyInTarget",
     broadcast: "strip",
+    // A post belongs to one connected account of one workspace, so it can never
+    // mean the same thing in another workspace.
+    channelPost: "strip",
     workspaceMember: "strip",
     inboxTeam: "strip",
     [EXTERNAL_REFERENCE_KIND]: "external",
@@ -296,6 +323,9 @@ export const STEP_REFERENCE_OVERRIDES: Readonly<
   // an integration of one workspace, so a foreign id is removed on install.
   sendMessengerTemplateMessage: { "template.id": "messengerTemplate" },
   sendWaTemplateMessage: { "template.id": "whatsappTemplate" },
+  // The post to send. Posts never travel between workspaces: the step stays,
+  // empty, for the installer to pick one of their own.
+  sendChannelPost: { channelPostId: "channelPost" },
   sendCollection: {
     "conditions.categoryId": "productCategory",
     "conditions.subcategoryId": "productCategory",
@@ -362,6 +392,17 @@ export const REFERENCE_SLOT_SHAPE_BY_KEY: Readonly<
   topicId: "optional",
   inboxId: "optional",
   userPersistentMenuId: "optional",
+  minigameId: "nullable",
+  sharingFlowId: "nullable",
+  referralWelcomeFlowId: "nullable",
+  prizeNameCustomFieldId: "nullable",
+  openHoursId: "nullable",
+  abandonedCartFlowId: "nullable",
+  checkoutFlowId: "nullable",
+  orderConfirmationFlowId: "nullable",
+  zaloUserIdFieldId: "nullable",
+  zaloNameFieldId: "nullable",
+  zaloAvatarFieldId: "nullable",
 }
 
 /**
@@ -373,6 +414,7 @@ export const STEP_REFERENCE_SLOT_SHAPE: Readonly<
 > = {
   // Members never travel: the step stays, for the installer to pick someone.
   assignConversation: { assignedId: "emptiable" },
+  sendChannelPost: { channelPostId: "emptiable" },
   // `inboxId` is nullable, not optional, on these two steps.
   sendWaTemplateMessage: {
     inboxId: "nullable",
@@ -389,6 +431,8 @@ export const STEP_REFERENCE_SLOT_SHAPE: Readonly<
   sendMessage: { sequenceId: "required" },
   coupon: { topicId: "required" },
   findPlacesNearMe: { placeCategoryId: "nullable" },
+  // `null` = the conversation's own Zalo personal inbox.
+  zaloPersonalFindUser: { inboxId: "nullable" },
   markCouponUsed: { topicId: "required" },
   setUpCoupon: { topicId: "required" },
 }

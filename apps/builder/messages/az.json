@@ -2,6 +2,7 @@
   "actions": {
     "scrollToBottom": "Aşağı sürüşdür",
     "copy": "Kopyala",
+    "copyId": "ID-ni kopyala",
     "copyUrl": "URL-i kopyala",
     "chatWidget": "Çat vidceti",
     "actions": "Əməliyyatlar",
@@ -157,13 +158,98 @@
     "stop": "Dayandır",
     "resume": "Davam et",
     "viewRuns": "İcraları göstər",
-    "editSchedule": "Cədvəli redaktə et",
-    "checkDmsAndComments": "Check for DMs & Comments",
-    "checkingDmsAndComments": "Checking for new DMs and comments...",
-    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
+    "editSchedule": "Cədvəli redaktə et"
   },
   "errors": {
     "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız."
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "Söhbətlərin tərcüməsi",
+      "description": "Müştərilərinizin mesajlarını komandanız üçün, cavablarınızı isə müştərilər üçün birbaşa gələnlər qutusunda tərcümə edin.",
+      "saved": "Tərcümə parametrləri saxlanıldı",
+      "readOnly": "Bu parametrləri yalnız iş sahəsinin administratorları dəyişə bilər.",
+      "languageHint": "Söhbətlərin tərcüməsi aktiv olduqda müştəri mesajlarının tərcümə olunduğu dildir.",
+      "alert": {
+        "needsReconfiguration": "Yenidən konfiqurasiya tələb olunur: Sİ inteqrasiyası silinib və ya söndürülüb.",
+        "noIntegration": "Tərcümədən istifadə etmək üçün əvvəlcə Sİ inteqrasiyasını qoşun.",
+        "connect": "Sİ qoşun"
+      },
+      "enabled": {
+        "label": "Söhbətləri tərcümə et",
+        "description": "Müştəri mesajları yalnız kimsə söhbəti açdıqda tərcümə olunur. Çat mətni seçdiyiniz Sİ provayderinə göndərilir və Sİ açarınız üzərindən hesablanır."
+      },
+      "integration": {
+        "label": "Sİ inteqrasiyası",
+        "description": "Yalnız qoşulmuş Sİ provayderləri göstərilir."
+      },
+      "test": {
+        "label": "Bağlantını yoxla",
+        "button": "Yoxla",
+        "result": "{seconds} san.-də tamamlandı: «{sample}» → «{translated}»",
+        "slow": "Bu model yavaşdır: göndərilən mesajlar vaxtında tərcümə olunmaya bilər və onda göndərilməyəcək.",
+        "failed": "Yoxlama uğursuz oldu."
+      }
+    },
+    "message": {
+      "translating": "Tərcümə olunur…",
+      "stillWaiting": "Tərcümə hələ də gözlənilir",
+      "requestAgain": "Yenidən tələb et",
+      "failed": "Tərcümə etmək mümkün olmadı",
+      "translatedFrom": "{language} dilindən tərcümə edilib. Orijinalı göstər",
+      "translatedFromNoLanguage": "Tərcümə edilib. Orijinalı göstər",
+      "sentIn": "{language} dilində göndərilib. Göndərilənləri göstər",
+      "sentInNoLanguage": "Tərcümə edilərək göndərilib. Göndərilənləri göstər",
+      "hideOriginal": "Orijinalı gizlət",
+      "hideSent": "Göndərilənləri gizlət",
+      "translatedLabelNoLanguage": "Tərcümə edilib",
+      "sentLabelNoLanguage": "Tərcümə edilərək göndərilib"
+    },
+    "badge": {
+      "tooltip": "Müştəri dili: {language}"
+    },
+    "panel": {
+      "title": "Tərcümə parametrləri",
+      "statusOn": "Aktiv",
+      "statusOff": "Deaktiv",
+      "translateConversation": "Bu söhbəti tərcümə et",
+      "translateConversationHint": "Mesajları avtomatik tərcümə et",
+      "botActiveHint": "Bot bu söhbəti idarə edir, ona görə tərcümə söndürülüb. Tərcümə etmək üçün aktiv edin.",
+      "botPausedHint": "Bu söhbəti botdan götürmüsünüz, ona görə tərcümə söndürülü qalır. Tərcümə etmək üçün onu yandırın.",
+      "displayOptions": "Görünüş seçimləri",
+      "showOriginals": "Orijinal mətni göstər",
+      "previewBeforeSending": "Göndərməzdən əvvəl tərcüməyə bax"
+    },
+    "composer": {
+      "hintUnknown": "Dil müəyyən edilmədi · Yazıldığı kimi göndərilir",
+      "hintDetecting": "Müştərinin dili müəyyən edilir…",
+      "chip": {
+        "aria": "Tərcümə dili",
+        "target": "→ {language}",
+        "sameLanguage": "İş sahəsi ilə eyni dil",
+        "unknown": "Dil məlum deyil",
+        "hasFiles": "Faylı olan mesajlar tərcümə olunmur",
+        "off": "Tərcümə söndürülüb"
+      },
+      "popover": {
+        "customerLanguage": "Müştəri dili",
+        "chooseLanguage": "Dil seçin"
+      },
+      "preview": {
+        "title": "Müştəri önizləməsi · {language}",
+        "translating": "Tərcümə olunur…",
+        "needsRetranslate": "Yenidən tərcümə etmək lazımdır",
+        "retranslate": "Yenidən tərcümə et",
+        "failed": "Tərcümə etmək mümkün olmadı — göndərərkən yenidən cəhd ediləcək",
+        "done": "Hazır",
+        "ready": "Göndərməyə hazırdır"
+      }
+    },
+    "send": {
+      "translating": "Tərcümə olunur…",
+      "failed": "Tərcümə alınmadı",
+      "turnedOff": "Tərcümə əlçatan deyil. Bu söhbət üçün tərcümə söndürüldü."
+    }
   },
   "states": {
     "success": "Uğurlu",
@@ -499,8 +585,10 @@
       "close": "Bağla",
       "options": "Mövcud seçimlər",
       "remove": "Sil",
-      "filterHint": "Filtrlər yalnız filtrləmə əlavə olunduqdan sonra qeydə alınan hadisələri sayır: köhnə hadisələrin gələnlər qutusu yoxdur, köhnə bot və söhbət hadisələrinin isə kanalı da yoxdur. Hamısı həmişə hər şeyi sayır.",
       "tooManyInboxes": "Ən çox {max} gələnlər qutusu seçin və ya Hamısını işarələyin."
+    },
+    "sections": {
+      "posts": "Paylaşımlar"
     }
   },
   "flowAnalytics": {
@@ -607,6 +695,10 @@
       "seen": "Görülüb",
       "clicked": "Kliklənib",
       "failed": "Uğursuz",
+      "leftPhone": "Telefon nömrəsi verdi",
+      "leftEmail": "E-poçt ünvanı verdi",
+      "leftPhoneShort": "Telefon",
+      "leftEmailShort": "E-poçt",
       "noContacts": "Kontakt tapılmadı",
       "pageInfo": "Səhifə {page} / {pageCount}",
       "selectedAll": "Hamısı seçilib",
@@ -691,7 +783,8 @@
       "template": "Şablon",
       "integration": "İnteqrasiya",
       "schedule": "Təkrar cədvəli",
-      "runOf": "<link>{name}</link> icrası"
+      "runOf": "<link>{name}</link> icrası",
+      "linkNotFound": "Bu kütləvi göndəriş artıq mövcud deyil."
     },
     "filters": {
       "all": "Hamısı"
@@ -836,7 +929,8 @@
         "error": "Bu göndərişi artıq dəyişmək olmaz"
       }
     },
-    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
+    "restrictedFilterNote": "Bu auditoriya görməyə icazəniz olmayan şərtlərdən istifadə edir, ona görə də onu saxlaya və ya göndərə bilməzsiniz. İş sahəsinin adminindən dəyişməsini xahiş edin.",
+    "receiversUnavailable": "Say əlçatan deyil"
   },
   "commentAutomation": {
     "stats": {
@@ -1155,7 +1249,6 @@
     },
     "fieldGroups": {
       "opportunity": "Satış imkanı",
-      "instagram": "Instagram",
       "analytics": "Analitika",
       "facebookInstagramComment": "Facebook/Instagram şərhi",
       "broadcastWhatsapp": "Kütləvi göndəriş (WhatsApp)",
@@ -1232,6 +1325,31 @@
         "has": "Var",
         "hasNo": "Yoxdur"
       }
+    },
+    "moreValues": "+{count} daha",
+    "valueExample": "məs. {example}",
+    "textList": {
+      "label": "ID siyahısı",
+      "placeholder": "ID-ləri yapışdırın, hər sətirdə bir ədəd və ya vergüllə ayrılmış",
+      "placeholderLines": "ID-ləri yapışdırın, hər sətirdə bir ədəd",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# təkrar silindi} other {# təkrar silindi}}",
+      "invalid": "{count, plural, one {# yanlış} other {# yanlış}}",
+      "invalidValues": "Yanlış: {values}",
+      "overLimit": "Çox ID var. Hər şərt üçün limit {max}-dir; yadda saxlamaq üçün {extra} ədədini silin.",
+      "clearAll": "Hamısını təmizlə"
+    },
+    "identifier": {
+      "negativeHint": "{field} olmayan kontaktlar da uyğun gəlir."
+    },
+    "exactMatch": {
+      "invalid": "Yanlış {field}.",
+      "variablesNotAllowed": "Dəyişənlər yalnız axının Şərt addımında istifadə oluna bilər.",
+      "tooLong": "Çox uzundur. Limit {max} simvoldur."
+    },
+    "restricted": {
+      "value": "Gizlidir",
+      "label": "Bu şərti görmək və ya dəyişmək üçün icazəniz yoxdur."
     }
   },
   "channels": {
@@ -1426,6 +1544,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Şəxsi"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot tokeni",
@@ -1505,7 +1626,10 @@
       "label": "Bildiriş növü",
       "notifyAdmin": "Administratora bildir",
       "newMessageToHuman": "Operatora yeni mesaj",
-      "newOrder": "Yeni sifariş"
+      "newOrder": "Yeni sifariş",
+      "postFailed": "Paylaşım uğursuz oldu",
+      "postNeedsReview": "Paylaşım yoxlama tələb edir",
+      "publishConnection": "Paylaşım bağlantısı diqqət tələb edir"
     },
     "notificationChannel": {
       "label": "Bildiriş kanalı",
@@ -1799,10 +1923,10 @@
       "label": "Kontakt ID-si"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Səhifəyə aid ID)",
+      "igsid": "IGSID (Instagram-a aid ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (Biznesə aid istifadəçi ID)",
       "zaloUserId": "Zalo istifadəçi ID",
       "telegramChatId": "Telegram çat ID",
       "tiktokUserId": "TikTok istifadəçi ID",
@@ -1811,6 +1935,20 @@
       "externalId": "Xarici ID",
       "channelId": "Kanal ID",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Biznesi izləyir",
+      "followerCount": "İzləyicilər",
+      "yes": "Bəli",
+      "no": "Xeyr",
+      "messagingWindow": {
+        "label": "Mesajlaşma pəncərəsi",
+        "open": "Açıq • {time}",
+        "humanAgentOpen": "Operator pəncərəsi • {time}",
+        "closed": "Bağlı",
+        "tooltip": "Müştərinin son mesajından sonra 24 saat ərzində cavab vermək olar.",
+        "tooltipHumanAgent": "Müştərinin son mesajından sonra 24 saat ərzində cavab vermək olar. Bundan sonra operator 7 günə qədər cavab verə bilər."
+      }
     },
     "flow": {
       "label": "Axın"
@@ -2946,7 +3084,8 @@
       "pipelines": "Satış mərhələləri",
       "places": "Yerlər",
       "templates": "Şablonlar",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "Yazılar"
     },
     "adReferral": {
       "label": "Reklamlar",
@@ -3079,7 +3218,11 @@
         "skip": "Tapılmadı",
         "error": "Uğursuz"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "TikTok paylaşımı"
+    },
+    "beta": "Beta"
   },
   "metaConversions": {
     "flowStep": {
@@ -3277,6 +3420,57 @@
         "datasetFailed": "Meta bu qoşulma ilə dataset yaratmağa icazə vermədi. Tələb olunan bütün icazələri verdiyinizdən əmin olun və yenidən cəhd edin.",
         "sessionExpired": "Qoşulma çox uzun çəkdi və ya başqa sekmədə başladıldı. Zəhmət olmasa yenidən cəhd edin.",
         "failed": "Conversions API qoşula bilmədi. Zəhmət olmasa yenidən cəhd edin."
+      }
+    },
+    "manualSignal": {
+      "title": "Dataset CAPI siqnalı göndər",
+      "openLabel": "Dataset CAPI siqnalı göndər",
+      "settingsLabel": "Conversions API ayarlarını aç",
+      "signalLabel": "Siqnal *",
+      "valueLabel": "Sifariş dəyəri (Value) *",
+      "orderIdLabel": "Sifariş ID-si (Order ID)",
+      "identifierLabel": "E-poçt və ya telefon",
+      "currencyLabel": "Valyuta",
+      "testMode": "Test rejimi aktivdir: hadisələr reklamlarınıza deyil, Events Manager → Test hadisələri bölməsinə gedir.",
+      "loadFailed": "Conversions API vəziyyəti yüklənə bilmədi.",
+      "sendFailed": "Siqnal göndərilə bilmədi. Yenidən cəhd edin.",
+      "openAdsTab": "Reklam ayarlarını aç",
+      "openErrorLog": "Xəta jurnalını aç",
+      "support": {
+        "unsupportedChannel": "Bu söhbətin kanalı Meta Conversions API siqnallarını dəstəkləmir.",
+        "unsupportedLogin": "Bu Instagram hesabı Instagram Business Login ilə qoşulub. Siqnal göndərmək üçün onu Facebook vasitəsilə qoşun."
+      },
+      "connection": {
+        "notConnected": "Conversions API bu kanal üçün qoşulmayıb. Siqnal göndərmək üçün Reklamlar tabında qoşun.",
+        "reconnect": "Conversions API icazələrinin müddəti bitib. Siqnal göndərmək üçün Reklamlar tabında yenidən qoşun."
+      },
+      "result": {
+        "sending": "Bu siqnal hələ də göndərilir.",
+        "sent": "Siqnal Meta-ya göndərildi.",
+        "failed": "Siqnal Meta-ya çatmadı.",
+        "unconfirmed": "Meta siqnalın alındığını təsdiqləmədi.",
+        "alreadyRequested": "Bu siqnal artıq sorğulanıb."
+      },
+      "failureReason": {
+        "notConnected": "Kanalın Conversions API-si qoşulmayıb.",
+        "noClickId": "Bu kontaktın Click-to-WhatsApp reklam klikı yoxdur.",
+        "outcomeUnknown": "Çatdırılma yarımçıq qaldı və Meta-ya çatmış ola bilər. Yenidən göndərməzdən əvvəl Events Manager-i yoxlayın.",
+        "expired": "Siqnal 7 gün ərzində çatdırılmadı və atıldı.",
+        "deliveryFailed": "Meta siqnalı rədd etdi və ya ona qoşulmaq mümkün olmadı."
+      },
+      "errors": {
+        "signalNotManual": "Bu siqnal əl ilə göndərilə bilməz.",
+        "channelUnsupported": "Bu kanal Meta Conversions API siqnallarını dəstəkləmir.",
+        "notConnected": "Conversions API bu kanal üçün qoşulmayıb.",
+        "reconnectRequired": "Conversions API bu kanal üçün yenidən qoşulmalıdır.",
+        "clickIdMissing": "WhatsApp siqnalları Click-to-WhatsApp reklam klikı tələb edir, bu kontaktda isə yoxdur.",
+        "valueInvalid": "19.99 kimi müsbət sifariş dəyəri daxil edin.",
+        "currencyInvalid": "Düzgün valyuta seçin.",
+        "orderIdInvalid": "Sifariş ID-si 1 ilə 200 simvol arasında olmalıdır.",
+        "identifierRequired": "E-poçt və ya telefon nömrəsi daxil edin.",
+        "emailInvalid": "E-poçt ünvanı etibarsızdır.",
+        "phoneInvalid": "Telefon nömrəsi bu iş sahəsinin ölkəsi üçün etibarsızdır.",
+        "idempotencyKeyConflict": "Bu sorğu artıq başqa siqnal üçün istifadə olunub. Bir sahəni dəyişib yenidən cəhd edin."
       }
     }
   },
@@ -3900,7 +4094,11 @@
       "moreOptions": "Daha çox seçim",
       "findPlacesNearMe": "Yaxınlığımdakı yerləri tap",
       "callPhoneNumber": "Telefon nömrəsinə zəng et",
-      "copyText": "Mətni kopyala"
+      "copyText": "Mətni kopyala",
+      "sendChannelPost": "Paylaşım göndər",
+      "zaloPersonal": "Zalo Şəxsi",
+      "zaloPersonalFindUser": "Zalo istifadəçisini tap/əlavə et",
+      "zaloPersonalFriendRequest": "Zalo dostluq sorğusu göndər"
     },
     "externalRequest": {
       "errors": {
@@ -4025,7 +4223,15 @@
     "dataWasSaved": "Məlumat yadda saxlanıldı",
     "media": {
       "stepUnsupportedOnChannel": "Bu kanal bu media növünü göndərə bilmir, buna görə addım həmin kanalda icra edilmir. Addımı çıxarın və ya düyünü bu növü dəstəkləyən kanala keçirin.",
-      "buttonsSkippedOnChannel": "Bu kanal media mesajı ilə düymə göndərə bilmir, buna görə düymələr həmin kanalda göndərilmir. Onları sonrakı mətn addımına yerləşdirin."
+      "buttonsSkippedOnChannel": "Bu kanal media mesajı ilə düymə göndərə bilmir, buna görə düymələr həmin kanalda göndərilmir. Onları sonrakı mətn addımına yerləşdirin.",
+      "captionLabel": "Başlıq",
+      "sendAsVoiceNote": "Səsli mesaj kimi göndər",
+      "sendAsVideoNote": "Dairəvi video mesaj kimi göndər",
+      "voiceNoteHint": "OGG (Opus), MP3 və ya M4A faylı istifadə edin.",
+      "videoNoteHint": "Ən çox 1 dəqiqəlik kvadrat MP4 istifadə edin.",
+      "videoNoteCaptionHint": "Dairəvi video mesajın başlığı olmur, ona görə başlıq dərhal ondan sonra ayrıca mesaj kimi göndərilir.",
+      "voiceNote": "Səsli mesaj",
+      "videoNote": "Dairəvi video mesaj"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Düyməni redaktə et",
@@ -4242,7 +4448,32 @@
       "fallbackHint": "Mətn kopyalaya bilməyən kanallarda kontakt bu mətni cavab kimi alır.",
       "viewerTitle": "Bu mətni kopyalayır"
     },
-    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
+    "sendChannelPost": {
+      "title": "Paylaşım göndər",
+      "description": "Müştəriyə göndərmək üçün paylaşımlarınızdan birini seçin.",
+      "inbox": "Gələnlər qutusu",
+      "inboxPlaceholder": "Gələnlər qutusu seçin",
+      "noInboxes": "Paylaşım göndərmək üçün Instagram və ya Messenger gələnlər qutusunu qoşun.",
+      "search": "Paylaşımları axtar",
+      "empty": "Bu gələnlər qutusu üçün hələ paylaşım yoxdur.",
+      "loadError": "Paylaşımlar yüklənmədi.",
+      "retry": "Yenidən cəhd edin",
+      "loadMore": "Daha çox yüklə",
+      "select": "Paylaşım seçin",
+      "unavailable": "Bu paylaşım artıq əlçatan deyil.",
+      "noCaption": "Başlıq yoxdur",
+      "openPost": "Paylaşımı aç",
+      "sendFailed": "Paylaşım göndərilmədi.",
+      "reasons": {
+        "typeNotShareable": "Bu tip paylaşım burada göndərilə bilməz",
+        "linkUnavailable": "Bu paylaşımın göndəriləcək linki yoxdur",
+        "linkTooLong": "Link göndərmək üçün çox uzundur",
+        "shareUnsupported": "Bu kanal paylaşım göndərə bilməz",
+        "postNotFound": "Bu paylaşım artıq mövcud deyil",
+        "inboxMismatch": "Bu paylaşım başqa gələnlər qutusuna məxsusdur"
+      },
+      "noMatch": "Axtarışınıza uyğun paylaşım tapılmadı."
+    }
   },
   "folders": {
     "rootOption": "-- Kök --",
@@ -4655,13 +4886,13 @@
       },
       "channelFilter": {
         "label": "Kanal",
-        "allAccounts": "Bütün hesablar",
         "allChannels": "Bütün kanallar"
       },
       "retarget": "Yenidən hədəflə",
       "thoseWhoPurchased": "Alış edənlər",
       "thoseWhoStartedConversation": "Söhbət başladanlar",
       "sendWhatsappBroadcast": "WhatsApp kütləvi göndərişini göndər",
+      "singleInboxActionsHint": "İxrac və retarqetinq eyni anda yalnız bir gələn qutusu üçün işləyir. Onlardan istifadə etmək üçün tək bir gələn qutusu seçin.",
       "retargetOnChannel": "{channel} kanalında yenidən hədəflə",
       "from": "Başlanğıc",
       "to": "Son",
@@ -5111,7 +5342,7 @@
     "tabs": {
       "label": "Ana səhifə bölmələri",
       "backToTemplates": "Şablonlara qayıt",
-      "templates": "Şablonlar"
+      "templates": "Viral şablonlar"
     }
   },
   "notFound": {
@@ -5161,10 +5392,13 @@
     "changeHideState": "Gizlədilmə vəziyyətini dəyiş",
     "commentHidden": "Bu şərh gizlədilib",
     "commentMediaUnavailable": "Bu şərhdə göstərilməsi mümkün olmayan GIF, stiker və ya şəkil var",
+    "unsupportedContent": "Bu mesaj (məsələn, GIF və ya səsli mesaj) burada göstərilə bilməz. Baxmaq üçün tətbiqi açın.",
+    "unsupportedContentPreview": "Dəstəklənməyən mesaj göndərdi",
     "messageDeleted": "Mesaj silinib.",
     "sendFailed": "Göndərmək mümkün olmadı",
     "repliedToStory": "Hekayənizə cavab verdi",
     "sentAttachments": "{count, plural, one {1 qoşma} other {# qoşma}} göndərilib",
+    "sentPost": "Post göndərildi",
     "deleteComment": "Şərhi sil",
     "deleteCommentConfirmation": "Bu şərhi silmək istədiyinizə əminsiniz? Onun cavabları da həm gələnlər qutunuzdan, həm də Facebook-dan silinəcək. Bu əməliyyatı geri qaytarmaq mümkün deyil.",
     "deleteMessageSuccess": "Mesaj silindi",
@@ -5354,7 +5588,11 @@
       "continue": "Göndərməyə davam et",
       "discard": "Növbədəki mesajları sil",
       "dismiss": "Bağla"
-    }
+    },
+    "sendChannelPostPostRequired": "Göndərmək üçün paylaşım seçin.",
+    "mediaCaptionUnsupported": "Bu kanal media ilə başlıq göndərə bilmir. Başlığı silin və ya bu node-u başlığı dəstəkləyən kanala yönəldin.",
+    "mediaCaptionTooLongForChannel": "Başlıq bu kanalın icazə verdiyindən uzundur. Onu qısaldın.",
+    "mediaNoteUnsupported": "Bu kanal səsli və ya dairəvi video mesaj göndərə bilmir. Qeyd seçimini söndürün."
   },
   "instagram": {
     "description": "Bu inteqrasiya Instagram botları yaratmağa imkan verir.",
@@ -5397,7 +5635,8 @@
       "windowExpired": "24 saatlıq sinxronlaşdırma müddəti bitib. Yenidən sinxronlaşdırmaq üçün bu nömrəni ayırın və yenidən qoşun.",
       "notEligible": "Bu nömrə əvvəlki məlumatların sinxronlaşdırılması üçün uyğun deyil.",
       "triggerFailed": "Sinxronlaşdırmanı başlatmaq mümkün olmadı. Daha sonra yenidən cəhd edin.",
-      "unknown": "Sinxronlaşdırmanı aktivləşdirmək mümkün olmadı. Daha sonra yenidən cəhd edin."
+      "unknown": "Sinxronlaşdırmanı aktivləşdirmək mümkün olmadı. Daha sonra yenidən cəhd edin.",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -5601,6 +5840,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5738,7 +5982,8 @@
     "invalidApiKey": "Etibarsız API açarı",
     "maxMustBeGreaterThanMin": "{maxField} ən azı {minField} qədər olmalıdır",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "Seçilmiş yazılardan biri bu iş sahəsində yoxdur və ya seçilmiş gələn qutusuna aid deyil. Yazıları yenidən seçin və yenidən yadda saxlayın."
     },
     "inboundWebhook": {
       "inboxRequired": "Gələnlər qutusu seçin.",
@@ -5978,7 +6223,8 @@
       "usefulLinks": "Faydalı keçidlər",
       "conversionsApi": "Reklamların optimallaşdırılması",
       "settings": "Parametrlər",
-      "calls": "Zənglər"
+      "calls": "Zənglər",
+      "metaBusinessAgent": "AI agenti (Meta)"
     },
     "accountHealths": {
       "title": "WhatsApp hesabını idarə et",
@@ -6389,6 +6635,104 @@
     },
     "refreshPermissions": "İcazələri yenilə"
   },
+  "zaloPersonal": {
+    "connected": "Zalo hesabı qoşuldu",
+    "renewed": "Zalo girişi yeniləndi",
+    "reconnected": "Zalo hesabı yenidən qoşuldu",
+    "reconnect": "Yenidən qoş",
+    "scanAgain": "QR kodu yenidən skan et",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Qoşulub",
+      "needsReauth": "Yenidən qoşulmalıdır",
+      "paused": "Dayandırılıb",
+      "disconnected": "Ayrılıb"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo bu girişi artıq qəbul etmir (çıxış edilib və ya müddəti bitib). Yeni QR kodu skan edin.",
+      "sessionReplaced": "Zalo Web başqa yerdə açıldığı üçün mesajlar dayandı. Davam etmək üçün yenidən qoşun (həmin Zalo Web-dən çıxış ediləcək)."
+    },
+    "errors": {
+      "generic": "Xəta baş verdi. Yenidən cəhd edin."
+    },
+    "qr": {
+      "title": "Zalo şəxsi hesabını qoşun",
+      "description": "Telefonunuzdakı Zalo tətbiqi ilə QR kodu skan edin.",
+      "imageAlt": "Zalo giriş QR kodu",
+      "expiresIn": "Kodun müddəti {seconds} saniyəyə bitir",
+      "step1": "Telefonda Zalo tətbiqini açın",
+      "step2": "Parametrlərə keçin və QR skanerinə toxunun",
+      "step3": "Bu kodu skan edib girişi təsdiqləyin",
+      "noteParallel": "Bir hesab eyni vaxtda burada, Zalo mobil tətbiqində və Zalo kompüter versiyasında açıq qala bilər.",
+      "noteZaloWeb": "Qoşulduqdan sonra Zalo-nu veb brauzerdə (Zalo Web) açmayın.",
+      "noteOtherBrowser": "Zalo Web-i başqa brauzerdə açmaq buradakı hesabı ayırır.",
+      "noteReconnect": "Hesab ayrılarsa və ya cavablar gəlməzsə, yenidən qoşmaq üçün yeni QR kodu skan edin.",
+      "noteRisk": "Bu qeyri-rəsmi bağlantıdır. Çox mesaj göndərmək və ya tanımadığınız şəxslərə yazmaq Zalo tərəfindən hesabın məhdudlaşdırılmasına səbəb ola bilər.",
+      "newCode": "Yeni QR kod yarat",
+      "expired": "QR kodun müddəti bitdi. Yenisini yaradın.",
+      "declined": "Giriş telefonda rədd edildi.",
+      "cancelled": "Giriş ləğv edildi.",
+      "preparing": "QR kod hazırlanır…",
+      "scanned": "Skan edildi. Telefonda girişi təsdiqləyin.",
+      "scannedBy": "{name} skan etdi. Telefonda girişi təsdiqləyin.",
+      "errors": {
+        "channelDuplicated": "Bu Zalo hesabı artıq başqa iş sahəsinə qoşulub.",
+        "channelLimitReached": "Planınızda yeni kanal üçün yer yoxdur.",
+        "qrNotReady": "QR kod hazırlana bilmədi. Bir neçə dəqiqədən sonra yenidən cəhd edin.",
+        "unknown": "Zalo hesabını qoşmaq mümkün olmadı. Yenidən cəhd edin."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Zalo-da telefon nömrəsini şəxsi Zalo hesabı ilə axtarın.",
+      "account": "Zalo hesabı",
+      "accountCurrent": "Bu söhbətin hesabı",
+      "phoneNumberHint": "Nömrə və ya '{{phone_number}}' kimi dəyişən.",
+      "ifFound": "İstifadəçi tapılarsa",
+      "addFriend": "Dostluq sorğusu göndər",
+      "friendMessage": "Dostluq sorğusu mesajı",
+      "createContact": "Kontakt kimi yarat",
+      "saveUserId": "Zalo istifadəçi ID-sini saxla",
+      "saveName": "Zalo adını saxla",
+      "saveAvatar": "Avatarı saxla",
+      "findUserBranches": "Uğurlu: bu nömrəni Zalo istifadəçisi işlədir. Xəta: heç kim işlətmir və ya Zalo axtarışı rədd etdi.",
+      "friendRequestDescription": "Bu söhbətin şəxsi Zalo hesabından dostluq sorğusu göndərin.",
+      "otherUser": "Başqa müştəri",
+      "zaloUserId": "Zalo istifadəçi ID-si",
+      "zaloUserIdHint": "Zalo istifadəçi ID-si və ya onu saxlayan dəyişən."
+    },
+    "historySync": {
+      "open": "Köhnə mesajlar",
+      "title": "Köhnə mesajları sinxronlaşdır",
+      "description": "Bu hesabın təkbətək Zalo söhbətlərini kontaktlar və orijinal vaxtla birlikdə gələnlər qutusuna idxal edin.",
+      "noteWindow": "90 günə qədər geri gedir. Qrup söhbətləri atlanır. Nə qədər geri getmək Zalo-dan asılıdır.",
+      "noteNoAutomation": "Köhnə mesajlar axınları, açar söz qaydalarını, AI cavablarını və ya bildirişləri işə salmır, mövcud mesajlar təkrarlanmır.",
+      "noteListener": "Bu Zalo hesabı ilə daxil olunmuş telefon lazımdır: sinxronlaşdırmanı Zalo tətbiqində təsdiqləyirsiniz. Hesab qoşulu olduqda bir dəqiqə ərzində başlayır.",
+      "aiReads": "AI köhnə mesajları oxuya bilsin",
+      "start": "Sinxronlaşdırmanı başlat",
+      "startAgain": "Yenidən sinxronlaşdır",
+      "stop": "Sinxronlaşdırmanı dayandır",
+      "close": "Bağla",
+      "started": "Köhnə mesajların sinxronlaşdırılması başladı",
+      "stopped": "Köhnə mesajların sinxronlaşdırılması dayandırıldı",
+      "counts": "{contacts} kontakt və {messages} mesaj idxal edildi",
+      "status": {
+        "waiting": "Hesabın qoşulması gözlənilir",
+        "confirmOnPhone": "Telefonda Zalo tətbiqini açın və “Sync now” düyməsinə toxunun",
+        "running": "Sinxronlaşdırılır, Zalo tətbiqini açıq saxlayın",
+        "succeeded": "Hazırdır",
+        "partial": "Hazırdır, bəzi söhbətlər uğursuz oldu",
+        "failed": "Uğursuz oldu"
+      },
+      "phoneError": {
+        "rejected": "Sinxronlaşdırmanı ləğv etdiniz.",
+        "busy": "Telefon başqa sinxronlaşdırma və ya ehtiyat nüsxə ilə məşğuldur. Sonra yenidən cəhd edin.",
+        "lowStorage": "Telefonda yaddaş azdır.",
+        "loggedOut": "Telefonda Zalo-dan çıxış edilib.",
+        "timeout": "Telefon vaxtında cavab vermədi. Zalo tətbiqini açın və yenidən cəhd edin.",
+        "transfer": "Telefon mesajları göndərə bilmədi. Yenidən cəhd edin."
+      }
+    }
+  },
   "telegram": {
     "description": "Bu inteqrasiya Telegram botları yaratmağa imkan verir.",
     "title": "Telegram"
@@ -6415,8 +6759,7 @@
     "title": "İstifadəçinin daimi menyuları"
   },
   "webhooks": {
-    "title": "Webhook-lar",
-    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
+    "title": "Webhook-lar"
   },
   "reflinks": {
     "title": "Giriş nöqtəsi keçidləri",
@@ -6798,7 +7141,16 @@
       "anyPipeline": "İstənilən satış xətti",
       "anyStage": "İstənilən mərhələ",
       "unavailablePipeline": "Silinmiş və ya əlçatmaz pipeline",
-      "unavailableStage": "Silinmiş və ya əlçatmaz mərhələ"
+      "unavailableStage": "Silinmiş və ya əlçatmaz mərhələ",
+      "contactCommentedOnPost": "Kontakt paylaşıma şərh yazdı",
+      "contactFirstCommentedOnPost": "Kontakt paylaşıma ilk dəfə şərh yazdı",
+      "anyInbox": "İstənilən səhifə və ya hesab",
+      "unavailableInbox": "Silinmiş və ya əlçatmaz səhifə və ya hesab",
+      "postScope": {
+        "any": "İstənilən paylaşım",
+        "selected": "Seçilmiş paylaşımlar",
+        "publishedFromPosts": "Yalnız Paylaşımlar bölməsindən dərc edilənlər"
+      }
     },
     "actions": {
       "addTag": "Etiket əlavə et",
@@ -6867,8 +7219,7 @@
         "uploaded": "Hazırdır",
         "failed": "Uğursuz oldu"
       }
-    },
-    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
+    }
   },
   "contactScan": {
     "menu": {
@@ -7007,8 +7358,7 @@
     }
   },
   "triggers": {
-    "title": "Tətikləyicilər",
-    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
+    "title": "Tətikləyicilər"
   },
   "appointments": {
     "title": "Görüşlər",
@@ -7149,13 +7499,11 @@
     "friday": "Cümə",
     "saturday": "Şənbə",
     "sunday": "Bazar",
-    "afterText": "Sonra",
-    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
+    "afterText": "Sonra"
   },
   "tools": {
     "title": "Alətlər",
-    "beta": "Beta",
-    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
+    "beta": "Beta"
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -7634,7 +7982,8 @@
       "ignoreCommentReplies": "Şərhlərə verilən cavabları cavablama",
       "ignoreCommentRepliesDescription": "Əsas şərhlərə deyil, digər şərhlərə cavab olan şərhlərə avtomatlaşdırmanı tətbiq etməyin.",
       "trackUserTags": "İstifadəçinin digər istifadəçiləri etiketləməsini izlə",
-      "trackUserTagsDescription": "Neçə istifadəçinin etiketləndiyini öyrənmək üçün '{{total_tagged}}' dəyişənindən istifadə edin. Kontakt siyahısında olmayan neçə şəxsin etiketləndiyini öyrənmək üçün '{{total_new_tagged}}' dəyişənindən istifadə edin."
+      "trackUserTagsDescription": "Neçə istifadəçinin etiketləndiyini öyrənmək üçün '{{total_tagged}}' dəyişənindən istifadə edin. Kontakt siyahısında olmayan neçə şəxsin etiketləndiyini öyrənmək üçün '{{total_new_tagged}}' dəyişənindən istifadə edin.",
+      "likeUserCommentUnavailable": "Instagram-da mövcud deyil. Bu seçim keçilir; silmək üçün söndürün."
     },
     "hideComments": {
       "all": "Bütün şərhləri gizlət",
@@ -8267,6 +8616,7 @@
       "resourcesTitle": "Quraşdırılmış resurslar",
       "noResources": "Hələ heç nə yaradılmayıb.",
       "deletedResource": "Silinmiş resurs",
+      "wholeCategory": "{count, plural, one {# element} other {# element}}",
       "viewOnly": "Yalnız baxış",
       "created": "Yaradıldı",
       "reused": "Təkrar istifadə edildi",
@@ -8301,8 +8651,17 @@
       "allowEdit": "Quraşdırıldıqdan sonra redaktəyə icazə ver",
       "allowDelete": "Quraşdırıldıqdan sonra silməyə icazə ver",
       "publisherName": "Dərc edənin adı",
-      "youtubeVideoId": "YouTube video ID-si",
-      "youtubeVideoIdDescription": "Videonun URL-indəki 11 simvolluq ID, məsələn, youtube.com/watch?v=xxxxxxxxxxx ünvanındakı \"xxxxxxxxxxx\"",
+      "video": "Örtük videosu",
+      "videoDescription": "YouTube, Vimeo, Streamable və ya Cloudinary video linkini və ya həmin platformanın yerləşdirmə kodunu yapışdırın. Video yoxdursa, boş buraxın.",
+      "videoEmpty": "Burada önizləmək üçün aşağıya video linki yapışdırın.",
+      "videoOrientationNote": "Videonun istiqaməti (üfüqi və ya şaquli) yadda saxlayanda müəyyən edilir.",
+      "videoPreviewTitle": "Videoya önbaxış",
+      "videoErrors": {
+        "tooLong": "Video linki və ya yerləşdirmə kodu çox uzundur",
+        "invalidUrl": "Etibarlı https video linki və ya yerləşdirmə kodu daxil edin",
+        "unsupportedProvider": "Yalnız YouTube, Vimeo, Streamable və Cloudinary videoları dəstəklənir",
+        "invalidVideoId": "Video linkində etibarlı video yoxdur"
+      },
       "testLink": "Sınaq keçidi",
       "imageUrl": "Üz qabığı şəkli",
       "installBehavior": "Quraşdırma qaydası",
@@ -8321,7 +8680,12 @@
           "placeCategories": "Məkan kateqoriyaları"
         }
       },
-      "viewOnlyCopyIncluded": "Seçdiyiniz element (və ya onun ehtiyac duyduğu element) yalnız baxış şablonundan quraşdırılıb, ona görə yeni şablonda paylaşıla bilməz."
+      "viewOnlyCopyIncluded": "Seçdiyiniz element (və ya onun ehtiyac duyduğu element) yalnız baxış şablonundan quraşdırılıb, ona görə yeni şablonda paylaşıla bilməz.",
+      "miniAppPublishedExcluded": {
+        "title": "Mini tətbiq kənarda qaldı",
+        "hint": "Bu axınlar WhatsApp-da dərc olunmuş Mini tətbiqdən istifadə edir. Onu paylaşmaq olmur, buna görə şablon onu çıxarır və quraşdırma zamanı bu istinad silinir.",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "Axınlar",
@@ -8343,11 +8707,25 @@
       "aiFiles": "AI bilik faylları",
       "questionnaires": "Questionnaires",
       "couponTopics": "Kupon mövzuları",
-      "pipelines": "Satış xətləri"
+      "pipelines": "Satış xətləri",
+      "magicLinks": "Sehrli linklər",
+      "polls": "Sorğular",
+      "dynamicImages": "Dinamik şəkillər",
+      "placeLocations": "Məkanlar",
+      "miniApps": "Mini tətbiqlər",
+      "minigames": "Mini oyunlar",
+      "leaderboards": "Liderlər cədvəli",
+      "openHours": "İş saatları",
+      "vendors": "Satıcılar",
+      "discountCodes": "Endirim kodları",
+      "storeSettings": "Mağaza ayarları",
+      "storyAutomations": "Instagram hekayə avtomatlaşdırılması",
+      "inboundWebhooks": "Daxil olan webhook"
     },
     "locked": {
       "flowBanner": "Bu axın yalnız baxış şablonundan quraşdırılıb. Onu görə bilərsiniz, lakin redaktə edə bilməzsiniz.",
       "badge": "Yalnız baxış",
+      "tagEditorBanner": "Bu yalnız baxış şablonundan quraşdırılıb. Yalnız rəngi dəyişmək olar.",
       "editorBanner": "Bu, yalnız baxış şablonundan quraşdırılıb. Onu görə bilərsiniz, lakin redaktə edə bilməzsiniz.",
       "badgeHint": "Yalnız baxış şablonundan quraşdırılıb"
     },
@@ -8420,6 +8798,7 @@
       "flowNotPublished": "Axın qaralama kimi quraşdırıldı və dərc edilməyib.",
       "flowSkippedRequiredReference": "Tələb olunan istinad həll edilə bilmədiyi üçün axın atlandı.",
       "folder": "İstinad edilən element bu iş sahəsində tapılmadı, ona görə keçid silindi.",
+      "inboundWebhookLimitReached": "Bu daxil olan webhook buraxıldı: iş sahəsi daxil olan webhook-ların maksimum sayına çatıb.",
       "inboxBindingRequired": "Bu kanal üçün gələnlər qutusu seçin; o vaxta qədər element qeyri-aktiv qalır.",
       "integration": "İstinad edilən element bu iş sahəsində tapılmadı, ona görə keçid silindi.",
       "localModifiedOverwritten": "Yerli olaraq redaktə edilmiş element üzərinə yazıldı. Ehtiyat nüsxə saxlanıldı və bərpa edilə bilər.",
@@ -8440,7 +8819,25 @@
       "tag": "İstinad edilən element bu iş sahəsində tapılmadı, ona görə keçid silindi.",
       "unlisted": "Element tam köçürülmədi: {code}",
       "workspaceMember": "Bu iş sahəsində olmayan üzvə təyin edilib.",
-      "workspaceUnavailable": "Bu iş sahəsi artıq mövcud deyil, ona görə bu element ötürüldü."
+      "workspaceUnavailable": "Bu iş sahəsi artıq mövcud deyil, ona görə bu element ötürüldü.",
+      "scheduleExpired": "Bu elementin tarixləri keçib; istifadədən əvvəl yenilərini təyin edin.",
+      "linkNotRemapped": "Şablona daxil olmayan alətə link dəyişdirilmədən saxlanıldı.",
+      "dynamicImage": "Fon şəkli kopyalana bilmədiyi üçün bu dinamik şəkil buraxıldı.",
+      "dynamicImageFieldNotBound": "Bu şəkil üçün keş saxlanacaq xüsusi sahə seçin; orijinal sahə artıq iş sahənizdə var idi.",
+      "dynamicImageRerenderFailed": "Bu dinamik şəkil söndürüldü, çünki arxa fonu kopyalanmış keçidlərlə yenidən yaradıla bilmədi. Yenidən cəhd etmək üçün onu aktiv edin.",
+      "pollImage": "Şəkil kopyalana bilmədi.",
+      "leaderboardInvalid": "Bu liderlər cədvəlinin konfiqurasiyası quraşdırıla bilmədi, buna görə buraxıldı.",
+      "placeLocationInvalid": "Bu yer adı boş olduğu üçün atlandı.",
+      "minigame": "Bu liderlər cədvəlinin xal hesabladığı mini oyun şablona daxil deyil, buna görə buraxıldı.",
+      "minigameImage": "Şəkil kopyalana bilmədi.",
+      "leaderboardImage": "Şəkil kopyalana bilmədi.",
+      "leaderboardHostMissing": "Liderlər cədvəli bu quraşdırmanın təmin etmədiyi öz kanalına (və ya mini oyuna) ehtiyac duyur, buna görə buraxıldı.",
+      "externalStoreSkipped": "Bu iş sahəsi qoşulmuş mağazadan (Shopify və ya WooCommerce) satış edir, buna görə məhsullar, satıcılar, endirim kodları, iş saatları və mağaza ayarları quraşdırılmadı.",
+      "discountCodeSkipped": "Bu endirim kodu buraxıldı: tətbiq olunduğu məhsullar və ya kateqoriya şablona daxil deyil, yaxud ayarları rədd edildi.",
+      "storeSettingsKept": "Bu iş sahəsində artıq mağaza ayarları var idi, ona görə olduğu kimi saxlanıldı.",
+      "vendorImage": "Şəkil kopyalana bilmədi.",
+      "storeSettingsCurrencyKept": "İş sahəsində başqa valyutada məhsullar var, buna görə şablonun valyutası əvəzinə mövcud valyuta saxlanıldı.",
+      "storySelectionRequired": "Hekayələri yenidən seçin: orijinal hekayələri köçürmək mümkün olmadı."
     },
     "tabs": {
       "mine": "Şablonlarım",
@@ -8683,7 +9080,6 @@
   "templatesPublicPage": {
     "invalidTitle": "Bu keçid artıq əlçatan deyil.",
     "invalidDescription": "Bu şablonun paylaşma keçidi etibarsızdır, deaktivdir və ya vaxtı bitib.",
-    "byPublisher": "Müəllif: {publisherName}",
     "videoTitle": "Şablonun önbaxış videosu",
     "preview": "Önizləmə",
     "aboutTemplate": "Bu şablon haqqında",
@@ -9142,6 +9538,32 @@
   "contactAdReferrals": {
     "title": "Reklam tarixçəsi",
     "empty": "Bu kontakt üçün hələ reklam klikləri qeydə alınmayıb."
+  },
+  "contactTouchpoints": {
+    "title": "Bunun vasitəsilə qoşulub",
+    "empty": "Bu kontakt üçün hələ iştirak qeydə alınmayıb.",
+    "kinds": {
+      "postComment": "Post şərhi",
+      "form": "Form"
+    },
+    "details": {
+      "played": "{count, plural, one {# oyun} other {# oyun}}",
+      "lastPrize": "Son mükafat: {prize}",
+      "score": "Xal: {score}",
+      "completed": "Tamamlanıb",
+      "inProgress": "Davam edir",
+      "submissions": "{count, plural, one {# göndərmə} other {# göndərmə}}",
+      "pollChoice": "{name} üçün səs verib",
+      "leads": "{count, plural, one {# lid} other {# lid}}",
+      "requests": "{count, plural, one {# sorğu} other {# sorğu}}",
+      "replies": "{count, plural, one {# cavab} other {# cavab}}",
+      "visits": "{count, plural, one {# ziyarət} other {# ziyarət}}",
+      "clicks": "{count, plural, one {# klik} other {# klik}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "Bu əlaqəyə hələ heç bir kütləvi göndəriş göndərilməyib.",
+    "searchPlaceholder": "Ad və ya ID ilə axtarın"
   },
   "adsReferralStats": {
     "title": "Reklam üzrə kontaktlar",
@@ -9891,8 +10313,9 @@
       "handedOver": "{previousOwner} handed this conversation back to you",
       "selfHandling": "You are now handling this conversation",
       "takenOver": "You took over this conversation",
+      "botTookOver": "Bot took over this chat",
       "released": "Conversation released",
-      "passed": "Conversation passed to the escalation partner",
+      "passed": "Söhbət başqa tətbiqə ötürüldü",
       "serviceRejected": "Message not sent: {owner} is handling this conversation"
     },
     "context": {
@@ -10409,8 +10832,7 @@
       "finish": "Bitir",
       "resetPoints": "Xalları sıfırla",
       "triggerRewards": "Mükafatları göndər",
-      "viewParticipants": "İştirakçılara bax",
-      "copyLink": "İctimai linki kopyala"
+      "viewParticipants": "İştirakçılara bax"
     },
     "confirm": {
       "publishTitle": "Bu liderlər cədvəli dərc edilsin?",
@@ -11685,7 +12107,17 @@
       "error": "Lövhəni yükləmək mümkün olmadı",
       "processing": "Bu mərhələ emal olunur…",
       "moveFailed": "Kartı köçürmək mümkün olmadı",
+      "reorderNeedsManualSort": "Bir mərhələ daxilində kartları yenidən düzmək üçün çeşidləməni Əl ilə sıralama olaraq dəyişin.",
+      "dragHandle": "Kartı köçürmək üçün sürüşdürün",
+      "dragInstructions": "Kartı götürmək üçün sürükləmə tutacağında Boşluq və ya Enter düyməsinə basın. Köçürmək üçün ox düymələrindən, buraxmaq üçün Boşluq və ya Enter düyməsindən, ləğv etmək üçün Escape düyməsindən istifadə edin.",
+      "announce": {
+        "pickedUp": "{name} götürüldü.",
+        "over": "{name}, {stage} üzərindədir.",
+        "dropped": "{name}, {stage} mərhələsinə buraxıldı.",
+        "cancelled": "Köçürmə ləğv edildi. {name} əvvəlki yerinə qayıtdı."
+      },
       "sortOptions": {
+        "manualAsc": "Əl ilə sıralama",
         "createdAtDesc": "Yaradılma tarixi (Yenidən Köhnəyə)",
         "createdAtAsc": "Yaradılma tarixi (Köhnədən Yeniyə)",
         "updatedAtDesc": "Yenilənmə tarixi (Yenidən Köhnəyə)",
@@ -12008,41 +12440,138 @@
     "noWorkspaces": "Heç bir iş sahəsinin admini deyilsiniz, ona görə bu tətbiqə icazə verə bilməzsiniz."
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
+    "title": "MCP bağlayıcısı",
     "streamableUrl": "Streamable HTTP URL",
-    "sseUrl": "Legacy SSE URL",
+    "sseUrl": "Köhnə SSE URL",
     "guide": {
-      "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "title": "MCP müştərisini qoşun",
+      "subtitle": "İstifadə etdiyiniz tətbiqi seçin və üç addımı izləyin.",
+      "ownerOnly": "MCP girişini yalnız iş sahəsinin sahibləri və superAdmin-lər icazələndirə bilər. İş sahəsini təsdiq ekranında seçirsiniz.",
+      "otherClients": "MCP ilə uyğun istənilən digər müştəri də işləyir",
+      "otherIntro": "Bu endpoint və konfiqurasiyaları MCP ilə uyğun istənilən digər müştəri ilə istifadə edin.",
+      "opensInNewTab": "(yeni tabda açılır)",
+      "actions": {
+        "addConnector": "Konnektor əlavə et",
+        "startChatting": "Söhbətə başla"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "Konnektor URL-ni kopyalayın",
+            "body": "Növbəti addımda bu URL-ni Claude-a yapışdıracaqsınız."
+          },
+          "step2": {
+            "title": "Claude → Customize → Connectors → Add custom connector bölməsinə keçin",
+            "body": "Aşağıdakı düymə Claude-da konnektorlarınızı açır. Add custom connector basın, ad verin və URL-ni yapışdırın. O, Claude-un masaüstü və mobil tətbiqlərində də görünür."
+          },
+          "step3": {
+            "title": "Connect düyməsini basın və girişi təsdiqləyin",
+            "body": "Daxil olun, iş sahənizi seçin və təsdiqləyin. Sonra Claude-dan kontaktlar, axınlar və yayımlarla birbaşa söhbətdə işləməyi xahiş edin."
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "Konnektor URL-ni kopyalayın",
+            "body": "Növbəti addımda bu URL-ni ChatGPT-yə yapışdıracaqsınız."
+          },
+          "step2": {
+            "title": "ChatGPT → Settings → Apps & Connectors → Create bölməsinə keçin",
+            "body": "Aşağıdakı düymə ChatGPT ayarlarını açır. Create görünmürsə, Advanced settings-də Developer mode-u aktiv edin. Konnektora ad verin, URL-ni yapışdırın və OAuth seçin."
+          },
+          "step3": {
+            "title": "Qoşulun və girişi təsdiqləyin",
+            "body": "Daxil olun, iş sahənizi seçin və təsdiqləyin. Sonra istifadə etmək üçün konnektoru yeni söhbətdə aktiv edin."
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "Quraşdırma əmrini kopyalayın",
+            "body": "Onu terminalda işə salın."
+          },
+          "step2": {
+            "title": "Claude Code-dan daxil olun",
+            "body": "Claude Code-u açın, /mcp yazın, serveri seçin və Authenticate seçin. Brauzer pəncərəsi açılır."
+          },
+          "step3": {
+            "title": "Girişi təsdiqləyin",
+            "body": "İş sahənizi seçin və təsdiqləyin. Claude Code indi iş sahəsi alətlərindən istifadə edə bilər."
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "Konfiqurasiyanı kopyalayın",
+            "body": "Növbəti addımda onu Cursor-a yapışdıracaqsınız."
+          },
+          "step2": {
+            "title": "Cursor Settings → MCP → Add new MCP server açın",
+            "body": "Konfiqurasiyanı mcp.json-a yapışdırın və yadda saxlayın. Cursor serverin yanında Login düyməsi göstərir."
+          },
+          "step3": {
+            "title": "Girişi təsdiqləyin",
+            "body": "Login basın, iş sahənizi seçin və təsdiqləyin. Alətlər Cursor agentində görünür."
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "Plaqini quraşdırın",
+            "body": "Bu əmri terminalda işə salın."
+          },
+          "step2": {
+            "title": "Daxil olun",
+            "body": "Bu əmri işə salın. Brauzer pəncərəsi açılır."
+          },
+          "step3": {
+            "title": "Girişi təsdiqləyin",
+            "body": "İş sahənizi seçin və təsdiqləyin. OpenClaw indi iş sahəsi alətlərindən istifadə edə bilər."
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "Konfiqurasiyanı kopyalayın",
+            "body": "Növbəti addımda onu Hermes konfiqurasiyasına əlavə edəcəksiniz."
+          },
+          "step2": {
+            "title": "~/.hermes/config.yaml faylına əlavə edin",
+            "body": "Onu ~/.hermes/config.yaml faylında mcp_servers altına yapışdırın və yadda saxlayın. Sonra bu əmri Hermes-də işə salın."
+          },
+          "step3": {
+            "title": "Girişi təsdiqləyin",
+            "body": "Hermes brauzer pəncərəsi açır. Daxil olun, iş sahənizi seçin və təsdiqləyin. Hermes indi iş sahəsi alətlərindən istifadə edə bilər."
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
-      "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdio": "stdio ehtiyat variantı",
+      "stdioHint": "Bu ehtiyat variant üçün iş sahəsi tokenindən istifadə edin.",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "Digər müştərilər"
     },
     "grants": {
-      "title": "Authorized applications",
-      "description": "Grants belong to your account and apply to every workspace you administer; revoking disconnects the client everywhere.",
-      "empty": "OAuth grants appear here after you connect an MCP client.",
-      "client": "Client",
-      "scopes": "Scopes",
-      "firstAuthorizedAt": "First authorized",
-      "lastRefreshedAt": "Last refreshed",
-      "activeUntil": "Active until",
-      "noActiveToken": "No active token",
-      "revoke": "Revoke",
-      "revokeConfirmTitle": "Revoke application access?",
-      "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
-      "revokedSuccess": "Application access revoked.",
-      "notFound": "OAuth grant no longer exists"
+      "title": "İcazə verilmiş tətbiqlər",
+      "description": "İcazələr hesabınıza aiddir və idarə etdiyiniz bütün iş sahələrinə şamil edilir; ləğv etmək müştərini hər yerdə əlaqəsiz edir.",
+      "empty": "MCP müştərisini qoşduqdan sonra OAuth icazələri burada görünür.",
+      "client": "Müştəri",
+      "scopes": "Əhatə dairələri",
+      "firstAuthorizedAt": "İlk dəfə icazə verilib",
+      "lastRefreshedAt": "Son yenilənmə",
+      "activeUntil": "Aktivdir (son tarix)",
+      "noActiveToken": "Aktiv token yoxdur",
+      "revoke": "Ləğv et",
+      "revokeConfirmTitle": "Tətbiqin girişi ləğv edilsin?",
+      "revokeConfirmDescription": "{clientName} üçün giriş ləğv edilsin? Bu, müştərini hər yerdə əlaqəsiz edəcək.",
+      "revokedSuccess": "Tətbiqin girişi ləğv edildi.",
+      "notFound": "OAuth icazəsi artıq mövcud deyil"
+    },
+    "unavailableOnDomain": {
+      "title": "Bu domendə əlçatan deyil",
+      "body": "Claude və ya ChatGPT kimi süni intellekt köməkçilərini qoşmaq bu domendə hələ mümkün deyil. Mövcud icazələr aşağıda göstərilir və hələ də ləğv edilə bilər."
     }
   },
   "connectionStatus": {
@@ -12071,17 +12600,21 @@
     "add": "Əlavə et",
     "addCategory": "Kateqoriya əlavə et",
     "renameCategory": "Adını dəyiş",
-    "editCategories": "Kateqoriyaları redaktə et",
+    "editListing": "Qeydi redaktə et",
     "templateId": "Şablon ID-si",
     "template": "Şablon",
     "categories": "Kateqoriyalar",
     "categoriesPlaceholder": "Kateqoriya yoxdur",
     "close": "Bağla",
     "removeChip": "{name} sil",
+    "moreSelected": "+ {count} daha",
     "categoriesHint": "İstəyə bağlı. Kateqoriyasız şablon yalnız “Hamısı” altında görünür.",
+    "languages": "Dillər",
+    "allLanguages": "Bütün dillər",
+    "languagesHint": "İstəyə bağlı. Şablonu bütün dillərdə göstərmək üçün boş buraxın.",
     "noCategoriesYet": "Hələ kateqoriya yoxdur.",
     "added": "Şablon mağazaya əlavə edildi",
-    "updated": "Kateqoriyalar yeniləndi",
+    "updated": "Qeyd yeniləndi",
     "removed": "Şablon mağazadan silindi",
     "removeError": "Şablon silinə bilmədi",
     "removeTitle": "{name} silinsin?",
@@ -12123,16 +12656,18 @@
       "categoryLimit": "Bir mağazada ən çox {categoryLimit} kateqoriya ola bilər."
     },
     "store": {
-      "subtitle": "Bir kliklə quraşdıra biləcəyiniz hazır şablonlar.",
       "pageTitle": "{tenantName} – Şablon mağazası",
       "empty": "Mağazada hələ şablon yoxdur.",
       "search": "Şablon axtar",
-      "all": "Hamısı",
-      "categories": "Mağaza kateqoriyaları",
-      "noResults": "Axtarışınıza uyğun şablon yoxdur.",
-      "clearSearch": "Axtarışı təmizlə",
-      "by": "Naşir: {publisherName}",
-      "loadFailed": "Şablonlar yüklənə bilmədi. Bir az sonra yenidən cəhd edin."
+      "noResults": "Filtrlərinizə uyğun şablon yoxdur.",
+      "clearSearch": "Filtrləri təmizlə",
+      "loadFailed": "Şablonlar yüklənə bilmədi. Bir az sonra yenidən cəhd edin.",
+      "languageValue": "Dil: {language}",
+      "allLanguages": "Bütün dillər",
+      "otherLanguages": "Digər dillər",
+      "allChannels": "Bütün kanallar",
+      "channel": "Kanal",
+      "uncategorized": "Digər"
     },
     "picker": {
       "placeholder": "Şablon seçin",
@@ -12141,12 +12676,29 @@
       "error": "Şablonlar yüklənmədi.",
       "retry": "Yenidən cəhd et",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "Kateqoriyaları təyin et",
+      "setLanguages": "Dilləri təyin et",
+      "categoriesHint": "Seçilmiş şablonların ({count}) kateqoriyalarını əvəz edir. Bütün kateqoriyaları silmək üçün boş buraxın.",
+      "languagesHint": "Seçilmiş şablonların ({count}) dillərini əvəz edir. Bütün dillərdə göstərmək üçün boş buraxın.",
+      "updated": "Seçilmiş şablonlar yeniləndi",
+      "removeTitle": "Seçilmiş şablonlar silinsin?",
+      "removeDescription": "Seçilib: {count}. Onlar mağazadan yox olur; şablonların özləri və quraşdırmaları təsirlənmir.",
+      "removed": "Seçilmiş şablonlar mağazadan silindi",
+      "setChannels": "Kanalları təyin et",
+      "channelsHint": "Seçilmiş şablonların ({count}) kanallarını əvəz edir. Bütün kanallar üçün boş buraxın."
+    },
+    "channels": "Kanallar",
+    "channelsHint": "İstəyə bağlı. Şablon bütün kanallarda işləyirsə boş buraxın. Mağazada ikon kimi göstərilir, ziyarətçilər kanala görə süzgəc edə bilər."
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Silinəcək iş sahələri",
+    "moreWorkspaces": "və daha {count}",
     "noWorkspaces": "Heç bir iş sahəsinə sahib deyilsiniz.",
     "warningGracePeriod": "Silinmə 24 saatlıq möhlətdən sonra başlayır.",
     "warningIrreversible": "Bu əməliyyat geri qaytarıla bilməz.",
@@ -12155,7 +12707,6 @@
     "confirmationLabel": "Təsdiq",
     "confirmationHint": "Təsdiq etmək üçün <code>DELETE</code> yazın.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Ləğv et",
     "backToSignIn": "Girişə qayıt",
@@ -12174,6 +12725,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -12193,5 +12745,2191 @@
       "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
+  },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "{count} xüsusi sahə dəyəri ötürüldü (uyğunsuz tip və ya etibarsız dəyər)",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "Bu kontaktın yazışdığı səhifələr",
+    "lastMessage": "Son mesaj",
+    "morePages": "+{count} daha"
+  },
+  "conversationParticipants": {
+    "joined": "{names} söhbətdə iştirak etdi",
+    "joinedShort": "{count, plural, one {{names} qoşuldu} other {{names} qoşuldu}}",
+    "replied": "{name} cavab verdi {time}",
+    "showMore": "Daha çox göstər",
+    "label": "Bu söhbətdə kim cavab verdi",
+    "unnamedMember": "Üzv",
+    "loadMoreFailed": "Daha çox üzv yüklənmədi",
+    "lastMessageBy": "{name} tərəfindən son mesaj",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Rəng",
+    "choose": "Rəng seçin",
+    "none": "Yoxdur",
+    "noneHint": "Rəngsiz etiketlər Gələnlər qutusunun mesaj redaktorunun üstündə göstərilmir.",
+    "presetLabel": "{color} rəngini seçin",
+    "previewLabel": "Mövzu rənginin önizləməsi",
+    "previewPlaceholder": "Etiket adı"
+  },
+  "composerTags": {
+    "title": "Teqlər",
+    "searchLabel": "Teqlərdə axtar",
+    "searchPlaceholder": "Teqlərdə axtar",
+    "expand": "Hamısını göstər",
+    "collapse": "Daha az göstər",
+    "loadMore": "Daha çox yüklə",
+    "loadError": "Teqlər yüklənmədi.",
+    "noMatch": "Axtarışınıza uyğun teq yoxdur.",
+    "addFailed": "\"{name}\" teqi əlavə edilmədi.",
+    "removeFailed": "\"{name}\" teqi silinmədi.",
+    "refreshFailed": "Teqləri yeniləmək mümkün olmadı. Ən sonuncunu görmək üçün səhifəni yeniləyin.",
+    "disabledNoContact": "Bu söhbətdə teq vurulacaq kontakt yoxdur.",
+    "disabledBlocked": "Bu kontakt bloklanıb, ona görə teqləri dəyişdirilə bilməz.",
+    "disabledNoAccess": "Bu kontaktın teqlərini dəyişmək üçün icazəniz yoxdur."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {daha # etiket} other {daha # etiket}}"
+  },
+  "posts": {
+    "title": "Paylaşımlar",
+    "searchPlaceholder": "Mətn, keçid və ya paylaşım ID-si ilə axtarın",
+    "dateFrom": "Başlanğıc tarix",
+    "dateTo": "Son tarix",
+    "export": {
+      "title": "Bu tarix aralığındakı paylaşımların şərhlərini ixrac et (ən çox {count} paylaşım)",
+      "needsRange": "Şərhləri ixrac etmək üçün başlanğıc və bitmə tarixini seçin.",
+      "nothing": "Bu tarix aralığında bu filtrlərə uyğun paylaşım yoxdur.",
+      "failed": "İxrac alınmadı. Yenidən cəhd edin.",
+      "done": "{count, plural, one {# paylaşımın şərhləri ixrac edildi.} other {# paylaşımın şərhləri ixrac edildi.}}",
+      "doneLimited": "Ən yeni {count} paylaşımın şərhləri ixrac edildi. Daha çox paylaşım uyğun gəlir; qalanını ixrac etmək üçün tarixləri daraltın.",
+      "truncated": "İxrac sətir limitində yarımçıq kəsildi. Qalanını ixrac etmək üçün tarixləri və ya filtrləri daraldın.",
+      "quotaExceeded": "Bu hesabın mesaj kvotası bitib, ona görə yükləmə edilmədi. Planı yüksəldin və ya növbəti hesablaşma dövrünü gözləyin.",
+      "blocked": "Bu iş sahəsinin planı və ya sınaq müddəti başa çatıb.",
+      "menu": "İxrac",
+      "rowsTitle": "Yazıların siyahısını ixrac et (hər yazı üçün bir sətir)",
+      "rowsDone": "Yazıların siyahısı ixrac edildi.",
+      "rowsTruncated": "Siyahı yazı limitində kəsildi. Qalanını ixrac etmək üçün filtrləri daraldın.",
+      "sourceStored": "Saxlanılmış məlumat",
+      "sourceChannel": "Kanaldan oxu",
+      "columns": {
+        "commentId": "Şərh ID-si",
+        "createdAt": "Yaradılma vaxtı",
+        "firstCommentAt": "İlk şərh vaxtı",
+        "post": "Yazı",
+        "customer": "Göndərənin adı",
+        "senderId": "Göndərən ID-si",
+        "hidden": "Gizlidir",
+        "text": "Mesaj",
+        "email": "E-poçt",
+        "tags": "Teqlər",
+        "hasPhone": "Telefon nömrəsi var",
+        "phone": "Telefon nömrəsi",
+        "conversationLink": "Livechat linki",
+        "assignee": "Təyin olunmuş admin"
+      },
+      "dialog": {
+        "description": "Məlumatın haradan oxunacağını və faylın tərkibini seçin.",
+        "source": "Məlumat mənbəyi",
+        "columns": "Sütunlar",
+        "columnsPlaceholder": "Sütunları seçin",
+        "dedupe": "Təkrarları sil",
+        "dedupePhonesHint": "Hər telefon nömrəsi üçün bir sətir.",
+        "dedupeEmailsHint": "Hər e-poçt ünvanı üçün bir sətir.",
+        "tags": "Etiketlər",
+        "tagsHint": "Yalnız seçilmiş bütün etiketləri olan kontaktların şərhlərini saxlayır.",
+        "tagsMax": "Ən çox {max} etiket seçin.",
+        "tagsLoading": "Etiketlər yüklənir...",
+        "noTags": "Bu iş sahəsində hələ etiket yoxdur.",
+        "submit": "CSV yüklə"
+      }
+    },
+    "showAllPosts": "Şərhi olmayan paylaşımları da göstər",
+    "noCaption": "Mətn yoxdur",
+    "untitledPost": "{network} {type} · {id}",
+    "liveNow": "Canlı yayım",
+    "empty": "Bu filtrlərə uyğun paylaşım yoxdur.",
+    "loadMore": "Daha çox yüklə",
+    "columns": {
+      "content": "Paylaşım",
+      "topic": "Mövzu",
+      "author": "Müəllif",
+      "pages": "Səhifələr",
+      "status": "Status"
+    },
+    "contentType": {
+      "text": "Mətn",
+      "photo": "Foto",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karusel",
+      "story": "Story",
+      "live": "Canlı yayım",
+      "link": "Keçid",
+      "audio": "Audio",
+      "other": "Digər"
+    },
+    "filters": {
+      "channel": "Kanal",
+      "allChannels": "Bütün kanallar",
+      "inbox": "Səhifə / hesab",
+      "allInboxes": "Bütün səhifələr və hesablar",
+      "postType": "Paylaşım növü",
+      "commentSettings": "Şərh parametrləri",
+      "hidden": "Gizlədilmiş şərhlər",
+      "notHidden": "Gizlədilməmiş şərhlər",
+      "phoneHidden": "Telefon nömrəli gizlədilmiş şərhlər",
+      "phoneNotHidden": "Telefon nömrəli gizlədilməmiş şərhlər",
+      "skipped": "Keçilmiş şərhlər",
+      "notSkipped": "Keçilməmiş şərhlər",
+      "sort": "Sırala",
+      "topics": "Mövzular",
+      "title": "Filtrlər",
+      "engagement": "Qarşılıqlı əlaqə",
+      "topicSearch": "Mövzu axtar",
+      "author": "Müəllif",
+      "allAuthors": "Bütün müəlliflər"
+    },
+    "postType": {
+      "all": "Hamısı",
+      "photo": "Foto",
+      "video": "Video",
+      "post": "Paylaşım",
+      "pastLive": "Bitmiş canlı yayım",
+      "liveNow": "İndi canlı"
+    },
+    "sort": {
+      "newest": "Ən yeni",
+      "mostComments": "Ən çox şərh",
+      "fewestComments": "Ən az şərh",
+      "mostPhones": "Ən çox telefon nömrəsi",
+      "fewestPhones": "Ən az telefon nömrəsi",
+      "mostEngagement": "Ən çox qarşılıqlı əlaqə",
+      "leastEngagement": "Ən az qarşılıqlı əlaqə",
+      "mostShares": "Ən çox paylaşma",
+      "fewestShares": "Ən az paylaşma"
+    },
+    "settings": {
+      "hideComments": "Bütün şərhləri gizlət",
+      "hidePhoneComments": "Telefon nömrəli şərhləri gizlət",
+      "skipComments": "Şərhləri keç (oxunmuş kimi işarələ)",
+      "unavailable": "Bu kanal hələ paylaşım üzrə şərh parametrlərini dəstəkləmir."
+    },
+    "sync": {
+      "refresh": "Paylaşımları yenilə",
+      "started": "Paylaşımlar sinxronlaşdırılır. Yeniləri tezliklə görünəcək.",
+      "alreadyRunning": "Sinxronizasiya artıq gedir və ya indicə bitib.",
+      "failedCount": "{count, plural, one {# səhifə sinxronlaşdırıla bilmədi} other {# səhifə sinxronlaşdırıla bilmədi}}",
+      "reconnect": "Kanalı yenidən qoş",
+      "reconnectWithPermission": "Yenidən qoşulun və yazılara girişə icazə verin",
+      "retry": "Yenidən cəhd edin"
+    },
+    "topics": {
+      "edit": "Mövzuları redaktə et",
+      "newPlaceholder": "Yeni mövzu adı",
+      "empty": "Hələ mövzu yoxdur. Yaratmaq üçün ad yazın."
+    },
+    "emptyHint": "Başqa filtr sınayın və ya “Şərhi olmayan paylaşımları da göstər” seçimini aktiv edin.",
+    "actions": {
+      "viewComments": "Şərhlərə bax",
+      "viewOriginal": "Orijinal paylaşıma bax",
+      "refreshPost": "Kanaldan yenilə",
+      "refreshRemoved": "Bu paylaşım artıq kanalda mövcud deyil, ona görə gizlədildi.",
+      "refreshUnavailable": "Paylaşımı kanaldan oxumaq mümkün olmadı. Sonra yenidən cəhd edin.",
+      "refreshRateLimited": "Kanal sorğuların yavaşladılmasını istədi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+      "refreshCooldown": "Bu paylaşım indicə yeniləndi. Bir dəqiqə sonra yenidən cəhd edin.",
+      "downloadPhones": "Telefon nömrələrini yüklə",
+      "downloadComments": "Şərhləri yüklə",
+      "viewDetails": "Ətraflı bax",
+      "download": "Yüklə",
+      "downloadEmails": "E-poçtları yüklə"
+    },
+    "merge": {
+      "title": "Paylaşımları birləşdir",
+      "selectAll": "Hamısını seç",
+      "selected": "{count}/{max} seçildi",
+      "confirm": "Paylaşımları birləşdir"
+    },
+    "comments": {
+      "title": "Bu paylaşımın bütün şərhləri",
+      "mergedTitle": "{count} paylaşımdan birləşdirilmiş şərhlər",
+      "searchPlaceholder": "Şərhlərdə axtar",
+      "phoneOnly": "Telefon nömrəli",
+      "empty": "Göstəriləcək şərh yoxdur.",
+      "loadOlder": "Daha köhnə şərhləri yüklə",
+      "like": "Şərhi bəyən",
+      "delete": "Şərhi sil",
+      "confirmDelete": "Silmək üçün yenidən klikləyin",
+      "hidden": "Gizlədilib",
+      "unknownAuthor": "Naməlum müştəri",
+      "repliesTo": "{name} şərhinə cavablar"
+    },
+    "state": {
+      "noChannelTitle": "Qoşulmuş kanal yoxdur",
+      "noChannelHint": "Paylaşımlarını burada görmək üçün Messenger, Instagram, Threads və ya TikTok kanalı qoşun.",
+      "connectChannel": "Kanal qoş",
+      "neverSyncedTitle": "Paylaşımlar hələ yüklənməyib",
+      "neverSyncedHint": "Qoşulmuş kanallarınızın paylaşımlarını yükləyin. Arxa planda işləyir və bir neçə dəqiqə çəkə bilər.",
+      "loadPosts": "Paylaşımları yüklə"
+    },
+    "counts": {
+      "comments": "Şərhlər",
+      "reactions": "Reaksiyalar",
+      "shares": "Paylaşmalar",
+      "phones": "Telefon nömrəli şərhlər",
+      "unknown": "Bildirilməyib"
+    },
+    "tabs": {
+      "posts": "Paylaşımlar",
+      "calendar": "Təqvim",
+      "connect": "Qoş",
+      "feeds": "Lentlər",
+      "analytics": "Analitika"
+    },
+    "calendar": {
+      "views": {
+        "month": "Ay",
+        "week": "Həftə",
+        "day": "Gün",
+        "list": "Siyahı"
+      },
+      "viewLabel": "Təqvim görünüşü",
+      "previous": "Əvvəlki dövr",
+      "next": "Növbəti dövr",
+      "today": "Bu gün",
+      "network": "Şəbəkə",
+      "destination": "Səhifə və ya profil",
+      "allNetworks": "Bütün şəbəkələr",
+      "allDestinations": "Bütün səhifələr və profillər",
+      "noText": "(Mətn yoxdur)",
+      "noDate": "Tarix yoxdur",
+      "noDateEmpty": "Tarixsiz qaralamalar burada görünür. Paylaşımı qaralamalara qaytarmaq üçün bura buraxın.",
+      "newPostOn": "{date} tarixində yeni paylaşım",
+      "more": "daha {count}",
+      "emptyDay": "Bu gün üçün paylaşım yoxdur.",
+      "emptyHint": "Bu dövrdə heç nə planlaşdırılmayıb.",
+      "loading": "Yüklənir…",
+      "loadError": "Təqvim yüklənə bilmədi.",
+      "retry": "Yenidən cəhd et",
+      "readOnly": "Bu iş sahəsi yalnız oxunuşdur, ona görə paylaşımları köçürmək və ya yaratmaq olmur.",
+      "truncated": "Bu dövrdəki paylaşımların yalnız bir hissəsi göstərilir. Dövrü daraldın və ya şəbəkə ya da hesab üzrə süzün.",
+      "openPost": "Paylaşımı aç",
+      "moveToDrafts": "Qaralamalara köçür",
+      "reschedule": "Yenidən planlaşdır",
+      "schedule": "Planlaşdır",
+      "rescheduleLabel": "Dərc vaxtı",
+      "scheduleLabel": "Planlaşdırma vaxtı",
+      "pickTime": "Tarix və vaxt seçin",
+      "status": {
+        "draft": "Qaralama"
+      },
+      "errors": {
+        "past": "İndidən ən azı 15 dəqiqə sonrası üçün vaxt seçin.",
+        "cannotUnschedule": "Yalnız planlaşdırılmış paylaşım qaralamalara qaytarıla bilər."
+      },
+      "list": {
+        "filterLabel": "Statusa görə süz",
+        "filterCount": "{label}, {count, plural, one {# paylaşım} other {# paylaşım}}",
+        "filters": {
+          "all": "Hamısı",
+          "drafts": "Qaralamalar",
+          "scheduled": "Planlaşdırılıb",
+          "published": "Paylaşıldı",
+          "needsAttention": "Diqqət tələb edir"
+        },
+        "empty": {
+          "all": "Paylaşım yoxdur",
+          "drafts": "Qaralama yoxdur",
+          "scheduled": "Planlaşdırılmış paylaşım yoxdur",
+          "published": "Paylaşılmış paylaşım yoxdur",
+          "needsAttention": "Diqqət tələb edən heç nə yoxdur"
+        },
+        "loadMore": "Daha çox yüklə"
+      },
+      "freeSlots": {
+        "label": "Boş paylaşım saatları",
+        "compose": "Saat {time} üçün yeni yazı",
+        "truncated": "Daha çox boş vaxt göstərilmir"
+      }
+    },
+    "connect": {
+      "title": "Qoş",
+      "connectNetwork": "{network} şəbəkəsini qoşun",
+      "reconnect": "Yenidən qoşul",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "Bir Səhifəni yenidən qoşmaq eyni Facebook girişinin bütün Səhifələrini yeniləyir.",
+      "comingSoon": "Hələ mövcud deyil",
+      "noneConnected": "Hələ heç bir {network} hesabı qoşulmayıb.",
+      "tiktokInboxHint": "Hesabın şərhlərini və mesajlarını qoşur. Paylaşım hesabları ayrıca idarə olunur.",
+      "addPublishingAccount": "Paylaşım hesabı əlavə et",
+      "connectedAlready": "{count, plural, one {# hesab qoşulub. Başqasını əlavə etmək üçün klikləyin.} other {# hesab qoşulub. Başqasını əlavə etmək üçün klikləyin.}}",
+      "truncated": "İlk {count} səhifə göstərilir.",
+      "tiktokTitle": "TikTok paylaşım hesabları",
+      "pageCount": "{count, plural, one {# səhifə} other {# səhifə}}",
+      "verify": "Yoxla",
+      "verified": "Hesab yoxlandı.",
+      "syncDestinations": "Səhifələri sinxronlaşdır",
+      "destinationsSynced": "Səhifələr və profillər yeniləndi.",
+      "disconnect": "Əlaqəni kəs",
+      "confirmDisconnect": "Əlaqəni kəsmək üçün yenidən klikləyin",
+      "disconnected": "Hesabın əlaqəsi kəsildi.",
+      "missingScopes": "Çatışmayan icazələr: {scopes}. Vermək üçün yenidən qoşun.",
+      "lastVerified": "{date} tarixində yoxlandı",
+      "status": {
+        "connected": "Qoşulub",
+        "needsReauth": "Yenidən qoşulmalıdır",
+        "disconnected": "Əlaqə kəsilib"
+      },
+      "reason": {
+        "tokenRejected": "Platforma saxlanmış girişi rədd etdi. Hesabı yenidən qoşun.",
+        "tokenExpired": "Saxlanmış girişin müddəti bitdi. Hesabı yenidən qoşun.",
+        "refreshRejected": "Platforma girişin yenilənməsindən imtina etdi. Hesabı yenidən qoşun.",
+        "permissionNotGranted": "Bəzi icazələr çatışmır. Vermək üçün hesabı yenidən qoşun."
+      },
+      "emptyTitle": "Hələ qoşulmuş kanal yoxdur",
+      "emptyAction": "Kanallara keç",
+      "schedule": {
+        "open": "Paylaşım saatları",
+        "title": "{name} üçün paylaşım saatları",
+        "description": "Növbəyə əlavə edilən yazı bu siyahıdakı növbəti boş saatı götürür.",
+        "timezone": "Saat qurşağı: {timezone}",
+        "maxTimes": "Gündə ən çox {count} saat",
+        "dayOn": "{day} günü paylaş",
+        "noTimes": "Saat yoxdur",
+        "addTime": "Saat əlavə et",
+        "timeLabel": "{day} üçün yeni saat",
+        "removeTime": "{time} saatını sil",
+        "copyTo": "Digər günlərə kopyala",
+        "copyApply": "Kopyala",
+        "save": "Yadda saxla",
+        "saved": "Paylaşım saatları yadda saxlanıldı.",
+        "reflowMoved": "{count, plural, one {Növbədəki # yazı yeni saata köçürüldü.} other {Növbədəki # yazı yeni saatlara köçürüldü.}}",
+        "reflowDetached": "{count, plural, one {Növbədəki # yazının paylaşım saatı qalmadı. Saatını saxlayır, lakin artıq növbədə deyil (indi fərdi).} other {Növbədəki # yazının paylaşım saatı qalmadı. Saatlarını saxlayırlar, lakin artıq növbədə deyillər (indi fərdi).}}"
+      }
+    },
+    "detail": {
+      "title": "Paylaşımın təfərrüatları",
+      "caption": "Mətn",
+      "metrics": "Qarşılıqlı əlaqə",
+      "metricsUnavailable": "— kimi göstərilən rəqəm kanal tərəfindən hələ bildirilməyib.",
+      "views": "Baxışlar",
+      "settings": "Şərh parametrləri",
+      "settingsHint": "Bu parametrlər paylaşımın yeni şərhlərinə aiddir. Mövcud şərhlər dəyişmir.",
+      "skipCommentsHint": "Hər yeni şərhi oxunmuş kimi işarələyir. Avtomatlaşdırmalar işləməyə davam edir.",
+      "hideCommentsHint": "Paylaşımın hər yeni şərhini gizlədir.",
+      "hidePhoneCommentsHint": "Telefon nömrəsi olan yeni şərhləri gizlədir.",
+      "topics": "Mövzular",
+      "info": "Məlumat",
+      "postId": "Paylaşım ID-si",
+      "channel": "Kanal",
+      "contentType": "Növ",
+      "author": "Müəllif",
+      "publishedAt": "Yayımlandı",
+      "metricsUpdated": "Rəqəmlər yeniləndi",
+      "never": "Hələ ölçülməyib",
+      "ownerPage": "Səhifə",
+      "ownerAccount": "Hesab"
+    },
+    "feeds": {
+      "title": "Lentlərdən avtomatik paylaşım",
+      "description": "RSS və ya Atom lentindəki yeni elementləri paylaşımlara çevirin. İlk yoxlama yalnız lentdə artıq olanları qeyd edir.",
+      "add": "Lent əlavə et",
+      "empty": "Hələ lent yoxdur. Yeni məqalələri avtomatik paylaşıma çevirmək üçün bir lent əlavə edin.",
+      "status": {
+        "active": "Aktiv",
+        "paused": "Dayandırılıb",
+        "error": "Dayandırılıb – lent xətası"
+      },
+      "mode": {
+        "draft": "Qaralama kimi saxla",
+        "queue": "Avtomatik növbəyə əlavə et"
+      },
+      "lastChecked": "Son yoxlama: {time}",
+      "neverChecked": "Hələ yoxlanmayıb",
+      "firstCheckPending": "İlk yoxlama yalnız lentdə artıq olanları qeyd edir; onlardan paylaşım yaradılmır.",
+      "every": "Hər {minutes} dəq",
+      "destinations": "{count, plural, one {# təyinat} other {# təyinat}}",
+      "actions": {
+        "checkNow": "İndi yoxla",
+        "pause": "Dayandır",
+        "resume": "Davam et",
+        "edit": "Redaktə et",
+        "delete": "Sil",
+        "items": "Elementlər",
+        "sendTest": "Test göndər"
+      },
+      "toast": {
+        "checkStarted": "Yoxlama başladı",
+        "paused": "Lent dayandırıldı",
+        "resumed": "Lent davam etdirildi",
+        "deleted": "Lent silindi",
+        "saved": "Lent saxlanıldı",
+        "testDraftCreated": "Test layihəsi yaradıldı",
+        "openDraft": "Layihəni aç",
+        "testUsedTemplate": "Süni intellekt yaza bilmədi, ona görə mətn şablonu istifadə olundu."
+      },
+      "deleteConfirm": "Bu lent və elementlərinin tarixçəsi silinsin? Artıq yaradılmış paylaşımlar qalır.",
+      "error": {
+        "blocked": "Lent ünvanına icazə verilmir.",
+        "timeout": "Lent cavab verməyə çox uzun çəkdi.",
+        "tooLarge": "Lent 2 MB-dan böyükdür.",
+        "badStatus": "Lent xəta ilə cavab verdi.",
+        "badContentType": "Bu ünvan RSS və ya Atom lenti deyil.",
+        "unreachable": "Lentə çatmaq mümkün olmadı.",
+        "tooManyRedirects": "Lent çox dəfə yönləndirir.",
+        "invalidFeed": "Lenti oxumaq mümkün olmadı.",
+        "internal": "Lent yoxlanarkən xəta baş verdi.",
+        "postRefused": "Paylaşım yaradıla bilmədi (məsələn, boş paylaşım vaxtı yoxdur və ya iş sahəsi bloklanıb). Növbəti yoxlama yenidən cəhd edəcək."
+      },
+      "apiError": {
+        "feedUrlTaken": "Bu lent artıq əlavə edilib.",
+        "feedCheckCooldown": "Lenti əl ilə yalnız 5 dəqiqədə bir dəfə yoxlamaq olar.",
+        "feedPreviewRateLimited": "Çox sayda önizləmə. Sonra yenidən cəhd edin.",
+        "feedNotParseable": "Bu ünvan RSS və ya Atom lenti deyil. Vebsayt ünvanına /feed və ya /rss əlavə etməyə çalışın.",
+        "feedUnreachable": "Bu ünvana çatmaq mümkün olmadı. Ünvanı yoxlayıb yenidən cəhd edin.",
+        "feedTestRateLimited": "Çox sayda test yazısı. Sonra yenidən cəhd edin.",
+        "feedHasNoItems": "Lentdə hələ element yoxdur.",
+        "feedFetchRateLimited": "Lent ünvanı yoxlamaları çox oldu. Bir az sonra yenidən cəhd edin.",
+        "feedCheckInProgress": "Bu lent üçün yoxlama artıq növbədə gözləyir və ya işləyir."
+      },
+      "form": {
+        "createTitle": "Lent əlavə et",
+        "editTitle": "Lenti redaktə et",
+        "name": "Ad",
+        "url": "Lent ünvanı",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "Önizləmə",
+        "previewEmpty": "Bu lentdə element tapılmadı.",
+        "destinations": "Paylaşılacaq yer",
+        "noDestinations": "Əvvəlcə sosial şəbəkə hesabını qoşun.",
+        "interval": "Yoxlama tezliyi",
+        "dailyCap": "Gündə maksimum paylaşım sayı",
+        "mode": "Yeni elementlər",
+        "modeDraftHelp": "Hər yeni element nəzərdən keçirməyiniz üçün qaralama olur.",
+        "modeQueueHelp": "Hər yeni element təyinatın paylaşım cədvəli üzrə növbəyə əlavə olunur və nəzərdən keçirilmədən dərc edilir.",
+        "template": "Paylaşım mətni",
+        "templateHelp": "İstifadə edə biləcəyiniz dəyişənlər: {variables}",
+        "save": "Saxla",
+        "cancel": "Ləğv et",
+        "didYouMean": "{url} nəzərdə tutulub?",
+        "useSuggestion": "İstifadə et",
+        "aiWrite": "Hər yazını süni intellektlə yaz",
+        "aiWriteHelp": "Süni intellekt mətni elementin başlığı, xülasəsi və linkindən yazır. Alınmasa, aşağıdakı mətn şablonu istifadə olunur.",
+        "aiInstructions": "Süni intellekt üçün əlavə təlimatlar (ixtiyari)",
+        "aiInstructionsHelp": "Məsələn: səmimi ton, mağazanın adını qeyd et. 300 simvola qədər.",
+        "postLatestOnFirstCheck": "İlk yoxlamada ən yeni elementi paylaş",
+        "postLatestOnFirstCheckHelp": "Bu seçilməsə, ilk yoxlama yalnız lentdə artıq olanları qeyd edir.",
+        "contentTitle": "Yazı məzmunu",
+        "templateInsert": "Sahə əlavə et",
+        "templateVariables": "Elementin sahələri",
+        "templateFeedFields": "Bu lentdə tapılan sahələr",
+        "templatePresets": "Hazır şablondan başla",
+        "presetTitleLink": "Başlıq və keçid",
+        "presetSummaryHashtags": "Başlıq, xülasə, keçid və heşteqlər",
+        "presetProduct": "Məhsul: başlıq, qiymət və keçid",
+        "templateLegacy": "Bu lent köhnə {token} işarələrindən istifadə edir və siz çevirənə qədər əvvəlki kimi paylaşır.",
+        "templateConvert": "Yeni sintaksisə çevir",
+        "templateHint": "Sahələri menyudan əlavə edin və ya yazın, məsələn {example}. İstifadə edə biləcəyiniz filtrlər: {filters}.",
+        "templateProblem": "Sətir {line}, sütun {column}: {message}",
+        "previewTitle": "Önbaxış",
+        "previewSample": "Nümunə element",
+        "previewHint": "Yazının necə görünəcəyini görmək üçün lent ünvanına önbaxın.",
+        "previewCharacters": "{network}: {count} simvol",
+        "previewDropped": "Bu yazıdan çıxarılan təyinatlar: {count}",
+        "previewFiltered": "Filtrlənib: {reason}",
+        "previewSkipped": "Bu element atlanacaq.",
+        "previewNoPicture": "Şəkil yoxdur",
+        "mediaTitle": "Şəkillər",
+        "mediaMode": "Şəkil mənbəyi",
+        "mediaModeAuto": "Lentdən (avtomatik)",
+        "mediaModeField": "Sahədən və ya ünvandan",
+        "mediaModeNone": "Şəkil yoxdur",
+        "mediaField": "Sahə və ya ünvan",
+        "mediaFieldHelp": "Şəkil ünvanını verən şablon, məsələn {example}.",
+        "mediaLibrary": "Ehtiyat şəkillər",
+        "mediaLibraryHelp": "Media Kitabxanasından; elementin öz şəkli olmadıqda istifadə olunur.",
+        "mediaLibraryAdd": "Şəkil əlavə et",
+        "mediaRemove": "Sil",
+        "postAs": "Bu formada paylaş",
+        "postAsPhoto": "Şəkilli yazı",
+        "postAsLink": "Keçid",
+        "postAsText": "Yalnız mətn",
+        "postAsHelpLink": "Keçid: Facebook və Threads-də məqalənin şəkli ilə önizləmə kartı.",
+        "postAsHelpPhoto": "Şəkilli paylaşım: elementin şəkli mətnlə birlikdə paylaşılır.",
+        "postAsHelpText": "Yalnız mətn: yalnız sözlər və ünvan, şəkilsiz.",
+        "postAsTextFacebookWarning": "Facebook mətnin içindəki keçid üçün önizləmə kartı (şəkil) yaratmır. Məqalə şəkli olan kart üçün Keçid seçin.",
+        "noImageFallback": "Elementin şəkli olmadıqda",
+        "fallbackLink": "Keçidi paylaş",
+        "fallbackText": "Yalnız mətn",
+        "fallbackSkip": "Elementi atla",
+        "filtersTitle": "Filtrlər",
+        "filterInclude": "Bunlardan birini ehtiva edir",
+        "filterExclude": "Bunların heç birini ehtiva etmir",
+        "filterCategories": "Kateqoriya bunlardan biridir",
+        "filterTermsHelp": "Söz yazıb Enter basın. Böyük hərflər və diakritiklər nəzərə alınmır.",
+        "filterRequireImage": "Yalnız şəkli olan elementlər",
+        "filterMaxAge": "Yalnız bundan yeni elementlər (saat)",
+        "networkTexts": "Hər şəbəkə üçün fərqli mətn",
+        "networkTextsHelp": "Bir şəbəkə üçün ayrıca mətn yazın; mətni olmayan şəbəkələr ümumi mətndən istifadə edir. Şəbəkənin qəbul etmədiyi mətn atlanır, heç vaxt qısaldılmır. Süni intellektin yazdığı paylaşımlar bir ümumi mətndən istifadə edir.",
+        "networkTabShared": "Ümumi",
+        "networkTextUsesShared": "Bu şəbəkə ümumi mətndən istifadə edir.",
+        "networkTextClear": "Ümumi mətni istifadə et",
+        "networkTextAria": "{network} üçün mətn",
+        "fetchArticleImage": "Məqalə səhifəsində şəkil axtar",
+        "fetchArticleImageHelp": "Elementin şəkli olmadıqda, onun məqalə səhifəsi əsas şəkli (og:image) üçün bir dəfə oxunur. Yalnız paylaşılacaq elementlər üçün; oxuna bilməyən səhifə paylaşımı heç vaxt bloklamır.",
+        "previewArticlePicture": "Məqalə səhifəsi oxunacaq"
+      },
+      "items": {
+        "title": "{name} elementləri",
+        "empty": "Hələ heç bir element yoxlanmayıb.",
+        "loadMore": "Daha çox yüklə",
+        "openPost": "Paylaşımı aç",
+        "reasons": {
+          "existing": "Əlavə edildiyi zaman artıq lentdə idi",
+          "undated": "Dərc tarixi yoxdur",
+          "tooOld": "Çox köhnədir",
+          "perRunLimit": "Yoxlama başına limiti aşır",
+          "noDestination": "Təyinat seçilməyib",
+          "emptyText": "Paylaşımın mətni boşdur",
+          "textTooLong": "Paylaşımın mətni çox uzundur",
+          "invalid": "Paylaşım rədd edildi",
+          "other": "Element istifadə edilə bilmədi",
+          "aiFallback": "Şablondan yazıldı (süni intellekt yaza bilmədi)",
+          "excludedKeyword": "İstisna edilmiş söz var",
+          "missingKeyword": "Tələb olunan sözlərdən heç biri yoxdur",
+          "category": "Seçilmiş kateqoriyalarda deyil",
+          "noImage": "Şəkil yoxdur",
+          "tooOldForFilter": "Yaş filtrindən köhnədir",
+          "undatedForFilter": "Yaş filtrini yoxlamaq üçün tarix yoxdur",
+          "imageFailed": "Şəkildən istifadə etmək mümkün olmadı",
+          "noImageFallback": "Şəkilsiz paylaşıldı",
+          "droppedTargets": "Bəzi təyinatlar kənarda qaldı",
+          "templateError": "Şablonu göstərmək mümkün olmadı",
+          "noDestinationAccepts": "Heç bir təyinat bu yazını daşıya bilmir",
+          "issueTextRequired": "Paylaşımın mətni yoxdur",
+          "issueTextTooLong": "Mətn şəbəkə üçün çox uzundur",
+          "issueLinkNotSupported": "Şəbəkə keçidi qəbul etmir",
+          "issueLinkRequired": "Şəbəkə keçid tələb edir",
+          "issueTooManyLinks": "Şəbəkənin icazə verdiyindən çox keçid",
+          "issueContentType": "Şəbəkə bu cür paylaşımı dərc etmir",
+          "issueMedia": "Şəkil şəbəkənin qaydalarına uyğun deyil",
+          "issueOptions": "Şəbəkə ayarı yararsızdır",
+          "issueParts": "Şəbəkə davam hissələrini qəbul etmir",
+          "issueDestination": "Təyinat hazırda paylaşım edə bilmir",
+          "alreadyPosted": "Bu element üçün paylaşım artıq mövcuddur"
+        },
+        "createPost": "Yazı yarat",
+        "picture": "Şəkil: {source}",
+        "dropped": "Kənarda qalan: {count}",
+        "imageSources": {
+          "enclosure": "Şəkil qoşması",
+          "mediaContent": "Media məzmunu",
+          "mediaThumbnail": "Miniatür",
+          "itunesImage": "Podkast üz qabığı",
+          "contentImage": "Mətndəki şəkil",
+          "jsonFeed": "JSON Feed şəkli",
+          "field": "Sahə və ya ünvan",
+          "library": "Media Kitabxanası",
+          "article": "Məqalə səhifəsi (og:image)"
+        },
+        "imageErrors": {
+          "unreachable": "Şəkli yükləmək mümkün olmadı.",
+          "blocked": "Şəkil ünvanına icazə verilmir.",
+          "tooBig": "Şəkil çox böyükdür.",
+          "notImage": "Fayl istifadə edilə bilən şəkil deyil.",
+          "storage": "Şəkli saxlamaq mümkün olmadı.",
+          "articleUnreachable": "Məqalə səhifəsi oxuna bilmədi.",
+          "articleNoImage": "Məqalə səhifəsində şəkil göstərilməyib."
+        }
+      },
+      "outcome": {
+        "created": "Paylaşım yaradıldı",
+        "skippedOld": "Atlandı: artıq var və ya çox köhnədir",
+        "skippedInvalid": "Atlandı: rədd edildi",
+        "skippedFiltered": "Atlandı: filtrlənib",
+        "skippedNoImage": "Atlandı: şəkil yoxdur"
+      },
+      "deleteConfirmTitle": "“{name}” silinsin?",
+      "sendTestConfirm": {
+        "title": "Test paylaşımı göndərilsin?",
+        "description": "Bu lentin ən yeni elementindən, lentin yazacağı kimi bir qaralama yaradılır. Heç nə dərc olunmur; qaralamanı açıb yoxlaya bilərsiniz."
+      },
+      "bulkDelete": {
+        "selectAll": "Hamısını seç",
+        "selectFeed": "{name} seç",
+        "deleteSelected": "Seçilənləri sil ({count})",
+        "confirmTitle": "{count, plural, one {# lent silinsin?} other {# lent silinsin?}}",
+        "confirmDescription": "Seçilmiş lentlər və onların element tarixçəsi silinəcək. Artıq yaradılmış paylaşımlar qalır.",
+        "success": "{count, plural, one {# lent silindi} other {# lent silindi}}"
+      },
+      "columns": {
+        "name": "Lent",
+        "status": "Status",
+        "mode": "Rejim",
+        "schedule": "Yoxlama intervalı",
+        "destinations": "Təyinatlar",
+        "lastChecked": "Son yoxlama"
+      },
+      "filters": {
+        "search": "Lentlərdə axtar",
+        "searchPlaceholder": "Ad və ya lent ünvanı ilə axtar",
+        "status": "Statusa görə süz",
+        "mode": "Rejimə görə süz",
+        "destination": "Təyinata görə süz",
+        "allStatuses": "Bütün statuslar",
+        "allModes": "Bütün rejimlər",
+        "allDestinations": "Bütün təyinatlar",
+        "destinationsSelected": "{count, plural, one {# təyinat} other {# təyinat}}",
+        "noDestinations": "Süzmək üçün hələ təyinat yoxdur.",
+        "clear": "Süzgəcləri təmizlə",
+        "noMatch": "Bu süzgəclərə uyğun lent yoxdur."
+      },
+      "destinationsDialog": {
+        "title": "{name} lentinin təyinatları",
+        "removed": "Silinmiş təyinat",
+        "close": "Bağla",
+        "edit": "Təyinatları redaktə et"
+      },
+      "lastRun": {
+        "noNew": "Mənbədə yeni element yoxdur",
+        "skippedOnly": "Yeni elementlər atlandı (çox köhnə və ya filtrlə kənarlaşdırılıb)",
+        "stale": "Mənbə daha köhnə nüsxə qaytardı; tezliklə yenidən yoxlanılacaq",
+        "notModified": "Mənbə son yoxlamadan bəri dəyişməyib",
+        "created": "{count, plural, one {# paylaşım yaradıldı} other {# paylaşım yaradıldı}}",
+        "refused": "{count, plural, one {# element şəbəkə tərəfindən rədd edildi} other {# element şəbəkə tərəfindən rədd edildi}}",
+        "waiting": "{count, plural, one {# yeni element növbəti yoxlamanı gözləyir} other {# yeni element növbəti yoxlamanı gözləyir}}",
+        "dailyCap": "Gündəlik limitə çatıldı (24 saatda {cap}) — {count, plural, one {# yeni element gözləyir} other {# yeni element gözləyir}}",
+        "dailyCapUntil": "Gündəlik limitə çatıldı (24 saatda {cap}) — {count, plural, one {# yeni element gözləyir} other {# yeni element gözləyir}}. Növbəti yer boşalır: {until}"
+      }
+    },
+    "show": {
+      "label": "Göstər",
+      "channels": "Kanallarda"
+    },
+    "composed": {
+      "deleted": "Paylaşım silindi.",
+      "deleteTitle": "Bu paylaşım silinsin?",
+      "deleteDescription": "Qaralama birdəfəlik silinir. Planlaşdırılmış paylaşım ləğv edilir və dərc olunmayacaq."
+    },
+    "analytics": {
+      "title": "Paylaşım analitikası",
+      "filters": {
+        "title": "Analitika filtrləri",
+        "allContentTypes": "Bütün məzmun növləri",
+        "allTopics": "Bütün mövzular"
+      },
+      "metrics": {
+        "comments": "Şərhlər",
+        "reactions": "Reaksiyalar",
+        "shares": "Paylaşmalar",
+        "engagement": "Cəlbolunma",
+        "views": "Baxışlar"
+      },
+      "metricsLower": {
+        "comments": "şərhlər",
+        "reactions": "reaksiyalar",
+        "shares": "paylaşmalar",
+        "engagement": "cəlbolunma",
+        "views": "baxışlar"
+      },
+      "kpi": {
+        "title": "Əsas göstəricilər",
+        "notReported": "Bildirilmir",
+        "notReportedHint": "Bu kanal bu rəqəmi bildirmir.",
+        "vsPrevious": "əvvəlki dövrlə müqayisədə",
+        "noComparison": "Müqayisə mövcud deyil",
+        "previous": "Əvvəlki dövr: {value}",
+        "postsPublished": "{count, plural, one {Bu dövrdə # paylaşım dərc edilib} other {Bu dövrdə # paylaşım dərc edilib}}"
+      },
+      "chart": {
+        "title": "Günlük artım",
+        "description": "Günlük artım: {metricLower}",
+        "groupBy": "Qrafiki qruplaşdır",
+        "group": {
+          "none": "Cəmi",
+          "channel": "Kanala görə",
+          "inbox": "Səhifə və ya hesaba görə"
+        },
+        "other": "Digər",
+        "viewTable": "Cədvəl kimi göstər",
+        "hideTable": "Cədvəli gizlət",
+        "day": "Gün",
+        "summary": "{metric}: {from} – {to} arasında gündəlik artım, cəmi {total}.",
+        "empty": "Qeydə alınmış artım yoxdur",
+        "emptyHint": "Bu dövrdə dəyişiklik olmayıb və ya izləmə hələ başlamayıb."
+      },
+      "breakdown": {
+        "title": "Bölgü",
+        "description": "{metric}: kanal və ya səhifə üzrə artım",
+        "by": {
+          "channel": "Kanallar",
+          "inbox": "Səhifələr və hesablar"
+        },
+        "empty": "Bu filtrlər üçün məlumat yoxdur"
+      },
+      "topPosts": {
+        "title": "Ən yaxşı paylaşımlar",
+        "description": "{metricLower} üzrə sıralanıb",
+        "rankBy": "Sıralama meyarı",
+        "rank_gained": "Ən çox artan",
+        "rank_total": "Ən yüksək cəmi",
+        "rank": "#",
+        "post": "Paylaşım",
+        "channel": "Kanal",
+        "gained": "Artım",
+        "total": "Cəmi",
+        "published": "Dərc edilib",
+        "open": "Paylaşımı aç",
+        "noCaption": "Başlıq yoxdur",
+        "empty": "Sıralanacaq paylaşım yoxdur",
+        "emptyHint": "Paylaşımlar rəqəmləri izlənildikdən sonra burada görünəcək."
+      },
+      "bestTimes": {
+        "title": "Paylaşmaq üçün ən yaxşı vaxtlar",
+        "description": "Paylaşımlar eyni səhifənin adi paylaşımı ilə müqayisə edilir, saat qurşağı: {timezone}.",
+        "caption": "Həftənin günü və saata görə cəlbolunma xalı",
+        "cell": "{when}: xal {score}, {posts, plural, one {# paylaşım} other {# paylaşım}}",
+        "cellEmpty": "{when}: paylaşım yoxdur",
+        "legendLow": "Aşağı",
+        "legendHigh": "Yuxarı",
+        "legendTop": "Ən yaxşı vaxt aralıqları",
+        "scoreHint": "1,0 xalı eyni səhifənin tipik paylaşımına bərabərdir.",
+        "topHeading": "Ən güclü vaxt aralıqları",
+        "slotDetail": "Xal {score} · {posts, plural, one {# paylaşım} other {# paylaşım}}",
+        "insufficientTitle": "Hələ kifayət qədər məlumat yoxdur",
+        "insufficientHint": "Ən yaxşı vaxtlar üçün 90 ilə 3 gün əvvəl arasında dərc edilmiş ən azı {min} paylaşım lazımdır. Tapılan: {count}.",
+        "capped": "Yalnız ən son paylaşımlardan nümunə istifadə edilib."
+      },
+      "coverage": {
+        "noneTitle": "Hələ tarixçə yoxdur",
+        "partialTitle": "Tarixçə hələ formalaşır",
+        "fullTitle": "Paylaşımlarınızın yalnız bir hissəsi ölçülür",
+        "since": "Artım izləmənin başladığı {date} tarixindən hesablanır. Əvvəlki fəaliyyət daxil deyil.",
+        "sinceUnknown": "Artım izləmənin başladığı vaxtdan hesablanır. Əvvəlki fəaliyyət daxil deyil.",
+        "withHistory": "Son {posts} paylaşımdan {withHistory} üçün artım tarixçəsi var.",
+        "truncated": "Eyni anda ölçülə biləcəyindən çox paylaşım var; ən yenilər göstərilir."
+      },
+      "states": {
+        "error": "Bu bölməni yükləmək mümkün olmadı.",
+        "retry": "Yenidən cəhd et",
+        "noChannelHint": "Paylaşımların nəticələrini görmək üçün Messenger, Instagram, Threads və ya TikTok kanalı qoşun."
+      },
+      "perPost": {
+        "title": "Performans",
+        "description": "Kanalın bildirdiyi rəqəmlərin gündəlik dəyişməsi, gündəlik ölçmələrimizə əsasən.",
+        "metric": "Göstərici",
+        "notReported": "Bu kanal bunu bildirmir.",
+        "empty": "Hələ artım qeydə alınmayıb",
+        "since": "{date} tarixindən izlənir. Dəyişikliklər növbəti gündəlik ölçmədən sonra görünəcək.",
+        "notTracked": "Bu paylaşım hələ izlənmir.",
+        "summary": "{metric}: gündəlik artım, cəmi {total}.",
+        "totalNow": "bu dövrdə artım · cəmi {total}"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "Hələ paylaşılmayıb.",
+          "notLinked": "Hələ kanalın paylaşımı ilə uyğunlaşdırılmayıb. Rəqəmlər uyğunlaşdıqdan sonra görünəcək.",
+          "networkNotSupported": "Bu şəbəkə paylaşım rəqəmlərini bildirmir.",
+          "removed": "Kanaldan silinib."
+        }
+      }
+    },
+    "channelExport": {
+      "started": "Şərhlər kanaldan oxunur. Bu bir qədər çəkə bilər.",
+      "progress": "Kanaldan oxunur… indiyə qədər {count} sətir.",
+      "progressEstimate": "Kanaldan oxunur… indiyə qədər {count} sətir (ümumilikdə təxminən {expected} şərh).",
+      "ready": "Fayl hazırdır.",
+      "download": "Yüklə",
+      "truncated": "İxrac təhlükəsizlik həddində dayandı, buna görə fayl natamamdır. Qalanını almaq üçün daha az yazı ixrac edin.",
+      "forbidden": "Telefon nömrələrini və e-poçtları yükləmək icazəniz yoxdur.",
+      "startFailed": "İxracı başlatmaq mümkün olmadı. Yenidən cəhd edin.",
+      "inProgress": "İxrac başlayır, bir az sonra yenidən cəhd edin.",
+      "failure": {
+        "channelDisconnected": "Kanalın bağlantısı kəsilib. Yenidən qoşun və təkrar cəhd edin.",
+        "postNotFound": "Yazı artıq kanalda mövcud deyil.",
+        "notSupported": "Bu kanalın şərhlərini kanaldan oxumaq mümkün deyil.",
+        "rateLimited": "Kanal sürəti azaltmağı tələb etdi. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "failed": "İxrac alınmadı. Yenidən cəhd edin."
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "Bu şəbəkə hələ qoşula bilmir.",
+      "appNotConfigured": "Bu şəbəkənin platforma tətbiqi iş sahəniz üçün qurulmayıb."
+    },
+    "connectResult": {
+      "success": "Hesab qoşuldu.",
+      "cancelled": "Qoşulma ləğv edildi.",
+      "notFound": "Qoşulmanı tamamlamaq mümkün olmadı.",
+      "sessionExpired": "Qoşulma sessiyasının müddəti bitdi. Yenidən qoşulmağa cəhd edin.",
+      "permissionNotGranted": "Bu icazələr verilmədiyi üçün hesab qoşulmadı: {permissions}.",
+      "accountUnsupported": "Bu hesab növü paylaşım edə bilmir. Peşəkar hesabdan istifadə edin.",
+      "notSupported": "Bu şəbəkə hələ qoşula bilmir.",
+      "failed": "Hesabı qoşmaq mümkün olmadı. Yenidən cəhd edin."
+    }
+  },
+  "composer": {
+    "publishTo": "Bura paylaş",
+    "reconnect": "Yenidən qoş",
+    "noDestinations": "Qoşulmuş heç bir səhifə və ya profil hələ paylaşım edə bilmir.",
+    "sharedContent": "Ortaq məzmun",
+    "text": "Paylaşımın mətni",
+    "textPlaceholder": "Paylaşımınızı yazın",
+    "link": "Keçid",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "https:// ilə başlayan tam keçid daxil edin",
+    "removeMedia": "Faylı sil",
+    "addMedia": "Foto və ya video əlavə et",
+    "removeDestination": "Təyinatı sil",
+    "customise": "Bu kanal üçün fərdiləşdir",
+    "usesSharedContent": "Ortaq məzmundan istifadə edir",
+    "channelText": "Bu kanal üçün mətn",
+    "channelTextPlaceholder": "Ortaq mətndən istifadə üçün boş saxlayın",
+    "contentType": "Məzmun növü",
+    "previewEmpty": "Önizləmə üçün təyinat seçin.",
+    "noText": "Mətn yoxdur",
+    "justNow": "İndicə",
+    "linkInCaption": "Link başlığın sonuna əlavə olunacaq.",
+    "previewMediaAlt": "Əlavə olunmuş fayl {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "Slayd {current} / {total}",
+    "previewPrevious": "Əvvəlki slayd",
+    "previewNext": "Növbəti slayd",
+    "publishNow": "İndi paylaş",
+    "newPost": "Yeni paylaşım",
+    "draftSaved": "Qaralama saxlanıldı",
+    "noTargets": "Başlamaq üçün ən azı bir təyinat seçin.",
+    "preview": "Önizləmə",
+    "previewError": "Önizləməni yeniləmək mümkün olmadı.",
+    "issueCount": "Düzəldiləcək problemlər: {count}",
+    "saveDraft": "Qaralamanı saxla",
+    "retry": "Yenidən cəhd et",
+    "noAccountsTitle": "Qoşulmuş hesab yoxdur",
+    "noAccountsHint": "Yazı hazırlamağa başlamaq üçün Qoşulma tabında hesab qoşun.",
+    "goToAccounts": "Qoşulmaya keç",
+    "notEditable": "Bu paylaşımı artıq redaktə etmək olmaz.",
+    "options": {
+      "shareToFeed": "Lentdə də paylaş",
+      "title": "Başlıq",
+      "thumbOffsetMs": "Üz qabığı kadrı (millisaniyə)",
+      "privacyLevel": "Bu videonu kim görə bilər",
+      "allowComment": "Şərh",
+      "allowDuet": "Düet",
+      "allowStitch": "Stitch",
+      "commercialContent": "Kommersiya məzmununu bəyan et",
+      "brandOrganic": "Brendiniz",
+      "brandContent": "Brendli məzmun",
+      "isAigc": "Süni intellekt məzmunu kimi işarələ",
+      "coverTimestampMs": "Üz qabığı kadrı (millisaniyə)"
+    },
+    "contentTypes": {
+      "text": "Mətn",
+      "link": "Keçid",
+      "image": "Şəkil",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karusel",
+      "story": "Story"
+    },
+    "issues": {
+      "accountDisconnected": "Bu hesabın bağlantısı kəsilib.",
+      "accountNeedsReauth": "Bu hesab yenidən qoşulmalıdır.",
+      "inboxDisconnected": "Bu kanalın bağlantısı kəsilib.",
+      "inboxNeedsReconnect": "Bu kanalın bağlantısının müddəti bitib. Yenidən qoşun.",
+      "publishPermissionMissing": "Bu kanal üçün paylaşım icazəsi verilməyib. Paylaşıma icazə vermək üçün yenidən qoşun.",
+      "contentTypeDisabled": "Bu məzmun növü hələ əlçatan deyil.",
+      "contentTypeNotSupported": "Bu şəbəkə bu məzmun növünü dəstəkləmir.",
+      "destinationInactive": "Bu təyinat söndürülüb.",
+      "destinationNotFound": "Bu təyinat tapılmadı.",
+      "linkNotSupported": "Bu məzmun növündə keçid ola bilməz.",
+      "linkRequired": "Keçid tələb olunur.",
+      "mediaFormatNotSupported": "Dəstəklənməyən fayl formatı var.",
+      "mediaKindNotAllowed": "Burada icazə verilməyən fayl növü var.",
+      "mediaTooFew": "Daha çox fayl əlavə edin.",
+      "mediaTooLarge": "Bir fayl çox böyükdür.",
+      "mediaTooLong": "Bir video çox uzundur.",
+      "mediaTooMany": "Fayllar çox çoxdur.",
+      "mediaTooShort": "Bir video çox qısadır.",
+      "optionsInvalid": "Ayarlar yanlışdır.",
+      "textRequired": "Mətn tələb olunur.",
+      "textTooLong": "Mətn çox uzundur.",
+      "partsNotSupported": "Bu şəbəkə zəncir hissələrini dərc etmir.",
+      "firstCommentNotSupported": "Bu şəbəkə ilk şərhi dərc etmir.",
+      "tooManyParts": "Hissələrin sayı şəbəkənin icazə verdiyindən çoxdur.",
+      "partTextRequired": "Bu hissə üçün mətn lazımdır.",
+      "partTextTooLong": "Bu hissə şəbəkənin icazə verdiyindən uzundur.",
+      "tooManyLinks": "Bu mətndə Threads-in icazə verdiyindən çox keçid var (maksimum 5)."
+    },
+    "publishStarted": "Paylaşım başladı",
+    "publishRefused": "Paylaşım bu halda dərc edilə bilməz. Göstərilən problemləri düzəldin.",
+    "targetsStatus": "Təyinatlar",
+    "viewPost": "Paylaşıma bax",
+    "retryTarget": "Yenidən cəhd et",
+    "markPublished": "Paylaşılıb kimi işarələ",
+    "retryReviewTitle": "Artıq dərc olunmuş ola bilən paylaşım yenidən cəhd edilsin?",
+    "retryReviewDescription": "Bu paylaşım artıq dərc olunmuş ola bilər. Yenidən cəhd onu ikinci dəfə dərc edə bilər. Əvvəlcə səhifəni yoxlayın.",
+    "retryReviewConfirm": "Yenə də yenidən cəhd et",
+    "status": {
+      "pending": "Gözləyir",
+      "publishing": "Paylaşılır",
+      "processing": "İşlənir",
+      "published": "Paylaşıldı",
+      "failed": "Uğursuz oldu",
+      "cancelled": "Ləğv edildi",
+      "needsReview": "Baxış tələb olunur"
+    },
+    "schedule": "Planlaşdır",
+    "scheduleAt": "Dərc vaxtı",
+    "pickTime": "Tarix və vaxt seçin",
+    "scheduleTooSoon": "İndidən ən azı 2 dəqiqə sonrası üçün vaxt seçin.",
+    "scheduled": "Paylaşım planlaşdırıldı.",
+    "repeatLabel": "Təkrarla",
+    "repeatHint": "Təkrarlanan yazı şablon kimi saxlanılır və özü heç vaxt dərc olunmur. Hər təkrarda bir kopya planlaşdırılır.",
+    "repeatInvalid": "Saxlamaq üçün təkrar ayarlarını tamamlayın.",
+    "repeatStateActive": "Təkrarlanır",
+    "repeatStatePaused": "Fasilədədir",
+    "repeatStateEnded": "Seriya bitdi",
+    "repeatNextRun": "Növbəti icra: {date}",
+    "repeatPause": "Fasilə ver",
+    "repeatResume": "Davam et",
+    "repeatEnd": "Seriyanı bitir",
+    "repeatUpdated": "Təkrar seriyası yeniləndi",
+    "repeatScheduleOff": "Planlaşdırma və dərc şablona deyil, hər kopyaya aiddir.",
+    "moveMediaEarlier": "Əvvələ keçir",
+    "moveMediaLater": "Sonraya keçir",
+    "removeFromAllChannels": "Bütün kanallardan sil",
+    "removeTarget": "Sil",
+    "removeTargetTitle": "Bu yazı {destination} səhifəsindən silinsin?",
+    "removeTargetDescription": "Dərc olunmuş yazı {network} şəbəkəsində {destination} səhifəsindən götürülür. Digər təyinatlarda qalır. Bunu geri qaytarmaq olmaz.",
+    "removeTargetConfirm": "Sil",
+    "removing": "Silinir…",
+    "removeFromChannelsTitle": "Bu paylaşım şəbəkələrdən silinsin?",
+    "removeFromChannelsDescription": "Dərc olunmuş paylaşım bunu dəstəkləyən bütün şəbəkələrdən silinir. Silmə funksiyası olmayan şəbəkələrdə qalır. Bu əməliyyatı geri qaytarmaq olmaz.",
+    "removeFromChannelsConfirm": "Sil",
+    "removeCancel": "Ləğv et",
+    "removeRequested": "{count, plural, one {# təyinat üçün silmə başladıldı.} other {# təyinat üçün silmə başladıldı.}}",
+    "removeUnsupported": "{count, plural, one {# təyinat şəbəkənin API-si ilə silinə bilmir; onu tətbiqdən silin.} other {# təyinat şəbəkələrin API-si ilə silinə bilmir; onları tətbiqlərdən silin.}}",
+    "removedFromChannel": "Şəbəkədən silindi",
+    "removalPermissionMissing": "Yazıların silinməsinə icazə vermək üçün bu hesabı yenidən qoşun.",
+    "removalQueueFailed": "Silmə növbəyə qoyula bilmədi. Yenidən cəhd edin.",
+    "postMessageQuotaExceeded": "Bu hesabın mesaj kvotası bitib, ona görə bu yazı dərc edilmədi. Planı yüksəldin və ya növbəti ödəniş dövrünü gözləyin, sonra yenidən cəhd edin.",
+    "tiktokLoading": "TikTok hesab parametrləri yüklənir…",
+    "tiktokUnavailable": "TikTok hesab parametrləri yüklənə bilmədi. Yenidən cəhd edin.",
+    "tiktokCreator": "TikTok hesabına paylaşılır: {nickname}",
+    "tiktokCannotPost": "Bu TikTok hesabı hazırda paylaşım edə bilmir. Sonra yenidən cəhd edin.",
+    "tiktokPrivacyPlaceholder": "Kimin görə biləcəyini seçin",
+    "tiktokInteractions": "Başqalarına icazə ver",
+    "tiktokInteractionDisabled": "Bu hesabın TikTok parametrlərində söndürülüb",
+    "tiktokYourBrand": "Brendiniz",
+    "tiktokBrandedContent": "Brendli məzmun",
+    "tiktokLabelPromotional": "Videonuz “Tanıtım məzmunu” kimi işarələnəcək.",
+    "tiktokLabelPaid": "Videonuz “Ödənişli tərəfdaşlıq” kimi işarələnəcək.",
+    "tiktokCommercialRequired": "Məzmununuzun özünüzü, üçüncü tərəfi və ya hər ikisini təbliğ edib-etmədiyini göstərin.",
+    "tiktokBrandedNotPrivate": "Brendli məzmunun görünürlüyü məxfi ola bilməz.",
+    "tiktokConsentMusic": "Paylaşmaqla TikTok-un <music>Musiqidən istifadə təsdiqi</music> ilə razılaşırsınız.",
+    "tiktokConsentBranded": "Paylaşmaqla TikTok-un <branded>Brendli məzmun siyasəti</branded> və <music>Musiqidən istifadə təsdiqi</music> ilə razılaşırsınız.",
+    "tiktokMaxDuration": "Bu hesabın paylaşa biləcəyi ən uzun video {seconds} saniyədir.",
+    "tiktokProcessingNote": "Dərc etdikdən sonra videonun emalı və profildə görünməsi bir neçə dəqiqə çəkə bilər.",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Hamı",
+      "MUTUAL_FOLLOW_FRIENDS": "Dostlar",
+      "FOLLOWER_OF_CREATOR": "İzləyicilər",
+      "SELF_ONLY": "Yalnız mən"
+    },
+    "partsTitle": "Zəncir hissələri",
+    "partsHint": "Hər hissə əsas paylaşımdan dərhal sonra özündən əvvəlki hissəyə cavab kimi dərc olunur.",
+    "partLabel": "Hissə {number}",
+    "partPlaceholder": "Növbəti hissəni yazın",
+    "partMoveUp": "Hissəni yuxarı daşı",
+    "partMoveDown": "Hissəni aşağı daşı",
+    "partRemove": "Hissəni sil",
+    "partsAdd": "Hissə əlavə et",
+    "partsRemaining": "{count, plural, one {Daha # hissə əlavə etmək olar} other {Daha # hissə əlavə etmək olar}}",
+    "firstCommentTitle": "İlk şərh",
+    "firstCommentPlaceholder": "Paylaşımdan dərhal sonra şərh kimi dərc olunur",
+    "aiAssist": "Süni intellektlə yaz",
+    "aiPrivacy": "Verdiyiniz mətn aşağıda seçdiyiniz süni intellekt provayderinə göndərilir. Siz daxil etməyincə heç nə saxlanmır və ya dərc olunmur.",
+    "aiIntegration": "Süni intellekt inteqrasiyası",
+    "aiNoIntegration": "Hələ heç bir süni intellekt inteqrasiyası qoşulmayıb.",
+    "aiConnectIntegration": "Süni intellekt inteqrasiyası qoş",
+    "aiMode": "Süni intellekt nə etməlidir?",
+    "aiModes": {
+      "write": "Yeni paylaşım yaz",
+      "rewrite": "Yenidən yaz",
+      "shorten": "Qısalt",
+      "expand": "Genişləndir",
+      "tone": "Tonu dəyiş",
+      "fit": "Təyinat yerinin limitinə uyğunlaşdır",
+      "hashtags": "Hashtag təklif et"
+    },
+    "aiTone": "Ton",
+    "aiTones": {
+      "friendly": "Səmimi",
+      "professional": "Peşəkar",
+      "casual": "Rahat",
+      "playful": "Əyləncəli",
+      "formal": "Rəsmi",
+      "persuasive": "Əmin edici",
+      "inspiring": "İlhamverici"
+    },
+    "aiBrief": "Paylaşım nə haqqındadır?",
+    "aiBriefPlaceholder": "Məsələn: həftə sonu endirimini elan et, 20% endirim",
+    "aiUsesPostText": "Yuxarıdakı paylaşım mətnindən istifadə edir.",
+    "aiNeedsPostText": "Əvvəlcə paylaşım mətnini yaz.",
+    "aiFitNeedsDestination": "Əvvəlcə təyinat yeri seç.",
+    "aiGenerate": "Yarat",
+    "aiGenerating": "Yazılır…",
+    "aiSuggestion": "Təklif",
+    "aiCutToLimit": "{limit, plural, one {# simvol} other {# simvol}} limitinə görə kəsildi.",
+    "aiInsert": "Sonuna əlavə et",
+    "aiReplace": "Paylaşım mətnini əvəz et",
+    "aiHashtags": "Hashtaqlar",
+    "aiEmoji": "Emoji",
+    "aiCallToAction": "Fəaliyyətə çağırış",
+    "aiCallToActionText": "Fəaliyyətə çağırışın mətni (istəyə bağlı)",
+    "aiCallToActionPlaceholder": "Məsələn: Bu gün masanı rezerv et",
+    "aiVariants": "Variantlar",
+    "aiPerNetwork": "Hər kanal üçün ayrıca yaz",
+    "aiPerNetworkHint": "Hər şəbəkənin üslubunda bir versiya.",
+    "aiOption": "Variant {number}",
+    "aiApplyTo": "{network} üçün tətbiq et",
+    "aiApplyToEach": "Hər kanala tətbiq et",
+    "aiHashtagPick": "Paylaşıma əlavə etmək üçün hashtaqa klik edin.",
+    "aiErrors": {
+      "modelNotChosen": "Süni intellektlə yazmaq üçün süni intellekt inteqrasiyası və model seçin.",
+      "needsReconfiguration": "Seçilmiş süni intellekt inteqrasiyası yoxdur, deaktivdir və ya yanlışdır.",
+      "rateLimited": "Süni intellekt sorğuları çoxdur. Bir az sonra yenidən cəhd et.",
+      "timeout": "Süni intellekt modeli vaxtında cavab vermədi. Yenidən cəhd et.",
+      "provider": "Süni intellekt provayderi mətni yaza bilmədi. Yenidən cəhd et.",
+      "inProgress": "Artıq işləyən bir süni intellekt sorğusu var.",
+      "blocked": "Bu iş sahəsinin planı və ya sınaq müddəti başa çatıb.",
+      "generic": "Mətn yazıla bilmədi. Yenidən cəhd et."
+    },
+    "snippets": "Mətn parçaları",
+    "snippetsKinds": {
+      "signature": "İmza",
+      "hashtags": "Heşteqlər",
+      "text": "Mətn"
+    },
+    "snippetsLoadFailed": "Mətn parçaları yüklənmədi.",
+    "snippetsEmpty": "Hələ mətn parçası yoxdur.",
+    "snippetsSignature": "İmza",
+    "snippetsSignatureHint": "Paylaşımı yaradanda mətnin sonuna bir dəfə əlavə olunur. Öz mətni olan təyinat yerləri onu almır.",
+    "snippetsSignatureChosen": "İmza: {name}",
+    "snippetsManage": "Mətn parçalarını idarə et",
+    "snippetsName": "Ad",
+    "snippetsKind": "Növ",
+    "snippetsContent": "Mətn",
+    "snippetsAdd": "Parça əlavə et",
+    "snippetsSaved": "Parça saxlandı.",
+    "snippetsDeleted": "Parça silindi.",
+    "snippetsNameTaken": "Bu adlı parça artıq mövcuddur.",
+    "targetSets": "Səhifə qrupları",
+    "targetSetsLoadFailed": "Qruplar yüklənmədi.",
+    "targetSetsEmpty": "Hələ yadda saxlanmış qrup yoxdur.",
+    "targetSetsName": "Qrupun adı",
+    "targetSetsNamePlaceholder": "Qrupa ad verin…",
+    "targetSetsSave": "Saxla",
+    "targetSetsNeedsSelection": "Qrup kimi yadda saxlamaq üçün səhifələri seçin.",
+    "targetSetsSaved": "Qrup yadda saxlanıldı.",
+    "targetSetsDeleted": "Qrup silindi.",
+    "targetSetsNameTaken": "Bu adda qrup artıq var.",
+    "targetSetsApplied": "“{name}” qrupunun səhifələri seçildi.",
+    "targetSetsSkipped": "{count, plural, one {# səhifə diqqət tələb etdiyi üçün ötürüldü.} other {# səhifə diqqət tələb etdiyi üçün ötürüldü.}}",
+    "destinationState": {
+      "ready": "Paylaşıma hazırdır",
+      "inboxDisconnected": "Bağlantı kəsilib",
+      "needsReconnect": "Bağlantının müddəti bitib",
+      "permissionMissing": "Paylaşım icazəsi verilməyib"
+    },
+    "destinationPause": {
+      "until": "{time} tarixinədək dayandırılıb",
+      "reason": {
+        "limitReached": "Şəbəkə bu hesabın paylaşımlarını məhdudlaşdırdı. Yazılar gözləyəcək və fasilə bitdikdən sonra paylaşılacaq.",
+        "accountRestricted": "Şəbəkə bu hesabı məhdudlaşdırdı. Yazılar gözləyəcək və fasilə bitdikdən sonra paylaşılacaq.",
+        "spamRisk": "Şəbəkə bu hesabın fəaliyyətini spam riski kimi qeyd etdi. Yazılar gözləyəcək və fasilə bitdikdən sonra paylaşılacaq."
+      }
+    },
+    "viaFacebook": "Facebook vasitəsilə",
+    "openProfile": "{name} səhifəsini {network} şəbəkəsində aç",
+    "someNeedAttention": "Bəzi səhifələr və ya profillər yenidən qoşulana qədər paylaşım edə bilməz.",
+    "viewPosts": "Bax",
+    "queue": {
+      "modeLabel": "Nə vaxt paylaşılsın",
+      "atTime": "Vaxt seç",
+      "next": "Növbəyə əlavə et",
+      "top": "İlk paylaş",
+      "nextHint": "Hər səhifənin növbəti boş vaxtında paylaşılır.",
+      "topHint": "Ən yaxın vaxtda paylaşılır; növbədəki paylaşımlar bir vaxt geri sürüşür.",
+      "noDestination": "Paylaşım vaxtlarını görmək üçün səhifə seçin.",
+      "noSchedule": "{names} üçün paylaşım vaxtı təyin edilməyib.",
+      "setUpSlots": "Paylaşım vaxtlarını qur"
+    },
+    "targetOwnTime": "Bu kanal üçün ayrıca vaxt",
+    "targetTimeInvalid": "İndidən 2 dəqiqə ilə 1 il arasında vaxt seçin.",
+    "targetMediaOwn": "Bu kanal üçün fərqli fayllar",
+    "targetMediaNone": "Fayl yoxdur: bu kanal faylsız paylaşacaq.",
+    "occurrencesUpcoming": "Gələcək icralar",
+    "occurrencesNoUpcoming": "Gələcək icra yoxdur.",
+    "occurrenceSkip": "Keç",
+    "occurrenceRestore": "Bərpa et",
+    "occurrenceSkipped": "İcra keçildi.",
+    "occurrenceRestored": "İcra bərpa edildi.",
+    "occurrencesHistory": "Keçmiş icraları göstər",
+    "occurrencesHideHistory": "Keçmiş icraları gizlət",
+    "occurrencesLoadFailed": "İcralar yüklənmədi.",
+    "occurrencesNoHistory": "Hələ icra yoxdur.",
+    "occurrencesLoadMore": "Daha çox yüklə",
+    "occurrenceOpen": "Paylaşımı aç",
+    "targetSetsUpdated": "Qrup yeniləndi.",
+    "targetSetsMembers": "Bu qrupdakı səhifələr",
+    "targetSetsNeedsMember": "Ən azı bir səhifə saxlayın.",
+    "occurrenceOutcomes": {
+      "created": "Planlaşdırılıb",
+      "excluded": "Keçilib",
+      "missed": "Buraxılıb",
+      "skipped": "Yaradılmayıb"
+    }
+  },
+  "postCommentVariables": {
+    "group": "Post şərhi",
+    "postLink": "Post linki",
+    "postText": "Post mətni",
+    "postPublishedAt": "Postun dərc vaxtı",
+    "postPageName": "Postun səhifə adı",
+    "postId": "Post ID",
+    "commentText": "Şərh mətni",
+    "commentId": "Şərh ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI agenti",
+    "adminOnly": "Bunu yalnız iş sahəsinin super adminləri dəyişə bilər.",
+    "done": "Hazırdır",
+    "checkAgain": "Yenidən yoxla",
+    "note": "Aktiv olduqda Meta AI yeni söhbətlərə ilk o cavab verir. Komandanız istənilən söhbəti Gələnlər qutusunda öz üzərinə götürə bilər. Ödəniş və yönləndirmə <manager>WhatsApp Manager</manager>-də idarə olunur.",
+    "status": {
+      "off": "Söndürülüb",
+      "turnOff": "Söndür",
+      "onTestNumbers": "Aktiv · yalnız test nömrələri",
+      "onEveryone": "Aktiv · hamı",
+      "essentials": "Əsaslar tamamlandı: {done} / {total}"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Meta AI müştərilərinizə cavab versin",
+        "description": "Meta-nın süni intellekti bu WhatsApp nömrəsində biznes məlumatlarınızdan, tez-tez verilən suallardan və təlimatlarınızdan istifadə edərək cavab verir. Heç bir müştəri görməzdən əvvəl burada sınaqdan keçirə bilərsiniz. Komandanız yenə də Inbox-da söhbəti öz üzərinə götürə bilər.",
+        "action": "Quraşdır"
+      },
+      "preparing": {
+        "title": "Meta agentinizi hazırlayır…",
+        "description": "Bu adətən bir dəqiqədən az çəkir."
+      },
+      "termsRequired": {
+        "title": "Meta AI üçün Meta-nın şərtlərini qəbul edin",
+        "description": "Meta biznes sahibindən şərtlərini WhatsApp Manager → Hesab alətləri → Meta Business Agent bölməsində bir dəfə qəbul etməsini tələb edir. Bitirdikdən sonra bura qayıdın.",
+        "open": "WhatsApp Manager-i aç"
+      },
+      "unavailable": {
+        "title": "Meta AI bu nömrə üçün mövcud deyil",
+        "reason": "Meta bildirir: “{reason}”",
+        "noReason": "Meta hazırda bu nömrə üçün Meta AI təklif etmir. Qurulumunuzda heç bir problem yoxdur. Sonra yenidən yoxlayın.",
+        "technicalDetails": "Texniki detallar"
+      },
+      "noAccess": {
+        "title": "Bu nömrə üçün Meta AI-yə çatmaq mümkün deyil",
+        "description": "WhatsApp bağlantısında icazə çatışmır. Düzəltmək üçün nömrəni yenidən qoşun.",
+        "action": "WhatsApp-ı yenidən qoş"
+      },
+      "notSupported": {
+        "title": "Meta AI bu kanalda mövcud deyil",
+        "description": "Meta AI agentləri hələlik yalnız WhatsApp nömrələrində dəstəklənir."
+      },
+      "loadFailed": {
+        "title": "Meta AI agentini yükləmək mümkün olmadı",
+        "description": "Meta cavab vermədi. Bir az sonra yenidən cəhd edin."
+      },
+      "missingEssentials": "Süni intellektin yaxşı cavab verməsi üçün aşağıdakı əsasları əlavə edin. Test çatını artıq sınaya bilərsiniz.",
+      "offReady": "Sınamağa hazırdır. Test söhbətində ona bir neçə sual verin.",
+      "offTried": "İndi real WhatsApp-da sınamaq üçün öz telefonunuzu əlavə edin.",
+      "offWithTesters": "{count, plural, one {# test nömrəsi əlavə edildi} other {# test nömrəsi əlavə edildi}}. AI-nin yalnız onlara cavab verməsi üçün aktiv edin.",
+      "onTestNoTesters": "Aktivdir, amma hələ test nömrəsi yoxdur — heç kim AI cavabı almır.",
+      "onTest": "{count, plural, one {# test nömrənizə} other {# test nömrənizə}} cavab verir. AI başqa heç kimə cavab vermir.",
+      "onTestMember": "{count, plural, one {# test nömrəsinə} other {# test nömrəsinə}} cavab verir.",
+      "onEveryone": "Hamıya cavab verir. Cavabların çatdığını yoxlamaq üçün test mesajı göndərin. Komandanız Gələnlər qutusunda söhbəti öz üzərinə götürə bilər.",
+      "instructionsInReview": "Meta təlimatlarınızı nəzərdən keçirir. Bu arada test çatını sınaya bilərsiniz.",
+      "onTestUnknownCount": "Test nömrələrinizə cavab verir. Süni intellekt başqa heç kimə cavab vermir.",
+      "preparingStale": {
+        "title": "Meta hələ də hazırlayır",
+        "description": "Meta adi haldan uzun çəkir. Bir dəqiqə sonra yenidən yoxlayın."
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "Biznes məlumatı",
+        "empty": "Agentə biznesinizin nə olduğunu və nə ilə məşğul olduğunu deyin",
+        "summary": "{count, plural, one {# sahə dolduruldu} other {# sahə dolduruldu}}"
+      },
+      "faqs": {
+        "title": "Tez-tez verilən suallar",
+        "empty": "Müştərilərin ən çox verdiyi sualları əlavə edin",
+        "summary": "{count, plural, one {# sual} other {# sual}}"
+      },
+      "instructions": {
+        "title": "Təlimatlar",
+        "empty": "Agentə müəyyən vəziyyətdə necə davranacağını deyin",
+        "total": "{count, plural, one {# təlimat} other {# təlimat}}",
+        "active": "{count} aktiv",
+        "inReview": "{count} yoxlanışda",
+        "blocked": "{count} bloklanıb",
+        "inReviewHelp": "Meta onu nəzərdən keçirir. Bu bir qədər çəkə bilər; bu arada test çatını sınayın.",
+        "blockedHelp": "Meta onu blokladı. Onu redaktə edin və telefon nömrələri və ya ID-lər kimi şəxsi məlumatları silin."
+      },
+      "storeConnection": {
+        "title": "Mağaza bağlantısı"
+      }
+    },
+    "testChat": {
+      "title": "Agentinizi sınayın",
+      "description": "Pulsuzdur. Heç vaxt müştərilərə göndərilmir.",
+      "newChat": "Yeni söhbət",
+      "newChatConfirm": {
+        "title": "Yeni söhbət başlansın?",
+        "description": "Bu söhbət silinəcək.",
+        "confirm": "Yeni söhbət başlat"
+      },
+      "inputLabel": "Müştəri kimi mesaj yazın",
+      "placeholder": "Müştəri kimi soruşun…",
+      "starterHours": "İş saatlarınız necədir?",
+      "starterReturns": "Məhsulu geri qaytara bilərəmmi?",
+      "handoverMissing": "Son sual üçün agent söhbəti komandanıza ötürərdi: məlumat çatışmır.",
+      "handoverOther": "Son sual üçün agent söhbəti komandanıza ötürərdi.",
+      "addBusinessInfo": "Biznes məlumatına əlavə et",
+      "steps": {
+        "title": "AI niyə belə cavab verdi?",
+        "model": "Cavab barədə düşündü",
+        "tool": "{toolName} istifadə etdi",
+        "toolWithStatus": "{toolName} istifadə etdi — {status}",
+        "statusSuccess": "uğurlu oldu",
+        "statusError": "uğursuz oldu",
+        "statusTimeout": "vaxt bitdi",
+        "seconds": "{seconds} san",
+        "totalSeconds": "cəmi {seconds} san",
+        "technicalDetails": "Texniki detallar",
+        "rawToolName": "Meta-nın verdiyi alət adı",
+        "toolInput": "Alətin girişi",
+        "toolOutput": "Alətin çıxışı",
+        "modelOutput": "Modelin çıxışının önbaxışı",
+        "turnId": "növbə {turnId}",
+        "truncated": "Mətnin bir hissəsi çox uzun olduğu üçün kəsildi.",
+        "unavailable": "Bu cavab üçün detallar mövcud deyil.",
+        "seeAll": "Bu söhbətdəki bütün addımlara bax",
+        "checkAgain": "Yenidən yoxla",
+        "loadMore": "Daha çox yüklə"
+      },
+      "components": {
+        "previewLabel": "Önbaxış — kliklənmir",
+        "technicalDetails": "Texniki detallar",
+        "catalog": "Kataloq",
+        "image": "Şəkil",
+        "video": "Video",
+        "document": "Sənəd",
+        "flow": "WhatsApp formasını açır",
+        "unsupported": "Önbaxış mövcud deyil",
+        "product": "Məhsul",
+        "productCount": "{count, plural, one {# məhsul} other {# məhsul}}",
+        "technical": {
+          "id": "Komponent id-si",
+          "host": "Link hostu",
+          "imageHost": "Şəkil hostu",
+          "flowId": "Flow id-si",
+          "productIds": "Məhsul id-ləri",
+          "originalType": "Meta-nın göndərdiyi tip"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI cavab vermədi.",
+        "handedOver": "Bu söhbəti komandanıza ötürdü və buna görə cavab verməyi dayandırdı.",
+        "generic": "Bu mesaja cavab verməmək qərarına gəldi.",
+        "startNewChat": "Yenidən sınamaq üçün yeni söhbət başladın"
+      },
+      "addFaqHint": "Bunu düzəltmək üçün bu sualı əhatə edən tez-tez verilən sual və ya təlimat əlavə edin."
+    },
+    "businessInfo": {
+      "title": "Biznes məlumatı",
+      "description": "Yeni işçiyə təlimat verirmiş kimi yazın. Aidiyyatı yoxdursa, sahəni boş buraxın.",
+      "fields": {
+        "description": "Biznesiniz haqqında",
+        "openingHours": "İş saatları",
+        "email": "Əlaqə e-poçtu",
+        "address": "Ünvan",
+        "paymentMethods": "Ödəniş üsulları",
+        "deliveryAndShipping": "Çatdırılma və göndərmə",
+        "returnPolicy": "Qaytarma və geri ödəniş",
+        "howToOrder": "Necə sifariş etmək olar"
+      }
+    },
+    "faqs": {
+      "title": "Tez-tez verilən suallar",
+      "description": "Müştərilərin tez-tez verdiyi suallar və verilməsini istədiyiniz cavab.",
+      "add": "Sual əlavə et",
+      "question": "Sual",
+      "answer": "Cavab",
+      "empty": "Hələ sual yoxdur.",
+      "savedNote": "Dərhal Meta-da saxlanılır · {count, plural, one {# sual} other {# sual}}",
+      "contentRejected": "Meta bu cavabı qəbul etmədi. Şəxsi telefon nömrələri kimi şəxsi məlumatları silin və yenidən saxlayın.",
+      "editQuestion": "Sualı redaktə et",
+      "deleteQuestion": "Sualı sil"
+    },
+    "instructions": {
+      "title": "Təlimatlar",
+      "description": "Agentə müəyyən vəziyyətdə necə davranacağını deyin. Meta hər birini istifadə etməzdən əvvəl yoxlayır.",
+      "add": "Təlimat əlavə et",
+      "name": "Ad",
+      "whenToUse": "Nə vaxt tətbiq edilməlidir?",
+      "body": "Agent nə etməlidir?",
+      "personalDataHint": "Şəxsi məlumatlardan (telefon nömrələri, şəxsiyyət nömrələri) çəkinin. Meta belə məlumat olan təlimatları bloklayır.",
+      "empty": "Hələ təlimat yoxdur.",
+      "when": "Nə vaxt: {text}",
+      "status": {
+        "active": "Aktiv",
+        "inReview": "Yoxlanışda",
+        "blocked": "Bloklanıb"
+      }
+    },
+    "storeConnection": {
+      "title": "Mağazanızı qoşun",
+      "description": "Bundan sonra Meta AI “… var?”, “… neçəyədir?” və “indi açıqsınız?” suallarına canlı məlumatla cavab verə bilər.",
+      "canRead": "Meta AI oxuya bilər",
+      "readProducts": "Satışdakı məhsullar: ad, qiymət, stok, foto, mağaza linki",
+      "readStore": "Mağazanın iş saatları, ünvanı, ödəniş və çatdırılma seçimləri",
+      "cannotSee": "Meta AI görə bilməz",
+      "cannotSeeItems": "Sifarişlər, kontaktlar, söhbətlər və iş sahənizdəki digər hər şey",
+      "disconnectNote": "İstənilən vaxt bağlantını kəsə bilərsiniz. Giriş dərhal dayanır.",
+      "confirm": "Mağazanı qoş",
+      "tryAgain": "Yenidən cəhd et",
+      "failed": "Meta qoşulmanı tamamlaya bilmədi. Heç nə paylaşılmadı.",
+      "disconnectTitle": "Mağaza bağlantısı kəsilsin?",
+      "disconnectDescription": "Meta AI artıq məhsullarınıza və ya iş saatlarınıza baxa bilməyəcək. Giriş dərhal dayanır.",
+      "errors": {
+        "invalidAppUrl": "İş sahənizin ünvanına internetdən çatmaq mümkün deyil, ona görə Meta qoşula bilmir.",
+        "nameTaken": "Bu nömrə üçün Meta-da eyni adlı başqa bir bağlantı artıq mövcuddur.",
+        "providerRejected": "Meta bağlantını qəbul etmədi. Heç nə paylaşılmadı.",
+        "providerUnavailable": "Meta cavab vermədi. Heç nə paylaşılmadı. Bir az sonra yenidən cəhd edin.",
+        "toolSetupFailed": "Meta mağaza sorğularını qura bilmədi. Heç nə paylaşılmadı.",
+        "smokeTestFailed": "Bağlantı yaradıldı, lakin test sorğusu uğursuz oldu. Heç nə paylaşılmadı."
+      }
+    },
+    "enable": {
+      "visible": "Meta AI-nin söhbətlərini Inbox-da görəcəksiniz.",
+      "notVisible": "Bir insana ehtiyac yaranmayana qədər Meta AI-nin söhbətlərini Inbox-da görməyəcəksiniz.",
+      "turnOnVisibility": "Business Suite-də görünürlüyü aktivləşdir",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → hesabınız → Conversation routing",
+      "payment": "Meta süni intellekti hamı üçün aktiv etməkdən imtina etdi. Bu, adətən Meta Business Agent hesabında ödəniş üsulunun olmaması deməkdir. Onu əlavə edin (Faktura və ödənişlər → Hesablar → Meta Business Agent hesabları) və söhbət yönləndirməsini yoxlayın.",
+      "addBilling": "Meta Billing-də əlavə et",
+      "routing": "Bu nömrədə ilk cavab verən kimi Meta Business Agent-i seçin.",
+      "review": "Meta bu agenti hələ də yoxlayır. Yoxlama bitdikdən sonra yenidən cəhd edin.",
+      "openBusinessSuite": "Business Suite-i aç",
+      "afterFixing": "Meta-da düzəltdikdən sonra yenidən “{action}” düyməsinə basın."
+    },
+    "disable": {
+      "title": "Meta AI söndürülsün?",
+      "description": "Meta AI dərhal cavab verməyi dayandırır. İdarə etdiyi söhbətlər müştəri növbəti dəfə yazanda botunuza qayıdır. Sonradan yenidən aktivləşdirsəniz, yalnız yeni söhbətlərə cavab verəcək.",
+      "newCustomers": "Yeni müştərilər avtomatik olaraq botunuza qayıdır. Axınlar, açar sözlər və AI agentiniz yenidən işə düşür.",
+      "confirm": "Söndür"
+    },
+    "errors": {
+      "termsRequired": "Əvvəlcə WhatsApp Manager-də Meta AI üçün Meta-nın şərtlərini qəbul edin.",
+      "noAccess": "Meta bu nömrəyə bağlantını rədd etdi. WhatsApp-ı yenidən qoşun və təkrar cəhd edin.",
+      "notSetUp": "Əvvəlcə bu nömrə üçün Meta AI agentini quraşdırın.",
+      "rateLimited": "Çox sayda sorğu. Bir az gözləyin və yenidən cəhd edin.",
+      "unavailable": "Meta cavab vermədi. Bir az sonra yenidən cəhd edin.",
+      "busy": "Başqa dəyişiklik davam edir. Bir az sonra yenidən cəhd edin.",
+      "contentRejected": "Meta bu məzmunu qəbul etmədi. Şəxsi telefon nömrələri kimi şəxsi məlumatları silin və yenidən saxlayın.",
+      "outcomeUnknown": "Meta bu dəyişikliyi saxlamış ola bilər, lakin təsdiqləmək mümkün olmadı. Yenidən cəhd etməzdən əvvəl səhifəni yeniləyin və yoxlayın.",
+      "businessInfoReset": "Meta sahəni silərkən biznes məlumatını təmizlədi və qalanını geri saxlaya bilmədi. Onu yenidən daxil edin.",
+      "conflict": "Meta bunu eyni anda dəyişdi. Yenidən cəhd edin.",
+      "paymentRequired": "Meta süni intellekti hamı üçün aktiv etməkdən imtina etdi. Bu, adətən Meta Business Agent hesabında ödəniş üsulunun olmaması deməkdir. Onu əlavə edin (Faktura və ödənişlər → Hesablar → Meta Business Agent hesabları) və söhbət yönləndirməsini yoxlayın.",
+      "routingSetupRequired": "Meta-da bu nömrədə ilk cavab verən kimi Meta Business Agent-i seçin.",
+      "reviewRequired": "Meta bu agenti hələ də yoxlayır. Yoxlama bitdikdən sonra yenidən cəhd edin.",
+      "storeEmpty": "Əvvəlcə mağazanıza ən azı bir məhsul əlavə edin.",
+      "budgetChanged": "Limitlər başqa yerdə dəyişdirilib. Onları yenidən yükləyin və təkrar cəhd edin.",
+      "budgetInvalid": "Bu limitlər yararsızdır. Hər sətri yoxlayın.",
+      "connectorManaged": "Bu bağlantını ChatbotX idarə edir, ona görə burada dəyişdirmək olmur.",
+      "fileChanged": "Fayl yükləndikdən sonra dəyişdirilib. Onu yenidən yükləyin.",
+      "fileTooLarge": "Fayl 100 MB-dan böyükdür.",
+      "fileTypeUnsupported": "Meta bu fayl tipini qəbul etmir.",
+      "nameTaken": "Bu adda bağlantı və ya əməliyyat artıq mövcuddur.",
+      "testNumbersFull": "Test siyahısı doludur. Başqa nömrə əlavə etmək üçün birini silin.",
+      "tooManyUploads": "Çox sayda yükləmə tamamlanmayıb. Birinin bitməsini gözləyin.",
+      "unexpectedResponse": "Meta bizim oxuya bilmədiyimiz şəkildə cavab verdi. Bir az sonra yenidən cəhd edin.",
+      "uploadNotFound": "Bu yükləmə artıq mövcud deyil. Faylı yenidən yükləyin.",
+      "workspaceDeletionStarted": "Bu iş sahəsi silinir."
+    },
+    "optional": "İstəyə bağlı",
+    "adminOnlyNote": "Bunu yalnız adminlər dəyişə bilər",
+    "actions": {
+      "addBusinessInfo": "Biznes məlumatı əlavə et",
+      "addFaqs": "Tez-tez verilən suallar əlavə et",
+      "addInstructions": "Təlimatlar əlavə et",
+      "tryTestChat": "Test söhbətində sına",
+      "addPhoneAsTestNumber": "Telefonunuzu test nömrəsi kimi əlavə edin",
+      "turnOnForTestNumbers": "Test nömrələri üçün aktiv et",
+      "addTestNumber": "Test nömrəsi əlavə et",
+      "messageFromTestPhone": "Test telefonundan bizneslərinizə yazın",
+      "answerEveryone": "Hamıya cavab ver",
+      "editInstructions": "Təlimatları redaktə et"
+    },
+    "setup": {
+      "change": "Dəyiş",
+      "toggleSection": "Bu bölməni göstər və ya gizlət",
+      "unavailable": "İndi bunu yoxlamaq mümkün olmadı",
+      "pills": {
+        "done": "Hazırdır",
+        "toDo": "Görüləcək",
+        "none": "Yoxdur",
+        "unknown": "Naməlum",
+        "connected": "Qoşulub",
+        "connecting": "Qoşulur…",
+        "disconnecting": "Ayrılır…",
+        "failed": "Uğursuz oldu",
+        "notConnected": "Qoşulmayıb",
+        "reading": "Oxunur…",
+        "stillReading": "Hələ oxunur",
+        "ready": "Hazırdır",
+        "problem": "Problem",
+        "needsAttention": "Diqqət tələb edir",
+        "off": "Deaktiv",
+        "testOnly": "Yalnız test",
+        "everyone": "Hamı",
+        "flagged": "{count} yoxlanmalıdır",
+        "default": "Defolt",
+        "customised": "Fərdiləşdirilib",
+        "inReview": "Yoxlanışda",
+        "blocked": "Bloklanıb"
+      },
+      "knows": {
+        "title": "1 · AI nələri bilir",
+        "description": "Yalnız burada əlavə etdiyiniz məlumata əsasən cavab verir."
+      },
+      "canDo": {
+        "title": "2 · AI nə edə bilir",
+        "description": "Müştərilər üçün məlumat axtarmasına icazə verin."
+      },
+      "answers": {
+        "title": "3 · AI kimə cavab verir",
+        "description": "Öz telefonunuzdan başlayın, sonra hamıya açın."
+      },
+      "files": {
+        "title": "Fayllar",
+        "added": "{count} əlavə edildi",
+        "summary": "{count, plural, one {# fayl əlavə edildi} other {# fayl əlavə edildi}}",
+        "empty": "AI-nin oxuya biləcəyi qiymət siyahıları, bələdçilər və qaydalar"
+      },
+      "websites": {
+        "title": "Vebsaytlar",
+        "summary": "{count, plural, one {# sayt} other {# sayt}}",
+        "readingNote": "oxunması bir neçə dəqiqə çəkə bilər",
+        "stillReadingNote": "1 saatdan çox — saytın açıq olduğunu yoxlayın",
+        "failedNote": "{count} oxuna bilmədi",
+        "empty": "AI vebsaytınızı oxusun"
+      },
+      "store": {
+        "title": "ChatbotX mağazanız",
+        "connected": "Məhsullar, stok və iş saatları · sifarişlər və kontaktlar gizli qalır",
+        "connecting": "Qoşulur…",
+        "disconnecting": "Ayrılır…",
+        "failed": "Son qoşulma cəhdi uğursuz oldu",
+        "notConnected": "AI məhsullarınızı və iş saatlarınızı axtarıb tapsın",
+        "stale": "Meta ilə qoşulma hələ davam edir. Bir dəqiqə sonra yenidən yoxlayın."
+      },
+      "connections": {
+        "title": "Öz API-nizi qoşun (developerlər üçün)",
+        "empty": "AI öz sistemlərinizə müraciət etsin, məsələn sifariş statusu və ya rezervasiyalar üçün",
+        "summary": "{count, plural, one {# bağlantı} other {# bağlantı}}",
+        "problems": "{count} diqqət tələb edir"
+      },
+      "audience": {
+        "title": "Cavab verir",
+        "everyone": "Hamı",
+        "testNumbers": "Yalnız test nömrələri ({count})",
+        "testNumbersUnknown": "Yalnız test nömrələri",
+        "offWithTesters": "Aktiv ediləndən sonra yalnız test nömrələri ({count})",
+        "offNobody": "Heç kim — AI deaktivdir"
+      },
+      "noReply": {
+        "title": "Cavab görünmür",
+        "autoTaken": "Bot son 7 gündə {count, plural, one {# söhbəti} other {# söhbəti}} öz üzərinə götürdü",
+        "flagged": "{count, plural, one {# söhbət} other {# söhbət}} üçün insan lazımdır (bot onları geri ala bilmədi)",
+        "pending": "{count, plural, one {# müştəri} other {# müştəri}} cavab gözləyir (5 dəqiqədən az)",
+        "allClear": "Test siyahısından kənar bütün müştərilər cavab alıb",
+        "allClearEveryone": "Heç bir müştəri cavab gözləmir",
+        "monitoringUnavailable": "Test siyahısından kənar müştərilərin cavab alıb-almadığını bilmirik. ChatbotX söhbətləri geri ala və görə bilməlidir: Meta-da Söhbət yönləndirməsini yoxlayın.",
+        "idle": "Yalnız AI yalnız test nömrələrinə cavab verdiyi müddətdə yoxlanılır",
+        "openInbox": "Gələnlər qutusunda aç",
+        "openRouting": "Yönləndirmə parametrlərini aç"
+      },
+      "behaviour": {
+        "title": "Ötürmə və təqib",
+        "letsGo": "Süni intellekt söhbəti komandanıza ötürdükdən sonra kənara çəkilir",
+        "keepsChat": "Süni intellekt söhbəti komandanıza ötürdükdən sonra da saxlayır",
+        "followUpOn": "susan müştərilərə təqib mesajı göndərir",
+        "followUpOff": "təqib yoxdur",
+        "phrases": "{count, plural, one {# ifadədən qaçın} other {# ifadədən qaçın}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI istifadə limitləri",
+        "description": "Biznes portfelinizdəki hər nömrəyə tətbiq olunur.",
+        "noLimit": "Limit yoxdur · bütün {portfolio} portfelinə tətbiq olunur",
+        "limits": "{count, plural, one {# limit} other {# limit}} · bütün {portfolio} portfelinə tətbiq olunur",
+        "unknown": "Bu nömrənin biznes portfelini tapa bilmədik",
+        "loadFailed": "İstifadə limitlərinizi yükləyə bilmədik.",
+        "noLimitUnnamed": "Limit yoxdur · bütün biznes hesabınıza şamil olur",
+        "limitsUnnamed": "{count, plural, one {# limit} other {# limit}} · bütün biznes hesabınıza şamil olur"
+      }
+    },
+    "goLive": {
+      "title": "Təhlükəsiz şəkildə canlıya keçin",
+      "description": "Əvvəlcə AI-ı öz telefonunuzda sınayın. “Hamıya cavab ver” seçənə qədər digər müştərilər AI cavabı almır; bot onlara təxminən 5 dəqiqə sonra cavab verə bilər.",
+      "back": "Geri",
+      "next": {
+        "next": "Növbəti",
+        "doneNext": "Hazırdır, növbəti",
+        "itWorks": "İşləyir, növbəti",
+        "turnOn": "Test nömrələri üçün aktiv et",
+        "checkRouting": "Yönləndirməni yoxla",
+        "tryAgain": "Yenidən cəhd et",
+        "answerEveryone": "Hamıya cavab ver",
+        "finish": "Bitir"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Test söhbətində sına",
+          "body": "Müştərilərin adətən soruşduğu sualları verin. Heç kimə heç nə göndərilmir."
+        },
+        "testNumbers": {
+          "title": "Test nömrələri əlavə et",
+          "body": "Öz WhatsApp nömrənizi əlavə edin (20 nəfərə qədər). Əvvəlcə yalnız bu nömrələr AI cavabı alır."
+        },
+        "routing": {
+          "title": "Yönləndirməni yoxla",
+          "body": "Aktiv etmək test nömrələri üçün belə canlı dəyişiklikdir: ChatbotX bu nömrədə söhbətlərə ilk cavab verən olmaqdan çıxır."
+        },
+        "turnOn": {
+          "title": "Test nömrələri üçün aktiv et",
+          "body": "AI-ni yalnız test nömrələri üçün aktiv edirik, sonra Meta ilə nəyin dəyişdiyini yoxlayırıq."
+        },
+        "testPhone": {
+          "title": "Test telefonundan mesaj",
+          "body": "Test telefonundan {phoneNumber} ilə yeni söhbət başladın.\nAI-nin cavab verdiyini yoxlayın, sonra söhbəti Gələnlər qutusunda öz üzərinizə götürün."
+        },
+        "everyone": {
+          "title": "Hamıya cavab ver",
+          "body": "AI hər yeni söhbətə cavab verir. Komandanız yenə də Gələnlər qutusunda söhbəti öz üzərinə götürə bilər."
+        },
+        "confirmReply": {
+          "title": "Real cavabı təsdiqləyin",
+          "body": "Test nömrəsi olmayan telefondan bir mesaj göndərin və AI-nin cavab verdiyini yoxlayın."
+        }
+      },
+      "testNumbers": {
+        "count": "indiyədək {count, plural, one {# test nömrəsi} other {# test nömrəsi}}"
+      },
+      "routing": {
+        "heading": "Aktiv etməzdən əvvəl · bu nömrədə hazırkı yönləndirmə",
+        "answers": "ChatbotX hazırda bunları idarə edir:",
+        "noRoles": "ChatbotX bu nömrədə heç bir söhbəti idarə etmək üçün qurulmayıb.",
+        "escalationHeld": "ChatbotX söhbətləri avtomatik geri ala bilər.",
+        "escalationMissing": "ChatbotX bu nömrədə söhbətləri avtomatik geri ala bilmir.",
+        "fix": "Business Suite-də düzəlt"
+      },
+      "missing": {
+        "escalation": "ChatbotX söhbətləri süni intellektdən geri ala bilmir",
+        "monitoring": "cavab monitorinqi əlçatmazdır",
+        "testList": "test siyahısını oxumaq mümkün olmadı"
+      },
+      "warning": {
+        "wontReply": "Yalnız test rejimi aktiv olduqda test siyahısından kənar müştərilər cavab almayacaq ({reasons}). Ayrıca test nömrəsindən istifadə edin.",
+        "mayNotReply": "Yalnız test rejimi aktiv olduqda test siyahısından kənar müştərilər cavab almaya bilər ({reasons}). Ayrıca test nömrəsindən istifadə edin.",
+        "mayWait": "Test siyahısından kənardakı müştərilər botun cavabını təxminən 5 dəqiqə gözləyə bilər."
+      },
+      "verify": {
+        "heading": "Aktiv etdikdən sonra · nələr dəyişdi",
+        "checking": "Meta ilə yoxlanılır…",
+        "failed": "Yönləndirməni təsdiqləmək mümkün olmadı — yenidən cəhd edin.",
+        "lost": "ChatbotX artıq bu icazələrə malik deyil:",
+        "held": "ChatbotX hələ də bu icazələrə malikdir:",
+        "heldNone": "ChatbotX-in indi bu nömrədə heç bir yönləndirmə icazəsi yoxdur.",
+        "failedWhy": "Bu, Meta yavaş olduqda və ya bu nömrə üçün söhbət yönləndirməsi hələ qurulmadıqda baş verə bilər. Yenidən cəhd edin və ya Meta-dakı parametrləri yoxlayın."
+      },
+      "everyone": {
+        "locked": "Yönləndirmə 4-cü addımda təsdiqlənənə qədər kilidlidir.",
+        "payment": "Müştərilər yalnız Meta Business Agent üçün ödəniş üsulu əlavə edildikdən sonra AI cavabı alır — mesajlaşma ödəniş üsulu kifayət deyil. WhatsApp Manager-də: Ödənişlər → Hesablar → Meta Business Agent hesabları.",
+        "openBilling": "Ödənişləri aç"
+      }
+    },
+    "audience": {
+      "title": "AI kimə cavab verir",
+      "description": "Yalnız yeni və ya passiv söhbətlər. Komandanız istənilən söhbəti Gələnlər qutusunda öz üzərinə götürə bilər.",
+      "answer": "Cavab ver",
+      "testNumbersOnly": "Yalnız test nömrələri",
+      "testNumbersOnlyHint": "Yalnız test nömrələriniz AI cavabları alır; bu rejim aktiv olduqda digər müştərilər heç bir AI cavabı almır. Ödəniş üsulu lazım deyil.",
+      "everyone": "Hamı",
+      "everyoneHint": "WhatsApp Manager-də Meta Business Agent ödəniş üsulu lazımdır, əks halda müştərilər AI cavabı almayacaq.",
+      "testNumbers": "Test nömrələri",
+      "count": "{count} / {max}",
+      "remove": "{phone} nömrəsini sil",
+      "addNumber": "WhatsApp nömrəsi əlavə et",
+      "addNumberHint": "Ölkə kodunu daxil edin. Formatı özümüz düzəldirik.",
+      "full": "Siyahı doludur. Başqa nömrə əlavə etmək üçün birini silin.",
+      "alreadyPresent": "{phone} artıq test nömrəsidir.",
+      "noPhoneNumber": "Telefon nömrəsi olmayan müştəri",
+      "everyoneLocked": "Süni intellekt aktiv olarkən hamıya cavab vermək üçün əvvəlcə yönləndirməni yoxlayın."
+    },
+    "behaviour": {
+      "title": "Ötürmə və təqib",
+      "description": "AI söhbəti necə ötürür, necə təqib edir və nəyi heç vaxt deməz.",
+      "letGo": "Ötürdükdən sonra kənara çəkil",
+      "letGoHint": "Süni intellekt söhbəti komandanıza ötürdükdən sonra kənara çəkilir.",
+      "letGoOffWarning": "Süni intellekt ötürdükdən sonra da söhbəti saxlayır; bir şəxs Gələn qutusunda Götür düyməsini istifadə etməlidir.",
+      "handoffMessage": "Ötürmə mesajı",
+      "handoffMessageHint": "AI söhbəti təhvil verəndə müştərinin gördüyü mətn.",
+      "handoffMessageOffNote": "Bu söndürülü olduqda Meta təhvil mesajını saxlamır.",
+      "handoffModes": {
+        "default": "Meta-nın defolt mesajı",
+        "aiWritten": "AI hər söhbət üçün özü yazsın",
+        "custom": "Öz mesajınız"
+      },
+      "customMessage": "Sizin ötürmə mesajınız",
+      "customMessageRequired": "Müştərinin görəcəyi mesajı yazın.",
+      "followUp": "Təqib",
+      "followUpHint": "Müştəri cavab verməyi dayandırarsa, AI seçdiyiniz vaxtdan sonra təqib edir.",
+      "followUpDelay": "Təqibdən əvvəl gözləmə müddəti",
+      "pickDelay": "Vaxt seçin",
+      "followUpDelayRequired": "Təqibdən əvvəl nə qədər gözləyəcəyini seçin.",
+      "delays": {
+        "5m": "5 dəqiqədən sonra",
+        "15m": "15 dəqiqədən sonra",
+        "30m": "30 dəqiqədən sonra",
+        "1h": "1 saatdan sonra",
+        "2h": "2 saatdan sonra",
+        "8h": "8 saatdan sonra",
+        "24h": "24 saatdan sonra"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# saat} other {# saat}}",
+        "minutes": "{count, plural, one {# dəqiqə} other {# dəqiqə}}",
+        "seconds": "{count, plural, one {# saniyə} other {# saniyə}}"
+      },
+      "currentInterval": "Hazırda {interval} təyin edilib. Dəyişmək üçün vaxt seçin.",
+      "followUpMessage": "Təqib mesajı (istəyə bağlı)",
+      "followUpMessagePlaceholder": "AI-nin özü yazması üçün boş buraxın.",
+      "followUpOffWarning": "Təqibi söndürmək onun vaxtını və mesajını Meta-da silir — növbəti dəfə onları yenidən təyin edəcəksiniz.",
+      "phrases": "Qaçınılacaq ifadələr",
+      "phrasesHint": "Cavabda bu dəqiq ifadələrdən biri olarsa, AI həmin cavabı göndərmir.",
+      "addPhrase": "İfadə əlavə et",
+      "removePhrase": "“{phrase}” ifadəsini sil",
+      "on": "Aktiv",
+      "off": "Deaktiv"
+    },
+    "usageLimits": {
+      "title": "AI istifadə limitləri",
+      "description": "AI-nin hərəkətli dövrdə nə qədər istifadə edə biləcəyini təyin edin.",
+      "portfolioNote": "Yalnız bu nömrəyə deyil, {name} biznes portfelindəki hər nömrəyə tətbiq olunur.",
+      "portfolioNoteUnnamed": "Yalnız bu nömrəyə deyil, bu biznes portfelindəki hər nömrəyə tətbiq olunur.",
+      "limitReached": "Limitə çatdıqda süni intellekt cari cavabını bitirir, sonra səssizcə cavab verməyi dayandırır və dövr sıfırlanana qədər söhbətləri komandanıza ötürür. Bu baş verəndə Meta sizi xəbərdar etmir.",
+      "noLimit": "Limit yoxdur — AI məhdudiyyətsiz cavab verə bilər.",
+      "portfolioUnknown": "Bu nömrənin biznes portfelini tapa bilmədik, ona görə limitləri göstərmək olmur.",
+      "units": {
+        "aiReplies": "Söhbət başına AI cavabları",
+        "tokens": "Süni intellekt istifadəsi (bütün biznes hesabı)"
+      },
+      "hints": {
+        "aiReplies": "Hər söhbət üçün sayılır: hər müştəri söhbəti istənilən hərəkətli {days, plural, one {gündə} other {# gündə}} ən çox {limit, number} AI cavabı ala bilər.",
+        "tokens": "Bütün biznes hesabınız üzrə hesablanır: istənilən {days, plural, one {gün} other {# gün}} ərzində ən çox {limit, number} vahid süni intellekt istifadəsi."
+      },
+      "window": "{days, plural, one {# gün} other {# gün}}",
+      "count": "Nə sayılsın",
+      "limit": "Limit",
+      "every": "Hər",
+      "remove": "{number} nömrəli limiti sil",
+      "period": "Kampaniya dövrü ilə məhdudlaşdır (istəyə bağlı)",
+      "periodHint": "Başlanğıc və bitmə tarixləri; dövr pəncərədən uzun ola bilməz. Tarixlər WhatsApp hesabının saat qurşağından istifadə edir.",
+      "startDate": "Başlanğıc tarixi",
+      "endDate": "Bitmə tarixi",
+      "add": "Limit əlavə et",
+      "save": "Limitləri saxla",
+      "changedElsewhere": "Limitlər başqa yerdə dəyişdirilib (məsələn, WhatsApp Manager-də). Saxlamazdan əvvəl yenidən yükləyin.",
+      "reload": "Yenidən yüklə",
+      "changedWhileSaving": "Limitlər saxlanılarkən dəyişdi — onları nəzərdən keçirin.",
+      "issues": {
+        "limitInvalid": "Limit 1 və ya daha çox olmalıdır.",
+        "periodIncomplete": "Həm başlanğıc, həm bitmə tarixini əlavə edin, ya da heç birini.",
+        "periodOrder": "Bitmə tarixi başlanğıc tarixindən əvvəldir.",
+        "periodTooLong": "Dövr pəncərədən uzun ola bilməz.",
+        "duplicate": "Başqa bir limit eyni pəncərədə və dövrdə artıq eyni şeyi sayır."
+      },
+      "summary": "{days, plural, one {gündə} other {# gündə}} {limit, number}"
+    },
+    "websites": {
+      "title": "Vebsaytlar",
+      "description": "AI bu səhifələri oxuyur və aktual saxlayır. Oxunması bir neçə dəqiqə çəkə bilər.",
+      "address": "Vebsayt ünvanı",
+      "crawlLabel": "Hansı səhifələr oxunsun",
+      "wholeSite": "Bütün sayt",
+      "onlyThesePages": "Yalnız bu səhifələr",
+      "pageAddresses": "Səhifə ünvanları",
+      "onePerLine": "Hər sətirdə bir ünvan.",
+      "skipTitle": "Bəzi səhifələri keç (istəyə bağlı)",
+      "onlyAddressContains": "Yalnız ünvanında bunlar olan səhifələri oxu…",
+      "skipAddressContains": "Ünvanında bunlar olan səhifələri keç…",
+      "onlySubdomains": "Yalnız bu subdomenləri oxu",
+      "skipSubdomains": "Bu subdomenləri keç",
+      "skipHint": "Hər sətirdə bir dənə, məsələn /blog və ya /admin. Ünvanında bunlar olan səhifələr uyğun sayılır.",
+      "rules": "Yalnız açıq internetdəki https ünvanları.",
+      "savingRestarts": "Saxlamaq oxumanı yenidən başladır.",
+      "add": "Vebsayt əlavə et",
+      "editWebsite": "Vebsaytı redaktə et",
+      "removeWebsite": "Vebsaytı sil",
+      "readAgo": "{time} oxunub",
+      "status": {
+        "waitingToStart": "Başlamağı gözləyir",
+        "reading": "Oxunur… bu bir neçə dəqiqə çəkə bilər",
+        "stillReading": "1 saatdan sonra hələ oxunur — saytın açıq olduğunu yoxlayın",
+        "ready": "Hazırdır — {count, plural, one {# səhifə} other {# səhifə}}",
+        "readyNoData": "Oxundu, amma işə yarar heç nə tapılmadı — səhifədə mətn olduğunu yoxlayın",
+        "failed": "Bu saytı oxuya bilmədik. Ünvanın brauzerdə açıldığını yoxlayın, sonra Yenidən cəhd et düyməsinə basın.",
+        "unknown": "Hələ deyə bilmirik — bir az sonra yenidən yoxlayın"
+      },
+      "errors": {
+        "addressInvalid": "Bu vebsayt ünvanı deyil. Yoxlayın və yenidən cəhd edin.",
+        "addressNotHttps": "Yalnız https ünvanları oxuna bilər. http:// əvəzinə https:// yazın.",
+        "addressCredentials": "İstifadəçi adını və parolu ünvandan silin.",
+        "pagesRequired": "Ən azı bir səhifə ünvanı əlavə edin."
+      },
+      "technicalDetails": "Texniki detallar"
+    },
+    "files": {
+      "title": "Fayllar",
+      "description": "AI-nin oxuya biləcəyi qiymət siyahıları, bələdçilər və qaydalar. PDF, Word və ya şəkillər, hər biri {size} MB-a qədər.",
+      "dropZone": "Faylı bura buraxın və ya seçin",
+      "uploading": "Yüklənir · {percent}%",
+      "added": "Əlavə edildi",
+      "addedOutside": "ChatbotX-dən kənarda əlavə edilib",
+      "sending": "Meta-ya göndərilir…",
+      "sendingStale": "Meta-ya göndərilir… hələ də emal olunur — sonra yoxlayın",
+      "notSure": "Bunun Meta-ya çatdığına əmin deyilik. Yenidən cəhd etməzdən əvvəl yoxlayın.",
+      "checkStatus": "Statusu yoxla",
+      "uploadAgain": "Yenidən yüklə",
+      "secondCopyWarning": "ikinci nüsxə əlavə edə bilər",
+      "removeFile": "Faylı sil",
+      "dismiss": "Bağla",
+      "footerNote": "“Əlavə edildi” Meta-da faylın olması deməkdir. Meta oxumanın nə vaxt bitdiyini bildirmir — test söhbətində bir sual sınayın.",
+      "errors": {
+        "unknown": "Bu fayl əlavə oluna bilmədi. Onu yenidən yükləyin.",
+        "unsupportedType": "Yalnız PDF, Word və ya şəkil faylları əlavə oluna bilər. Başqa fayl seçin.",
+        "tooLarge": "Bu fayl {size} MB-dan böyükdür. Daha kiçik fayl seçin.",
+        "uploadFailed": "Fayl yüklənməni tamamlamadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+        "targetUnavailable": "Bu faylı göndərməyə çalışarkən Meta əlçatmaz idi. Bir neçə dəqiqə sonra yenidən yükləyin.",
+        "retriesExhausted": "Bu faylı Meta-ya göndərməyə bir neçə dəfə cəhd etdik, alınmadı. Sonra yenidən yükləyin.",
+        "fileChanged": "Fayl yüklənərkən dəyişdirildi. Redaktəni bitirin, sonra yenidən yükləyin.",
+        "expired": "Yükləmə çox uzun çəkdi və vaxtı bitdi. Faylı yenidən yükləyin.",
+        "objectMissing": "Fayl yüklənməni tamamlamadı. Onu yenidən yükləyin.",
+        "sizeMismatch": "Çatan faylın ölçüsü gözlədiyimiz kimi deyildi. Onu yenidən yükləyin.",
+        "fileTooLarge": "Bu fayl {size} MB-dan böyükdür. Daha kiçik fayldan istifadə edin.",
+        "contentRejected": "Meta bu faylı qəbul etmədi. Tipinin adına uyğun olduğunu yoxlayın (PDF .pdf ilə bitməlidir), sonra yenidən yükləyin.",
+        "accessDenied": "Meta ChatbotX-ə bu nömrəyə fayl əlavə etməyə icazə vermədi. WhatsApp-ı yenidən bağlayın, sonra yenidən yükləyin.",
+        "notReady": "Bu nömrə hələ fayllar üçün hazır deyil. AI agentinin qurulmasını tamamlayın, sonra yenidən yükləyin."
+      },
+      "tryAgain": "Yenidən cəhd edin"
+    },
+    "connections": {
+      "title": "Öz API-nizi qoşun",
+      "description": "Developerlər üçün: AI sistemlərinizə müraciət etsin, məsələn sifariş statusu və ya rezervasiyalar üçün.",
+      "new": "Yeni bağlantı",
+      "close": "Bağla",
+      "errors": "Xətalar",
+      "refresh": "Əməliyyatları yenilə",
+      "replaceKey": "Açarı dəyiş",
+      "checkAgain": "Yenidən yoxla",
+      "managed": "ChatbotX tərəfindən idarə olunur",
+      "managedHint": "Burada yalnız oxumaq olar. “ChatbotX mağazanız” bölməsində dəyişin.",
+      "expiredHint": "Yenidən qoşulmaq üçün API açarını dəyişin.",
+      "oauthSet": "OAuth etimadnaməsi təyin edilib. “Qoşulub” girişin işlədiyini sübut etmir, ona görə test edin.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP server",
+      "mcpReading": "MCP server · əməliyyatlar oxunur…",
+      "mcpReady": "MCP server · {count, plural, one {# əməliyyat tapıldı} other {# əməliyyat tapıldı}}",
+      "lastRefreshed": "son yenilənmə {when}",
+      "mcpRefreshFailed": "Əməliyyatları yeniləmək mümkün olmadı.",
+      "mcpRefreshFailedKept": "Yeniləmək mümkün olmadı — hələ də {count, plural, one {# əvvəlki əməliyyatdan} other {# əvvəlki əməliyyatdan}} istifadə olunur.",
+      "status": {
+        "active": "Qoşulub",
+        "pendingOauth": "Girişi gözləyir",
+        "expired": "Açarın vaxtı bitib",
+        "error": "Xəta"
+      },
+      "auth": {
+        "none": "Giriş yoxdur",
+        "apiKey": "API açarı",
+        "oauth": "OAuth",
+        "other": "Digər giriş"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Yeni bağlantı",
+      "titleEdit": "Bağlantını redaktə et",
+      "name": "Ad",
+      "nameHint": "Yalnız hərflər, rəqəmlər və _",
+      "type": "Tip",
+      "typeHint": "HTTP API: hər əməliyyatı siz təsvir edirsiniz. MCP server: əməliyyatlar sizin üçün tapılır.",
+      "typeLocked": "Yaradıldıqdan sonra dəyişdirilə bilməz",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP server"
+      },
+      "description": "Nə edir (AI bunu oxuyur)",
+      "baseUrl": "Əsas URL",
+      "baseUrlHint": "Yalnız açıq internetdə https",
+      "managed": "Bu bağlantını ChatbotX idarə edir. “ChatbotX mağazanız” bölməsində dəyişin.",
+      "close": "Bağla",
+      "delete": "Bağlantını sil",
+      "deleteTitle": "{name} silinsin?",
+      "deleteDescription": "AI bu API-yə müraciət etməyi dayandırır və onun əməliyyatları silinir. Bunu geri qaytarmaq olmaz.",
+      "issues": {
+        "nameInvalid": "Ad üçün hərflər, rəqəmlər və tək alt xətt işlədin, əvvəldə və ya sonda olmasın.",
+        "descriptionRequired": "Bağlantının nə etdiyini təsvir edin.",
+        "baseUrlNotHttps": "Əsas URL https:// ilə başlamalıdır.",
+        "injectionIncomplete": "Müştərinin girişi üçün sahə adını daxil edin."
+      },
+      "signIn": {
+        "title": "Giriş",
+        "apiKey": "API açarı · {keys}",
+        "oauth": "OAuth müştəri etimadnaməsi",
+        "oauthSet": "OAuth etimadnaməsi təyin edilib",
+        "none": "Giriş yoxdur",
+        "other": "Başqa növ giriş",
+        "replace": "Etimadnaməni dəyiş…",
+        "saveCredentials": "Etimadnaməni saxla"
+      },
+      "credentials": {
+        "kind": "Giriş tipi",
+        "kinds": {
+          "apiKey": "API açarı",
+          "oauth": "OAuth müştəri etimadnaməsi",
+          "none": "Yoxdur"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Form",
+          "json": "JSON"
+        },
+        "sendIn": "Göndərmə yeri",
+        "keyName": "Ad",
+        "prefix": "Prefiks",
+        "keyValue": "Dəyər",
+        "newValue": "Yeni dəyər",
+        "addKey": "Açar əlavə et",
+        "removeKey": "{position} nömrəli açarı sil",
+        "tokenUrl": "Token URL",
+        "clientId": "Müştəri ID-si",
+        "clientSecret": "Müştəri sirri",
+        "scopes": "Scope-lar (boşluqla ayrılır)",
+        "contentType": "Token sorğusu formatı",
+        "replaceWarning": "Bu, bu bağlantının bütün açarlarını əvəz edir. Burada göstərmədiyiniz hər açar silinir.",
+        "replaceOauthWarning": "Bu, saxlanılmış müştəri ID-sini və sirrini əvəz edir.",
+        "issues": {
+          "keyIncomplete": "Hər açarın adı və dəyəri olmalıdır.",
+          "keyHidden": "Real açarı daxil edin. Gizli dəyərlər göndərilə bilməz.",
+          "oauthIncomplete": "Token URL-ni, müştəri ID-sini və müştəri sirrini daxil edin.",
+          "tokenUrlNotHttps": "Token URL https:// ilə başlamalıdır."
+        }
+      },
+      "advanced": {
+        "title": "Qabaqcıl",
+        "requiresCertificate": "Xidmət müştəri sertifikatı tələb edir",
+        "certificateSummary": "Müştəri sertifikatı: {subject} · bitir {expires}",
+        "addCertificate": "Sertifikat əlavə et…",
+        "replaceCertificate": "Sertifikatı dəyiş…",
+        "saveCertificate": "Sertifikatı saxla",
+        "certificateInvalid": "Sertifikatı və açarı -----BEGIN ilə başlayan PEM mətni kimi yapışdırın.",
+        "clientCertificate": "Müştəri sertifikatı",
+        "clientKey": "Şəxsi açar",
+        "caCertificate": "Sertifikat orqanı (istəyə bağlı)",
+        "loadFile": "{name} faylını fayldan yüklə",
+        "userAuth": "Müştərinin girişini API-nizə ötür",
+        "injectionLocation": "Giriş harada yerləşir",
+        "injectionField": "Sahə adı",
+        "injectionPrefix": "Prefiks",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Yol",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Əməliyyatlar",
+        "add": "Əməliyyat əlavə et",
+        "edit": "{name} redaktə et",
+        "remove": "{name} sil",
+        "removeTitle": "{name} əməliyyatı silinsin?",
+        "removeDescription": "AI bu əməliyyatdan artıq istifadə edə bilməz."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Yeni əməliyyat",
+      "titleEdit": "Əməliyyat: {name}",
+      "subtitle": "{name} bağlantısı · AI təsvirə əsasən nə vaxt istifadə edəcəyinə özü qərar verir",
+      "name": "Ad",
+      "description": "Nə vaxt istifadə olunur",
+      "method": "Metod",
+      "path": "Yol",
+      "addPlaceholder": "{name} giriş kimi əlavə et",
+      "inputs": "Girişlər",
+      "addInput": "Giriş əlavə et",
+      "inputName": "Girişin adı",
+      "inputWhere": "{name} harada yerləşir",
+      "inputType": "{name} tipi",
+      "removeInput": "{name} girişini sil",
+      "required": "Məcburi",
+      "requiredOf": "{name} məcburidir",
+      "requiresUserAuth": "Müştərinin daxil olmuş olmasını tələb edir",
+      "advanced": "Qabaqcıl (API ilə təyin edilir)",
+      "responseShaping": "Cavabın formalaşdırılması: {count, plural, one {# addım} other {# addım}} · burada yalnız oxumaq olar, saxladıqda qalır.",
+      "signInAction": "Müştərinin giriş addımı · burada yalnız oxumaq olar, saxladıqda qalır.",
+      "save": "Əməliyyatı saxla",
+      "types": {
+        "string": "Mətn",
+        "integer": "Tam ədəd",
+        "number": "Ədəd",
+        "boolean": "Bəli / Xeyr"
+      },
+      "where": {
+        "path": "Yol",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "{name} üçün dəyər haradan gəlir",
+        "agent": "AI müştəridən soruşur",
+        "fixed": "Sabit dəyər",
+        "conversation": "Söhbətdən: {field}",
+        "fixedValue": "{name} üçün sabit dəyər"
+      },
+      "conversationFields": {
+        "customerPhone": "müştərinin telefonu",
+        "customerPhoneNational": "müştərinin telefonu (milli format)",
+        "customerIdentityHash": "müştəri ID-si (heşlənmiş)",
+        "currentStatusId": "cari söhbət statusu",
+        "customerBsuid": "müştərinin WhatsApp istifadəçi ID-si",
+        "customerMessage": "müştərinin mesajı",
+        "whatsappConversationId": "WhatsApp söhbət ID-si",
+        "whatsappMessageId": "WhatsApp mesaj ID-si",
+        "instagramUserId": "Instagram müştəri ID-si",
+        "instagramConversationId": "Instagram söhbət ID-si",
+        "requestId": "sorğu ID-si"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "İç-içə qruplar və siyahılarla JSON sahələri. Qrupların və siyahıların sabit dəyəri ola bilməz.",
+        "addField": "Sahə əlavə et",
+        "fieldName": "Sahə adı",
+        "unnamed": "sahə",
+        "object": "Sahələr qrupu",
+        "array": "Siyahı",
+        "listItems": "Siyahının hər elementi",
+        "typeOf": "{name} tipi",
+        "descriptionOf": "{name} nədir",
+        "descriptionPlaceholder": "Nə olduğu (AI bunu oxuyur)",
+        "requiredOf": "{name} məcburidir",
+        "removeField": "{name} sahəsini sil"
+      },
+      "issues": {
+        "nameRequired": "Əməliyyata ad verin.",
+        "descriptionRequired": "Əməliyyatın nə vaxt istifadə olunacağını yazın.",
+        "pathMustStartWithSlash": "Yol / ilə başlamalıdır.",
+        "placeholderWithoutInput": "Yolda fiqurlu mötərizədə {name} var, amma bu adda giriş yoxdur.",
+        "inputWithoutPlaceholder": "{name} yol girişi yolda yoxdur. Onu fiqurlu mötərizədə {name} kimi yazın.",
+        "inputNameRequired": "Hər girişin adı olmalıdır.",
+        "inputNameDuplicate": "İki girişin adı {name}-dir.",
+        "fixedValueInvalid": "{name} üçün sabit dəyər tipinə uyğun deyil."
+      },
+      "test": {
+        "title": "Bu əməliyyatı test et",
+        "run": "Testi işlət",
+        "sample": "Nümunə — real söhbətlərdə bu söhbətdən gəlir ({field})",
+        "fixed": "Əməliyyat tərəfindən sabitlənib",
+        "booleanPlaceholder": "true və ya false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Saxlanılmamış dəyişiklikləriniz var. Test saxlanılmış əməliyyatı işlədir.",
+        "missing": "Testdən əvvəl {name} sahəsini doldurun.",
+        "notInteger": "{name} tam ədəd olmalıdır.",
+        "notNumber": "{name} ədəd olmalıdır.",
+        "notBoolean": "{name} true və ya false olmalıdır.",
+        "notJson": "{name} yararlı JSON olmalıdır.",
+        "answered": "API-niz {status} ilə cavab verdi",
+        "answeredNoStatus": "API-niz cavab verdi",
+        "failed": "API-niz uğursuz oldu: {message}",
+        "unknown": "Nəticəni təsdiqləyə bilmədik — təkrar cəhd olunmadı. Yenidən işlətməzdən əvvəl API-nizi yoxlayın.",
+        "truncated": "Cavab kəsildi.",
+        "sensitive": "Nəticələrdə müştəri məlumatları ola bilər. Onlar saxlanılmır."
+      }
+    },
+    "logs": {
+      "title": "Loglar · {name}",
+      "description": "AI-nin real söhbətlərdə API-nizə etdiyi müraciətlər.",
+      "summary": "Xülasə",
+      "events": "Hadisələr",
+      "range": "Vaxt aralığı",
+      "ranges": {
+        "day": "Son 24 saat",
+        "week": "Son 7 gün"
+      },
+      "calls": "Müraciətlər",
+      "succeeded": "Uğurlu",
+      "slowest": "Ən yavaş 5%",
+      "seconds": "{value} san",
+      "times": "{count, plural, one {# dəfə} other {# dəfə}}",
+      "unknownFailure": "Naməlum xəta",
+      "empty": "Bu dövrdə müraciət yoxdur.",
+      "truncated": "Mesaj kəsildi.",
+      "lagNote": "Son müraciətlər və test işə salmaları burada hələ görünməyə bilər. Test üçün nəticəni əməliyyat redaktorunda görün."
+    },
+    "confirmRemove": {
+      "title": "“{name}” silinsin?",
+      "description": "Dərhal süni intellektdən silinir və geri qaytarıla bilməz.",
+      "confirm": "Sil"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Qısa link",
+    "fullLink": "Tam link",
+    "copyShortLink": "Qısa linki kopyala",
+    "copyFullLink": "Tam linki kopyala",
+    "hint": "Qısa linklər mətn mesajları üçün uyğundur. Tam link tokenin özünü daşıyır: tokenin URL-in sonunda olmalı olduğu yerdə, məsələn Messenger şablon düyməsində istifadə edin."
   }
 }

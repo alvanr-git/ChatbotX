@@ -3,6 +3,7 @@
     "scrollToBottom": "Vieritä alas",
     "retry": "Yritä uudelleen",
     "copy": "Kopioi",
+    "copyId": "Kopioi tunnus",
     "copyUrl": "Kopioi URL",
     "chatWidget": "Chat-widget",
     "actions": "Toiminnot",
@@ -150,20 +151,105 @@
     "clone": "Kloonaa",
     "remove": "Poista",
     "restore": "Palauta",
-    "loadMore": "Load more",
+    "loadMore": "Lataa lisää",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Näytä ajot",
-    "editSchedule": "Muokkaa aikataulua",
-    "checkDmsAndComments": "Check for DMs & Comments",
-    "checkingDmsAndComments": "Checking for new DMs and comments...",
-    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
+    "editSchedule": "Muokkaa aikataulua"
   },
   "errors": {
     "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän."
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "Keskustelujen käännös",
+      "description": "Käännä asiakkaiden viestit tiimillesi ja vastauksesi asiakkaille suoraan saapuneissa.",
+      "saved": "Käännösasetukset tallennettu",
+      "readOnly": "Vain työtilan ylläpitäjät voivat muuttaa näitä asetuksia.",
+      "languageHint": "Myös kieli, jolle asiakkaiden viestit käännetään, kun keskustelujen käännös on päällä.",
+      "alert": {
+        "needsReconfiguration": "Määritys on tehtävä uudelleen: tekoälyintegraatio on poistettu tai poistettu käytöstä.",
+        "noIntegration": "Yhdistä ensin tekoälyintegraatio käyttääksesi käännöstä.",
+        "connect": "Yhdistä tekoäly"
+      },
+      "enabled": {
+        "label": "Käännä keskustelut",
+        "description": "Asiakkaiden viestit käännetään vain, kun joku avaa keskustelun. Keskustelun teksti lähetetään valitsemallesi tekoälypalveluntarjoajalle ja laskutetaan tekoälyavaimellasi."
+      },
+      "integration": {
+        "label": "Tekoälyintegraatio",
+        "description": "Vain yhdistetyt tekoälypalveluntarjoajat näytetään."
+      },
+      "test": {
+        "label": "Testaa yhteys",
+        "button": "Testaa",
+        "result": "Valmis {seconds} s:ssa: ”{sample}” → ”{translated}”",
+        "slow": "Tämä malli on hidas: lähtevät viestit eivät välttämättä käänny ajoissa, jolloin niitä ei lähetetä.",
+        "failed": "Testi epäonnistui."
+      }
+    },
+    "message": {
+      "translating": "Käännetään…",
+      "stillWaiting": "Odotetaan yhä käännöstä",
+      "requestAgain": "Pyydä uudelleen",
+      "failed": "Kääntäminen ei onnistunut",
+      "translatedFrom": "Käännetty kielestä {language}. Näytä alkuperäinen",
+      "translatedFromNoLanguage": "Käännetty. Näytä alkuperäinen",
+      "sentIn": "Lähetetty kielellä {language}. Näytä lähetetty",
+      "sentInNoLanguage": "Lähetetty käännettynä. Näytä lähetetty",
+      "hideOriginal": "Piilota alkuperäinen",
+      "hideSent": "Piilota lähetetty",
+      "translatedLabelNoLanguage": "Käännetty",
+      "sentLabelNoLanguage": "Lähetetty käännettynä"
+    },
+    "badge": {
+      "tooltip": "Asiakkaan kieli: {language}"
+    },
+    "panel": {
+      "title": "Käännösasetukset",
+      "statusOn": "Päällä",
+      "statusOff": "Pois",
+      "translateConversation": "Käännä tämä keskustelu",
+      "translateConversationHint": "Käännä viestit automaattisesti",
+      "botActiveHint": "Botti hoitaa tätä keskustelua, joten käännös on pois päältä. Kytke se päälle kääntääksesi keskustelun.",
+      "botPausedHint": "Otit tämän keskustelun botilta, joten käännös pysyy pois päältä. Ota se käyttöön kääntääksesi keskustelun.",
+      "displayOptions": "Näyttöasetukset",
+      "showOriginals": "Näytä alkuperäinen teksti",
+      "previewBeforeSending": "Esikatsele käännös ennen lähettämistä"
+    },
+    "composer": {
+      "hintUnknown": "Kieltä ei tunnistettu · Lähetetään sellaisenaan",
+      "hintDetecting": "Tunnistetaan asiakkaan kieltä…",
+      "chip": {
+        "aria": "Käännöskieli",
+        "target": "→ {language}",
+        "sameLanguage": "Sama kieli kuin työtilassa",
+        "unknown": "Kieli tuntematon",
+        "hasFiles": "Tiedostollisia viestejä ei käännetä",
+        "off": "Käännös pois päältä"
+      },
+      "popover": {
+        "customerLanguage": "Asiakkaan kieli",
+        "chooseLanguage": "Valitse kieli"
+      },
+      "preview": {
+        "title": "Asiakkaan esikatselu · {language}",
+        "translating": "Käännetään…",
+        "needsRetranslate": "Pitää kääntää uudelleen",
+        "retranslate": "Käännä uudelleen",
+        "failed": "Kääntäminen ei onnistunut – yritetään uudelleen lähetettäessä",
+        "done": "Valmis",
+        "ready": "Valmis lähetettäväksi"
+      }
+    },
+    "send": {
+      "translating": "Käännetään…",
+      "failed": "Kääntäminen epäonnistui",
+      "turnedOff": "Käännös ei ole käytettävissä. Käännös on poistettu käytöstä tässä keskustelussa."
+    }
   },
   "states": {
     "success": "Onnistui",
@@ -457,8 +543,10 @@
       "close": "Sulje",
       "options": "Käytettävissä olevat vaihtoehdot",
       "remove": "Poista",
-      "filterHint": "Suodattimet laskevat vain suodatuksen lisäämisen jälkeen tallennetut tapahtumat: vanhemmilla tapahtumilla ei ole saapuneet-kansiota, eikä vanhemmilla botti- ja keskustelutapahtumilla myöskään kanavaa. Kaikki laskee aina kaiken.",
       "tooManyInboxes": "Valitse enintään {max} saapuneet-kansiota tai valitse Kaikki."
+    },
+    "sections": {
+      "posts": "Julkaisut"
     }
   },
   "flowAnalytics": {
@@ -565,6 +653,10 @@
       "seen": "Nähty",
       "clicked": "Napsautettu",
       "failed": "Epäonnistunut",
+      "leftPhone": "Antoi puhelinnumeron",
+      "leftEmail": "Antoi sähköpostiosoitteen",
+      "leftPhoneShort": "Puhelin",
+      "leftEmailShort": "Sähköposti",
       "noContacts": "Yhteystietoja ei löytynyt",
       "pageInfo": "Sivu {page}/{pageCount}",
       "selectedAll": "Kaikki valittu",
@@ -649,7 +741,8 @@
       "template": "Malli",
       "integration": "Integraatio",
       "schedule": "Toistoaikataulu",
-      "runOf": "Lähetyksen <link>{name}</link> ajo"
+      "runOf": "Lähetyksen <link>{name}</link> ajo",
+      "linkNotFound": "Tätä joukkolähetystä ei enää ole."
     },
     "filters": {
       "all": "All"
@@ -794,7 +887,8 @@
         "error": "Tätä lähetystä ei voi enää muuttaa"
       }
     },
-    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
+    "restrictedFilterNote": "Tämä yleisö käyttää ehtoja, joita sinulla ei ole oikeutta nähdä, joten et voi tallentaa tai lähettää sitä. Pyydä työtilan ylläpitäjää muuttamaan se.",
+    "receiversUnavailable": "Määrä ei ole saatavilla"
   },
   "commentAutomation": {
     "stats": {
@@ -1113,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Myyntimahdollisuus",
-      "instagram": "Instagram",
       "analytics": "Analytiikka",
       "facebookInstagramComment": "Facebook-/Instagram-kommentti",
       "broadcastWhatsapp": "Joukkolähetys (WhatsApp)",
@@ -1190,6 +1283,31 @@
         "has": "On",
         "hasNo": "Ei ole"
       }
+    },
+    "moreValues": "+{count} lisää",
+    "valueExample": "esim. {example}",
+    "textList": {
+      "label": "Tunnisteluettelo",
+      "placeholder": "Liitä tunnisteet, yksi per rivi tai pilkuilla erotettuina",
+      "placeholderLines": "Liitä tunnisteet, yksi per rivi",
+      "count": "{count, plural, one {# tunniste} other {# tunnistetta}}",
+      "duplicates": "{count, plural, one {# kaksoiskappale poistettu} other {# kaksoiskappaletta poistettu}}",
+      "invalid": "{count, plural, one {# virheellinen} other {# virheellistä}}",
+      "invalidValues": "Virheelliset: {values}",
+      "overLimit": "Liian monta tunnistetta. Raja on {max} ehtoa kohden; poista {extra} tallentaaksesi.",
+      "clearAll": "Tyhjennä kaikki"
+    },
+    "identifier": {
+      "negativeHint": "Myös yhteystiedot, joilla ei ole kenttää {field}, täsmäävät."
+    },
+    "exactMatch": {
+      "invalid": "Virheellinen {field}.",
+      "variablesNotAllowed": "Muuttujia voi käyttää vain kulun Ehto-vaiheessa.",
+      "tooLong": "Liian pitkä. Raja on {max} merkkiä."
+    },
+    "restricted": {
+      "value": "Piilotettu",
+      "label": "Sinulla ei ole oikeutta nähdä tai muuttaa tätä ehtoa."
     }
   },
   "fields": {
@@ -1226,6 +1344,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Henkilökohtainen"
     },
     "telegram": {
       "label": "Telegram",
@@ -1306,7 +1427,10 @@
       "label": "Ilmoitustyyppi",
       "notifyAdmin": "Ilmoita ylläpitäjälle",
       "newMessageToHuman": "Uusi viesti ihmiselle",
-      "newOrder": "Uusi tilaus"
+      "newOrder": "Uusi tilaus",
+      "postFailed": "Julkaisu epäonnistui",
+      "postNeedsReview": "Julkaisu vaatii tarkistuksen",
+      "publishConnection": "Julkaisuyhteys vaatii huomiota"
     },
     "notificationChannel": {
       "label": "Ilmoituskanava",
@@ -1591,10 +1715,10 @@
       "label": "Yhteystiedon tunnus"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sivukohtainen tunnus)",
+      "igsid": "IGSID (Instagram-kohtainen tunnus)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (yrityskohtainen käyttäjätunnus)",
       "zaloUserId": "Zalo-käyttäjätunnus",
       "telegramChatId": "Telegram-keskustelutunnus",
       "tiktokUserId": "TikTok-käyttäjätunnus",
@@ -1603,6 +1727,20 @@
       "externalId": "Ulkoinen tunnus",
       "channelId": "Kanavan tunnus",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Seuraa yritystä",
+      "followerCount": "Seuraajat",
+      "yes": "Kyllä",
+      "no": "Ei",
+      "messagingWindow": {
+        "label": "Viestiikkuna",
+        "open": "Auki • {time}",
+        "humanAgentOpen": "Ihmisagentin ikkuna • {time}",
+        "closed": "Suljettu",
+        "tooltip": "Vastaaminen on sallittu 24 tuntia asiakkaan viimeisen viestin jälkeen.",
+        "tooltipHumanAgent": "Vastaaminen on sallittu 24 tuntia asiakkaan viimeisen viestin jälkeen. Sen jälkeen ihmisagentti voi vastata vielä enintään 7 päivää."
+      }
     },
     "flow": {
       "label": "Flow"
@@ -2747,7 +2885,8 @@
       "pipelines": "Myyntiputket",
       "places": "Paikat",
       "templates": "Mallit",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "Julkaisut"
     },
     "adReferral": {
       "label": "Ads",
@@ -2880,7 +3019,11 @@
         "skip": "Ei löytynyt",
         "error": "Epäonnistui"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "TikTok-julkaisu"
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {
@@ -3061,7 +3204,11 @@
       "moreOptions": "Lisää vaihtoehtoja",
       "findPlacesNearMe": "Etsi lähellä olevia paikkoja",
       "callPhoneNumber": "Soita puhelinnumeroon",
-      "copyText": "Kopioi teksti"
+      "copyText": "Kopioi teksti",
+      "sendChannelPost": "Lähetä julkaisu",
+      "zaloPersonal": "Zalo Henkilökohtainen",
+      "zaloPersonalFindUser": "Etsi/lisää Zalo-käyttäjä",
+      "zaloPersonalFriendRequest": "Lähetä Zalo-kaveripyyntö"
     },
     "externalRequest": {
       "errors": {
@@ -3186,7 +3333,15 @@
     "dataWasSaved": "Tiedot tallennettiin",
     "media": {
       "stepUnsupportedOnChannel": "Tämä kanava ei voi lähettää tätä mediatyyppiä – vaihe ohitetaan siellä. Poista se tai vaihda solmun kanava sellaiseen, joka tukee sitä.",
-      "buttonsSkippedOnChannel": "Tämä kanava ei voi lähettää painikkeita mediaviestin mukana – ne ohitetaan siellä. Sijoita ne sen sijaan seuraavaan tekstivaiheeseen."
+      "buttonsSkippedOnChannel": "Tämä kanava ei voi lähettää painikkeita mediaviestin mukana – ne ohitetaan siellä. Sijoita ne sen sijaan seuraavaan tekstivaiheeseen.",
+      "captionLabel": "Kuvateksti",
+      "sendAsVoiceNote": "Lähetä ääniviestinä",
+      "sendAsVideoNote": "Lähetä pyöreänä videoviestinä",
+      "voiceNoteHint": "Käytä OGG- (Opus), MP3- tai M4A-tiedostoa.",
+      "videoNoteHint": "Käytä neliön muotoista, enintään 1 minuutin MP4-tiedostoa.",
+      "videoNoteCaptionHint": "Pyöreässä videoviestissä ei ole kuvatekstiä, joten kuvateksti lähetetään erillisenä viestinä heti sen jälkeen.",
+      "voiceNote": "Ääniviesti",
+      "videoNote": "Pyöreä videoviesti"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Muokkaa painiketta",
@@ -3403,7 +3558,32 @@
       "fallbackHint": "Kanavilla, jotka eivät voi kopioida tekstiä, yhteyshenkilö saa tämän tekstin vastauksena.",
       "viewerTitle": "Kopioi tämän tekstin"
     },
-    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
+    "sendChannelPost": {
+      "title": "Lähetä julkaisu",
+      "description": "Valitse yksi julkaisuistasi lähetettäväksi asiakkaalle.",
+      "inbox": "Saapuneet",
+      "inboxPlaceholder": "Valitse saapuneet-kansio",
+      "noInboxes": "Yhdistä Instagram- tai Messenger-saapuneet lähettääksesi julkaisuja.",
+      "search": "Hae julkaisuja",
+      "empty": "Tällä kansiolla ei ole vielä julkaisuja.",
+      "loadError": "Julkaisujen lataaminen epäonnistui.",
+      "retry": "Yritä uudelleen",
+      "loadMore": "Lataa lisää",
+      "select": "Valitse julkaisu",
+      "unavailable": "Tämä julkaisu ei ole enää saatavilla.",
+      "noCaption": "Ei kuvatekstiä",
+      "openPost": "Avaa julkaisu",
+      "sendFailed": "Julkaisun lähettäminen epäonnistui.",
+      "reasons": {
+        "typeNotShareable": "Tämän tyyppistä julkaisua ei voi lähettää täällä",
+        "linkUnavailable": "Tällä julkaisulla ei ole lähetettävää linkkiä",
+        "linkTooLong": "Linkki on liian pitkä lähetettäväksi",
+        "shareUnsupported": "Tämä kanava ei voi lähettää julkaisuja",
+        "postNotFound": "Tätä julkaisua ei enää ole",
+        "inboxMismatch": "Tämä julkaisu kuuluu toiseen saapuneet-kansioon"
+      },
+      "noMatch": "Haulla ei löytynyt julkaisuja."
+    }
   },
   "folders": {
     "rootOption": "-- Juuri --",
@@ -3816,13 +3996,13 @@
       },
       "channelFilter": {
         "label": "Kanava",
-        "allAccounts": "Kaikki tilit",
         "allChannels": "Kaikki kanavat"
       },
       "retarget": "Kohdista uudelleen",
       "thoseWhoPurchased": "Ostotapahtuman tehneet",
       "thoseWhoStartedConversation": "Keskustelun aloittaneet",
       "sendWhatsappBroadcast": "Lähetä WhatsApp-joukkoviesti",
+      "singleInboxActionsHint": "Vienti ja uudelleenkohdennus koskevat yhtä postilaatikkoa kerrallaan. Valitse yksi postilaatikko käyttääksesi niitä.",
       "retargetOnChannel": "Uudelleenkohdistus kanavalla {channel}",
       "from": "Alkaen",
       "to": "Päättyen",
@@ -4272,7 +4452,7 @@
     "tabs": {
       "label": "Etusivun osiot",
       "backToTemplates": "Takaisin malleihin",
-      "templates": "Mallit"
+      "templates": "Viraalit mallit"
     }
   },
   "notFound": {
@@ -4479,10 +4659,13 @@
     "changeHideState": "Vaihda piilotustilaa",
     "commentHidden": "Tämä kommentti piilotettiin",
     "commentMediaUnavailable": "Tämä kommentti sisältää GIF-kuvan, tarran tai kuvan, jota ei voi näyttää",
+    "unsupportedContent": "Tätä viestiä (esim. GIF tai ääniviesti) ei voi näyttää tässä. Avaa sovellus nähdäksesi sen.",
+    "unsupportedContentPreview": "Lähetti viestin, jota ei tueta",
     "messageDeleted": "Viesti on poistettu.",
     "sendFailed": "Lähetys epäonnistui",
     "repliedToStory": "Vastasi tarinaasi",
     "sentAttachments": "Lähetettiin {count, plural, one {1 liite} other {# liitettä}}",
+    "sentPost": "Lähetettiin julkaisu",
     "deleteComment": "Poista kommentti",
     "deleteCommentConfirmation": "Haluatko varmasti poistaa tämän kommentin? Myös sen vastaukset poistetaan sekä saapuneet-kansiostasi että Facebookista. Tätä toimintoa ei voi kumota.",
     "deleteMessageSuccess": "Viesti poistettu",
@@ -4672,7 +4855,11 @@
       "continue": "Jatka lähettämistä",
       "discard": "Hylkää jonossa olevat viestit",
       "dismiss": "Hylkää"
-    }
+    },
+    "sendChannelPostPostRequired": "Valitse lähetettävä julkaisu.",
+    "mediaCaptionUnsupported": "Tämä kanava ei voi lähettää kuvatekstiä median kanssa. Poista kuvateksti tai ohjaa tämä solmu kanavalle, joka tukee kuvatekstejä.",
+    "mediaCaptionTooLongForChannel": "Kuvateksti on pidempi kuin tämä kanava sallii. Lyhennä sitä.",
+    "mediaNoteUnsupported": "Tämä kanava ei voi lähettää ääniviestejä tai pyöreitä videoviestejä. Poista muistiinpanovalinta käytöstä."
   },
   "instagram": {
     "description": "Tämän integraation avulla voit luoda Instagram-botteja.",
@@ -4715,7 +4902,8 @@
       "windowExpired": "24 tunnin synkronointi-ikkuna on vanhentunut. Synkronoi uudelleen katkaisemalla tämän numeron yhteys ja yhdistämällä se uudelleen.",
       "notEligible": "Tämä numero ei täytä historiallisen synkronoinnin ehtoja.",
       "triggerFailed": "Synkronointia ei voitu aloittaa. Yritä myöhemmin uudelleen.",
-      "unknown": "Synkronointia ei voitu ottaa käyttöön. Yritä myöhemmin uudelleen."
+      "unknown": "Synkronointia ei voitu ottaa käyttöön. Yritä myöhemmin uudelleen.",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -4919,6 +5107,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5056,7 +5249,8 @@
     "invalidApiKey": "Virheellinen API-avain",
     "maxMustBeGreaterThanMin": "Kentän {maxField} arvon on oltava vähintään kentän {minField} arvo",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "Valittua julkaisua ei ole tässä työtilassa tai se ei kuulu valittuun saapuneet-kansioon. Valitse julkaisut uudelleen ja tallenna uudelleen."
     },
     "inboundWebhook": {
       "inboxRequired": "Valitse saapuneet-kansio.",
@@ -5296,7 +5490,8 @@
       "usefulLinks": "Hyödylliset linkit",
       "conversionsApi": "Mainosten optimointi",
       "settings": "Asetukset",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI-agentti (Meta)"
     },
     "accountHealths": {
       "title": "Hallitse WhatsApp-tiliäsi",
@@ -5707,6 +5902,104 @@
     },
     "refreshPermissions": "Päivitä käyttöoikeudet"
   },
+  "zaloPersonal": {
+    "connected": "Zalo-tili yhdistetty",
+    "renewed": "Zalo-kirjautuminen uusittu",
+    "reconnected": "Zalo-tili yhdistetty uudelleen",
+    "reconnect": "Yhdistä uudelleen",
+    "scanAgain": "Skannaa QR-koodi uudelleen",
+    "statusLabel": "Tila",
+    "status": {
+      "connected": "Yhdistetty",
+      "needsReauth": "Yhdistettävä uudelleen",
+      "paused": "Keskeytetty",
+      "disconnected": "Katkaistu"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo ei enää hyväksy tätä kirjautumista (kirjauduttu ulos tai vanhentunut). Skannaa uusi QR-koodi.",
+      "sessionReplaced": "Zalo Web avattiin muualla, joten viestit pysähtyivät. Yhdistä uudelleen jatkaaksesi (se Zalo Web kirjataan ulos)."
+    },
+    "errors": {
+      "generic": "Jokin meni vikaan. Yritä uudelleen."
+    },
+    "qr": {
+      "title": "Yhdistä henkilökohtainen Zalo-tili",
+      "description": "Skannaa QR-koodi puhelimesi Zalo-sovelluksella.",
+      "imageAlt": "Zalo-kirjautumisen QR-koodi",
+      "expiresIn": "Koodi vanhenee {seconds} sekunnin kuluttua",
+      "step1": "Avaa Zalo-sovellus puhelimessa",
+      "step2": "Siirry asetuksiin ja napauta QR-lukijaa",
+      "step3": "Skannaa tämä koodi ja vahvista kirjautuminen",
+      "noteParallel": "Tili voi olla samanaikaisesti kirjautuneena täällä, Zalon mobiilisovelluksessa ja Zalon tietokoneversiossa.",
+      "noteZaloWeb": "Älä avaa Zaloa verkkoselaimessa (Zalo Web), kun tili on yhdistetty.",
+      "noteOtherBrowser": "Zalo Webin avaaminen toisessa selaimessa katkaisee tilin täällä.",
+      "noteReconnect": "Jos tili katkeaa tai vastauksia ei enää tule, skannaa uusi QR-koodi.",
+      "noteRisk": "Tämä on epävirallinen yhteys. Suuri viestimäärä tai viestit tuntemattomille voivat saada Zalon rajoittamaan tiliä.",
+      "newCode": "Luo uusi QR-koodi",
+      "expired": "QR-koodi vanheni. Luo uusi.",
+      "declined": "Kirjautuminen hylättiin puhelimessa.",
+      "cancelled": "Kirjautuminen peruttiin.",
+      "preparing": "Valmistellaan QR-koodia…",
+      "scanned": "Skannattu. Vahvista kirjautuminen puhelimessa.",
+      "scannedBy": "{name} skannasi koodin. Vahvista kirjautuminen puhelimessa.",
+      "errors": {
+        "channelDuplicated": "Tämä Zalo-tili on jo yhdistetty toiseen työtilaan.",
+        "channelLimitReached": "Tilauksessasi ei ole tilaa uudelle kanavalle.",
+        "qrNotReady": "QR-koodia ei voitu valmistella. Yritä uudelleen muutaman minuutin kuluttua.",
+        "unknown": "Zalo-tiliä ei voitu yhdistää. Yritä uudelleen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Etsi puhelinnumeroa Zalosta henkilökohtaisella Zalo-tilillä.",
+      "account": "Zalo-tili",
+      "accountCurrent": "Tämän keskustelun tili",
+      "phoneNumberHint": "Numero tai muuttuja, kuten '{{phone_number}}'.",
+      "ifFound": "Jos käyttäjä löytyy",
+      "addFriend": "Lähetä kaveripyyntö",
+      "friendMessage": "Kaveripyynnön viesti",
+      "createContact": "Luo yhteystiedoksi",
+      "saveUserId": "Tallenna Zalo-käyttäjätunnus kenttään",
+      "saveName": "Tallenna Zalo-nimi kenttään",
+      "saveAvatar": "Tallenna profiilikuva kenttään",
+      "findUserBranches": "Onnistui: Zalo-käyttäjä käyttää tätä numeroa. Virhe: kukaan ei käytä, tai Zalo hylkäsi haun.",
+      "friendRequestDescription": "Lähetä kaveripyyntö tämän keskustelun henkilökohtaiselta Zalo-tililtä.",
+      "otherUser": "Toinen asiakas",
+      "zaloUserId": "Zalo-käyttäjätunnus",
+      "zaloUserIdHint": "Zalo-käyttäjätunnus tai muuttuja, joka sisältää sen."
+    },
+    "historySync": {
+      "open": "Vanhat viestit",
+      "title": "Synkronoi vanhat viestit",
+      "description": "Tuo tämän tilin kahdenkeskiset Zalo-keskustelut saapuneisiin yhteystietoineen ja alkuperäisine aikoineen.",
+      "noteWindow": "Enintään 90 päivää taaksepäin. Ryhmäkeskustelut ohitetaan. Zalo päättää, kuinka kauas taaksepäin päästään.",
+      "noteNoAutomation": "Vanhat viestit eivät koskaan käynnistä kulkuja, avainsanasääntöjä, tekoälyvastauksia tai ilmoituksia, eikä olemassa olevia viestejä kahdenneta.",
+      "noteListener": "Vaatii puhelimen, jossa tämä Zalo-tili on: vahvistat synkronoinnin Zalo-sovelluksessa. Se alkaa minuutin sisällä, kun tili on yhdistettynä.",
+      "aiReads": "Anna tekoälyn lukea vanhat viestit",
+      "start": "Aloita synkronointi",
+      "startAgain": "Synkronoi uudelleen",
+      "stop": "Lopeta synkronointi",
+      "close": "Sulje",
+      "started": "Vanhojen viestien synkronointi aloitettu",
+      "stopped": "Vanhojen viestien synkronointi lopetettu",
+      "counts": "{contacts} yhteystietoa ja {messages} viestiä tuotu",
+      "status": {
+        "waiting": "Odottaa tilin yhdistämistä",
+        "confirmOnPhone": "Avaa Zalo-sovellus puhelimessa ja napauta “Sync now”",
+        "running": "Synkronoidaan, pidä Zalo-sovellus auki",
+        "succeeded": "Valmis",
+        "partial": "Valmis, osa keskusteluista epäonnistui",
+        "failed": "Epäonnistui"
+      },
+      "phoneError": {
+        "rejected": "Peruutit synkronoinnin.",
+        "busy": "Puhelin on varattu toiseen synkronointiin tai varmuuskopiointiin. Yritä myöhemmin uudelleen.",
+        "lowStorage": "Puhelimen tallennustila on vähissä.",
+        "loggedOut": "Zalo on kirjautunut ulos puhelimessa.",
+        "timeout": "Puhelin ei vastannut ajoissa. Avaa Zalo-sovellus ja yritä uudelleen.",
+        "transfer": "Puhelin ei voinut lähettää viestejä. Yritä uudelleen."
+      }
+    }
+  },
   "telegram": {
     "description": "Tämän integraation avulla voit luoda Telegram-botteja.",
     "title": "Telegram"
@@ -5733,8 +6026,7 @@
     "title": "Käyttäjän pysyvät valikot"
   },
   "webhooks": {
-    "title": "Webhookit",
-    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
+    "title": "Webhookit"
   },
   "reflinks": {
     "title": "Aloituspisteiden linkit",
@@ -6116,7 +6408,16 @@
       "anyPipeline": "Mikä tahansa pipeline",
       "anyStage": "Mikä tahansa vaihe",
       "unavailablePipeline": "Poistettu tai ei käytettävissä oleva putki",
-      "unavailableStage": "Poistettu tai ei käytettävissä oleva vaihe"
+      "unavailableStage": "Poistettu tai ei käytettävissä oleva vaihe",
+      "contactCommentedOnPost": "Yhteystieto kommentoi julkaisua",
+      "contactFirstCommentedOnPost": "Yhteystieto kommentoi julkaisua ensimmäistä kertaa",
+      "anyInbox": "Mikä tahansa sivu tai tili",
+      "unavailableInbox": "Poistettu tai ei käytettävissä oleva sivu tai tili",
+      "postScope": {
+        "any": "Mikä tahansa julkaisu",
+        "selected": "Tietyt julkaisut",
+        "publishedFromPosts": "Vain Julkaisut-osiosta julkaistut julkaisut"
+      }
     },
     "actions": {
       "addTag": "Lisää tunniste",
@@ -6185,8 +6486,7 @@
         "uploaded": "Valmis",
         "failed": "Epäonnistui"
       }
-    },
-    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
+    }
   },
   "contactScan": {
     "menu": {
@@ -6325,8 +6625,7 @@
     }
   },
   "triggers": {
-    "title": "Käynnistimet",
-    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
+    "title": "Käynnistimet"
   },
   "users": {
     "title": "Käyttäjät"
@@ -6415,13 +6714,11 @@
     "friday": "Perjantai",
     "saturday": "Lauantai",
     "sunday": "Sunnuntai",
-    "afterText": "Jälkeen",
-    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
+    "afterText": "Jälkeen"
   },
   "tools": {
     "title": "Työkalut",
-    "beta": "Beta",
-    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
+    "beta": "Beta"
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -6900,7 +7197,8 @@
       "ignoreCommentReplies": "Älä vastaa kommenttien vastauksiin",
       "ignoreCommentRepliesDescription": "Ohita automaatio kommenteille, jotka ovat vastauksia muihin kommentteihin eivätkä ylätason kommentteja.",
       "trackUserTags": "Seuraa, merkitseekö käyttäjä muita käyttäjiä",
-      "trackUserTagsDescription": "Laskee kussakin kommentissa merkityt tilit ja lisää ne yhteystiedon kokonaismääriin kaikista kommenteista. Käytä '{{total_tagged}}' kaikille merkityille tileille ja '{{total_new_tagged}}' tileille, jotka eivät ole koskaan viestineet sivullesi tai olleet yhteystietoja."
+      "trackUserTagsDescription": "Laskee kussakin kommentissa merkityt tilit ja lisää ne yhteystiedon kokonaismääriin kaikista kommenteista. Käytä '{{total_tagged}}' kaikille merkityille tileille ja '{{total_new_tagged}}' tileille, jotka eivät ole koskaan viestineet sivullesi tai olleet yhteystietoja.",
+      "likeUserCommentUnavailable": "Ei käytettävissä Instagramissa. Asetus ohitetaan; poista se kytkemällä pois päältä."
     },
     "hideComments": {
       "all": "Piilota kaikki kommentit",
@@ -7389,6 +7687,7 @@
       "resourcesTitle": "Asennetut resurssit",
       "noResources": "Mitään ei ole vielä luotu.",
       "deletedResource": "Poistettu resurssi",
+      "wholeCategory": "{count, plural, one {# kohde} other {# kohdetta}}",
       "viewOnly": "Vain katselu",
       "created": "Luotu",
       "reused": "Käytetty uudelleen",
@@ -7423,8 +7722,17 @@
       "allowEdit": "Salli muokkaus asennuksen jälkeen",
       "allowDelete": "Salli poistaminen asennuksen jälkeen",
       "publisherName": "Julkaisijan nimi",
-      "youtubeVideoId": "YouTube-videon tunnus",
-      "youtubeVideoIdDescription": "11-merkkinen tunnus videon URL-osoitteesta, esim. \"xxxxxxxxxxx\" osoitteessa youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Kansivideo",
+      "videoDescription": "Liitä YouTube-, Vimeo-, Streamable- tai Cloudinary-videon linkki tai kyseisen palvelun upotuskoodi. Jätä tyhjäksi, jos videota ei ole.",
+      "videoEmpty": "Liitä videolinkki alle nähdäksesi esikatselun tässä.",
+      "videoOrientationNote": "Videon suunta (vaaka tai pysty) tunnistetaan tallennettaessa.",
+      "videoPreviewTitle": "Videon esikatselu",
+      "videoErrors": {
+        "tooLong": "Videolinkki tai upotuskoodi on liian pitkä",
+        "invalidUrl": "Anna kelvollinen https-videolinkki tai upotuskoodi",
+        "unsupportedProvider": "Vain YouTube-, Vimeo-, Streamable- ja Cloudinary-videot ovat tuettuja",
+        "invalidVideoId": "Videolinkki ei sisällä kelvollista videota"
+      },
       "testLink": "Testilinkki",
       "imageUrl": "Kansikuva",
       "installBehavior": "Asennuksen toiminta",
@@ -7443,7 +7751,12 @@
           "placeCategories": "Paikkakategoriat"
         }
       },
-      "viewOnlyCopyIncluded": "Jokin valitsemasi kohde (tai sen tarvitsema kohde) on asennettu vain luku -mallista, joten sitä ei voi jakaa uudessa mallissa."
+      "viewOnlyCopyIncluded": "Jokin valitsemasi kohde (tai sen tarvitsema kohde) on asennettu vain luku -mallista, joten sitä ei voi jakaa uudessa mallissa.",
+      "miniAppPublishedExcluded": {
+        "title": "Mini-sovellus jätetty pois",
+        "hint": "Nämä flow't käyttävät WhatsAppissa julkaistua mini-sovellusta. Sitä ei voi jakaa, joten malli jättää sen pois ja asennus poistaa viittauksen.",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "Flowt",
@@ -7465,11 +7778,25 @@
       "aiFiles": "Tekoälyn tietotiedostot",
       "questionnaires": "Kyselylomakkeet",
       "couponTopics": "Kuponkiaiheet",
-      "pipelines": "Pipelinet"
+      "pipelines": "Pipelinet",
+      "magicLinks": "Taikalinkit",
+      "polls": "Äänestykset",
+      "dynamicImages": "Dynaamiset kuvat",
+      "placeLocations": "Sijainnit",
+      "miniApps": "Mini-sovellukset",
+      "minigames": "Minipelit",
+      "leaderboards": "Tulostaulut",
+      "openHours": "Aukioloajat",
+      "vendors": "Myyjät",
+      "discountCodes": "Alennuskoodit",
+      "storeSettings": "Kaupan asetukset",
+      "storyAutomations": "Instagram-tarina-automaatio",
+      "inboundWebhooks": "Saapuva webhook"
     },
     "locked": {
       "flowBanner": "Tämä flow on asennettu vain katseltavasta mallista. Voit katsoa sitä, mutta et muokata sitä.",
       "badge": "Vain katselu",
+      "tagEditorBanner": "Tämä asennettiin vain luku -mallista. Vain väriä voi muuttaa.",
       "editorBanner": "Tämä on asennettu vain katseltavasta mallista. Voit katsoa sitä, mutta et muokata sitä.",
       "badgeHint": "Asennettu vain katseltavasta mallista"
     },
@@ -7542,6 +7869,7 @@
       "flowNotPublished": "Flow asennettiin luonnoksena, eikä sitä ole julkaistu.",
       "flowSkippedRequiredReference": "Flow ohitettiin, koska pakollista viittausta ei voitu ratkaista.",
       "folder": "Viitattua kohdetta ei löytynyt tästä työtilasta, joten linkki poistettiin.",
+      "inboundWebhookLimitReached": "Tämä saapuva webhook ohitettiin: työtilassa on jo saapuvien webhookien enimmäismäärä.",
       "inboxBindingRequired": "Valitse tälle kanavalle saapuneet-kansio; siihen asti kohde pysyy ei-aktiivisena.",
       "integration": "Viitattua kohdetta ei löytynyt tästä työtilasta, joten linkki poistettiin.",
       "localModifiedOverwritten": "Paikallisesti muokattu kohde korvattiin. Varmuuskopio tallennettiin, ja se voidaan palauttaa.",
@@ -7562,7 +7890,25 @@
       "tag": "Viitattua kohdetta ei löytynyt tästä työtilasta, joten linkki poistettiin.",
       "unlisted": "Kohdetta ei tuotu kokonaan: {code}",
       "workspaceMember": "Määritetty jäsenelle, joka ei ole tässä työtilassa.",
-      "workspaceUnavailable": "Tämä työtila ei ole enää käytettävissä, joten kohde ohitettiin."
+      "workspaceUnavailable": "Tämä työtila ei ole enää käytettävissä, joten kohde ohitettiin.",
+      "scheduleExpired": "Tämän kohteen päivämäärät ovat jo menneet; määritä uudet ennen käyttöä.",
+      "linkNotRemapped": "Linkki työkaluun, joka ei kuulunut mallipohjaan, jätettiin ennalleen.",
+      "dynamicImage": "Tämä dynaaminen kuva ohitettiin, koska sen taustaa ei voitu kopioida.",
+      "dynamicImageFieldNotBound": "Valitse mukautettu kenttä, johon kuva tallennetaan välimuistiin; alkuperäinen oli jo työtilassasi.",
+      "dynamicImageRerenderFailed": "Tämä dynaaminen kuva poistettiin käytöstä, koska sen taustaa ei voitu piirtää uudelleen kopioiduilla linkeillä. Ota se uudelleen käyttöön yrittääksesi uudelleen.",
+      "pollImage": "Kuvaa ei voitu kopioida.",
+      "leaderboardInvalid": "Tämän tulostaulun asetuksia ei voitu asentaa, joten se ohitettiin.",
+      "placeLocationInvalid": "Tämä paikka ohitettiin, koska sen nimi on tyhjä.",
+      "minigame": "Minipeli, josta tämä tulostaulu saa pisteensä, ei kuulu mallipohjaan, joten se ohitettiin.",
+      "minigameImage": "Kuvaa ei voitu kopioida.",
+      "leaderboardImage": "Kuvaa ei voitu kopioida.",
+      "leaderboardHostMissing": "Tulostaulu tarvitsee oman kanavan (tai minipelin), jota tämä asennus ei tuonut, joten se ohitettiin.",
+      "externalStoreSkipped": "Tämä työtila myy yhdistetystä kaupasta (Shopify tai WooCommerce), joten tuotteita, myyjiä, alennuskoodeja, aukioloaikoja ja kaupan asetuksia ei asennettu.",
+      "discountCodeSkipped": "Tämä alennuskoodi ohitettiin: tuotteet tai luokka, johon se koskee, eivät kuulu mallipohjaan, tai sen asetukset hylättiin.",
+      "storeSettingsKept": "Tässä työtilassa oli jo kaupan asetukset, joten ne säilytettiin sellaisinaan.",
+      "vendorImage": "Kuvaa ei voitu kopioida.",
+      "storeSettingsCurrencyKept": "Työtilassa on tuotteita toisessa valuutassa, joten sen oma valuutta säilytettiin mallipohjan sijaan.",
+      "storySelectionRequired": "Valitse tarinat uudelleen: alkuperäisiä tarinoita ei voitu siirtää."
     },
     "tabs": {
       "mine": "Omat mallit",
@@ -7789,7 +8135,6 @@
   "templatesPublicPage": {
     "invalidTitle": "Tämä linkki ei ole enää käytettävissä.",
     "invalidDescription": "Tämä mallin jakolinkki on virheellinen, poistettu käytöstä tai vanhentunut.",
-    "byPublisher": "Julkaisija: {publisherName}",
     "videoTitle": "Mallin esikatseluvideo",
     "preview": "Esikatselu",
     "aboutTemplate": "Tietoja tästä mallista",
@@ -8147,6 +8492,32 @@
   "contactAdReferrals": {
     "title": "Mainoshistoria",
     "empty": "Tälle yhteystiedolle ei ole vielä kirjattu mainosklikkauksia."
+  },
+  "contactTouchpoints": {
+    "title": "Liittynyt kautta",
+    "empty": "Tälle kontaktille ei ole vielä kirjattu osallistumisia.",
+    "kinds": {
+      "postComment": "Julkaisun kommentti",
+      "form": "Lomake"
+    },
+    "details": {
+      "played": "{count, plural, one {# peli} other {# peliä}}",
+      "lastPrize": "Viimeisin palkinto: {prize}",
+      "score": "Pisteet: {score}",
+      "completed": "Valmis",
+      "inProgress": "Kesken",
+      "submissions": "{count, plural, one {# lähetys} other {# lähetystä}}",
+      "pollChoice": "Äänesti kohdetta {name}",
+      "leads": "{count, plural, one {# liidi} other {# liidiä}}",
+      "requests": "{count, plural, one {# pyyntö} other {# pyyntöä}}",
+      "replies": "{count, plural, one {# vastaus} other {# vastausta}}",
+      "visits": "{count, plural, one {# käynti} other {# käyntiä}}",
+      "clicks": "{count, plural, one {# napsautus} other {# napsautusta}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "Tälle yhteystiedolle ei ole vielä lähetetty joukkolähetyksiä.",
+    "searchPlaceholder": "Hae nimellä tai tunnuksella"
   },
   "adsReferralStats": {
     "title": "Yhteystiedot mainoksittain",
@@ -8952,6 +9323,57 @@
         "datasetFailed": "Meta ei sallinut tietojoukon luomista tällä yhteydellä. Varmista, että myönnät kaikki pyydetyt oikeudet, ja yritä uudelleen.",
         "sessionExpired": "Yhdistäminen kesti liian kauan tai se aloitettiin toisessa välilehdessä. Yritä uudelleen.",
         "failed": "Conversions API:a ei voitu yhdistää. Yritä uudelleen."
+      }
+    },
+    "manualSignal": {
+      "title": "Lähetä Dataset CAPI -signaali",
+      "openLabel": "Lähetä Dataset CAPI -signaali",
+      "settingsLabel": "Avaa Conversions API -asetukset",
+      "signalLabel": "Signaali *",
+      "valueLabel": "Tilauksen arvo (Value) *",
+      "orderIdLabel": "Tilauksen tunnus (Order ID)",
+      "identifierLabel": "Sähköposti tai puhelin",
+      "currencyLabel": "Valuutta",
+      "testMode": "Testitila on päällä: tapahtumat menevät Events Managerin kohtaan Testitapahtumat, eivät mainoksillesi.",
+      "loadFailed": "Conversions API -tilaa ei voitu ladata.",
+      "sendFailed": "Signaalia ei voitu lähettää. Yritä uudelleen.",
+      "openAdsTab": "Avaa mainosasetukset",
+      "openErrorLog": "Avaa virheloki",
+      "support": {
+        "unsupportedChannel": "Tämän keskustelun kanava ei tue Metan Conversions API -signaaleja.",
+        "unsupportedLogin": "Tämä Instagram-tili yhdistettiin Instagram Business Loginilla. Yhdistä se Facebookin kautta signaalien lähettämiseksi."
+      },
+      "connection": {
+        "notConnected": "Conversions API ei ole yhdistetty tälle kanavalle. Yhdistä se Mainokset-välilehdellä signaalien lähettämiseksi.",
+        "reconnect": "Conversions API -oikeudet ovat vanhentuneet. Yhdistä se uudelleen Mainokset-välilehdellä signaalien lähettämiseksi."
+      },
+      "result": {
+        "sending": "Tätä signaalia lähetetään vielä.",
+        "sent": "Signaali lähetettiin Metalle.",
+        "failed": "Signaali ei tavoittanut Metaa.",
+        "unconfirmed": "Meta ei vahvistanut signaalia.",
+        "alreadyRequested": "Tämä signaali on jo pyydetty."
+      },
+      "failureReason": {
+        "notConnected": "Kanavan Conversions API ei ole yhdistetty.",
+        "noClickId": "Tällä yhteystiedolla ei ole Click-to-WhatsApp-mainoksen napsautusta.",
+        "outcomeUnknown": "Toimitus keskeytyi ja se on saattanut tavoittaa Metan. Tarkista Events Manager ennen uutta lähetystä.",
+        "expired": "Signaalia ei toimitettu 7 päivän kuluessa ja se hylättiin.",
+        "deliveryFailed": "Meta hylkäsi signaalin tai sitä ei tavoitettu."
+      },
+      "errors": {
+        "signalNotManual": "Tätä signaalia ei voi lähettää käsin.",
+        "channelUnsupported": "Tämä kanava ei tue Metan Conversions API -signaaleja.",
+        "notConnected": "Conversions API ei ole yhdistetty tälle kanavalle.",
+        "reconnectRequired": "Conversions API on yhdistettävä uudelleen tälle kanavalle.",
+        "clickIdMissing": "WhatsApp-signaalit vaativat Click-to-WhatsApp-mainoksen napsautuksen, jota tällä yhteystiedolla ei ole.",
+        "valueInvalid": "Anna positiivinen tilausarvo, esimerkiksi 19.99.",
+        "currencyInvalid": "Valitse kelvollinen valuutta.",
+        "orderIdInvalid": "Tilaustunnuksen on oltava 1–200 merkkiä pitkä.",
+        "identifierRequired": "Anna sähköpostiosoite tai puhelinnumero.",
+        "emailInvalid": "Sähköpostiosoite ei kelpaa.",
+        "phoneInvalid": "Puhelinnumero ei kelpaa tämän työtilan maassa.",
+        "idempotencyKeyConflict": "Tätä pyyntöä on jo käytetty toiseen signaaliin. Muuta kenttää ja yritä uudelleen."
       }
     }
   },
@@ -9875,8 +10297,9 @@
       "handedOver": "{previousOwner} palautti tämän keskustelun sinulle",
       "selfHandling": "Hoidat nyt tätä keskustelua",
       "takenOver": "Otit tämän keskustelun hoitaaksesi",
+      "botTookOver": "Botti otti tämän keskustelun hoitaakseen",
       "released": "Keskustelu vapautettu",
-      "passed": "Keskustelu siirretty eskalointikumppanille",
+      "passed": "Keskustelu siirrettiin toiselle sovellukselle",
       "serviceRejected": "Viestiä ei lähetetty: {owner} käsittelee tätä keskustelua"
     },
     "context": {
@@ -10393,8 +10816,7 @@
       "finish": "Päätä",
       "resetPoints": "Nollaa pisteet",
       "triggerRewards": "Lähetä palkinnot",
-      "viewParticipants": "Näytä osallistujat",
-      "copyLink": "Kopioi julkinen linkki"
+      "viewParticipants": "Näytä osallistujat"
     },
     "confirm": {
       "publishTitle": "Julkaistaanko tämä tulostaulu?",
@@ -11669,7 +12091,17 @@
       "error": "Taulun lataaminen epäonnistui",
       "processing": "Käsitellään tätä vaihetta…",
       "moveFailed": "Kortin siirtäminen epäonnistui",
+      "reorderNeedsManualSort": "Vaihda lajittelu Manuaaliseen järjestykseen järjestääksesi kortit uudelleen vaiheen sisällä.",
+      "dragHandle": "Siirrä korttia vetämällä",
+      "dragInstructions": "Poimi kortti painamalla sen vetokahvassa välilyöntiä tai Enteriä. Siirrä nuolinäppäimillä, pudota välilyönnillä tai Enterillä ja peruuta Escapella.",
+      "announce": {
+        "pickedUp": "{name} poimittu.",
+        "over": "{name} on kohdassa {stage}.",
+        "dropped": "{name} pudotettu vaiheeseen {stage}.",
+        "cancelled": "Siirto peruttu. {name} palasi paikalleen."
+      },
       "sortOptions": {
+        "manualAsc": "Manuaalinen järjestys",
         "createdAtDesc": "Luontipäivä (Uusimmasta Vanhimpaan)",
         "createdAtAsc": "Luontipäivä (Vanhimmasta Uusimpaan)",
         "updatedAtDesc": "Päivityspäivä (Uusimmasta Vanhimpaan)",
@@ -11992,41 +12424,138 @@
     "noWorkspaces": "Et ole minkään työtilan ylläpitäjä, joten et voi valtuuttaa tätä sovellusta."
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
-    "streamableUrl": "Streamable HTTP URL",
-    "sseUrl": "Legacy SSE URL",
+    "title": "MCP-liitin",
+    "streamableUrl": "Streamable HTTP -URL",
+    "sseUrl": "Vanha SSE-URL",
     "guide": {
-      "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "title": "Yhdistä MCP-asiakas",
+      "subtitle": "Valitse käyttämäsi sovellus ja seuraa kolmea vaihetta.",
+      "ownerOnly": "Vain työtilan omistajat ja superAdminit voivat valtuuttaa MCP-pääsyn. Valitset työtilan hyväksyntänäkymässä.",
+      "otherClients": "Myös mikä tahansa muu MCP-yhteensopiva asiakas toimii",
+      "otherIntro": "Käytä näitä päätepisteitä ja määrityksiä minkä tahansa muun MCP-yhteensopivan asiakkaan kanssa.",
+      "opensInNewTab": "(avautuu uuteen välilehteen)",
+      "actions": {
+        "addConnector": "Lisää liitin",
+        "startChatting": "Aloita keskustelu"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "Kopioi liittimen URL-osoite",
+            "body": "Liität tämän URL-osoitteen Claudeen seuraavassa vaiheessa."
+          },
+          "step2": {
+            "title": "Siirry kohtaan Claude → Customize → Connectors → Add custom connector",
+            "body": "Alla oleva painike avaa liittimesi Claudessa. Napsauta Add custom connector, anna nimi ja liitä URL-osoite. Se näkyy myös Clauden työpöytä- ja mobiilisovelluksissa."
+          },
+          "step3": {
+            "title": "Napsauta Connect ja hyväksy käyttöoikeus",
+            "body": "Kirjaudu sisään, valitse työtila ja hyväksy. Pyydä sitten Claudea käsittelemään yhteystietoja, flow'ta ja lähetyksiä suoraan keskustelussa."
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "Kopioi liittimen URL-osoite",
+            "body": "Liität tämän URL-osoitteen ChatGPT:hen seuraavassa vaiheessa."
+          },
+          "step2": {
+            "title": "Siirry kohtaan ChatGPT → Settings → Apps & Connectors → Create",
+            "body": "Alla oleva painike avaa ChatGPT:n asetukset. Jos Create puuttuu, ota Developer mode käyttöön kohdassa Advanced settings. Nimeä liitin, liitä URL-osoite ja valitse OAuth."
+          },
+          "step3": {
+            "title": "Yhdistä ja hyväksy käyttöoikeus",
+            "body": "Kirjaudu sisään, valitse työtila ja hyväksy. Ota liitin sitten käyttöön uudessa keskustelussa."
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "Kopioi asennuskomento",
+            "body": "Suorita se päätteessä."
+          },
+          "step2": {
+            "title": "Kirjaudu Claude Codesta",
+            "body": "Käynnistä Claude Code, kirjoita /mcp, valitse palvelin ja valitse Authenticate. Selainikkuna avautuu."
+          },
+          "step3": {
+            "title": "Hyväksy käyttöoikeus",
+            "body": "Valitse työtila ja hyväksy. Claude Code voi nyt käyttää työtilasi työkaluja."
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "Kopioi määritys",
+            "body": "Liität sen Cursoriin seuraavassa vaiheessa."
+          },
+          "step2": {
+            "title": "Avaa Cursor Settings → MCP → Add new MCP server",
+            "body": "Liitä määritys tiedostoon mcp.json ja tallenna. Cursor näyttää palvelimen vieressä Login-painikkeen."
+          },
+          "step3": {
+            "title": "Hyväksy käyttöoikeus",
+            "body": "Napsauta Login, valitse työtila ja hyväksy. Työkalut näkyvät Cursorin agentissa."
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "Asenna laajennus",
+            "body": "Suorita tämä komento päätteessä."
+          },
+          "step2": {
+            "title": "Kirjaudu sisään",
+            "body": "Suorita tämä komento. Selainikkuna avautuu."
+          },
+          "step3": {
+            "title": "Hyväksy käyttöoikeus",
+            "body": "Valitse työtila ja hyväksy. OpenClaw voi nyt käyttää työtilasi työkaluja."
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "Kopioi määritys",
+            "body": "Lisäät sen Hermesin määritykseen seuraavassa vaiheessa."
+          },
+          "step2": {
+            "title": "Lisää se tiedostoon ~/.hermes/config.yaml",
+            "body": "Liitä se kohtaan mcp_servers tiedostossa ~/.hermes/config.yaml ja tallenna. Suorita sitten tämä komento Hermesissä."
+          },
+          "step3": {
+            "title": "Hyväksy käyttöoikeus",
+            "body": "Hermes avaa selainikkunan. Kirjaudu sisään, valitse työtila ja hyväksy. Hermes voi nyt käyttää työtilasi työkaluja."
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
-      "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdio": "stdio-varavaihtoehto",
+      "stdioHint": "Käytä tässä varavaihtoehdossa työtilan tunnusta.",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "Muut asiakkaat"
     },
     "grants": {
-      "title": "Authorized applications",
-      "description": "Grants belong to your account and apply to every workspace you administer; revoking disconnects the client everywhere.",
-      "empty": "OAuth grants appear here after you connect an MCP client.",
-      "client": "Client",
-      "scopes": "Scopes",
-      "firstAuthorizedAt": "First authorized",
-      "lastRefreshedAt": "Last refreshed",
-      "activeUntil": "Active until",
-      "noActiveToken": "No active token",
-      "revoke": "Revoke",
-      "revokeConfirmTitle": "Revoke application access?",
-      "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
-      "revokedSuccess": "Application access revoked.",
-      "notFound": "OAuth grant no longer exists"
+      "title": "Valtuutetut sovellukset",
+      "description": "Valtuudet kuuluvat tilillesi ja koskevat kaikkia ylläpitämiäsi työtiloja; peruuttaminen katkaisee asiakkaan yhteyden kaikkialla.",
+      "empty": "OAuth-valtuudet näkyvät tässä, kun olet yhdistänyt MCP-asiakkaan.",
+      "client": "Asiakas",
+      "scopes": "Laajuudet",
+      "firstAuthorizedAt": "Valtuutettu ensimmäisen kerran",
+      "lastRefreshedAt": "Päivitetty viimeksi",
+      "activeUntil": "Voimassa asti",
+      "noActiveToken": "Ei aktiivista tunnusta",
+      "revoke": "Peruuta",
+      "revokeConfirmTitle": "Peruutetaanko sovelluksen pääsy?",
+      "revokeConfirmDescription": "Peruutetaanko käyttöoikeus sovellukselle {clientName}? Tämä katkaisee asiakkaan yhteyden kaikkialla.",
+      "revokedSuccess": "Sovelluksen pääsy peruutettu.",
+      "notFound": "OAuth-valtuutta ei ole enää olemassa"
+    },
+    "unavailableOnDomain": {
+      "title": "Ei käytettävissä tässä verkkotunnuksessa",
+      "body": "Tekoälyavustajien, kuten Clauden tai ChatGPT:n, yhdistäminen ei ole vielä käytettävissä tässä verkkotunnuksessa. Nykyiset valtuutukset näkyvät alla, ja ne voi edelleen peruuttaa."
     }
   },
   "connectionStatus": {
@@ -12055,17 +12584,21 @@
     "add": "Lisää",
     "addCategory": "Lisää luokka",
     "renameCategory": "Nimeä uudelleen",
-    "editCategories": "Muokkaa luokkia",
+    "editListing": "Muokkaa kohdetta",
     "templateId": "Mallin tunnus",
     "template": "Malli",
     "categories": "Luokat",
     "categoriesPlaceholder": "Ei luokkaa",
     "close": "Sulje",
     "removeChip": "Poista {name}",
+    "moreSelected": "+ {count} lisää",
     "categoriesHint": "Valinnainen. Ilman luokkaa malli näkyy vain kohdassa “Kaikki”.",
+    "languages": "Kielet",
+    "allLanguages": "Kaikki kielet",
+    "languagesHint": "Valinnainen. Jätä tyhjäksi, jos malli näytetään kaikilla kielillä.",
     "noCategoriesYet": "Ei vielä luokkia.",
     "added": "Malli lisätty kauppaan",
-    "updated": "Luokat päivitetty",
+    "updated": "Kohde päivitetty",
     "removed": "Malli poistettu kaupasta",
     "removeError": "Mallia ei voitu poistaa",
     "removeTitle": "Poistetaanko {name}?",
@@ -12107,16 +12640,18 @@
       "categoryLimit": "Kaupassa voi olla enintään {categoryLimit} luokkaa."
     },
     "store": {
-      "subtitle": "Valmiita malleja, jotka asennat yhdellä napsautuksella.",
       "pageTitle": "{tenantName} – Mallikauppa",
       "empty": "Kaupassa ei ole vielä malleja.",
       "search": "Hae malleja",
-      "all": "Kaikki",
-      "categories": "Kaupan luokat",
-      "noResults": "Mikään malli ei vastaa hakua.",
-      "clearSearch": "Tyhjennä haku",
-      "by": "Tekijä: {publisherName}",
-      "loadFailed": "Malleja ei voitu ladata. Yritä myöhemmin uudelleen."
+      "noResults": "Mikään malli ei vastaa suodattimia.",
+      "clearSearch": "Tyhjennä suodattimet",
+      "loadFailed": "Malleja ei voitu ladata. Yritä myöhemmin uudelleen.",
+      "languageValue": "Kieli: {language}",
+      "allLanguages": "Kaikki kielet",
+      "otherLanguages": "Muut kielet",
+      "allChannels": "Kaikki kanavat",
+      "channel": "Kanava",
+      "uncategorized": "Muut"
     },
     "picker": {
       "placeholder": "Valitse malli",
@@ -12125,12 +12660,29 @@
       "error": "Malleja ei voitu ladata.",
       "retry": "Yritä uudelleen",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "Aseta kategoriat",
+      "setLanguages": "Aseta kielet",
+      "categoriesHint": "Korvaa valittujen mallien ({count}) kategoriat. Jätä tyhjäksi poistaaksesi kaikki kategoriat.",
+      "languagesHint": "Korvaa valittujen mallien ({count}) kielet. Jätä tyhjäksi näyttääksesi ne kaikilla kielillä.",
+      "updated": "Valitut mallit päivitetty",
+      "removeTitle": "Poistetaanko valitut mallit?",
+      "removeDescription": "Valittu: {count}. Ne katoavat kaupasta; itse mallit ja niiden asennukset eivät muutu.",
+      "removed": "Valitut mallit poistettu kaupasta",
+      "setChannels": "Aseta kanavat",
+      "channelsHint": "Korvaa valittujen mallien ({count}) kanavat. Jätä tyhjäksi kaikille kanaville."
+    },
+    "channels": "Kanavat",
+    "channelsHint": "Valinnainen. Jätä tyhjäksi, jos malli toimii kaikilla kanavilla. Näkyy kuvakkeina kaupassa, jossa kävijät voivat suodattaa kanavan mukaan."
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Työtilat, jotka poistetaan",
+    "moreWorkspaces": "ja {count} muuta",
     "noWorkspaces": "Et omista yhtään työtilaa.",
     "warningGracePeriod": "Poisto alkaa 24 tunnin lisäajan jälkeen.",
     "warningIrreversible": "Tätä toimintoa ei voi palauttaa.",
@@ -12139,7 +12691,6 @@
     "confirmationLabel": "Vahvistus",
     "confirmationHint": "Kirjoita <code>DELETE</code> vahvistaaksesi.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Peruuta",
     "backToSignIn": "Takaisin kirjautumiseen",
@@ -12158,6 +12709,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -12178,6 +12730,110 @@
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
   },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "{count} mukautetun kentän arvoa ohitettiin (yhteensopimaton tyyppi tai virheellinen arvo)",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
   "deleteAccountPage": {
     "title": "Poista ChatbotX-tilisi",
     "intro": "Voit poistaa tilisi ja sen tiedot jollakin seuraavista tavoista.",
@@ -12193,5 +12849,2087 @@
     "sharedWorkspace": "Jos omistamasi workspacen jäsenenä on muita, se poistetaan myös heiltä.",
     "retainedTitle": "Tiedot, jotka säilytämme",
     "retained": "Muiden workspaceihin kirjoittamasi muistiinpanot säilyvät ilman nimeäsi. Tieto poiston tapahtumisesta säilytetään. Laskutustietoja voidaan säilyttää lain vaatiman ajan."
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "Sivut, joiden kanssa tämä kontakti viestii",
+    "lastMessage": "Viimeisin viesti",
+    "morePages": "+{count} lisää"
+  },
+  "conversationParticipants": {
+    "joined": "{names} osallistui keskusteluun",
+    "joinedShort": "{count, plural, one {{names} liittyi} other {{names} liittyivät}}",
+    "replied": "{name} vastasi {time}",
+    "showMore": "Näytä lisää",
+    "label": "Kuka vastasi tässä keskustelussa",
+    "unnamedMember": "Jäsen",
+    "loadMoreFailed": "Lisää jäseniä ei voitu ladata",
+    "lastMessageBy": "Viimeisin viesti: {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Väri",
+    "choose": "Valitse väri",
+    "none": "Ei mitään",
+    "noneHint": "Värittömiä tunnisteita ei näytetä saapuneet-viestien kirjoituskentän yläpuolella.",
+    "presetLabel": "Valitse väri {color}",
+    "previewLabel": "Teemavärin esikatselu",
+    "previewPlaceholder": "Tunnisteen nimi"
+  },
+  "composerTags": {
+    "title": "Tunnisteet",
+    "searchLabel": "Hae tunnisteita",
+    "searchPlaceholder": "Hae tunnisteita",
+    "expand": "Näytä kaikki",
+    "collapse": "Näytä vähemmän",
+    "loadMore": "Lataa lisää",
+    "loadError": "Tunnisteiden lataus epäonnistui.",
+    "noMatch": "Mikään tunniste ei vastaa hakua.",
+    "addFailed": "Tunnisteen \"{name}\" lisääminen epäonnistui.",
+    "removeFailed": "Tunnisteen \"{name}\" poistaminen epäonnistui.",
+    "refreshFailed": "Tunnisteiden päivitys epäonnistui. Lataa sivu uudelleen nähdäksesi uusimmat.",
+    "disabledNoContact": "Tässä keskustelussa ei ole yhteystietoa, jolle tunnisteita voisi lisätä.",
+    "disabledBlocked": "Tämä yhteystieto on estetty, joten sen tunnisteita ei voi muuttaa.",
+    "disabledNoAccess": "Sinulla ei ole oikeutta muuttaa tämän yhteystiedon tunnisteita."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {# tunniste lisää} other {# tunnistetta lisää}}"
+  },
+  "posts": {
+    "title": "Julkaisut",
+    "searchPlaceholder": "Hae tekstillä, linkillä tai julkaisun tunnuksella",
+    "dateFrom": "Alkaen",
+    "dateTo": "Päättyen",
+    "export": {
+      "title": "Vie kommentit tämän aikavälin julkaisuista (enintään {count} julkaisua)",
+      "needsRange": "Valitse alku- ja loppupäivä kommenttien viemiseksi.",
+      "nothing": "Mikään julkaisu ei vastaa näitä suodattimia tällä aikavälillä.",
+      "failed": "Vienti epäonnistui. Yritä uudelleen.",
+      "done": "{count, plural, one {Viety # julkaisun kommentit.} other {Viety # julkaisun kommentit.}}",
+      "doneLimited": "Viety {count} uusimman julkaisun kommentit. Lisää julkaisuja vastaa suodattimia; rajaa päivämääriä viedäksesi loput.",
+      "truncated": "Vienti katkesi rivirajaan. Rajaa päivämääriä tai suodattimia viedäksesi loput.",
+      "quotaExceeded": "Tilin viestikiintiö on käytetty, joten latausta ei tehty. Päivitä tilaus tai odota seuraavaa laskutuskautta.",
+      "blocked": "Tämän työtilan tilaus tai kokeilujakso on päättynyt.",
+      "menu": "Vie",
+      "rowsTitle": "Vie julkaisujen luettelo (yksi rivi julkaisua kohti)",
+      "rowsDone": "Julkaisuluettelo vietiin.",
+      "rowsTruncated": "Luettelo katkaistiin julkaisurajaan. Rajaa suodattimia viedäksesi loput.",
+      "sourceStored": "Tallennetut tiedot",
+      "sourceChannel": "Lue kanavalta",
+      "columns": {
+        "commentId": "Kommentin tunnus",
+        "createdAt": "Luotu",
+        "firstCommentAt": "Ensimmäinen kommentti",
+        "post": "Julkaisu",
+        "customer": "Lähettäjän nimi",
+        "senderId": "Lähettäjän tunnus",
+        "hidden": "On piilotettu",
+        "text": "Viesti",
+        "email": "Sähköposti",
+        "tags": "Tunnisteet",
+        "hasPhone": "Onko puhelinnumeroa",
+        "phone": "Puhelinnumero",
+        "conversationLink": "Livechat-linkki",
+        "assignee": "Määritetty ylläpitäjä"
+      },
+      "dialog": {
+        "description": "Valitse mistä luetaan ja mitä tiedosto sisältää.",
+        "source": "Tietolähde",
+        "columns": "Sarakkeet",
+        "columnsPlaceholder": "Valitse sarakkeet",
+        "dedupe": "Poista kaksoiskappaleet",
+        "dedupePhonesHint": "Yksi rivi puhelinnumeroa kohden.",
+        "dedupeEmailsHint": "Yksi rivi sähköpostiosoitetta kohden.",
+        "tags": "Tunnisteet",
+        "tagsHint": "Säilyttää vain kommentit, joiden kontaktilla on kaikki valitut tunnisteet.",
+        "tagsMax": "Valitse enintään {max} tunnistetta.",
+        "tagsLoading": "Ladataan tunnisteita...",
+        "noTags": "Tässä työtilassa ei ole vielä tunnisteita.",
+        "submit": "Lataa CSV"
+      }
+    },
+    "showAllPosts": "Näytä myös julkaisut ilman kommentteja",
+    "noCaption": "Ei tekstiä",
+    "untitledPost": "{type} ({network}) · {id}",
+    "liveNow": "Suora lähetys",
+    "empty": "Mikään julkaisu ei vastaa suodattimia.",
+    "loadMore": "Lataa lisää",
+    "columns": {
+      "content": "Julkaisu",
+      "topic": "Aihe",
+      "author": "Tekijä",
+      "pages": "Sivut",
+      "status": "Tila"
+    },
+    "contentType": {
+      "text": "Teksti",
+      "photo": "Kuva",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karuselli",
+      "story": "Tarina",
+      "live": "Suora lähetys",
+      "link": "Linkki",
+      "audio": "Ääni",
+      "other": "Muu"
+    },
+    "filters": {
+      "channel": "Kanava",
+      "allChannels": "Kaikki kanavat",
+      "inbox": "Sivu / tili",
+      "allInboxes": "Kaikki sivut ja tilit",
+      "postType": "Julkaisun tyyppi",
+      "commentSettings": "Kommenttiasetukset",
+      "hidden": "Kommentit piilotettu",
+      "notHidden": "Kommentteja ei piilotettu",
+      "phoneHidden": "Puhelinnumerolliset kommentit piilotettu",
+      "phoneNotHidden": "Puhelinnumerollisia kommentteja ei piilotettu",
+      "skipped": "Kommentit ohitettu",
+      "notSkipped": "Kommentteja ei ohitettu",
+      "sort": "Järjestä",
+      "topics": "Aiheet",
+      "title": "Suodattimet",
+      "engagement": "Reaktiot",
+      "topicSearch": "Hae aiheita",
+      "author": "Tekijä",
+      "allAuthors": "Kaikki tekijät"
+    },
+    "postType": {
+      "all": "Kaikki",
+      "photo": "Kuva",
+      "video": "Video",
+      "post": "Julkaisu",
+      "pastLive": "Päättynyt suora lähetys",
+      "liveNow": "Suora lähetys nyt"
+    },
+    "sort": {
+      "newest": "Uusimmat",
+      "mostComments": "Eniten kommentteja",
+      "fewestComments": "Vähiten kommentteja",
+      "mostPhones": "Eniten puhelinnumeroita",
+      "fewestPhones": "Vähiten puhelinnumeroita",
+      "mostEngagement": "Eniten reaktioita",
+      "leastEngagement": "Vähiten reaktioita",
+      "mostShares": "Eniten jakoja",
+      "fewestShares": "Vähiten jakoja"
+    },
+    "settings": {
+      "hideComments": "Piilota kaikki kommentit",
+      "hidePhoneComments": "Piilota puhelinnumerolliset kommentit",
+      "skipComments": "Ohita kommentit (merkitse luetuiksi)",
+      "unavailable": "Tämä kanava ei vielä tue julkaisukohtaisia kommenttiasetuksia."
+    },
+    "sync": {
+      "refresh": "Päivitä julkaisut",
+      "started": "Julkaisuja synkronoidaan. Uudet julkaisut näkyvät pian.",
+      "alreadyRunning": "Synkronointi on jo käynnissä tai päättyi juuri.",
+      "failedCount": "{count, plural, one {# sivua ei voitu synkronoida} other {# sivua ei voitu synkronoida}}",
+      "reconnect": "Yhdistä kanava uudelleen",
+      "reconnectWithPermission": "Yhdistä uudelleen ja salli pääsy julkaisuihin",
+      "retry": "Yritä uudelleen"
+    },
+    "topics": {
+      "edit": "Muokkaa aiheita",
+      "newPlaceholder": "Uuden aiheen nimi",
+      "empty": "Ei vielä aiheita. Kirjoita nimi luodaksesi aiheen."
+    },
+    "emptyHint": "Kokeile toista suodatinta tai ota käyttöön ”Näytä myös julkaisut ilman kommentteja”.",
+    "actions": {
+      "viewComments": "Näytä kommentit",
+      "viewOriginal": "Näytä alkuperäinen julkaisu",
+      "refreshPost": "Päivitä kanavalta",
+      "refreshRemoved": "Tätä julkaisua ei enää ole kanavalla, joten se piilotettiin.",
+      "refreshUnavailable": "Julkaisua ei voitu lukea kanavalta. Yritä myöhemmin uudelleen.",
+      "refreshRateLimited": "Kanava pyysi hidastamaan. Yritä uudelleen muutaman minuutin kuluttua.",
+      "refreshCooldown": "Tämä julkaisu päivitettiin juuri. Yritä uudelleen minuutin kuluttua.",
+      "downloadPhones": "Lataa puhelinnumerot",
+      "downloadComments": "Lataa kommentit",
+      "viewDetails": "Näytä tiedot",
+      "download": "Lataa",
+      "downloadEmails": "Lataa sähköpostiosoitteet"
+    },
+    "merge": {
+      "title": "Yhdistä julkaisut",
+      "selectAll": "Valitse kaikki",
+      "selected": "{count}/{max} valittu",
+      "confirm": "Yhdistä julkaisut"
+    },
+    "comments": {
+      "title": "Kaikki tämän julkaisun kommentit",
+      "mergedTitle": "Yhdistetyt kommentit {count} julkaisusta",
+      "searchPlaceholder": "Hae kommentteja",
+      "phoneOnly": "Puhelinnumerolla",
+      "empty": "Ei näytettäviä kommentteja.",
+      "loadOlder": "Lataa vanhempia kommentteja",
+      "like": "Tykkää kommentista",
+      "delete": "Poista kommentti",
+      "confirmDelete": "Napsauta uudelleen poistaaksesi",
+      "hidden": "Piilotettu",
+      "unknownAuthor": "Tuntematon asiakas",
+      "repliesTo": "Vastaukset käyttäjälle {name}"
+    },
+    "state": {
+      "noChannelTitle": "Ei yhdistettyä kanavaa",
+      "noChannelHint": "Yhdistä Messenger-, Instagram-, Threads- tai TikTok-kanava nähdäksesi sen julkaisut täällä.",
+      "connectChannel": "Yhdistä kanava",
+      "neverSyncedTitle": "Julkaisuja ei ole vielä ladattu",
+      "neverSyncedHint": "Lataa yhdistettyjen kanavien julkaisut. Se toimii taustalla ja voi kestää muutaman minuutin.",
+      "loadPosts": "Lataa julkaisut"
+    },
+    "counts": {
+      "comments": "Kommentit",
+      "reactions": "Reaktiot",
+      "shares": "Jaot",
+      "phones": "Puhelinnumerolliset kommentit",
+      "unknown": "Ei raportoitu"
+    },
+    "tabs": {
+      "posts": "Julkaisut",
+      "calendar": "Kalenteri",
+      "connect": "Yhdistä",
+      "feeds": "Syötteet",
+      "analytics": "Analytiikka"
+    },
+    "calendar": {
+      "views": {
+        "month": "Kuukausi",
+        "week": "Viikko",
+        "day": "Päivä",
+        "list": "Luettelo"
+      },
+      "viewLabel": "Kalenterinäkymä",
+      "previous": "Edellinen jakso",
+      "next": "Seuraava jakso",
+      "today": "Tänään",
+      "network": "Verkosto",
+      "destination": "Sivu tai profiili",
+      "allNetworks": "Kaikki verkostot",
+      "allDestinations": "Kaikki sivut ja profiilit",
+      "noText": "(Ei tekstiä)",
+      "noDate": "Ei päivämäärää",
+      "noDateEmpty": "Ilman päivämäärää olevat luonnokset näkyvät tässä. Pudota julkaisu tähän siirtääksesi sen takaisin luonnoksiin.",
+      "newPostOn": "Uusi julkaisu {date}",
+      "more": "+{count} lisää",
+      "emptyDay": "Ei julkaisuja tänä päivänä.",
+      "emptyHint": "Tälle jaksolle ei ole ajastettu mitään.",
+      "loading": "Ladataan…",
+      "loadError": "Kalenterin lataaminen epäonnistui.",
+      "retry": "Yritä uudelleen",
+      "readOnly": "Tämä työtila on vain luku -tilassa, joten julkaisuja ei voi siirtää tai luoda.",
+      "truncated": "Vain osa tämän jakson julkaisuista näytetään. Rajaa jaksoa tai suodata verkoston tai tilin mukaan.",
+      "openPost": "Avaa julkaisu",
+      "moveToDrafts": "Siirrä luonnoksiin",
+      "reschedule": "Ajasta uudelleen",
+      "schedule": "Ajasta",
+      "rescheduleLabel": "Julkaisuaika",
+      "scheduleLabel": "Ajasta ajankohtaan",
+      "pickTime": "Valitse päivämäärä ja aika",
+      "status": {
+        "draft": "Luonnos"
+      },
+      "errors": {
+        "past": "Valitse aika vähintään 15 minuutin päähän nykyhetkestä.",
+        "cannotUnschedule": "Vain ajastetun julkaisun voi siirtää takaisin luonnoksiin."
+      },
+      "list": {
+        "filterLabel": "Suodata tilan mukaan",
+        "filterCount": "{label}, {count, plural, one {# julkaisu} other {# julkaisua}}",
+        "filters": {
+          "all": "Kaikki",
+          "drafts": "Luonnokset",
+          "scheduled": "Ajastetut",
+          "published": "Julkaistut",
+          "needsAttention": "Vaatii huomiota"
+        },
+        "empty": {
+          "all": "Ei julkaisuja",
+          "drafts": "Ei luonnoksia",
+          "scheduled": "Ei ajastettuja julkaisuja",
+          "published": "Ei julkaistuja julkaisuja",
+          "needsAttention": "Mikään ei vaadi huomiota"
+        },
+        "loadMore": "Lataa lisää"
+      },
+      "freeSlots": {
+        "label": "Vapaat julkaisuajat",
+        "compose": "Uusi julkaisu klo {time}",
+        "truncated": "Lisää vapaita aikoja ei näytetä"
+      }
+    },
+    "connect": {
+      "title": "Yhdistä",
+      "connectNetwork": "Yhdistä {network}",
+      "reconnect": "Yhdistä uudelleen",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "Yhden Sivun yhdistäminen uudelleen päivittää kaikki saman Facebook-kirjautumisen Sivut.",
+      "comingSoon": "Ei vielä saatavilla",
+      "noneConnected": "Yhtään {network}-tiliä ei ole vielä yhdistetty.",
+      "tiktokInboxHint": "Yhdistää tilin kommentit ja viestit. Julkaisutilejä hallitaan erikseen.",
+      "addPublishingAccount": "Lisää julkaisutili",
+      "connectedAlready": "{count, plural, one {# tili yhdistetty. Lisää toinen napsauttamalla.} other {# tiliä yhdistetty. Lisää toinen napsauttamalla.}}",
+      "truncated": "Näytetään ensimmäiset {count} sivua.",
+      "tiktokTitle": "TikTok-julkaisutilit",
+      "pageCount": "{count, plural, one {# sivu} other {# sivua}}",
+      "verify": "Vahvista",
+      "verified": "Tili vahvistettu.",
+      "syncDestinations": "Synkronoi sivut",
+      "destinationsSynced": "Sivut ja profiilit päivitetty.",
+      "disconnect": "Katkaise yhteys",
+      "confirmDisconnect": "Napsauta uudelleen katkaistaksesi yhteyden",
+      "disconnected": "Tilin yhteys katkaistu.",
+      "missingScopes": "Puuttuvat oikeudet: {scopes}. Yhdistä uudelleen myöntääksesi ne.",
+      "lastVerified": "Vahvistettu {date}",
+      "status": {
+        "connected": "Yhdistetty",
+        "needsReauth": "Vaatii uudelleenyhdistämisen",
+        "disconnected": "Yhteys katkaistu"
+      },
+      "reason": {
+        "tokenRejected": "Alusta hylkäsi tallennetun kirjautumisen. Yhdistä tili uudelleen.",
+        "tokenExpired": "Tallennettu kirjautuminen on vanhentunut. Yhdistä tili uudelleen.",
+        "refreshRejected": "Alusta kieltäytyi uusimasta kirjautumista. Yhdistä tili uudelleen.",
+        "permissionNotGranted": "Joitakin oikeuksia puuttuu. Yhdistä tili uudelleen myöntääksesi ne."
+      },
+      "emptyTitle": "Kanavia ei ole vielä yhdistetty",
+      "emptyAction": "Siirry kanaviin",
+      "schedule": {
+        "open": "Julkaisuajat",
+        "title": "Kohteen {name} julkaisuajat",
+        "description": "Jonoon lisätty julkaisu saa tämän listan seuraavan vapaan ajan.",
+        "timezone": "Aikavyöhyke: {timezone}",
+        "maxTimes": "Enintään {count} aikaa päivässä",
+        "dayOn": "Julkaise päivänä {day}",
+        "noTimes": "Ei aikoja",
+        "addTime": "Lisää aika",
+        "timeLabel": "Uusi aika päivälle {day}",
+        "removeTime": "Poista {time}",
+        "copyTo": "Kopioi muille päiville",
+        "copyApply": "Kopioi",
+        "save": "Tallenna",
+        "saved": "Julkaisuajat tallennettu.",
+        "reflowMoved": "{count, plural, one {# jonossa ollut julkaisu siirrettiin uuteen aikaan.} other {# jonossa ollutta julkaisua siirrettiin uusiin aikoihin.}}",
+        "reflowDetached": "{count, plural, one {# jonossa olevalla julkaisulla ei ole enää julkaisuaikaa. Se säilyttää aikansa, mutta ei ole enää jonossa (nyt mukautettu).} other {# jonossa olevalla julkaisulla ei ole enää julkaisuaikaa. Ne säilyttävät aikansa, mutta eivät ole enää jonossa (nyt mukautettuja).}}"
+      }
+    },
+    "detail": {
+      "title": "Julkaisun tiedot",
+      "caption": "Teksti",
+      "metrics": "Reaktiot",
+      "metricsUnavailable": "Kanava ei ole vielä raportoinut lukua, joka näkyy muodossa —.",
+      "views": "Katselukerrat",
+      "settings": "Kommenttiasetukset",
+      "settingsHint": "Asetukset koskevat julkaisun uusia kommentteja. Olemassa olevia kommentteja ei muuteta.",
+      "skipCommentsHint": "Merkitsee jokaisen uuden kommentin luetuksi. Automaatiot toimivat silti.",
+      "hideCommentsHint": "Piilottaa jokaisen julkaisun uuden kommentin.",
+      "hidePhoneCommentsHint": "Piilottaa uudet kommentit, joissa on puhelinnumero.",
+      "topics": "Aiheet",
+      "info": "Tiedot",
+      "postId": "Julkaisun tunnus",
+      "channel": "Kanava",
+      "contentType": "Tyyppi",
+      "author": "Tekijä",
+      "publishedAt": "Julkaistu",
+      "metricsUpdated": "Luvut päivitetty",
+      "never": "Ei vielä mitattu",
+      "ownerPage": "Sivu",
+      "ownerAccount": "Tili"
+    },
+    "feeds": {
+      "title": "Automaattinen julkaisu syötteistä",
+      "description": "Muuta RSS- tai Atom-syötteen uudet kohteet julkaisuiksi. Ensimmäinen tarkistus vain tallentaa sen, mitä syötteessä jo on.",
+      "add": "Lisää syöte",
+      "empty": "Ei vielä syötteitä. Lisää yksi, niin uudet artikkelit muuttuvat automaattisesti julkaisuiksi.",
+      "status": {
+        "active": "Aktiivinen",
+        "paused": "Keskeytetty",
+        "error": "Keskeytetty – syötteen virhe"
+      },
+      "mode": {
+        "draft": "Tallenna luonnoksena",
+        "queue": "Lisää jonoon automaattisesti"
+      },
+      "lastChecked": "Viimeksi tarkistettu {time}",
+      "neverChecked": "Ei vielä tarkistettu",
+      "firstCheckPending": "Ensimmäinen tarkistus vain tallentaa sen, mitä syötteessä jo on; niistä ei luoda julkaisuja.",
+      "every": "{minutes} min välein",
+      "destinations": "{count, plural, one {# kohde} other {# kohdetta}}",
+      "actions": {
+        "checkNow": "Tarkista nyt",
+        "pause": "Keskeytä",
+        "resume": "Jatka",
+        "edit": "Muokkaa",
+        "delete": "Poista",
+        "items": "Kohteet",
+        "sendTest": "Lähetä testi"
+      },
+      "toast": {
+        "checkStarted": "Tarkistus käynnistetty",
+        "paused": "Syöte keskeytetty",
+        "resumed": "Syötettä jatkettu",
+        "deleted": "Syöte poistettu",
+        "saved": "Syöte tallennettu",
+        "testDraftCreated": "Testiluonnos luotu",
+        "openDraft": "Avaa luonnos",
+        "testUsedTemplate": "Tekoäly ei voinut kirjoittaa tekstiä, joten käytettiin tekstipohjaa."
+      },
+      "deleteConfirm": "Poistetaanko tämä syöte ja sen kohteiden historia? Jo luodut julkaisut säilyvät.",
+      "error": {
+        "blocked": "Syötteen osoite ei ole sallittu.",
+        "timeout": "Syöte vastasi liian hitaasti.",
+        "tooLarge": "Syöte on suurempi kuin 2 Mt.",
+        "badStatus": "Syöte vastasi virheellä.",
+        "badContentType": "Osoite ei ole RSS- tai Atom-syöte.",
+        "unreachable": "Syötettä ei tavoitettu.",
+        "tooManyRedirects": "Syöte uudelleenohjaa liian monta kertaa.",
+        "invalidFeed": "Syötettä ei voitu lukea.",
+        "internal": "Syötteen tarkistuksessa tapahtui virhe.",
+        "postRefused": "Julkaisua ei voitu luoda (esimerkiksi vapaata julkaisuaikaa ei ole tai työtila on estetty). Seuraava tarkistus yrittää uudelleen."
+      },
+      "apiError": {
+        "feedUrlTaken": "Tämä syöte on jo lisätty.",
+        "feedCheckCooldown": "Syötteen voi tarkistaa käsin vain kerran 5 minuutissa.",
+        "feedPreviewRateLimited": "Liian monta esikatselua. Yritä myöhemmin uudelleen.",
+        "feedNotParseable": "Tämä osoite ei ole RSS- tai Atom-syöte. Kokeile lisätä sivuston osoitteen perään /feed tai /rss.",
+        "feedUnreachable": "Osoitteeseen ei saatu yhteyttä. Tarkista osoite ja yritä uudelleen.",
+        "feedTestRateLimited": "Liian monta testijulkaisua. Yritä myöhemmin uudelleen.",
+        "feedHasNoItems": "Syötteessä ei ole vielä kohteita.",
+        "feedFetchRateLimited": "Liian monta syötteen osoitteen tarkistusta. Yritä myöhemmin uudelleen.",
+        "feedCheckInProgress": "Tämän syötteen tarkistus odottaa tai on jo käynnissä."
+      },
+      "form": {
+        "createTitle": "Lisää syöte",
+        "editTitle": "Muokkaa syötettä",
+        "name": "Nimi",
+        "url": "Syötteen osoite",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "Esikatsele",
+        "previewEmpty": "Tästä syötteestä ei löytynyt kohteita.",
+        "destinations": "Julkaise kohteeseen",
+        "noDestinations": "Yhdistä ensin sosiaalisen median tili.",
+        "interval": "Tarkista",
+        "dailyCap": "Julkaisuja enintään päivässä",
+        "mode": "Uudet kohteet",
+        "modeDraftHelp": "Jokaisesta uudesta kohteesta tulee luonnos, jonka voit tarkistaa.",
+        "modeQueueHelp": "Jokainen uusi kohde lisätään kohteen julkaisuaikataulun jonoon ja julkaistaan ilman tarkistusta.",
+        "template": "Julkaisun teksti",
+        "templateHelp": "Käytettävissä olevat muuttujat: {variables}",
+        "save": "Tallenna",
+        "cancel": "Peruuta",
+        "didYouMean": "Tarkoititko {url}?",
+        "useSuggestion": "Käytä",
+        "aiWrite": "Kirjoita jokainen julkaisu tekoälyllä",
+        "aiWriteHelp": "Tekoäly kirjoittaa tekstin kohteen otsikosta, tiivistelmästä ja linkistä. Jos se ei onnistu, käytetään alla olevaa tekstipohjaa.",
+        "aiInstructions": "Lisäohjeet tekoälylle (valinnainen)",
+        "aiInstructionsHelp": "Esimerkiksi: ystävällinen sävy, mainitse kaupan nimi. Enintään 300 merkkiä.",
+        "postLatestOnFirstCheck": "Julkaise uusin kohde ensimmäisellä tarkistuksella",
+        "postLatestOnFirstCheckHelp": "Ilman tätä ensimmäinen tarkistus vain tallentaa sen, mitä syötteessä jo on.",
+        "contentTitle": "Julkaisun sisältö",
+        "templateInsert": "Lisää kenttä",
+        "templateVariables": "Kohteen kentät",
+        "templateFeedFields": "Tästä syötteestä löytyneet kentät",
+        "templatePresets": "Aloita valmiista pohjasta",
+        "presetTitleLink": "Otsikko ja linkki",
+        "presetSummaryHashtags": "Otsikko, tiivistelmä, linkki ja aihetunnisteet",
+        "presetProduct": "Tuote: otsikko, hinta ja linkki",
+        "templateLegacy": "Tämä syöte käyttää vanhoja {token}-merkkejä ja julkaisee kuten ennenkin, kunnes muunnat sen.",
+        "templateConvert": "Muunna uuteen syntaksiin",
+        "templateHint": "Lisää kenttiä valikosta tai kirjoita ne, esimerkiksi {example}. Käytettävissä olevat suodattimet: {filters}.",
+        "templateProblem": "Rivi {line}, sarake {column}: {message}",
+        "previewTitle": "Esikatselu",
+        "previewSample": "Esimerkkikohde",
+        "previewHint": "Esikatsele syötteen osoite nähdäksesi, miltä julkaisu näyttää.",
+        "previewCharacters": "{network}: {count} merkkiä",
+        "previewDropped": "Tästä julkaisusta pois jätetyt kohteet: {count}",
+        "previewFiltered": "Suodatettu pois: {reason}",
+        "previewSkipped": "Tämä kohde ohitettaisiin.",
+        "previewNoPicture": "Ei kuvaa",
+        "mediaTitle": "Kuvat",
+        "mediaMode": "Kuvan lähde",
+        "mediaModeAuto": "Syötteestä (automaattisesti)",
+        "mediaModeField": "Kentästä tai osoitteesta",
+        "mediaModeNone": "Ei kuvaa",
+        "mediaField": "Kenttä tai osoite",
+        "mediaFieldHelp": "Malli, joka antaa kuvan osoitteen, esimerkiksi {example}.",
+        "mediaLibrary": "Varakuvat",
+        "mediaLibraryHelp": "Mediakirjastostasi; käytetään, kun kohteella ei ole omaa kuvaa.",
+        "mediaLibraryAdd": "Lisää kuvia",
+        "mediaRemove": "Poista",
+        "postAs": "Julkaise muodossa",
+        "postAsPhoto": "Kuvajulkaisu",
+        "postAsLink": "Linkki",
+        "postAsText": "Vain teksti",
+        "postAsHelpLink": "Linkki: esikatselukortti artikkelin kuvalla Facebookissa ja Threadsissa.",
+        "postAsHelpPhoto": "Kuvajulkaisu: kohteen kuva julkaistaan tekstin mukana.",
+        "postAsHelpText": "Vain teksti: vain sanat ja osoite, ei kuvaa.",
+        "postAsTextFacebookWarning": "Facebook ei luo linkin esikatselukorttia (kuvaa) tekstin sisällä olevalle linkille. Valitse Linkki, niin saat kortin artikkelin kuvalla.",
+        "noImageFallback": "Kun kohteella ei ole kuvaa",
+        "fallbackLink": "Jaa linkki",
+        "fallbackText": "Vain teksti",
+        "fallbackSkip": "Ohita kohde",
+        "filtersTitle": "Suodattimet",
+        "filterInclude": "Sisältää jonkin seuraavista",
+        "filterExclude": "Ei sisällä mitään seuraavista",
+        "filterCategories": "Luokka on jokin seuraavista",
+        "filterTermsHelp": "Kirjoita sana ja paina Enter. Isot kirjaimet ja aksentit ohitetaan.",
+        "filterRequireImage": "Vain kohteet, joilla on kuva",
+        "filterMaxAge": "Vain kohteet, jotka ovat uudempia kuin (tuntia)",
+        "networkTexts": "Eri teksti jokaiselle verkolle",
+        "networkTextsHelp": "Kirjoita verkolle oma teksti; verkot, joille ei ole omaa tekstiä, käyttävät yhteistä tekstiä. Teksti, jonka verkko hylkää, ohitetaan, eikä sitä koskaan lyhennetä. Tekoälyn kirjoittamat julkaisut käyttävät yhtä yhteistä tekstiä.",
+        "networkTabShared": "Yhteinen",
+        "networkTextUsesShared": "Tämä verkko käyttää yhteistä tekstiä.",
+        "networkTextClear": "Käytä yhteistä tekstiä",
+        "networkTextAria": "Teksti verkolle {network}",
+        "fetchArticleImage": "Etsi kuvaa artikkelisivulta",
+        "fetchArticleImageHelp": "Kun kohteella ei ole kuvaa, sen artikkelisivu luetaan kerran pääkuvan (og:image) löytämiseksi. Vain julkaistaville kohteille; sivu, jota ei voi lukea, ei koskaan estä julkaisua.",
+        "previewArticlePicture": "Artikkelisivu luetaan"
+      },
+      "items": {
+        "title": "Kohteet syötteestä {name}",
+        "empty": "Kohteita ei ole vielä tarkistettu.",
+        "loadMore": "Näytä lisää",
+        "openPost": "Avaa julkaisu",
+        "reasons": {
+          "existing": "Oli jo syötteessä lisäyshetkellä",
+          "undated": "Ei julkaisupäivää",
+          "tooOld": "Liian vanha",
+          "perRunLimit": "Tarkistuskohtaisen rajan ylittävä",
+          "noDestination": "Kohdetta ei ole valittu",
+          "emptyText": "Julkaisun teksti on tyhjä",
+          "textTooLong": "Julkaisun teksti on liian pitkä",
+          "invalid": "Julkaisu hylättiin",
+          "other": "Kohdetta ei voitu käyttää",
+          "aiFallback": "Kirjoitettu tekstipohjasta (tekoäly ei voinut kirjoittaa sitä)",
+          "excludedKeyword": "Sisältää kielletyn sanan",
+          "missingKeyword": "Ei sisällä yhtään vaadittua sanaa",
+          "category": "Ei valituissa luokissa",
+          "noImage": "Ei kuvaa",
+          "tooOldForFilter": "Ikäsuodatinta vanhempi",
+          "undatedForFilter": "Ei päivämäärää ikäsuodattimen tarkistamiseen",
+          "imageFailed": "Kuvaa ei voitu käyttää",
+          "noImageFallback": "Julkaistu ilman kuvaa",
+          "droppedTargets": "Joitakin kohteita jätettiin pois",
+          "templateError": "Mallia ei voitu muodostaa",
+          "noDestinationAccepts": "Mikään kohde ei voi välittää tätä julkaisua",
+          "issueTextRequired": "Julkaisussa ei ole tekstiä",
+          "issueTextTooLong": "Teksti on liian pitkä verkolle",
+          "issueLinkNotSupported": "Verkko ei hyväksy linkkiä",
+          "issueLinkRequired": "Verkko vaatii linkin",
+          "issueTooManyLinks": "Linkkejä enemmän kuin verkko sallii",
+          "issueContentType": "Verkko ei julkaise tämän tyyppistä julkaisua",
+          "issueMedia": "Kuva ei täytä verkon sääntöjä",
+          "issueOptions": "Verkon asetus ei kelpaa",
+          "issueParts": "Verkko ei hyväksy jatko-osia",
+          "issueDestination": "Kohde ei voi julkaista juuri nyt",
+          "alreadyPosted": "Tälle kohteelle on jo julkaisu"
+        },
+        "createPost": "Luo julkaisu",
+        "picture": "Kuva: {source}",
+        "dropped": "Pois jätetty: {count}",
+        "imageSources": {
+          "enclosure": "Kuvaliite",
+          "mediaContent": "Mediasisältö",
+          "mediaThumbnail": "Pikkukuva",
+          "itunesImage": "Podcastin kansi",
+          "contentImage": "Kuva tekstissä",
+          "jsonFeed": "JSON Feed -kuva",
+          "field": "Kenttä tai osoite",
+          "library": "Mediakirjasto",
+          "article": "Artikkelisivu (og:image)"
+        },
+        "imageErrors": {
+          "unreachable": "Kuvaa ei voitu ladata.",
+          "blocked": "Kuvan osoite ei ole sallittu.",
+          "tooBig": "Kuva on liian suuri.",
+          "notImage": "Tiedosto ei ole käyttökelpoinen kuva.",
+          "storage": "Kuvaa ei voitu tallentaa.",
+          "articleUnreachable": "Artikkelisivua ei voitu lukea.",
+          "articleNoImage": "Artikkelisivu ei ilmoita kuvaa."
+        }
+      },
+      "outcome": {
+        "created": "Julkaisu luotu",
+        "skippedOld": "Ohitettu: jo olemassa tai liian vanha",
+        "skippedInvalid": "Ohitettu: hylätty",
+        "skippedFiltered": "Ohitettu: suodatettu pois",
+        "skippedNoImage": "Ohitettu: ei kuvaa"
+      },
+      "deleteConfirmTitle": "Poistetaanko “{name}”?",
+      "sendTestConfirm": {
+        "title": "Lähetetäänkö testijulkaisu?",
+        "description": "Syötteen uusimmasta kohteesta luodaan luonnos samalla tavalla kuin syöte sen kirjoittaisi. Mitään ei julkaista; voit avata luonnoksen ja tarkistaa sen."
+      },
+      "bulkDelete": {
+        "selectAll": "Valitse kaikki",
+        "selectFeed": "Valitse {name}",
+        "deleteSelected": "Poista valitut ({count})",
+        "confirmTitle": "{count, plural, one {Poistetaanko # syöte?} other {Poistetaanko # syötettä?}}",
+        "confirmDescription": "Valitut syötteet ja niiden kohdehistoria poistetaan. Jo tehdyt julkaisut säilyvät.",
+        "success": "{count, plural, one {# syöte poistettu} other {# syötettä poistettu}}"
+      },
+      "columns": {
+        "name": "Syöte",
+        "status": "Tila",
+        "mode": "Tapa",
+        "schedule": "Tarkistusväli",
+        "destinations": "Kohteet",
+        "lastChecked": "Viimeksi tarkistettu"
+      },
+      "filters": {
+        "search": "Hae syötteitä",
+        "searchPlaceholder": "Hae nimellä tai syötteen osoitteella",
+        "status": "Suodata tilan mukaan",
+        "mode": "Suodata toimintatavan mukaan",
+        "destination": "Suodata kohteen mukaan",
+        "allStatuses": "Kaikki tilat",
+        "allModes": "Kaikki toimintatavat",
+        "allDestinations": "Kaikki kohteet",
+        "destinationsSelected": "{count, plural, one {# kohde} other {# kohdetta}}",
+        "noDestinations": "Suodatettavia kohteita ei vielä ole.",
+        "clear": "Tyhjennä suodattimet",
+        "noMatch": "Mikään syöte ei vastaa näitä suodattimia."
+      },
+      "destinationsDialog": {
+        "title": "Kohteet: {name}",
+        "removed": "Poistettu kohde",
+        "close": "Sulje",
+        "edit": "Muokkaa kohteita"
+      },
+      "lastRun": {
+        "noNew": "Lähteessä ei ole uusia kohteita",
+        "skippedOnly": "Uudet kohteet ohitettiin (liian vanhoja tai suodatettu pois)",
+        "stale": "Lähde palautti vanhemman kopion; tarkistetaan pian uudelleen",
+        "notModified": "Lähde ei ole muuttunut edellisen tarkistuksen jälkeen",
+        "created": "{count, plural, one {# julkaisu luotu} other {# julkaisua luotu}}",
+        "refused": "{count, plural, one {# kohde hylätty verkon toimesta} other {# kohdetta hylätty verkon toimesta}}",
+        "waiting": "{count, plural, one {# uusi kohde odottaa seuraavaa tarkistusta} other {# uutta kohdetta odottaa seuraavaa tarkistusta}}",
+        "dailyCap": "Päivittäinen raja saavutettu ({cap} / 24 h) — {count, plural, one {# uusi kohde odottaa} other {# uutta kohdetta odottaa}}",
+        "dailyCapUntil": "Päivittäinen raja saavutettu ({cap} / 24 h) — {count, plural, one {# uusi kohde odottaa} other {# uutta kohdetta odottaa}}. Seuraava paikka vapautuu: {until}"
+      }
+    },
+    "show": {
+      "label": "Näytä",
+      "channels": "Kanavilla"
+    },
+    "composed": {
+      "deleted": "Julkaisu poistettu.",
+      "deleteTitle": "Poistetaanko tämä julkaisu?",
+      "deleteDescription": "Luonnos poistetaan pysyvästi. Ajastettu julkaisu peruutetaan, eikä sitä julkaista."
+    },
+    "analytics": {
+      "title": "Julkaisuanalytiikka",
+      "filters": {
+        "title": "Analytiikan suodattimet",
+        "allContentTypes": "Kaikki sisältötyypit",
+        "allTopics": "Kaikki aiheet"
+      },
+      "metrics": {
+        "comments": "Kommentit",
+        "reactions": "Reaktiot",
+        "shares": "Jaot",
+        "engagement": "Sitoutuminen",
+        "views": "Katselut"
+      },
+      "metricsLower": {
+        "comments": "kommentit",
+        "reactions": "reaktiot",
+        "shares": "jaot",
+        "engagement": "sitoutuminen",
+        "views": "katselut"
+      },
+      "kpi": {
+        "title": "Keskeiset mittarit",
+        "notReported": "Ei raportoitu",
+        "notReportedHint": "Tämä kanava ei raportoi tätä lukua.",
+        "vsPrevious": "edelliseen jaksoon verrattuna",
+        "noComparison": "Vertailua ei ole saatavilla",
+        "previous": "Edellinen jakso: {value}",
+        "postsPublished": "{count, plural, one {# julkaisu tällä jaksolla} other {# julkaisua tällä jaksolla}}"
+      },
+      "chart": {
+        "title": "Kasvu päivittäin",
+        "description": "Päivittäinen kasvu: {metricLower}",
+        "groupBy": "Ryhmitä kaavio",
+        "group": {
+          "none": "Yhteensä",
+          "channel": "Kanavittain",
+          "inbox": "Sivuittain tai tileittäin"
+        },
+        "other": "Muut",
+        "viewTable": "Näytä taulukkona",
+        "hideTable": "Piilota taulukko",
+        "day": "Päivä",
+        "summary": "{metric} päivittäin ajalla {from}–{to}: yhteensä {total}.",
+        "empty": "Ei kirjattua kasvua",
+        "emptyHint": "Mikään ei muuttunut tällä jaksolla tai seuranta ei ollut vielä alkanut."
+      },
+      "breakdown": {
+        "title": "Erittely",
+        "description": "{metric} kanavittain tai sivuittain",
+        "by": {
+          "channel": "Kanavat",
+          "inbox": "Sivut ja tilit"
+        },
+        "empty": "Ei tietoja näillä suodattimilla"
+      },
+      "topPosts": {
+        "title": "Parhaat julkaisut",
+        "description": "Järjestetty: {metricLower}",
+        "rankBy": "Järjestä",
+        "rank_gained": "Eniten kasvanut",
+        "rank_total": "Suurin kokonaismäärä",
+        "rank": "#",
+        "post": "Julkaisu",
+        "channel": "Kanava",
+        "gained": "Kasvu",
+        "total": "Yhteensä",
+        "published": "Julkaistu",
+        "open": "Avaa julkaisu",
+        "noCaption": "Ei kuvatekstiä",
+        "empty": "Ei järjestettäviä julkaisuja",
+        "emptyHint": "Julkaisut näkyvät tässä, kun niiden luvut on seurattu."
+      },
+      "bestTimes": {
+        "title": "Parhaat julkaisuajat",
+        "description": "Julkaisut verrattuna saman sivun tavalliseen julkaisuun, aikavyöhyke {timezone}.",
+        "caption": "Sitoutumispistemäärä viikonpäivän ja tunnin mukaan",
+        "cell": "{when}: pistemäärä {score}, {posts, plural, one {# julkaisu} other {# julkaisua}}",
+        "cellEmpty": "{when}: ei julkaisuja",
+        "legendLow": "Matalampi",
+        "legendHigh": "Korkeampi",
+        "legendTop": "Parhaat ajankohdat",
+        "scoreHint": "Pistemäärä 1,0 vastaa saman sivun tyypillistä julkaisua.",
+        "topHeading": "Vahvimmat ajankohdat",
+        "slotDetail": "Pistemäärä {score} · {posts, plural, one {# julkaisu} other {# julkaisua}}",
+        "insufficientTitle": "Tietoja ei vielä ole tarpeeksi",
+        "insufficientHint": "Parhaat ajat vaativat vähintään {min} julkaisua, jotka on julkaistu 90–3 päivää sitten. Löytyi: {count}.",
+        "capped": "Käytössä oli vain otos tuoreimmista julkaisuista."
+      },
+      "coverage": {
+        "noneTitle": "Ei vielä historiaa",
+        "partialTitle": "Historia on vielä kertymässä",
+        "fullTitle": "Vain osa julkaisuistasi mitataan",
+        "since": "Kasvu lasketaan päivästä {date}, jolloin seuranta alkoi. Aiempaa toimintaa ei ole mukana.",
+        "sinceUnknown": "Kasvu lasketaan seurannan alkamisesta. Aiempaa toimintaa ei ole mukana.",
+        "withHistory": "{withHistory} / {posts} viimeaikaisesta julkaisusta on kasvuhistoriaa.",
+        "truncated": "Julkaisuja on enemmän kuin voidaan mitata kerralla; uusimmat näytetään."
+      },
+      "states": {
+        "error": "Osiota ei voitu ladata.",
+        "retry": "Yritä uudelleen",
+        "noChannelHint": "Yhdistä Messenger-, Instagram-, Threads- tai TikTok-kanava nähdäksesi julkaisujen tulokset."
+      },
+      "perPost": {
+        "title": "Suorituskyky",
+        "description": "Kanavan raportoimien lukujen päivittäinen muutos omien päivittäisten mittaustemme perusteella.",
+        "metric": "Mittari",
+        "notReported": "Tämä kanava ei raportoi tätä.",
+        "empty": "Kasvua ei ole vielä kirjattu",
+        "since": "Seurattu {date} alkaen. Muutokset näkyvät seuraavan päivittäisen mittauksen jälkeen.",
+        "notTracked": "Tätä julkaisua ei vielä seurata.",
+        "summary": "{metric} päivittäin: yhteensä {total}.",
+        "totalNow": "tällä jaksolla · yhteensä {total}"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "Ei vielä julkaistu.",
+          "notLinked": "Ei vielä yhdistetty kanavan julkaisuun. Luvut näkyvät, kun yhdistäminen on tehty.",
+          "networkNotSupported": "Tämä verkosto ei raportoi julkaisujen lukuja.",
+          "removed": "Poistettu kanavalta."
+        }
+      }
+    },
+    "channelExport": {
+      "started": "Luetaan kommentteja kanavalta. Tämä voi kestää hetken.",
+      "progress": "Luetaan kanavalta… {count} riviä toistaiseksi.",
+      "progressEstimate": "Luetaan kanavalta… {count} riviä toistaiseksi (yhteensä noin {expected} kommenttia).",
+      "ready": "Tiedosto on valmis.",
+      "download": "Lataa",
+      "truncated": "Vienti pysähtyi turvarajaan, joten tiedosto on keskeneräinen. Vie vähemmän julkaisuja saadaksesi loput.",
+      "forbidden": "Sinulla ei ole oikeutta ladata puhelinnumeroita ja sähköpostiosoitteita.",
+      "startFailed": "Vientiä ei voitu aloittaa. Yritä uudelleen.",
+      "inProgress": "Vienti on käynnistymässä, yritä hetken kuluttua uudelleen.",
+      "failure": {
+        "channelDisconnected": "Kanavan yhteys on katkaistu. Yhdistä se uudelleen ja yritä uudelleen.",
+        "postNotFound": "Julkaisua ei enää ole kanavalla.",
+        "notSupported": "Tämän kanavan kommentteja ei voi lukea kanavalta.",
+        "rateLimited": "Kanava pyysi hidastamaan. Yritä uudelleen muutaman minuutin kuluttua.",
+        "failed": "Vienti epäonnistui. Yritä uudelleen."
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "Tätä verkkoa ei voi vielä yhdistää.",
+      "appNotConfigured": "Tämän verkon alustasovellusta ei ole määritetty työtilallesi."
+    },
+    "connectResult": {
+      "success": "Tili yhdistetty.",
+      "cancelled": "Yhdistäminen peruttiin.",
+      "notFound": "Yhdistämistä ei voitu viimeistellä.",
+      "sessionExpired": "Yhdistämisistunto vanheni. Yritä yhdistää uudelleen.",
+      "permissionNotGranted": "Tiliä ei yhdistetty, koska näitä oikeuksia ei myönnetty: {permissions}.",
+      "accountUnsupported": "Tämän tyyppinen tili ei voi julkaista. Käytä ammattitiliä.",
+      "notSupported": "Tätä verkkoa ei voi vielä yhdistää.",
+      "failed": "Tiliä ei voitu yhdistää. Yritä uudelleen."
+    }
+  },
+  "composer": {
+    "publishTo": "Julkaise kohteeseen",
+    "reconnect": "Yhdistä uudelleen",
+    "noDestinations": "Yhdistetyistä sivuista tai profiileista mikään ei voi vielä julkaista.",
+    "sharedContent": "Yhteinen sisältö",
+    "text": "Julkaisun teksti",
+    "textPlaceholder": "Kirjoita julkaisusi",
+    "link": "Linkki",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "Syötä täydellinen linkki, joka alkaa https://",
+    "removeMedia": "Poista tiedosto",
+    "addMedia": "Lisää kuva tai video",
+    "removeDestination": "Poista kohde",
+    "customise": "Mukauta tälle kanavalle",
+    "usesSharedContent": "Käyttää yhteistä sisältöä",
+    "channelText": "Teksti tälle kanavalle",
+    "channelTextPlaceholder": "Jätä tyhjäksi käyttääksesi yhteistä tekstiä",
+    "contentType": "Sisältötyyppi",
+    "previewEmpty": "Valitse kohde nähdäksesi esikatselun.",
+    "noText": "Ei tekstiä",
+    "justNow": "Juuri nyt",
+    "linkInCaption": "Linkki lisätään kuvatekstin loppuun.",
+    "previewMediaAlt": "Liitetiedosto {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "Dia {current} / {total}",
+    "previewPrevious": "Edellinen dia",
+    "previewNext": "Seuraava dia",
+    "publishNow": "Julkaise nyt",
+    "newPost": "Uusi julkaisu",
+    "draftSaved": "Luonnos tallennettu",
+    "noTargets": "Valitse vähintään yksi kohde aloittaaksesi.",
+    "preview": "Esikatselu",
+    "previewError": "Esikatselua ei voitu päivittää.",
+    "issueCount": "Korjattavia ongelmia: {count}",
+    "saveDraft": "Tallenna luonnos",
+    "retry": "Yritä uudelleen",
+    "noAccountsTitle": "Ei yhdistettyjä tilejä",
+    "noAccountsHint": "Yhdistä tili Yhdistä-välilehdellä aloittaaksesi julkaisujen luomisen.",
+    "goToAccounts": "Siirry kohtaan Yhdistä",
+    "notEditable": "Tätä julkaisua ei voi enää muokata.",
+    "options": {
+      "shareToFeed": "Jaa myös syötteeseen",
+      "title": "Otsikko",
+      "thumbOffsetMs": "Kansikuva (millisekuntia)",
+      "privacyLevel": "Kuka voi katsoa tämän videon",
+      "allowComment": "Kommentoi",
+      "allowDuet": "Duetto",
+      "allowStitch": "Stitch",
+      "commercialContent": "Ilmoita kaupallinen sisältö",
+      "brandOrganic": "Oma brändisi",
+      "brandContent": "Brändisisältö",
+      "isAigc": "Merkitse tekoälyn tuottamaksi sisällöksi",
+      "coverTimestampMs": "Kansikuva (millisekuntia)"
+    },
+    "contentTypes": {
+      "text": "Teksti",
+      "link": "Linkki",
+      "image": "Kuva",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karuselli",
+      "story": "Story"
+    },
+    "issues": {
+      "accountDisconnected": "Tämä tili on irrotettu.",
+      "accountNeedsReauth": "Tämä tili on yhdistettävä uudelleen.",
+      "inboxDisconnected": "Tämän kanavan yhteys on katkaistu.",
+      "inboxNeedsReconnect": "Tämän kanavan yhteys on vanhentunut. Yhdistä se uudelleen.",
+      "publishPermissionMissing": "Tälle kanavalle ei ole myönnetty julkaisuoikeutta. Yhdistä se uudelleen salliaksesi julkaisemisen.",
+      "contentTypeDisabled": "Tämä sisältötyyppi ei ole vielä käytettävissä.",
+      "contentTypeNotSupported": "Tämä verkosto ei tue tätä sisältötyyppiä.",
+      "destinationInactive": "Tämä kohde on pois käytöstä.",
+      "destinationNotFound": "Kohdetta ei löytynyt.",
+      "linkNotSupported": "Tähän sisältötyyppiin ei voi liittää linkkiä.",
+      "linkRequired": "Linkki vaaditaan.",
+      "mediaFormatNotSupported": "Tiedostomuotoa ei tueta.",
+      "mediaKindNotAllowed": "Tiedostotyyppi ei ole sallittu tässä.",
+      "mediaTooFew": "Lisää tiedostoja.",
+      "mediaTooLarge": "Tiedosto on liian suuri.",
+      "mediaTooLong": "Video on liian pitkä.",
+      "mediaTooMany": "Liian monta tiedostoa.",
+      "mediaTooShort": "Video on liian lyhyt.",
+      "optionsInvalid": "Asetukset eivät kelpaa.",
+      "textRequired": "Teksti vaaditaan.",
+      "textTooLong": "Teksti on liian pitkä.",
+      "partsNotSupported": "Tämä verkosto ei julkaise ketjun osia.",
+      "firstCommentNotSupported": "Tämä verkosto ei julkaise ensimmäistä kommenttia.",
+      "tooManyParts": "Osia on enemmän kuin verkosto sallii.",
+      "partTextRequired": "Tämä osa tarvitsee tekstiä.",
+      "partTextTooLong": "Tämä osa on pidempi kuin verkosto sallii.",
+      "tooManyLinks": "Tekstissä on enemmän linkkejä kuin Threads sallii (enintään 5)."
+    },
+    "publishStarted": "Julkaisu käynnistetty",
+    "publishRefused": "Julkaisua ei voi julkaista tällaisenaan. Korjaa näytetyt ongelmat.",
+    "targetsStatus": "Kohteet",
+    "viewPost": "Näytä julkaisu",
+    "retryTarget": "Yritä uudelleen",
+    "markPublished": "Merkitse julkaistuksi",
+    "retryReviewTitle": "Yritetäänkö uudelleen julkaisua, joka voi olla jo livenä?",
+    "retryReviewDescription": "Tämä julkaisu voi olla jo livenä. Uusi yritys voi julkaista sen toisen kerran. Tarkista sivu ensin.",
+    "retryReviewConfirm": "Yritä silti uudelleen",
+    "status": {
+      "pending": "Odottaa",
+      "publishing": "Julkaistaan",
+      "processing": "Käsitellään",
+      "published": "Julkaistu",
+      "failed": "Epäonnistui",
+      "cancelled": "Peruttu",
+      "needsReview": "Vaatii tarkistuksen"
+    },
+    "schedule": "Ajasta",
+    "scheduleAt": "Julkaise",
+    "pickTime": "Valitse päivämäärä ja aika",
+    "scheduleTooSoon": "Valitse aika vähintään 2 minuutin päähän nykyhetkestä.",
+    "scheduled": "Julkaisu ajastettu.",
+    "repeatLabel": "Toista",
+    "repeatHint": "Toistuva julkaisu tallennetaan mallina, eikä sitä julkaista itse. Jokaisella ajokerralla ajastetaan kopio.",
+    "repeatInvalid": "Täytä toistoasetukset tallentaaksesi.",
+    "repeatStateActive": "Toistuu",
+    "repeatStatePaused": "Tauolla",
+    "repeatStateEnded": "Sarja päättynyt",
+    "repeatNextRun": "Seuraava ajo: {date}",
+    "repeatPause": "Tauko",
+    "repeatResume": "Jatka",
+    "repeatEnd": "Lopeta sarja",
+    "repeatUpdated": "Toistosarja päivitetty",
+    "repeatScheduleOff": "Ajastus ja julkaisu koskevat jokaista kopiota, ei mallia.",
+    "moveMediaEarlier": "Siirrä aiemmaksi",
+    "moveMediaLater": "Siirrä myöhemmäksi",
+    "removeFromAllChannels": "Poista kaikista kanavista",
+    "removeTarget": "Poista",
+    "removeTargetTitle": "Poistetaanko tämä julkaisu kohteesta {destination}?",
+    "removeTargetDescription": "Julkaistu viesti poistetaan kohteesta {destination} verkossa {network}. Muut kohteet säilyttävät sen. Tätä ei voi perua.",
+    "removeTargetConfirm": "Poista",
+    "removing": "Poistetaan…",
+    "removeFromChannelsTitle": "Poistetaanko tämä julkaisu verkoista?",
+    "removeFromChannelsDescription": "Julkaistu julkaisu poistetaan kaikista verkoista, jotka tukevat sitä. Verkot ilman poistotoimintoa säilyttävät sen. Tätä ei voi perua.",
+    "removeFromChannelsConfirm": "Poista",
+    "removeCancel": "Peruuta",
+    "removeRequested": "{count, plural, one {Poisto aloitettu # kohteelle.} other {Poisto aloitettu # kohteelle.}}",
+    "removeUnsupported": "{count, plural, one {# kohdetta ei voi poistaa verkon rajapinnan kautta; poista se sovelluksessa.} other {# kohdetta ei voi poistaa verkkojen rajapinnan kautta; poista ne sovelluksissa.}}",
+    "removedFromChannel": "Poistettu verkosta",
+    "removalPermissionMissing": "Yhdistä tili uudelleen, jotta julkaisujen poisto sallitaan.",
+    "removalQueueFailed": "Poistoa ei voitu lisätä jonoon. Yritä uudelleen.",
+    "postMessageQuotaExceeded": "Tilin viestikiintiö on käytetty loppuun, joten tätä julkaisua ei julkaistu. Päivitä tilaus tai odota seuraavaa laskutuskautta ja yritä uudelleen.",
+    "tiktokLoading": "Ladataan TikTok-tilin asetuksia…",
+    "tiktokUnavailable": "TikTok-tilin asetuksia ei voitu ladata. Yritä uudelleen.",
+    "tiktokCreator": "Julkaistaan TikTok-tilille {nickname}",
+    "tiktokCannotPost": "Tämä TikTok-tili ei voi julkaista juuri nyt. Yritä myöhemmin uudelleen.",
+    "tiktokPrivacyPlaceholder": "Valitse, kuka voi katsoa",
+    "tiktokInteractions": "Salli muiden",
+    "tiktokInteractionDisabled": "Pois päältä tämän tilin TikTok-asetuksissa",
+    "tiktokYourBrand": "Oma brändisi",
+    "tiktokBrandedContent": "Brändisisältö",
+    "tiktokLabelPromotional": "Videosi merkitään “Mainossisältö”.",
+    "tiktokLabelPaid": "Videosi merkitään “Maksettu kumppanuus”.",
+    "tiktokCommercialRequired": "Ilmoita, mainostaako sisältösi sinua, kolmatta osapuolta vai molempia.",
+    "tiktokBrandedNotPrivate": "Brändisisällön näkyvyys ei voi olla yksityinen.",
+    "tiktokConsentMusic": "Julkaisemalla hyväksyt TikTokin <music>musiikinkäytön vahvistuksen</music>.",
+    "tiktokConsentBranded": "Julkaisemalla hyväksyt TikTokin <branded>brändisisältökäytännön</branded> ja <music>musiikinkäytön vahvistuksen</music>.",
+    "tiktokMaxDuration": "Pisin video, jonka tämä tili voi julkaista, on {seconds} sekuntia.",
+    "tiktokProcessingNote": "Julkaisun jälkeen videon käsittely ja näkyminen profiilissa voi kestää muutaman minuutin.",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Kaikki",
+      "MUTUAL_FOLLOW_FRIENDS": "Ystävät",
+      "FOLLOWER_OF_CREATOR": "Seuraajat",
+      "SELF_ONLY": "Vain minä"
+    },
+    "partsTitle": "Ketjun osat",
+    "partsHint": "Jokainen osa julkaistaan vastauksena edelliseen heti pääjulkaisun jälkeen.",
+    "partLabel": "Osa {number}",
+    "partPlaceholder": "Kirjoita seuraava osa",
+    "partMoveUp": "Siirrä osa ylös",
+    "partMoveDown": "Siirrä osa alas",
+    "partRemove": "Poista osa",
+    "partsAdd": "Lisää osa",
+    "partsRemaining": "{count, plural, one {# osa voidaan vielä lisätä} other {# osaa voidaan vielä lisätä}}",
+    "firstCommentTitle": "Ensimmäinen kommentti",
+    "firstCommentPlaceholder": "Julkaistaan kommenttina heti julkaisun jälkeen",
+    "aiAssist": "Kirjoita tekoälyllä",
+    "aiPrivacy": "Antamasi teksti lähetetään alla valitsemallesi tekoälypalvelun tarjoajalle. Mitään ei tallenneta tai julkaista, ennen kuin lisäät sen.",
+    "aiIntegration": "Tekoälyintegraatio",
+    "aiNoIntegration": "Tekoälyintegraatiota ei ole vielä yhdistetty.",
+    "aiConnectIntegration": "Yhdistä tekoälyintegraatio",
+    "aiMode": "Mitä tekoälyn pitää tehdä?",
+    "aiModes": {
+      "write": "Kirjoita uusi julkaisu",
+      "rewrite": "Kirjoita uudelleen",
+      "shorten": "Lyhennä",
+      "expand": "Laajenna",
+      "tone": "Vaihda sävyä",
+      "fit": "Sovita kohteen rajaan",
+      "hashtags": "Ehdota aihetunnisteita"
+    },
+    "aiTone": "Sävy",
+    "aiTones": {
+      "friendly": "Ystävällinen",
+      "professional": "Ammattimainen",
+      "casual": "Rento",
+      "playful": "Leikkisä",
+      "formal": "Muodollinen",
+      "persuasive": "Vakuuttava",
+      "inspiring": "Inspiroiva"
+    },
+    "aiBrief": "Mistä julkaisu kertoo?",
+    "aiBriefPlaceholder": "Esimerkiksi: ilmoita viikonlopun alennusmyynnistä, 20 % alennus",
+    "aiUsesPostText": "Käyttää yllä olevaa julkaisun tekstiä.",
+    "aiNeedsPostText": "Kirjoita ensin julkaisun teksti.",
+    "aiFitNeedsDestination": "Valitse ensin kohde.",
+    "aiGenerate": "Luo",
+    "aiGenerating": "Kirjoitetaan…",
+    "aiSuggestion": "Ehdotus",
+    "aiCutToLimit": "Leikattu {limit, plural, one {# merkin} other {# merkin}} rajaan.",
+    "aiInsert": "Lisää loppuun",
+    "aiReplace": "Korvaa julkaisun teksti",
+    "aiHashtags": "Aihetunnisteet",
+    "aiEmoji": "Emoji",
+    "aiCallToAction": "Toimintakehotus",
+    "aiCallToActionText": "Toimintakehotuksen sanamuoto (valinnainen)",
+    "aiCallToActionPlaceholder": "Esimerkiksi: Varaa pöytäsi tänään",
+    "aiVariants": "Vaihtoehdot",
+    "aiPerNetwork": "Kirjoita kanavakohtaisesti",
+    "aiPerNetworkHint": "Yksi versio kunkin verkon tyyliin.",
+    "aiOption": "Vaihtoehto {number}",
+    "aiApplyTo": "Käytä kohteessa {network}",
+    "aiApplyToEach": "Käytä jokaiseen kanavaan",
+    "aiHashtagPick": "Lisää aihetunniste julkaisuun napsauttamalla sitä.",
+    "aiErrors": {
+      "modelNotChosen": "Valitse tekoälyintegraatio ja malli kirjoittaaksesi tekoälyllä.",
+      "needsReconfiguration": "Valittu tekoälyintegraatio puuttuu, on poistettu käytöstä tai on virheellinen.",
+      "rateLimited": "Liian monta tekoälypyyntöä. Yritä hetken kuluttua uudelleen.",
+      "timeout": "Tekoälymalli ei vastannut ajoissa. Yritä uudelleen.",
+      "provider": "Tekoälypalveluntarjoaja ei pystynyt kirjoittamaan tekstiä. Yritä uudelleen.",
+      "inProgress": "Tekoälypyyntö on jo käynnissä.",
+      "blocked": "Tämän työtilan tilaus tai kokeilujakso on päättynyt.",
+      "generic": "Tekstiä ei voitu kirjoittaa. Yritä uudelleen."
+    },
+    "snippets": "Tekstipohjat",
+    "snippetsKinds": {
+      "signature": "Allekirjoitus",
+      "hashtags": "Aihetunnisteet",
+      "text": "Teksti"
+    },
+    "snippetsLoadFailed": "Tekstipohjien lataus epäonnistui.",
+    "snippetsEmpty": "Ei vielä tekstipohjia.",
+    "snippetsSignature": "Allekirjoitus",
+    "snippetsSignatureHint": "Lisätään kerran tekstin loppuun, kun luot julkaisun. Kohteet, joilla on oma tekstinsä, eivät saa sitä.",
+    "snippetsSignatureChosen": "Allekirjoitus: {name}",
+    "snippetsManage": "Hallinnoi tekstipohjia",
+    "snippetsName": "Nimi",
+    "snippetsKind": "Tyyppi",
+    "snippetsContent": "Teksti",
+    "snippetsAdd": "Lisää tekstipohja",
+    "snippetsSaved": "Tekstipohja tallennettu.",
+    "snippetsDeleted": "Tekstipohja poistettu.",
+    "snippetsNameTaken": "Tämän niminen tekstipohja on jo olemassa.",
+    "targetSets": "Sivuryhmät",
+    "targetSetsLoadFailed": "Ryhmien lataaminen epäonnistui.",
+    "targetSetsEmpty": "Ei vielä tallennettuja ryhmiä.",
+    "targetSetsName": "Ryhmän nimi",
+    "targetSetsNamePlaceholder": "Nimeä ryhmä…",
+    "targetSetsSave": "Tallenna",
+    "targetSetsNeedsSelection": "Valitse sivut tallentaaksesi ne ryhmäksi.",
+    "targetSetsSaved": "Ryhmä tallennettu.",
+    "targetSetsDeleted": "Ryhmä poistettu.",
+    "targetSetsNameTaken": "Tämänniminen ryhmä on jo olemassa.",
+    "targetSetsApplied": "Ryhmän ”{name}” sivut valittu.",
+    "targetSetsSkipped": "{count, plural, one {# sivu ohitettiin, koska se vaatii huomiota.} other {# sivua ohitettiin, koska ne vaativat huomiota.}}",
+    "destinationState": {
+      "ready": "Valmis julkaistavaksi",
+      "inboxDisconnected": "Yhteys katkaistu",
+      "needsReconnect": "Yhteys on vanhentunut",
+      "permissionMissing": "Julkaisuoikeutta ei ole myönnetty"
+    },
+    "destinationPause": {
+      "until": "Tauolla {time} asti",
+      "reason": {
+        "limitReached": "Verkosto rajoitti tämän tilin julkaisemista. Julkaisut odottavat ja menevät ulos tauon jälkeen.",
+        "accountRestricted": "Verkosto rajoitti tätä tiliä. Julkaisut odottavat ja menevät ulos tauon jälkeen.",
+        "spamRisk": "Verkosto merkitsi tämän tilin toiminnan roskapostiriskiksi. Julkaisut odottavat ja menevät ulos tauon jälkeen."
+      }
+    },
+    "viaFacebook": "Facebookin kautta",
+    "openProfile": "Avaa {name} palvelussa {network}",
+    "someNeedAttention": "Jotkin sivut tai profiilit eivät voi julkaista, ennen kuin yhdistät ne uudelleen.",
+    "viewPosts": "Näytä",
+    "queue": {
+      "modeLabel": "Milloin julkaistaan",
+      "atTime": "Valitse aika",
+      "next": "Lisää jonoon",
+      "top": "Julkaise ensin",
+      "nextHint": "Julkaistaan kunkin sivun seuraavana vapaana aikana.",
+      "topHint": "Julkaistaan lähimpänä aikana; jonossa olevat julkaisut siirtyvät yhden ajan myöhemmäksi.",
+      "noDestination": "Valitse sivu nähdäksesi sen julkaisuajat.",
+      "noSchedule": "Sivulle {names} ei ole asetettu julkaisuaikoja.",
+      "setUpSlots": "Aseta julkaisuajat"
+    },
+    "targetOwnTime": "Oma ajankohta tälle kanavalle",
+    "targetTimeInvalid": "Valitse ajankohta, joka on 2 minuutin ja 1 vuoden päässä nykyhetkestä.",
+    "targetMediaOwn": "Eri tiedostot tälle kanavalle",
+    "targetMediaNone": "Ei tiedostoja: tämä kanava julkaisee ilman tiedostoja.",
+    "occurrencesUpcoming": "Tulevat ajot",
+    "occurrencesNoUpcoming": "Ei tulevia ajoja.",
+    "occurrenceSkip": "Ohita",
+    "occurrenceRestore": "Palauta",
+    "occurrenceSkipped": "Ajo ohitettu.",
+    "occurrenceRestored": "Ajo palautettu.",
+    "occurrencesHistory": "Näytä aiemmat ajot",
+    "occurrencesHideHistory": "Piilota aiemmat ajot",
+    "occurrencesLoadFailed": "Ajojen lataus epäonnistui.",
+    "occurrencesNoHistory": "Ei vielä ajoja.",
+    "occurrencesLoadMore": "Lataa lisää",
+    "occurrenceOpen": "Avaa julkaisu",
+    "targetSetsUpdated": "Ryhmä päivitetty.",
+    "targetSetsMembers": "Tämän ryhmän sivut",
+    "targetSetsNeedsMember": "Säilytä vähintään yksi sivu.",
+    "occurrenceOutcomes": {
+      "created": "Ajastettu",
+      "excluded": "Ohitettu",
+      "missed": "Jäänyt väliin",
+      "skipped": "Ei luotu"
+    }
+  },
+  "postCommentVariables": {
+    "group": "Julkaisun kommentti",
+    "postLink": "Julkaisun linkki",
+    "postText": "Julkaisun teksti",
+    "postPublishedAt": "Julkaisuaika",
+    "postPageName": "Julkaisun sivun nimi",
+    "postId": "Julkaisun tunnus",
+    "commentText": "Kommentin teksti",
+    "commentId": "Kommentin tunnus"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI -agentti",
+    "adminOnly": "Vain työtilan pääkäyttäjät voivat muuttaa tätä.",
+    "done": "Valmis",
+    "checkAgain": "Tarkista uudelleen",
+    "note": "Kun tämä on päällä, Meta AI vastaa uusiin keskusteluihin ensin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa. Laskutusta ja reititystä hallitaan <manager>WhatsApp Managerissa</manager>.",
+    "status": {
+      "off": "Pois päältä",
+      "turnOff": "Poista käytöstä",
+      "onTestNumbers": "Päällä · vain testinumerot",
+      "onEveryone": "Päällä · kaikille",
+      "essentials": "Perusasiat valmiina: {done} / {total}"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Anna Meta AI:n vastata asiakkaillesi",
+        "description": "Metan tekoäly vastaa tässä WhatsApp-numerossa yrityksesi tietojen, usein kysyttyjen kysymysten ja ohjeiden perusteella. Voit kokeilla sitä täällä, ennen kuin yksikään asiakas näkee sen. Tiimisi voi silti ottaa keskustelut hoitaakseen Inboxissa.",
+        "action": "Määritä"
+      },
+      "preparing": {
+        "title": "Meta valmistelee agenttiasi…",
+        "description": "Tähän menee yleensä alle minuutti."
+      },
+      "termsRequired": {
+        "title": "Hyväksy Metan ehdot Meta AI:lle",
+        "description": "Meta edellyttää, että yrityksen omistaja hyväksyy sen ehdot kerran kohdassa WhatsApp Manager → Tilityökalut → Meta Business Agent. Palaa tänne, kun olet valmis.",
+        "open": "Avaa WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI ei ole käytettävissä tässä numerossa",
+        "reason": "Meta kertoo: ”{reason}”",
+        "noReason": "Meta ei tarjoa Meta AI:ta tälle numerolle juuri nyt. Asetuksissasi ei ole vikaa. Tarkista myöhemmin uudelleen.",
+        "technicalDetails": "Tekniset tiedot"
+      },
+      "noAccess": {
+        "title": "Meta AI:hin ei saada yhteyttä tässä numerossa",
+        "description": "WhatsApp-yhteydeltä puuttuu käyttöoikeus. Korjaa tilanne yhdistämällä numero uudelleen.",
+        "action": "Yhdistä WhatsApp uudelleen"
+      },
+      "notSupported": {
+        "title": "Meta AI ei ole käytettävissä tällä kanavalla",
+        "description": "Meta AI -agentteja tuetaan toistaiseksi vain WhatsApp-numeroissa."
+      },
+      "loadFailed": {
+        "title": "Meta AI -agentin lataaminen epäonnistui",
+        "description": "Meta ei vastannut. Yritä hetken kuluttua uudelleen."
+      },
+      "missingEssentials": "Lisää alla olevat perustiedot, jotta tekoäly osaa vastata hyvin. Voit jo kokeilla testikeskustelua.",
+      "offReady": "Valmis kokeiltavaksi. Esitä sille muutama kysymys testikeskustelussa.",
+      "offTried": "Lisää seuraavaksi oma puhelimesi, jotta voit kokeilla sitä oikeassa WhatsAppissa.",
+      "offWithTesters": "{count, plural, one {# testinumero lisätty} other {# testinumeroa lisätty}}. Ota käyttöön, niin tekoäly vastaa vain niille.",
+      "onTestNoTesters": "Päällä, mutta testinumeroita ei ole vielä — kukaan ei saa tekoälyn vastauksia.",
+      "onTest": "Vastaa {count, plural, one {# testinumerollesi} other {# testinumerollesi}}. Tekoäly ei vastaa kenellekään muulle.",
+      "onTestMember": "Vastaa {count, plural, one {# testinumerolle} other {# testinumerolle}}.",
+      "onEveryone": "Vastaa kaikille. Lähetä testiviesti varmistaaksesi, että vastaukset tulevat perille. Tiimisi voi ottaa keskustelun hoitaakseen Inboxissa.",
+      "instructionsInReview": "Meta tarkistaa ohjeesi. Voit kokeilla testikeskustelua sillä välin.",
+      "onTestUnknownCount": "Vastaa testinumeroihisi. Tekoäly ei vastaa kenellekään muulle.",
+      "preparingStale": {
+        "title": "Meta valmistelee vielä",
+        "description": "Meta kestää tavallista kauemmin. Tarkista uudelleen minuutin kuluttua."
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "Yrityksen tiedot",
+        "empty": "Kerro agentille, mikä yrityksesi on ja mitä se tekee",
+        "summary": "{count, plural, one {# kenttä täytetty} other {# kenttää täytetty}}"
+      },
+      "faqs": {
+        "title": "Usein kysytyt kysymykset",
+        "empty": "Lisää kysymykset, joita asiakkaat kysyvät eniten",
+        "summary": "{count, plural, one {# kysymys} other {# kysymystä}}"
+      },
+      "instructions": {
+        "title": "Ohjeet",
+        "empty": "Kerro agentille, miten sen tulee toimia tietyssä tilanteessa",
+        "total": "{count, plural, one {# ohje} other {# ohjetta}}",
+        "active": "{count} aktiivista",
+        "inReview": "{count} tarkistettavana",
+        "blocked": "{count} estetty",
+        "inReviewHelp": "Meta tarkistaa sen. Se voi kestää hetken; kokeile testikeskustelua sillä välin.",
+        "blockedHelp": "Meta esti sen. Muokkaa sitä ja poista yksityiset tiedot, kuten puhelinnumerot tai tunnukset."
+      },
+      "storeConnection": {
+        "title": "Kauppayhteys"
+      }
+    },
+    "testChat": {
+      "title": "Kokeile agenttiasi",
+      "description": "Maksuton. Ei koskaan lähetetä asiakkaille.",
+      "newChat": "Uusi keskustelu",
+      "newChatConfirm": {
+        "title": "Aloitetaanko uusi keskustelu?",
+        "description": "Tämä keskustelu tyhjennetään.",
+        "confirm": "Aloita uusi keskustelu"
+      },
+      "inputLabel": "Kirjoita viesti asiakkaana",
+      "placeholder": "Kysy kuten asiakas kysyisi…",
+      "starterHours": "Mitkä ovat aukioloaikanne?",
+      "starterReturns": "Voinko palauttaa tuotteen?",
+      "handoverMissing": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi: tietoja puuttuu.",
+      "handoverOther": "Viimeisen kysymyksen kohdalla agentti siirtäisi keskustelun tiimillesi.",
+      "addBusinessInfo": "Lisää se yrityksen tietoihin",
+      "steps": {
+        "title": "Miksi tekoäly vastasi näin?",
+        "model": "Mietti vastausta",
+        "tool": "Käytti: {toolName}",
+        "toolWithStatus": "Käytti: {toolName} — {status}",
+        "statusSuccess": "onnistui",
+        "statusError": "epäonnistui",
+        "statusTimeout": "aikakatkaistiin",
+        "seconds": "{seconds} s",
+        "totalSeconds": "yhteensä {seconds} s",
+        "technicalDetails": "Tekniset tiedot",
+        "rawToolName": "Metan antama työkalun nimi",
+        "toolInput": "Toiminnon syöte",
+        "toolOutput": "Toiminnon tulos",
+        "modelOutput": "Mallin vastauksen esikatselu",
+        "turnId": "vuoro {turnId}",
+        "truncated": "Osa tekstistä leikattiin, koska se oli liian pitkä.",
+        "unavailable": "Tämän vastauksen tietoja ei ole saatavilla.",
+        "seeAll": "Näytä kaikki tämän keskustelun vaiheet",
+        "checkAgain": "Tarkista uudelleen",
+        "loadMore": "Näytä lisää"
+      },
+      "components": {
+        "previewLabel": "Esikatselu — ei klikattavissa",
+        "technicalDetails": "Tekniset tiedot",
+        "catalog": "Tuoteluettelo",
+        "image": "Kuva",
+        "video": "Video",
+        "document": "Asiakirja",
+        "flow": "Avaa WhatsApp-lomakkeen",
+        "unsupported": "Esikatselu ei ole saatavilla",
+        "product": "Tuote",
+        "productCount": "{count, plural, one {# tuote} other {# tuotetta}}",
+        "technical": {
+          "id": "Komponentin tunnus",
+          "host": "Linkin isäntä",
+          "imageHost": "Kuvan isäntä",
+          "flowId": "Flow-tunnus",
+          "productIds": "Tuotetunnukset",
+          "originalType": "Metan lähettämä tyyppi"
+        }
+      },
+      "noReplyReasons": {
+        "title": "Tekoäly ei vastannut.",
+        "handedOver": "Se luovutti keskustelun tiimillesi, joten se lopetti vastaamisen.",
+        "generic": "Se päätti olla vastaamatta tähän viestiin.",
+        "startNewChat": "Aloita uusi keskustelu testataksesi uudelleen"
+      },
+      "addFaqHint": "Korjaa tämä lisäämällä UKK tai ohje, joka kattaa tämän kysymyksen."
+    },
+    "businessInfo": {
+      "title": "Yrityksen tiedot",
+      "description": "Kirjoita ne niin kuin perehdyttäisit uutta työntekijää. Jätä kenttä tyhjäksi, jos se ei koske yritystäsi.",
+      "fields": {
+        "description": "Tietoa yrityksestäsi",
+        "openingHours": "Aukioloajat",
+        "email": "Yhteyssähköposti",
+        "address": "Osoite",
+        "paymentMethods": "Maksutavat",
+        "deliveryAndShipping": "Toimitus ja lähetys",
+        "returnPolicy": "Palautukset ja hyvitykset",
+        "howToOrder": "Näin tilaat"
+      }
+    },
+    "faqs": {
+      "title": "Usein kysytyt kysymykset",
+      "description": "Asiakkaiden usein esittämät kysymykset ja haluamasi vastaukset.",
+      "add": "Lisää kysymys",
+      "question": "Kysymys",
+      "answer": "Vastaus",
+      "empty": "Ei vielä kysymyksiä.",
+      "savedNote": "Tallennetaan heti Metalle · {count, plural, one {# kysymys} other {# kysymystä}}",
+      "contentRejected": "Meta ei hyväksynyt tätä vastausta. Poista henkilötiedot, kuten yksityiset puhelinnumerot, ja tallenna uudelleen.",
+      "editQuestion": "Muokkaa kysymystä",
+      "deleteQuestion": "Poista kysymys"
+    },
+    "instructions": {
+      "title": "Ohjeet",
+      "description": "Kerro agentille, miten sen tulee toimia tietyssä tilanteessa. Meta tarkistaa jokaisen ohjeen ennen käyttöä.",
+      "add": "Lisää ohje",
+      "name": "Nimi",
+      "whenToUse": "Milloin ohjetta sovelletaan?",
+      "body": "Mitä agentin tulee tehdä?",
+      "personalDataHint": "Vältä henkilötietoja (puhelinnumerot, henkilötunnukset). Meta estää ohjeet, jotka sisältävät niitä.",
+      "empty": "Ei vielä ohjeita.",
+      "when": "Milloin: {text}",
+      "status": {
+        "active": "Aktiivinen",
+        "inReview": "Tarkistettavana",
+        "blocked": "Estetty"
+      }
+    },
+    "storeConnection": {
+      "title": "Yhdistä kauppasi",
+      "description": "Tämän jälkeen Meta AI voi vastata kysymyksiin ”onko teillä…?”, ”paljonko maksaa…?” ja ”onko auki nyt?” reaaliaikaisilla tiedoilla.",
+      "canRead": "Meta AI voi lukea",
+      "readProducts": "Myynnissä olevat tuotteet: nimi, hinta, varastosaldo, kuva, kauppalinkki",
+      "readStore": "Kaupan aukioloajat, osoite sekä maksu- ja toimitusvaihtoehdot",
+      "cannotSee": "Meta AI ei näe",
+      "cannotSeeItems": "Tilauksia, yhteystietoja, keskusteluja tai muuta työtilasi sisältöä",
+      "disconnectNote": "Voit katkaista yhteyden milloin tahansa. Pääsy päättyy heti.",
+      "confirm": "Yhdistä kauppa",
+      "tryAgain": "Yritä uudelleen",
+      "failed": "Meta ei saanut yhteyttä valmiiksi. Mitään ei jaettu.",
+      "disconnectTitle": "Katkaistaanko kauppayhteys?",
+      "disconnectDescription": "Meta AI ei voi enää hakea tuotteitasi tai aukioloaikojasi. Pääsy päättyy heti.",
+      "errors": {
+        "invalidAppUrl": "Työtilasi osoitteeseen ei ole yhteyttä internetistä, joten Meta ei voi yhdistää siihen.",
+        "nameTaken": "Metassa on jo toinen samanniminen yhteys tälle numerolle.",
+        "providerRejected": "Meta ei hyväksynyt yhteyttä. Mitään ei jaettu.",
+        "providerUnavailable": "Meta ei vastannut. Mitään ei jaettu. Yritä hetken kuluttua uudelleen.",
+        "toolSetupFailed": "Meta ei saanut kaupan hakutoimintoja käyttöön. Mitään ei jaettu.",
+        "smokeTestFailed": "Yhteys luotiin, mutta testihaku epäonnistui. Mitään ei jaettu."
+      }
+    },
+    "enable": {
+      "visible": "Näet Meta AI:n keskustelut Inboxissa.",
+      "notVisible": "Et näe Meta AI:n keskusteluja Inboxissa, ennen kuin ihmistä tarvitaan.",
+      "turnOnVisibility": "Ota näkyvyys käyttöön Business Suitessa",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → tilisi → Conversation routing",
+      "payment": "Meta kieltäytyi ottamasta tekoälyä käyttöön kaikille. Tämä tarkoittaa yleensä, ettei Meta Business Agent -tilillä ole maksutapaa. Lisää sellainen (Laskutus ja maksut → Tilit → Meta Business Agent -tilit) ja tarkista keskustelujen reititys.",
+      "addBilling": "Lisää Meta Billingissä",
+      "routing": "Valitse Meta Business Agent vastaamaan ensimmäisenä tähän numeroon.",
+      "review": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
+      "openBusinessSuite": "Avaa Business Suite",
+      "afterFixing": "Kun olet korjannut asian Metassa, paina uudelleen ”{action}”."
+    },
+    "disable": {
+      "title": "Poistetaanko Meta AI käytöstä?",
+      "description": "Meta AI lopettaa vastaamisen heti. Keskustelut, joita se hoiti, palaavat botillesi, kun asiakas seuraavan kerran kirjoittaa. Jos otat sen myöhemmin uudelleen käyttöön, se vastaa vain uusiin keskusteluihin.",
+      "newCustomers": "Uudet asiakkaat siirtyvät automaattisesti takaisin bottiisi. Flow-automaatiot, avainsanat ja tekoälyagenttisi toimivat taas.",
+      "confirm": "Poista käytöstä"
+    },
+    "errors": {
+      "termsRequired": "Hyväksy ensin Metan ehdot Meta AI:lle WhatsApp Managerissa.",
+      "noAccess": "Meta hylkäsi yhteyden tähän numeroon. Yhdistä WhatsApp uudelleen ja yritä uudelleen.",
+      "notSetUp": "Määritä ensin Meta AI -agentti tälle numerolle.",
+      "rateLimited": "Liian monta pyyntöä. Odota hetki ja yritä uudelleen.",
+      "unavailable": "Meta ei vastannut. Yritä hetken kuluttua uudelleen.",
+      "busy": "Toinen muutos on käynnissä. Yritä hetken kuluttua uudelleen.",
+      "contentRejected": "Meta ei hyväksynyt tätä sisältöä. Poista henkilötiedot, kuten yksityiset puhelinnumerot, ja tallenna uudelleen.",
+      "outcomeUnknown": "Meta on voinut tallentaa tämän muutoksen, mutta sitä ei voitu vahvistaa. Lataa sivu uudelleen ja tarkista tilanne ennen uutta yritystä.",
+      "businessInfoReset": "Meta tyhjensi yritystietosi kenttää poistettaessa eikä pystynyt tallentamaan loppuja takaisin. Syötä ne uudelleen.",
+      "conflict": "Meta muutti tätä samaan aikaan. Yritä uudelleen.",
+      "paymentRequired": "Meta kieltäytyi ottamasta tekoälyä käyttöön kaikille. Tämä tarkoittaa yleensä, ettei Meta Business Agent -tilillä ole maksutapaa. Lisää sellainen (Laskutus ja maksut → Tilit → Meta Business Agent -tilit) ja tarkista keskustelujen reititys.",
+      "routingSetupRequired": "Valitse Metassa Meta Business Agent vastaamaan ensimmäisenä tähän numeroon.",
+      "reviewRequired": "Meta tarkistaa agenttia vielä. Yritä uudelleen, kun tarkistus on valmis.",
+      "storeEmpty": "Lisää ensin kauppaasi vähintään yksi tuote.",
+      "budgetChanged": "Rajat muuttuivat muualla. Lataa ne uudelleen ja yritä uudelleen.",
+      "budgetInvalid": "Nämä rajat eivät kelpaa. Tarkista jokainen rivi.",
+      "connectorManaged": "ChatbotX hallinnoi tätä yhteyttä, joten sitä ei voi muuttaa täällä.",
+      "fileChanged": "Tiedosto muuttui lähetyksen jälkeen. Lähetä se uudelleen.",
+      "fileTooLarge": "Tiedosto on yli 100 Mt.",
+      "fileTypeUnsupported": "Meta ei hyväksy tämän tyyppistä tiedostoa.",
+      "nameTaken": "Samanniminen yhteys tai toiminto on jo olemassa.",
+      "testNumbersFull": "Testilista on täynnä. Poista numero, jotta voit lisätä toisen.",
+      "tooManyUploads": "Liian monta lähetystä on kesken. Odota, että yksi valmistuu.",
+      "unexpectedResponse": "Meta vastasi tavalla, jota emme voineet lukea. Yritä hetken kuluttua uudelleen.",
+      "uploadNotFound": "Tätä lähetystä ei ole enää olemassa. Lähetä tiedosto uudelleen.",
+      "workspaceDeletionStarted": "Tämä työtila poistetaan parhaillaan."
+    },
+    "optional": "Valinnainen",
+    "adminOnlyNote": "Vain pääkäyttäjät voivat muuttaa tätä",
+    "actions": {
+      "addBusinessInfo": "Lisää yritystiedot",
+      "addFaqs": "Lisää UKK",
+      "addInstructions": "Lisää ohjeet",
+      "tryTestChat": "Kokeile testikeskustelussa",
+      "addPhoneAsTestNumber": "Lisää oma puhelimesi testinumeroksi",
+      "turnOnForTestNumbers": "Ota käyttöön testinumeroille",
+      "addTestNumber": "Lisää testinumero",
+      "messageFromTestPhone": "Lähetä viesti yritykselle testipuhelimesta",
+      "answerEveryone": "Vastaa kaikille",
+      "editInstructions": "Muokkaa ohjeita"
+    },
+    "setup": {
+      "change": "Muuta",
+      "toggleSection": "Näytä tai piilota tämä osio",
+      "unavailable": "Tämän tarkistus ei onnistunut juuri nyt",
+      "pills": {
+        "done": "Valmis",
+        "toDo": "Tehtävä",
+        "none": "Ei mitään",
+        "unknown": "Tuntematon",
+        "connected": "Yhdistetty",
+        "connecting": "Yhdistetään…",
+        "disconnecting": "Katkaistaan yhteyttä…",
+        "failed": "Epäonnistui",
+        "notConnected": "Ei yhdistetty",
+        "reading": "Luetaan…",
+        "stillReading": "Luetaan yhä",
+        "ready": "Valmis",
+        "problem": "Ongelma",
+        "needsAttention": "Vaatii huomiota",
+        "off": "Pois päältä",
+        "testOnly": "Vain testi",
+        "everyone": "Kaikki",
+        "flagged": "{count} tarkistettavana",
+        "default": "Oletus",
+        "customised": "Muokattu",
+        "inReview": "Tarkistettavana",
+        "blocked": "Estetty"
+      },
+      "knows": {
+        "title": "1 · Mitä tekoäly tietää",
+        "description": "Se vastaa vain sen perusteella, mitä lisäät tähän."
+      },
+      "canDo": {
+        "title": "2 · Mitä tekoäly osaa tehdä",
+        "description": "Anna sen hakea asiakkaille tietoja."
+      },
+      "answers": {
+        "title": "3 · Kenelle tekoäly vastaa",
+        "description": "Aloita omalla puhelimellasi ja avaa se sitten kaikille."
+      },
+      "files": {
+        "title": "Tiedostot",
+        "added": "{count} lisätty",
+        "summary": "{count, plural, one {# tiedosto lisätty} other {# tiedostoa lisätty}}",
+        "empty": "Hinnastot, oppaat ja käytännöt, joita tekoäly voi lukea"
+      },
+      "websites": {
+        "title": "Verkkosivustot",
+        "summary": "{count, plural, one {# sivusto} other {# sivustoa}}",
+        "readingNote": "lukeminen voi kestää useita minuutteja",
+        "stillReadingNote": "yli 1 tunti — tarkista, että sivusto on julkinen",
+        "failedNote": "{count} ei voitu lukea",
+        "empty": "Anna tekoälyn lukea verkkosivustosi"
+      },
+      "store": {
+        "title": "ChatbotX-kauppasi",
+        "connected": "Tuotteet, varasto ja aukioloajat · tilaukset ja yhteystiedot pysyvät yksityisinä",
+        "connecting": "Yhdistetään…",
+        "disconnecting": "Katkaistaan yhteyttä…",
+        "failed": "Viimeisin yhteysyritys epäonnistui",
+        "notConnected": "Anna tekoälyn hakea tuotteesi ja aukioloaikasi",
+        "stale": "Yhdistäminen Metassa on vielä kesken. Tarkista uudelleen minuutin kuluttua."
+      },
+      "connections": {
+        "title": "Yhdistä oma API (kehittäjille)",
+        "empty": "Anna tekoälyn kutsua omia järjestelmiäsi, esimerkiksi tilauksen tilaa tai varauksia",
+        "summary": "{count, plural, one {# yhteys} other {# yhteyttä}}",
+        "problems": "{count} vaatii huomiota"
+      },
+      "audience": {
+        "title": "Vastaukset",
+        "everyone": "Kaikki",
+        "testNumbers": "Vain testinumerot ({count})",
+        "testNumbersUnknown": "Vain testinumerot",
+        "offWithTesters": "Vain testinumerot ({count}), kun käytössä",
+        "offNobody": "Ei kukaan — tekoäly on pois päältä"
+      },
+      "noReply": {
+        "title": "Vastausta ei näkynyt",
+        "autoTaken": "Botti otti hoitaakseen {count, plural, one {# keskustelun} other {# keskustelua}} viimeisen 7 päivän aikana",
+        "flagged": "{count, plural, one {# keskustelu tarvitsee} other {# keskustelua tarvitsee}} ihmisen (botti ei voinut ottaa takaisin)",
+        "pending": "{count, plural, one {# asiakas odottaa} other {# asiakasta odottaa}} vastausta (alle 5 minuuttia)",
+        "allClear": "Jokainen testilistan ulkopuolinen asiakas sai vastauksen",
+        "allClearEveryone": "Yksikään asiakas ei odota vastausta",
+        "monitoringUnavailable": "Emme näe, saivatko testilistan ulkopuoliset asiakkaat vastauksen. ChatbotX:n täytyy pystyä ottamaan keskustelut takaisin ja näkemään ne: tarkista keskustelujen reititys Metassa.",
+        "idle": "Tarkistetaan vain, kun tekoäly vastaa pelkästään testinumeroihin",
+        "openInbox": "Avaa Inboxissa",
+        "openRouting": "Avaa reititysasetukset"
+      },
+      "behaviour": {
+        "title": "Luovutus ja seuranta",
+        "letsGo": "Tekoäly väistyy, kun se on siirtänyt keskustelun tiimillesi",
+        "keepsChat": "Tekoäly pitää keskustelun, vaikka se on siirtänyt sen tiimillesi",
+        "followUpOn": "seuraa hiljaisia asiakkaita",
+        "followUpOff": "ei seurantaa",
+        "phrases": "{count, plural, one {# vältettävä ilmaus} other {# vältettävää ilmausta}}"
+      },
+      "usageLimits": {
+        "title": "4 · Tekoälyn käyttörajat",
+        "description": "Koskee kaikkia yritysportfoliosi numeroita.",
+        "noLimit": "Ei rajaa · koskee koko {portfolio}-portfoliota",
+        "limits": "{count, plural, one {# raja} other {# rajaa}} · koskee koko {portfolio}-portfoliota",
+        "unknown": "Emme löytäneet tämän numeron yritysportfoliota",
+        "loadFailed": "Käyttörajojasi ei voitu ladata.",
+        "noLimitUnnamed": "Ei rajaa · koskee koko yritystiliäsi",
+        "limitsUnnamed": "{count, plural, one {# raja} other {# rajaa}} · koskee koko yritystiliäsi"
+      }
+    },
+    "goLive": {
+      "title": "Ota käyttöön turvallisesti",
+      "description": "Kokeile tekoälyä ensin omalla puhelimellasi. Kunnes valitset “Vastaa kaikille”, muut asiakkaat eivät saa tekoälyn vastausta; botti voi vastata heille noin 5 minuutin kuluttua.",
+      "back": "Takaisin",
+      "next": {
+        "next": "Seuraava",
+        "doneNext": "Valmis, seuraava",
+        "itWorks": "Toimii, seuraava",
+        "turnOn": "Ota käyttöön testinumeroille",
+        "checkRouting": "Tarkista reititys",
+        "tryAgain": "Yritä uudelleen",
+        "answerEveryone": "Vastaa kaikille",
+        "finish": "Valmis"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Kokeile testikeskustelussa",
+          "body": "Kysy, mitä asiakkaat yleensä kysyvät. Mitään ei lähetetä kenellekään."
+        },
+        "testNumbers": {
+          "title": "Lisää testinumeroita",
+          "body": "Lisää oma WhatsApp-numerosi (enintään 20 henkilöä). Aluksi vain nämä numerot saavat tekoälyn vastauksia."
+        },
+        "routing": {
+          "title": "Tarkista reititys",
+          "body": "Päälle kytkeminen on live-muutos myös testinumeroille: ChatbotX lakkaa vastaamasta keskusteluihin ensimmäisenä tällä numerolla."
+        },
+        "turnOn": {
+          "title": "Ota käyttöön testinumeroille",
+          "body": "Otamme tekoälyn käyttöön vain testinumeroille ja tarkistamme sitten Metalta, mikä muuttui."
+        },
+        "testPhone": {
+          "title": "Lähetä viesti testipuhelimesta",
+          "body": "Aloita testipuhelimesta uusi keskustelu numeroon {phoneNumber}.\nTarkista, että tekoäly vastaa, ja ota sitten keskustelu hoitaaksesi Inboxissa."
+        },
+        "everyone": {
+          "title": "Vastaa kaikille",
+          "body": "Tekoäly vastaa jokaiseen uuteen keskusteluun. Tiimisi voi edelleen ottaa keskustelun hoitaakseen Inboxissa."
+        },
+        "confirmReply": {
+          "title": "Vahvista oikea vastaus",
+          "body": "Lähetä yksi viesti puhelimesta, joka ei ole testinumero, ja tarkista, että tekoäly vastaa."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# testinumero} other {# testinumeroa}} toistaiseksi"
+      },
+      "routing": {
+        "heading": "Ennen käyttöönottoa · tämän numeron reititys nyt",
+        "answers": "ChatbotX hoitaa tällä hetkellä:",
+        "noRoles": "ChatbotX:ää ei ole määritetty hoitamaan keskusteluja tällä numerolla.",
+        "escalationHeld": "ChatbotX voi ottaa keskustelut takaisin automaattisesti.",
+        "escalationMissing": "ChatbotX ei voi ottaa keskusteluja takaisin automaattisesti tässä numerossa.",
+        "fix": "Korjaa Business Suitessa"
+      },
+      "missing": {
+        "escalation": "ChatbotX ei voi ottaa keskusteluja takaisin tekoälyltä",
+        "monitoring": "vastausten seuranta ei ole käytettävissä",
+        "testList": "testilistaa ei voitu lukea"
+      },
+      "warning": {
+        "wontReply": "Testilistan ulkopuoliset asiakkaat eivät saa vastauksia, kun vain testi on päällä ({reasons}). Käytä erillistä testinumeroa.",
+        "mayNotReply": "Testilistan ulkopuoliset asiakkaat eivät välttämättä saa vastauksia, kun vain testi on päällä ({reasons}). Käytä erillistä testinumeroa.",
+        "mayWait": "Testilistan ulkopuoliset asiakkaat voivat odottaa noin 5 minuuttia ennen kuin botti vastaa."
+      },
+      "verify": {
+        "heading": "Käyttöönoton jälkeen · mikä muuttui",
+        "checking": "Tarkistetaan Metalta…",
+        "failed": "Reititystä ei voitu vahvistaa — yritä uudelleen.",
+        "lost": "ChatbotX:llä ei enää ole näitä oikeuksia:",
+        "held": "ChatbotX:llä on edelleen nämä oikeudet:",
+        "heldNone": "ChatbotX:llä ei ole nyt reititysoikeuksia tällä numerolla.",
+        "failedWhy": "Näin voi käydä, jos Meta on hidas tai jos keskustelujen reititystä ei ole vielä otettu käyttöön tälle numerolle. Yritä uudelleen tai tarkista asetukset Metassa."
+      },
+      "everyone": {
+        "locked": "Lukittu, kunnes reititys on vahvistettu vaiheessa 4.",
+        "payment": "Asiakkaat saavat tekoälyn vastauksia vasta, kun Meta Business Agentille on lisätty maksutapa — viestinnän maksutapa ei riitä. WhatsApp Managerissa: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Avaa laskutus"
+      }
+    },
+    "audience": {
+      "title": "Kenelle tekoäly vastaa",
+      "description": "Vain uusiin tai joutilaisiin keskusteluihin. Tiimisi voi ottaa minkä tahansa keskustelun hoitaakseen Inboxissa.",
+      "answer": "Vastaa",
+      "testNumbersOnly": "Vain testinumerot",
+      "testNumbersOnlyHint": "Vain testinumerosi saavat tekoälyn vastauksia; muut asiakkaat eivät saa tekoälyn vastausta, kun tämä on päällä. Maksutapaa ei tarvita.",
+      "everyone": "Kaikki",
+      "everyoneHint": "Vaatii Meta Business Agent -maksutavan WhatsApp Managerissa, muuten asiakkaat eivät saa tekoälyn vastauksia.",
+      "testNumbers": "Testinumerot",
+      "count": "{count}/{max}",
+      "remove": "Poista {phone}",
+      "addNumber": "Lisää WhatsApp-numero",
+      "addNumberHint": "Lisää maatunnus. Muotoilemme numeron puolestasi.",
+      "full": "Lista on täynnä. Poista numero, jotta voit lisätä toisen.",
+      "alreadyPresent": "{phone} on jo testinumero.",
+      "noPhoneNumber": "Asiakas ilman puhelinnumeroa",
+      "everyoneLocked": "Jos haluat vastata kaikille tekoälyn ollessa päällä, tarkista ensin reititys."
+    },
+    "behaviour": {
+      "title": "Luovutus ja seuranta",
+      "description": "Miten tekoäly luovuttaa keskustelun, seuraa asiakkaita ja mitä se ei koskaan sano.",
+      "letGo": "Väisty luovutuksen jälkeen",
+      "letGoHint": "Kun tekoäly on siirtänyt keskustelun tiimillesi, se väistyy.",
+      "letGoOffWarning": "Tekoäly pitää keskustelun luovutuksen jälkeen; ihmisen on käytettävä Inboxissa Ota haltuun -toimintoa.",
+      "handoffMessage": "Luovutusviesti",
+      "handoffMessageHint": "Mitä asiakas näkee, kun tekoäly luovuttaa keskustelun.",
+      "handoffMessageOffNote": "Meta ei säilytä luovutusviestiä, kun tämä on pois päältä.",
+      "handoffModes": {
+        "default": "Metan oletusviesti",
+        "aiWritten": "Anna tekoälyn kirjoittaa se jokaiseen keskusteluun",
+        "custom": "Oma viesti"
+      },
+      "customMessage": "Oma luovutusviestisi",
+      "customMessageRequired": "Kirjoita viesti, jonka asiakas näkee.",
+      "followUp": "Seuranta",
+      "followUpHint": "Jos asiakas lakkaa vastaamasta, tekoäly ottaa yhteyttä uudelleen valitsemasi ajan kuluttua.",
+      "followUpDelay": "Odotusaika ennen seurantaa",
+      "pickDelay": "Valitse aika",
+      "followUpDelayRequired": "Valitse, kuinka kauan odotetaan ennen seurantaa.",
+      "delays": {
+        "5m": "5 minuutin kuluttua",
+        "15m": "15 minuutin kuluttua",
+        "30m": "30 minuutin kuluttua",
+        "1h": "1 tunnin kuluttua",
+        "2h": "2 tunnin kuluttua",
+        "8h": "8 tunnin kuluttua",
+        "24h": "24 tunnin kuluttua"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# tunti} other {# tuntia}}",
+        "minutes": "{count, plural, one {# minuutti} other {# minuuttia}}",
+        "seconds": "{count, plural, one {# sekunti} other {# sekuntia}}"
+      },
+      "currentInterval": "Tällä hetkellä asetettu: {interval}. Valitse aika muuttaaksesi sitä.",
+      "followUpMessage": "Seurantaviesti (valinnainen)",
+      "followUpMessagePlaceholder": "Jätä tyhjäksi, niin tekoäly muotoilee sen.",
+      "followUpOffWarning": "Seurannan poistaminen tyhjentää sen ajan ja viestin Metalla — asetat ne uudelleen ensi kerralla.",
+      "phrases": "Vältettävät ilmaukset",
+      "phrasesHint": "Jos vastaus sisältää jonkin näistä täsmällisistä ilmauksista, tekoäly ei lähetä sitä vastausta.",
+      "addPhrase": "Lisää ilmaus",
+      "removePhrase": "Poista \"{phrase}\"",
+      "on": "Päällä",
+      "off": "Pois päältä"
+    },
+    "usageLimits": {
+      "title": "Tekoälyn käyttörajat",
+      "description": "Aseta, kuinka paljon tekoäly saa käyttää liukuvan jakson aikana.",
+      "portfolioNote": "Koskee kaikkia {name}-yritysportfolion numeroita, ei vain tätä.",
+      "portfolioNoteUnnamed": "Koskee kaikkia tämän yritysportfolion numeroita, ei vain tätä.",
+      "limitReached": "Kun raja saavutetaan, tekoäly viimeistelee nykyisen vastauksensa, lopettaa sitten vastaamisen ilman ilmoitusta ja siirtää keskustelut tiimillesi, kunnes jakso nollautuu. Meta ei varoita tästä.",
+      "noLimit": "Ei rajaa — tekoäly voi vastata ilman ylärajaa.",
+      "portfolioUnknown": "Emme löytäneet tämän numeron yritysportfoliota, joten rajoja ei voi näyttää.",
+      "units": {
+        "aiReplies": "Tekoälyn vastaukset keskustelua kohden",
+        "tokens": "Tekoälyn käyttö (koko yritystili)"
+      },
+      "hints": {
+        "aiReplies": "Lasketaan keskustelukohtaisesti: jokainen asiakaskeskustelu voi saada enintään {limit, number} tekoälyn vastausta missä tahansa liukuvassa {days, plural, one {päivässä} other {# päivässä}}.",
+        "tokens": "Lasketaan koko yritystilisi yli: enintään {limit, number} tekoälyn käyttöyksikköä missä tahansa {days, plural, one {yhden päivän} other {# päivän}} liukuvassa jaksossa."
+      },
+      "window": "{days, plural, one {# päivä} other {# päivää}}",
+      "count": "Mitä lasketaan",
+      "limit": "Raja",
+      "every": "Joka",
+      "remove": "Poista raja {number}",
+      "period": "Rajaa kampanjajaksoon (valinnainen)",
+      "periodHint": "Alkamis- ja päättymispäivä; jakso ei voi olla ikkunaa pidempi. Päivämäärät käyttävät WhatsApp-tilin aikavyöhykettä.",
+      "startDate": "Alkamispäivä",
+      "endDate": "Päättymispäivä",
+      "add": "Lisää raja",
+      "save": "Tallenna rajat",
+      "changedElsewhere": "Rajat muuttuivat muualla (esimerkiksi WhatsApp Managerissa). Lataa uudelleen ennen tallennusta.",
+      "reload": "Lataa uudelleen",
+      "changedWhileSaving": "Rajat muuttuivat tallennuksen aikana — tarkista ne.",
+      "issues": {
+        "limitInvalid": "Rajan on oltava vähintään 1.",
+        "periodIncomplete": "Lisää sekä alkamis- että päättymispäivä tai kumpikaan.",
+        "periodOrder": "Päättymispäivä on ennen alkamispäivää.",
+        "periodTooLong": "Jakso ei voi olla ikkunaa pidempi.",
+        "duplicate": "Toinen raja laskee jo saman asian samassa ikkunassa ja jaksossa."
+      },
+      "summary": "{limit, number} / {days, plural, one {päivä} other {# päivää}}"
+    },
+    "websites": {
+      "title": "Verkkosivustot",
+      "description": "Tekoäly lukee nämä sivut ja pitää ne ajan tasalla. Lukeminen voi kestää useita minuutteja.",
+      "address": "Verkkosivuston osoite",
+      "crawlLabel": "Mitkä sivut luetaan",
+      "wholeSite": "Koko sivusto",
+      "onlyThesePages": "Vain nämä sivut",
+      "pageAddresses": "Sivujen osoitteet",
+      "onePerLine": "Yksi osoite riville.",
+      "skipTitle": "Ohita joitakin sivuja (valinnainen)",
+      "onlyAddressContains": "Lue vain sivut, joiden osoite sisältää…",
+      "skipAddressContains": "Ohita sivut, joiden osoite sisältää…",
+      "onlySubdomains": "Lue vain nämä aliverkkotunnukset",
+      "skipSubdomains": "Ohita nämä aliverkkotunnukset",
+      "skipHint": "Yksi riville, esimerkiksi /blog tai /admin. Sivut, joiden osoite sisältää sen, täsmäävät.",
+      "rules": "Vain julkisen internetin https-osoitteet.",
+      "savingRestarts": "Tallennus aloittaa lukemisen alusta.",
+      "add": "Lisää verkkosivusto",
+      "editWebsite": "Muokkaa verkkosivustoa",
+      "removeWebsite": "Poista verkkosivusto",
+      "readAgo": "luettu {time}",
+      "status": {
+        "waitingToStart": "Odottaa aloitusta",
+        "reading": "Luetaan… tämä voi kestää useita minuutteja",
+        "stillReading": "Luetaan yhä 1 tunnin jälkeen — tarkista, että sivusto on julkinen",
+        "ready": "Valmis — {count, plural, one {# sivu} other {# sivua}}",
+        "readyNoData": "Luettu, mutta mitään käyttökelpoista ei löytynyt — tarkista, että sivulla on tekstiä",
+        "failed": "Tätä sivustoa ei voitu lukea. Tarkista, että osoite aukeaa selaimessa, ja paina sitten Yritä uudelleen.",
+        "unknown": "Emme vielä tiedä — tarkista myöhemmin uudelleen"
+      },
+      "errors": {
+        "addressInvalid": "Tämä ei ole verkkosivuston osoite. Tarkista se ja yritä uudelleen.",
+        "addressNotHttps": "Vain https-osoitteet voidaan lukea. Vaihda http:// muotoon https://.",
+        "addressCredentials": "Poista käyttäjänimi ja salasana osoitteesta.",
+        "pagesRequired": "Lisää vähintään yksi sivun osoite."
+      },
+      "technicalDetails": "Tekniset tiedot"
+    },
+    "files": {
+      "title": "Tiedostot",
+      "description": "Hinnastot, oppaat ja käytännöt, joita tekoäly voi lukea. PDF, Word tai kuvat, enintään {size} Mt kukin.",
+      "dropZone": "Pudota tiedosto tähän tai valitse yksi",
+      "uploading": "Lähetetään · {percent} %",
+      "added": "Lisätty",
+      "addedOutside": "Lisätty ChatbotX:n ulkopuolella",
+      "sending": "Lähetetään Metalle…",
+      "sendingStale": "Lähetetään Metalle… käsittely kesken — tarkista myöhemmin",
+      "notSure": "Emme ole varmoja, että tämä tavoitti Metan. Tarkista ennen uutta yritystä.",
+      "checkStatus": "Tarkista tila",
+      "uploadAgain": "Lähetä uudelleen",
+      "secondCopyWarning": "voi lisätä toisen kopion",
+      "removeFile": "Poista tiedosto",
+      "dismiss": "Sulje",
+      "footerNote": "“Lisätty” tarkoittaa, että Metalla on tiedosto. Meta ei ilmoita, kun se on lukenut sen loppuun — kokeile kysymystä testikeskustelussa.",
+      "errors": {
+        "unknown": "Tätä tiedostoa ei voitu lisätä. Lähetä se uudelleen.",
+        "unsupportedType": "Vain PDF-, Word- tai kuvatiedostoja voi lisätä. Valitse toinen tiedosto.",
+        "tooLarge": "Tämä tiedosto on yli {size} Mt. Valitse pienempi.",
+        "uploadFailed": "Tiedoston lähetys ei valmistunut. Tarkista yhteytesi ja yritä uudelleen.",
+        "targetUnavailable": "Meta ei ollut käytettävissä, kun yritimme lähettää tätä tiedostoa. Lähetä se uudelleen muutaman minuutin kuluttua.",
+        "retriesExhausted": "Yritimme lähettää tämän tiedoston Metalle useita kertoja, eikä se onnistunut. Lähetä se uudelleen myöhemmin.",
+        "fileChanged": "Tiedosto muuttui lähetyksen aikana. Viimeistele sen muokkaus ja lähetä se sitten uudelleen.",
+        "expired": "Lähetys kesti liian kauan ja vanheni. Lähetä tiedosto uudelleen.",
+        "objectMissing": "Tiedoston lähetys ei valmistunut. Lähetä se uudelleen.",
+        "sizeMismatch": "Perille tullut tiedosto ei ollut odottamamme kokoinen. Lähetä se uudelleen.",
+        "fileTooLarge": "Tämä tiedosto on yli {size} Mt. Käytä pienempää tiedostoa.",
+        "contentRejected": "Meta ei hyväksynyt tätä tiedostoa. Tarkista, että sen tyyppi vastaa nimeä (PDF:n pitäisi päättyä .pdf), ja lähetä se sitten uudelleen.",
+        "accessDenied": "Meta ei sallinut ChatbotX:n lisätä tiedostoja tähän numeroon. Yhdistä WhatsApp uudelleen ja lataa sitten uudelleen.",
+        "notReady": "Tämä numero ei ole vielä valmis tiedostoille. Viimeistele tekoälyagentin määritys ja lähetä sitten uudelleen."
+      },
+      "tryAgain": "Yritä uudelleen"
+    },
+    "connections": {
+      "title": "Yhdistä oma API",
+      "description": "Kehittäjille: anna tekoälyn kutsua järjestelmiäsi, esim. tilauksen tilaa tai varauksia.",
+      "new": "Uusi yhteys",
+      "close": "Sulje",
+      "errors": "Virheet",
+      "refresh": "Päivitä toiminnot",
+      "replaceKey": "Vaihda avain",
+      "checkAgain": "Tarkista uudelleen",
+      "managed": "ChatbotX:n hallinnoima",
+      "managedHint": "Vain luku täällä. Muuta kohdassa “ChatbotX-kauppasi”.",
+      "expiredHint": "Vaihda API-avain yhdistääksesi uudelleen.",
+      "oauthSet": "OAuth-tunnukset asetettu. “Yhdistetty” ei todista, että kirjautuminen toimii, joten suorita testi.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-palvelin",
+      "mcpReading": "MCP-palvelin · luetaan toimintoja…",
+      "mcpReady": "MCP-palvelin · {count, plural, one {# toiminto löytyi} other {# toimintoa löytyi}}",
+      "lastRefreshed": "viimeksi päivitetty {when}",
+      "mcpRefreshFailed": "Toimintoja ei voitu päivittää.",
+      "mcpRefreshFailedKept": "Päivitys ei onnistunut — käytössä edelleen {count, plural, one {# aiempi toiminto} other {# aiempaa toimintoa}}.",
+      "status": {
+        "active": "Yhdistetty",
+        "pendingOauth": "Odottaa kirjautumista",
+        "expired": "Avain vanhentunut",
+        "error": "Virhe"
+      },
+      "auth": {
+        "none": "Ei kirjautumista",
+        "apiKey": "API-avain",
+        "oauth": "OAuth",
+        "other": "Muu kirjautuminen"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Uusi yhteys",
+      "titleEdit": "Muokkaa yhteyttä",
+      "name": "Nimi",
+      "nameHint": "Vain kirjaimia, numeroita ja _",
+      "type": "Tyyppi",
+      "typeHint": "HTTP API: kuvaat jokaisen toiminnon itse. MCP-palvelin: toiminnot löydetään puolestasi.",
+      "typeLocked": "Ei voi muuttaa luomisen jälkeen",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-palvelin"
+      },
+      "description": "Mitä se tekee (tekoäly lukee tämän)",
+      "baseUrl": "Perus-URL",
+      "baseUrlHint": "Vain https julkisessa internetissä",
+      "managed": "ChatbotX hallinnoi tätä yhteyttä. Muuta kohdassa “ChatbotX-kauppasi”.",
+      "close": "Sulje",
+      "delete": "Poista yhteys",
+      "deleteTitle": "Poistetaanko {name}?",
+      "deleteDescription": "Tekoäly lakkaa kutsumasta tätä API:a ja sen toiminnot poistetaan. Tätä ei voi perua.",
+      "issues": {
+        "nameInvalid": "Käytä nimessä kirjaimia, numeroita ja yksittäisiä alaviivoja, ei alussa tai lopussa.",
+        "descriptionRequired": "Kuvaile, mitä yhteys tekee.",
+        "baseUrlNotHttps": "Perus-URL:n on alettava https://.",
+        "injectionIncomplete": "Anna asiakkaan kirjautumisen kentän nimi."
+      },
+      "signIn": {
+        "title": "Kirjautuminen",
+        "apiKey": "API-avain · {keys}",
+        "oauth": "OAuth-asiakastunnukset",
+        "oauthSet": "OAuth-tunnukset asetettu",
+        "none": "Ei kirjautumista",
+        "other": "Toisenlainen kirjautuminen",
+        "replace": "Vaihda tunnukset…",
+        "saveCredentials": "Tallenna tunnukset"
+      },
+      "credentials": {
+        "kind": "Kirjautumisen tyyppi",
+        "kinds": {
+          "apiKey": "API-avain",
+          "oauth": "OAuth-asiakastunnukset",
+          "none": "Ei mitään"
+        },
+        "locations": {
+          "header": "Otsake",
+          "query": "Kysely",
+          "body": "Runko"
+        },
+        "contentTypes": {
+          "form": "Lomake",
+          "json": "JSON"
+        },
+        "sendIn": "Lähetä kohdassa",
+        "keyName": "Nimi",
+        "prefix": "Etuliite",
+        "keyValue": "Arvo",
+        "newValue": "Uusi arvo",
+        "addKey": "Lisää avain",
+        "removeKey": "Poista avain {position}",
+        "tokenUrl": "Token-URL",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scopet (erotettu välilyönnein)",
+        "contentType": "Token-pyynnön muoto",
+        "replaceWarning": "Tämä korvaa kaikki tämän yhteyden avaimet. Avaimet, joita et listaa tähän, poistetaan.",
+        "replaceOauthWarning": "Tämä korvaa tallennetun client ID:n ja secretin.",
+        "issues": {
+          "keyIncomplete": "Jokaisella avaimella on oltava nimi ja arvo.",
+          "keyHidden": "Anna oikea avain. Piilotettuja arvoja ei voi lähettää.",
+          "oauthIncomplete": "Anna token-URL, client ID ja client secret.",
+          "tokenUrlNotHttps": "Token-URL:n on alettava https://."
+        }
+      },
+      "advanced": {
+        "title": "Lisäasetukset",
+        "requiresCertificate": "Palvelu vaatii asiakasvarmenteen",
+        "certificateSummary": "Asiakasvarmenne: {subject} · vanhenee {expires}",
+        "addCertificate": "Lisää varmenne…",
+        "replaceCertificate": "Vaihda varmenne…",
+        "saveCertificate": "Tallenna varmenne",
+        "certificateInvalid": "Liitä varmenne ja avain PEM-tekstinä alkaen -----BEGIN.",
+        "clientCertificate": "Asiakasvarmenne",
+        "clientKey": "Yksityinen avain",
+        "caCertificate": "Varmentaja (valinnainen)",
+        "loadFile": "Lataa {name} tiedostosta",
+        "userAuth": "Välitä asiakkaan kirjautuminen API:llesi",
+        "injectionLocation": "Mihin kirjautuminen menee",
+        "injectionField": "Kentän nimi",
+        "injectionPrefix": "Etuliite",
+        "injectionLocations": {
+          "body": "Runko",
+          "headers": "Otsake",
+          "path": "Polku",
+          "query": "Kysely"
+        }
+      },
+      "tools": {
+        "title": "Toiminnot",
+        "add": "Lisää toiminto",
+        "edit": "Muokkaa {name}",
+        "remove": "Poista {name}",
+        "removeTitle": "Poistetaanko toiminto {name}?",
+        "removeDescription": "Tekoäly ei voi enää käyttää tätä toimintoa."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Uusi toiminto",
+      "titleEdit": "Toiminto: {name}",
+      "subtitle": "Yhteys {name} · tekoäly päättää kuvauksen perusteella, milloin sitä käytetään",
+      "name": "Nimi",
+      "description": "Milloin sitä käytetään",
+      "method": "Metodi",
+      "path": "Polku",
+      "addPlaceholder": "Lisää {name} syötteeksi",
+      "inputs": "Syötteet",
+      "addInput": "Lisää syöte",
+      "inputName": "Syötteen nimi",
+      "inputWhere": "Minne {name} menee",
+      "inputType": "Kohteen {name} tyyppi",
+      "removeInput": "Poista syöte {name}",
+      "required": "Pakollinen",
+      "requiredOf": "{name} on pakollinen",
+      "requiresUserAuth": "Vaatii, että asiakas on kirjautunut",
+      "advanced": "Lisäasetukset (asetetaan API:n kautta)",
+      "responseShaping": "Vastauksen muokkaus: {count, plural, one {# vaihe} other {# vaihetta}} · vain luku täällä, säilyy tallennettaessa.",
+      "signInAction": "Asiakkaan kirjautumisvaihe · vain luku täällä, säilyy tallennettaessa.",
+      "save": "Tallenna toiminto",
+      "types": {
+        "string": "Teksti",
+        "integer": "Kokonaisluku",
+        "number": "Luku",
+        "boolean": "Kyllä / ei"
+      },
+      "where": {
+        "path": "Polku",
+        "query": "Kysely",
+        "header": "Otsake"
+      },
+      "source": {
+        "label": "Kohteen {name} arvo tulee",
+        "agent": "Tekoäly kysyy asiakkaalta",
+        "fixed": "Kiinteä arvo",
+        "conversation": "Keskustelusta: {field}",
+        "fixedValue": "Kiinteä arvo kohteelle {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "asiakkaan puhelinnumero",
+        "customerPhoneNational": "asiakkaan puhelinnumero (kansallinen muoto)",
+        "customerIdentityHash": "asiakkaan tunnus (tiivistetty)",
+        "currentStatusId": "keskustelun nykyinen tila",
+        "customerBsuid": "asiakkaan WhatsApp-käyttäjätunnus",
+        "customerMessage": "asiakkaan viesti",
+        "whatsappConversationId": "WhatsApp-keskustelun tunnus",
+        "whatsappMessageId": "WhatsApp-viestin tunnus",
+        "instagramUserId": "Instagram-asiakkaan tunnus",
+        "instagramConversationId": "Instagram-keskustelun tunnus",
+        "requestId": "pyynnön tunnus"
+      },
+      "body": {
+        "title": "Runko",
+        "hint": "JSON-kenttiä sisäkkäisine ryhmineen ja listoineen. Ryhmillä ja listoilla ei voi olla kiinteää arvoa.",
+        "addField": "Lisää kenttä",
+        "fieldName": "Kentän nimi",
+        "unnamed": "kenttä",
+        "object": "Kenttäryhmä",
+        "array": "Lista",
+        "listItems": "Jokainen listan kohde",
+        "typeOf": "Kohteen {name} tyyppi",
+        "descriptionOf": "Mikä {name} on",
+        "descriptionPlaceholder": "Mikä se on (tekoäly lukee tämän)",
+        "requiredOf": "{name} on pakollinen",
+        "removeField": "Poista kenttä {name}"
+      },
+      "issues": {
+        "nameRequired": "Anna toiminnolle nimi.",
+        "descriptionRequired": "Kerro, milloin toimintoa käytetään.",
+        "pathMustStartWithSlash": "Polun on alettava merkillä /.",
+        "placeholderWithoutInput": "Polussa on {name} aaltosulkeissa, mutta ei samannimistä syötettä.",
+        "inputWithoutPlaceholder": "Polun syöte {name} ei ole polussa. Kirjoita se muodossa {name} aaltosulkeissa.",
+        "inputNameRequired": "Jokaisella syötteellä on oltava nimi.",
+        "inputNameDuplicate": "Kaksi syötettä on nimetty {name}.",
+        "fixedValueInvalid": "Kohteen {name} kiinteä arvo ei vastaa sen tyyppiä."
+      },
+      "test": {
+        "title": "Testaa tämä toiminto",
+        "run": "Suorita testi",
+        "sample": "Esimerkki — oikeissa keskusteluissa tämä tulee keskustelusta ({field})",
+        "fixed": "Toiminnon kiinnittämä",
+        "booleanPlaceholder": "true tai false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Sinulla on tallentamattomia muutoksia. Testi suorittaa tallennetun toiminnon.",
+        "missing": "Täytä {name} ennen testausta.",
+        "notInteger": "{name} on oltava kokonaisluku.",
+        "notNumber": "{name} on oltava luku.",
+        "notBoolean": "{name} on oltava true tai false.",
+        "notJson": "{name} on oltava kelvollista JSONia.",
+        "answered": "API:si vastasi {status}",
+        "answeredNoStatus": "API:si vastasi",
+        "failed": "API:si epäonnistui: {message}",
+        "unknown": "Emme voineet vahvistaa tulosta — ei yritetty uudelleen. Tarkista API:si ennen uutta suoritusta.",
+        "truncated": "Vastaus katkaistiin.",
+        "sensitive": "Tulokset voivat sisältää asiakastietoja. Niitä ei tallenneta."
+      }
+    },
+    "logs": {
+      "title": "Lokit · {name}",
+      "description": "Tekoälyn tekemät kutsut API:illesi oikeissa keskusteluissa.",
+      "summary": "Yhteenveto",
+      "events": "Tapahtumat",
+      "range": "Aikaväli",
+      "ranges": {
+        "day": "Viimeiset 24 tuntia",
+        "week": "Viimeiset 7 päivää"
+      },
+      "calls": "Kutsut",
+      "succeeded": "Onnistui",
+      "slowest": "Hitain 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# kerta} other {# kertaa}}",
+      "unknownFailure": "Tuntematon virhe",
+      "empty": "Ei kutsuja tällä jaksolla.",
+      "truncated": "Viesti katkaistiin.",
+      "lagNote": "Viimeaikaiset kutsut ja testiajot eivät ehkä näy tässä vielä. Testin tuloksen näet toimintoeditorissa."
+    },
+    "confirmRemove": {
+      "title": "Poistetaanko “{name}”?",
+      "description": "Se poistetaan tekoälyltä heti, eikä poistoa voi perua.",
+      "confirm": "Poista"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Lyhyt linkki",
+    "fullLink": "Koko linkki",
+    "copyShortLink": "Kopioi lyhyt linkki",
+    "copyFullLink": "Kopioi koko linkki",
+    "hint": "Lyhyet linkit sopivat tekstiviesteihin. Koko linkki sisältää itse tunnisteen: käytä sitä, kun tunnisteen on oltava URL-osoitteen lopussa, esimerkiksi Messenger-mallin painikkeessa."
   }
 }

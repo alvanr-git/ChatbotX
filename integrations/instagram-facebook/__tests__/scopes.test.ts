@@ -5,6 +5,7 @@ import {
   generateAuthUrl,
   hasInstagramManageCommentsScope,
   INSTAGRAM_MANAGE_COMMENTS_SCOPE,
+  INSTAGRAM_SCOPES,
 } from "../src/apis/auth"
 
 describe("Instagram Facebook scopes", () => {
@@ -34,5 +35,9 @@ describe("Instagram Facebook scopes", () => {
     const parsedUrl = new URL(url)
     const scopeParam = parsedUrl.searchParams.get("scope") ?? ""
     expect(scopeParam).toContain("instagram_manage_comments")
+  })
+
+  test("Instagram via Facebook requests the content publish scope", () => {
+    expect(INSTAGRAM_SCOPES).toContain("instagram_content_publish")
   })
 })

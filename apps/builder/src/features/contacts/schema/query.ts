@@ -5,7 +5,7 @@ import {
   channelTypes,
   countModes,
 } from "@chatbotx.io/database/partials"
-import { zodBigintAsString } from "@chatbotx.io/utils"
+import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
 import { contactFilterCriteriaSchema } from "@/features/contact-filter/schema"
@@ -51,9 +51,10 @@ export {
 export const listContactsRequest = basePaginationRequest.extend({
   keyword: z
     .string()
+    .max(200)
     .optional()
     .describe(
-      "Case-insensitive substring match against the contact's name, email, or phone.",
+      "Case-insensitive match against the contact's name, email, or phone. A multi-word keyword matches when every word appears in the first or last name, in any order (max 6 words).",
     ),
   workspaceId: zodBigintAsString(),
   contactFilter: z.preprocess(
@@ -251,16 +252,24 @@ export const findContactRequest = contactResource
   .partial()
 export type FindContactRequest = z.infer<typeof findContactRequest>
 
+// Bounded ids: a longer number would overflow the bigint column and fail in SQL as a 500.
 export const getContactRequest = z.object({
-  workspaceId: zodBigintAsString(),
-  contactId: zodBigintAsString(),
+  workspaceId: zodBigintIdAsString(),
+  contactId: zodBigintIdAsString(),
 })
 export type GetContactRequest = z.infer<typeof getContactRequest>
+
+/** A contact inbox's channel profile facts, read live like the profile system fields. */
+export const contactInboxProfileResource = contactInboxResource
+  .pick({ followsBusiness: true, followerCount: true })
+  .extend({ contactInboxId: zodBigintIdAsString() })
+export type ContactInboxProfile = z.infer<typeof contactInboxProfileResource>
 
 export const getContactResponse = contactResource.and(
   z.object({
     tags: z.array(tagResource),
     customFields: z.array(publicContactCustomFieldResource),
+    contactInboxProfiles: z.array(contactInboxProfileResource),
   }),
 )
 export type GetContactResponse = z.infer<typeof getContactResponse>

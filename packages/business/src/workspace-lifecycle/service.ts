@@ -12,6 +12,7 @@ import {
 import {
   coexistSyncRunRepository,
   connectionRepository,
+  contactSyncRunRepository,
   HEAVY_WORKSPACE_TABLES,
   LIVE_RUN_STATUSES,
   NO_FK_WORKSPACE_TABLES,
@@ -32,6 +33,7 @@ import {
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
   tagChannelModel,
   whatsappCoexistStagingModel,
 } from "@chatbotx.io/database/schema"
@@ -50,9 +52,11 @@ import { coexistService } from "../coexist/service"
 import type { ConnectionEvent } from "../connection/state"
 import {
   connectionStateService,
+  createPendingRelease,
   type PendingQuotaRelease,
 } from "../connection/state-service"
 import { CONTACT_SCAN_ERRORS } from "../contact-scan/constants"
+import { isContactSyncFollowUpChannel } from "../contact-sync/constants"
 import { WorkspacePurgeIncompleteError } from "../errors"
 import { inboxService } from "../inbox/service"
 import { integrationActiveCampaignService } from "../integration-active-campaign/service"
@@ -653,9 +657,7 @@ class WorkspaceLifecycleService extends BaseService {
         // caller knows when it actually commits, so `disconnectWorkspaceChannels`
         // bubbles this up through `pendingReleases` instead of releasing it
         // here.
-        const pendingRelease: { current: PendingQuotaRelease | null } = {
-          current: null,
-        }
+        const pendingRelease = createPendingRelease()
         await connectionStateService.transition({
           connectionId: connection.id,
           event,
@@ -678,6 +680,30 @@ class WorkspaceLifecycleService extends BaseService {
         tx,
       })
     }
+
+    // A page going away ends its open contact-import items and cancels any
+    // history sync they still owe, so a reconnect never starts one unasked.
+    // Messenger and Instagram lock their integration row first (the order a
+    // handoff takes it in), so the two cannot deadlock.
+    const historyIntegrations = {
+      [channelTypes.enum.messenger]: inbox.integrationMessenger,
+      [channelTypes.enum.instagram]: inbox.integrationInstagram,
+    } as Partial<Record<string, { id: string } | null | undefined>>
+    const historyIntegration = historyIntegrations[inbox.channel]
+    // Through the repositories, not `contactSyncService`: importing the
+    // service here closes an import cycle (see the contact scan note below).
+    if (historyIntegration && isContactSyncFollowUpChannel(inbox.channel)) {
+      await coexistSyncRunRepository.lockIntegration({
+        channel: inbox.channel,
+        workspaceId: inbox.workspaceId,
+        integrationId: historyIntegration.id,
+        tx,
+      })
+    }
+    await contactSyncRunRepository.cancelForInbox(
+      { workspaceId: inbox.workspaceId, inboxId: inbox.id },
+      tx,
+    )
 
     switch (inbox.channel) {
       case channelTypes.enum.messenger: {
@@ -783,6 +809,22 @@ class WorkspaceLifecycleService extends BaseService {
         await finish(integrations?.line)
         return
       }
+      case channelTypes.enum.zaloPersonal: {
+        // The worker's listener drops the account on its next sweep once the
+        // row (and with it the stored session) is gone.
+        if (removeIntegrationRow && inbox.integrationZaloPersonal) {
+          await tx
+            .delete(integrationZaloPersonalModel)
+            .where(
+              eq(
+                integrationZaloPersonalModel.id,
+                inbox.integrationZaloPersonal.id,
+              ),
+            )
+        }
+        await finish(integrations?.zaloPersonal)
+        return
+      }
       case channelTypes.enum.telegram: {
         if (removeIntegrationRow && inbox.integrationTelegram) {
           await tx
@@ -796,15 +838,15 @@ class WorkspaceLifecycleService extends BaseService {
       }
       case channelTypes.enum.instagram: {
         if (removeIntegrationRow && inbox.integrationInstagram) {
-          if (inbox.integrationInstagram.type === "instagram") {
-            await coexistService.tearDownForIntegration({
-              workspaceId: inbox.workspaceId,
-              integrationId: inbox.integrationInstagram.id,
-              channel: "instagram",
-              currentError: "Integration disconnected",
-              tx,
-            })
-          }
+          // Both Instagram variants run coexist history, including the
+          // Facebook-linked one that a contact import hands off to.
+          await coexistService.tearDownForIntegration({
+            workspaceId: inbox.workspaceId,
+            integrationId: inbox.integrationInstagram.id,
+            channel: "instagram",
+            currentError: "Integration disconnected",
+            tx,
+          })
           // Both Instagram variants support the contact scan, so this is not
           // gated on the integration type.
           // Through the repository, not `contactScanService`: importing the
@@ -883,6 +925,8 @@ const inboxToAuth = (inbox: InboxWithIntegrations): unknown => {
       return inbox.integrationZalo?.auth
     case channelTypes.enum.line:
       return inbox.integrationLine?.auth
+    case channelTypes.enum.zaloPersonal:
+      return inbox.integrationZaloPersonal?.auth
     case channelTypes.enum.telegram:
       return inbox.integrationTelegram?.auth
     case channelTypes.enum.tiktok:

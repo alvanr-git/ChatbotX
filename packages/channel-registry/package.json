@@ -5,9 +5,15 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./channel-post-refresh": "./src/channel-post-refresh.ts",
     "./errors": "./src/errors.ts",
     "./media-hydration": "./src/media-hydration.ts",
+    "./post-author-avatar-ops": "./src/post-author-avatar-ops.ts",
+    "./publish-avatar-ops": "./src/publish-avatar-ops.ts",
+    "./publish-fan-out-ops": "./src/publish-fan-out-ops.ts",
+    "./publish-scope-ops": "./src/publish-scope-ops.ts",
     "./registry": "./src/registry.ts",
+    "./social-account": "./src/social-account.ts",
     "./thread-control": "./src/thread-control.ts"
   },
   "scripts": {
@@ -45,6 +51,7 @@
     "@chatbotx.io/integration-webchat": "workspace:*",
     "@chatbotx.io/integration-whatsapp": "workspace:*",
     "@chatbotx.io/integration-zalo": "workspace:*",
+    "@chatbotx.io/integration-zalo-personal": "workspace:*",
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/redis": "workspace:*",
     "@chatbotx.io/sdk": "workspace:*",

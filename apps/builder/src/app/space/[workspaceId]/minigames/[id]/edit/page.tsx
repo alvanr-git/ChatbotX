@@ -1,8 +1,13 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
-import { buildMinigamePlayUrl } from "@/features/minigames/lib/play-url"
+import {
+  buildMinigameFullPlayUrl,
+  buildMinigamePlayUrl,
+} from "@/features/minigames/lib/play-url"
 import { MinigameForm } from "@/features/minigames/minigame-form"
 import { findMinigame } from "@/features/minigames/queries"
+import { LockedContent } from "@/features/templates/components/locked-editor"
+import { LockedEditorGuard } from "@/features/templates/components/locked-editor-guard"
 
 export default async function EditMinigamePage({
   params,
@@ -23,13 +28,23 @@ export default async function EditMinigamePage({
   }
 
   const publicUrl = buildMinigamePlayUrl(minigame.id)
+  const fullPublicUrl = buildMinigameFullPlayUrl(minigame.id)
 
   return (
-    <MinigameForm
-      minigame={minigame}
-      mode="edit"
-      publicUrl={publicUrl}
+    <LockedEditorGuard
+      resourceId={id}
+      resourceKind="minigame"
       workspaceId={workspaceId}
-    />
+    >
+      <LockedContent>
+        <MinigameForm
+          fullPublicUrl={fullPublicUrl}
+          minigame={minigame}
+          mode="edit"
+          publicUrl={publicUrl}
+          workspaceId={workspaceId}
+        />
+      </LockedContent>
+    </LockedEditorGuard>
   )
 }

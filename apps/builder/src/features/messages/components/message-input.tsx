@@ -1,6 +1,10 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
+import {
+  closedSendOptionStepTypes,
+  resolveConversationMessagingWindow,
+} from "@chatbotx.io/sdk"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
 import { Textarea } from "@chatbotx.io/ui/components/ui/textarea"
@@ -19,10 +23,13 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import {
   HandIcon,
   ImageIcon,
+  LanguagesIcon,
+  Loader2Icon,
   LockIcon,
   PaperclipIcon,
   ReplyIcon,
   SendHorizonalIcon,
+  WorkflowIcon,
   XIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -40,8 +47,20 @@ import { useThreadControl } from "@/features/conversations/hooks/use-thread-cont
 import { InboxIcon } from "@/features/inboxes/components/inbox-icon"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import type { ListFilesResponse } from "@/features/media-library/schema"
+import { ManualCapiSignalPopover } from "@/features/meta-conversions/components/manual-capi-signal-popover"
 import { QuickRepliesPopover } from "@/features/saved-replies/quick-replies-popover"
 import type { SavedReplyResource } from "@/features/saved-replies/schema/resource"
+import { ComposerTargetLanguage } from "@/features/translation/components/composer-target-language"
+import { ComposerTranslationPreview } from "@/features/translation/components/composer-translation-preview"
+import { useConversationTranslation } from "@/features/translation/hooks/use-conversation-translation"
+import { useTranslationPreview } from "@/features/translation/hooks/use-translation-preview"
+import { useTranslationPreviewPreference } from "@/features/translation/hooks/use-translation-preview-preference"
+import {
+  resolveComposerTranslation,
+  willTranslateSend,
+} from "@/features/translation/lib/composer-translation"
+import { decidePreviewSend } from "@/features/translation/lib/preview-send"
+import { useTranslationUiStore } from "@/features/translation/store/translation-ui-store"
 import { authClient } from "@/lib/auth/auth-client"
 import { shouldSendOnEnter } from "@/lib/keyboard/should-send-on-enter"
 import { useChatStore } from "../../chat/store/chat-store-provider"
@@ -54,28 +73,12 @@ import {
 } from "../lib/send-queue"
 import { createMessageWithRoutingBypassRequest } from "../schema/mutation"
 import type { MessageResource } from "../schema/resource"
+import { ComposerTagGrid } from "./composer-tag-grid"
 import { FileUploadPreview } from "./file-upload"
-import { InputMenu } from "./input-menu"
+import { InputMenu, SendFlowDialogTrigger } from "./input-menu"
 import { MediaFilePreview } from "./media-file-preview"
 import { SendQueueNotice } from "./send-queue-notice"
 import { ThreadControlLockedComposer } from "./thread-control-locked-composer"
-
-const CHANNEL_WINDOW_SECONDS: Record<ChannelType, number> = {
-  api: 0,
-  omnichannel: 0,
-  webchat: 0,
-  messenger: 24 * 60 * 60,
-  whatsapp: 24 * 60 * 60,
-  zalo: 0,
-  smtp: 0,
-  telegram: 0,
-  line: 0,
-  instagram: 24 * 60 * 60,
-  threads: 0,
-  tiktok: 24 * 60 * 60,
-}
-
-const MESSENGER_HUMAN_AGENT_WINDOW_SECONDS = 7 * 24 * 60 * 60
 
 // Media Library selection metadata kept for preview purposes only. The form
 // field only carries `mediaFileIds` (the DB ids sent to the server) — the
@@ -140,6 +143,7 @@ export const MessageInput = () => {
   // fewer images than a message thread on most channels. A private reply is
   // a DM to the commenter instead, so it gets the DM-like limit.
   const replyKind = resolveInboxReplyKind({
+    channel: channelTypes.safeParse(channel).data,
     hasReplyTarget: Boolean(replyToMessage ?? lastContactComment),
     isPrivateReply: Boolean(replyToMessage && isPrivateReply),
   })
@@ -219,6 +223,42 @@ export const MessageInput = () => {
       textareaRef.current?.focus()
     }
   }, [form, replyToMessage, isPrivateReply])
+
+  // Inbox translation. All of it is inert while the workspace has translation
+  // off: the chip is hidden, no preview runs, and `translate` is never added to
+  // the message, so the composer sends exactly what it did before.
+  const conversationTranslation = useConversationTranslation()
+  const draftText = useWatch({ control: form.control, name: "text" })
+  const draftFiles = useWatch({ control: form.control, name: "files" })
+  const composerTranslation = resolveComposerTranslation({
+    workspaceEnabled: conversationTranslation.workspaceEnabled,
+    conversationEnabled: conversationTranslation.conversationEnabled,
+    language: conversationTranslation.language,
+    workspaceLanguage: conversationTranslation.workspaceLanguage,
+    hasFiles:
+      selectedMediaFiles.length > 0 ||
+      (Array.isArray(draftFiles) && draftFiles.length > 0),
+    isCommentOrPrivateReply: Boolean(replyToMessage ?? lastContactComment),
+  })
+  const translatesSend = willTranslateSend(composerTranslation)
+  const [previewEnabled, setPreviewEnabled] = useTranslationPreviewPreference()
+  const {
+    preview: translationPreview,
+    translate: translatePreview,
+    edit: editPreview,
+    reset: resetPreview,
+  } = useTranslationPreview({
+    conversationId: activeConversationId,
+    text: draftText ?? "",
+    language:
+      composerTranslation.kind === "active"
+        ? composerTranslation.language
+        : null,
+    enabled: previewEnabled && composerTranslation.kind === "active",
+  })
+  const isDetectingLanguage = useTranslationUiStore((state) =>
+    Object.values(state.entries).some((entry) => entry.state === "pending"),
+  )
 
   // Memoize emoji selection handler
   const setContent = useCallback(
@@ -373,6 +413,26 @@ export const MessageInput = () => {
     if (isSendLocked) {
       return
     }
+    // With the translation preview on, Enter first translates and shows it; the
+    // next Enter sends what was shown. Off (or nothing to translate), this is a
+    // plain send.
+    const previewStep = decidePreviewSend({
+      previewEnabled,
+      translationActive: composerTranslation.kind === "active",
+      text: form.getValues("text") ?? "",
+      language:
+        composerTranslation.kind === "active"
+          ? composerTranslation.language
+          : null,
+      preview: translationPreview,
+    })
+    if (previewStep === "wait") {
+      return
+    }
+    if (previewStep === "translate") {
+      await translatePreview()
+      return
+    }
     // Same check as the server, done here so the agent sees which channel
     // refuses the images before anything is sent.
     if (channelType) {
@@ -395,6 +455,21 @@ export const MessageInput = () => {
     }
 
     const replyTarget = replyToMessage ?? lastContactComment
+    // Captured now, with the rest of the message: the box is cleared at once
+    // and the queue sends later, so a preview or setting changed after Enter
+    // must not change a message that is already queued. A translation the
+    // agent reviewed is sent as is, but only when it still matches the sentence
+    // and the language; otherwise the server translates again.
+    const reviewedTranslation =
+      translationPreview.status === "ready" &&
+      composerTranslation.kind === "active" &&
+      translationPreview.language === composerTranslation.language &&
+      translationPreview.translated.trim() !== ""
+        ? {
+            text: translationPreview.translated.trim(),
+            targetLanguage: composerTranslation.language,
+          }
+        : undefined
     const values = {
       ...form.getValues(),
       clientId: createId(),
@@ -402,6 +477,9 @@ export const MessageInput = () => {
       replyToMessageId: replyTarget?.id,
       replyToMessageCreatedAt: replyTarget?.createdAt ?? undefined,
       isPrivateReply: replyToMessage ? isPrivateReply : undefined,
+      ...(translatesSend
+        ? { translate: true, editedTranslation: reviewedTranslation }
+        : {}),
     }
     const parsed = createMessageWithRoutingBypassRequest.safeParse(values)
     if (!parsed.success) {
@@ -429,9 +507,16 @@ export const MessageInput = () => {
     form.setValue("mediaFileIds", [])
     setSelectedMediaFiles([])
     setReplyToMessage(null)
+    resetPreview()
     textareaRef.current?.focus()
   }, [
     appendOptimistic,
+    composerTranslation,
+    previewEnabled,
+    resetPreview,
+    translatePreview,
+    translatesSend,
+    translationPreview,
     bypassThreadControlLock,
     channelType,
     conversation,
@@ -464,86 +549,55 @@ export const MessageInput = () => {
     conversation?.contactInboxes[0]?.channel === "instagram" &&
     conversation?.sourceId != null
 
-  // Meta DM = messenger or instagram that is NOT a post comment.
-  // sourceId != null on the conversation means it's a post comment for both channels.
-  const isMetaDm =
-    (channel === "messenger" || channel === "instagram") &&
-    conversation?.sourceId == null
+  // The messaging window is the one `resolveMessagingWindow` the server's send
+  // gate and the API's `messagingWindow` field use, run here on the contact
+  // inbox the store already holds: the realtime patch of
+  // `lastIncomingMessageAt` therefore reopens the composer without a refetch.
+  const lastIncomingMessageAt =
+    conversation?.contactInboxes[0]?.lastIncomingMessageAt
+  const sourceId = conversation?.sourceId
 
-  // Parse lastIncomingMessageAt into a numeric timestamp once. Using a scalar
-  // as a memo dependency is more stable than the whole contactInboxes array.
-  // Returns null if the field is absent or not a valid date (NaN guard).
-  const lastIncomingTs = useMemo(() => {
-    const raw = conversation?.contactInboxes[0]?.lastIncomingMessageAt
-    if (!raw) {
-      return null
-    }
-    const ts = new Date(raw).getTime()
-    return Number.isFinite(ts) ? ts : null
-  }, [conversation?.contactInboxes])
-
-  // clockTick is a counter that exists solely to invalidate the window-expiry
-  // memos below. Because Date.now() is called inside useMemo and captured at
-  // render time, the memos would never detect expiry on their own. We schedule
-  // a single setTimeout to fire at the next window boundary; when it fires,
-  // clockTick increments, causing the memos to recompute with the current time.
+  // clockTick only invalidates `messagingWindow` at the next boundary: `now`
+  // is read at render time, so without it a window that expires while the
+  // composer is open would never be noticed.
   const [clockTick, setClockTick] = useState(0)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick is the invalidation trigger
-  useEffect(() => {
-    if (!(lastIncomingTs && channel)) {
-      return
-    }
-    // Collect all upcoming window boundaries for this channel/contact pair.
-    const windowSeconds = CHANNEL_WINDOW_SECONDS[channel as ChannelType]
-    const deadlines: number[] = []
-    if (windowSeconds) {
-      deadlines.push(lastIncomingTs + windowSeconds * 1000)
-    }
-    if (isMetaDm) {
-      deadlines.push(
-        lastIncomingTs + MESSENGER_HUMAN_AGENT_WINDOW_SECONDS * 1000,
-      )
-    }
-    // Schedule a timeout for the nearest future boundary. When it fires,
-    // clockTick increments and the effect re-runs to schedule the next one.
-    const next = deadlines.filter((d) => d > Date.now()).sort()[0]
-    if (!next) {
-      return
-    }
-    const timeout = setTimeout(
-      () => setClockTick((t) => t + 1),
-      next - Date.now(),
-    )
-    return () => clearTimeout(timeout)
-  }, [lastIncomingTs, channel, isMetaDm, clockTick])
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick forces recompute at window boundary
-  const isWindowExpired = useMemo(() => {
-    if (!(lastIncomingTs && channel)) {
-      return false
-    }
-    const windowSeconds = CHANNEL_WINDOW_SECONDS[channel as ChannelType]
-    if (!windowSeconds) {
-      return false
-    }
-    return Date.now() - lastIncomingTs > windowSeconds * 1000
-  }, [channel, lastIncomingTs, clockTick])
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: clockTick forces recompute at window boundary
-  const isMessengerHumanAgentWindowExpired = useMemo(() => {
-    if (!(isMetaDm && lastIncomingTs)) {
-      return false
-    }
-    return (
-      Date.now() - lastIncomingTs > MESSENGER_HUMAN_AGENT_WINDOW_SECONDS * 1000
-    )
-  }, [isMetaDm, lastIncomingTs, clockTick])
-
-  const isDirectChannelWindowClosed = useMemo(
-    () => (channel === "whatsapp" || channel === "tiktok") && isWindowExpired,
-    [channel, isWindowExpired],
+  const messagingWindow = useMemo(
+    () =>
+      resolveConversationMessagingWindow({
+        channel: channel ?? "",
+        sourceId,
+        lastIncomingMessageAt,
+      }),
+    [channel, sourceId, lastIncomingMessageAt, clockTick],
   )
+
+  const windowChangesAtMs = messagingWindow?.changesAt?.getTime() ?? null
+  useEffect(() => {
+    if (windowChangesAtMs === null) {
+      return
+    }
+    // +1ms: the window is still open at exactly `changesAt`.
+    const delay = windowChangesAtMs + 1 - Date.now()
+    if (delay <= 0) {
+      return
+    }
+    // setTimeout overflows past ~24.8 days; the longest boundary is 7 days.
+    const timeout = setTimeout(() => setClockTick((t) => t + 1), delay)
+    return () => clearTimeout(timeout)
+  }, [windowChangesAtMs])
+
+  const isMessagingWindowClosed = messagingWindow?.state === "closed"
+  // Outside the window only a template-first flow can be sent, if the channel
+  // allows one (`closedSendOptions`).
+  const [templateStartType] = closedSendOptionStepTypes(
+    messagingWindow.closedSendOptions,
+  )
+  // Meta DMs close after the 7-day human-agent window; the copy differs.
+  const isMetaDmWindowClosed =
+    isMessagingWindowClosed &&
+    (channel === "messenger" || channel === "instagram")
 
   // Check if a media file (device upload or Media Library pick) is attached
   const files = useWatch({
@@ -558,53 +612,113 @@ export const MessageInput = () => {
     return null
   }
 
+  // Tagging does not depend on the send window or thread ownership, so the
+  // grid is shown in every composer state below.
+  const tagGrid = conversation ? (
+    <ComposerTagGrid
+      contactId={conversation.contact?.id ?? null}
+      isContactBlocked={Boolean(conversation.contact?.blockedAt)}
+      key={`tag-grid-${conversation.id}`}
+      workspaceId={conversation.workspaceId}
+    />
+  ) : null
+
+  // Signals depend on neither the messaging window (a purchase often lands days
+  // after the last message) nor the thread owner, so the button also shows
+  // wherever the composer is replaced by a notice.
+  const manualCapiSignal = conversation ? (
+    <ManualCapiSignalPopover
+      channels={conversation.contactInboxes.map((inbox) => inbox.channel)}
+      conversationId={conversation.id}
+      workspaceId={conversation.workspaceId}
+    />
+  ) : null
+
   // Another responder owns the WhatsApp thread: replies are paused until an
   // explicit take-over. Placed before the window-closed branches and after
   // every hook, so the form (and its draft) survives the lock.
   if (conversation && threadControl?.isLocked && !routingLockDismissed) {
     return (
-      <ThreadControlLockedComposer
-        channel={threadControl.channel}
-        contactInboxId={threadControl.contactInboxId}
-        conversationId={conversation.id}
-        inboxId={threadControl.inboxId}
-        // Keyed per conversation so a take-over spinner or inline refusal
-        // never carries over when the agent switches conversations.
-        key={conversation.id}
-        onDismiss={() => setRoutingLockDismissed(true)}
-        // BizAI: "Take over" reveals the composer; the real take is on send.
-        revealOnTakeOver={takeOverOnSend}
-        workspaceId={conversation.workspaceId}
-      />
+      <>
+        {tagGrid}
+        <ThreadControlLockedComposer
+          channel={threadControl.channel}
+          contactInboxId={threadControl.contactInboxId}
+          conversationId={conversation.id}
+          inboxId={threadControl.inboxId}
+          // Keyed per conversation so a take-over spinner or inline refusal
+          // never carries over when the agent switches conversations.
+          key={conversation.id}
+          onDismiss={() => setRoutingLockDismissed(true)}
+          // BizAI: "Take over" reveals the composer; the real take is on send.
+          revealOnTakeOver={takeOverOnSend}
+          workspaceId={conversation.workspaceId}
+        />
+        {manualCapiSignal && (
+          <div className="flex justify-end px-2 pb-2">{manualCapiSignal}</div>
+        )}
+      </>
     )
   }
 
-  if (isMessengerHumanAgentWindowExpired) {
+  // Without a composer there is no chip: keep the translation settings reachable
+  // under the notice (turn translation on or off, show originals). Nothing is
+  // sent from here, so the preview option is left out.
+  const translationSettingsEntry =
+    conversation && composerTranslation.kind !== "hidden" ? (
+      <div className="flex justify-end px-2 pb-2">
+        <ComposerTargetLanguage
+          conversation={conversation}
+          onPreviewEnabledChange={setPreviewEnabled}
+          previewEnabled={previewEnabled}
+          showPreviewOption={false}
+          state={composerTranslation}
+        />
+      </div>
+    ) : null
+
+  if (isMetaDmWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {tagGrid}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.humanAgentWindowExpired")}
           </p>
+          {manualCapiSignal}
         </div>
+        {translationSettingsEntry}
       </div>
     )
   }
 
-  if (isDirectChannelWindowClosed) {
+  if (isMessagingWindowClosed) {
     return (
       <div className="m-3 shrink-0 rounded-xl border pt-2">
+        {tagGrid}
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <p className="text-muted-foreground text-sm">
             {t("messages.messagingWindowClosed")}
           </p>
+          {templateStartType && (
+            // Outside the window only an approved template goes out.
+            <SendFlowDialogTrigger templateStartType={templateStartType}>
+              <Button type="button" variant="outline">
+                <WorkflowIcon aria-hidden />
+                {t("actions.sendFlow")}
+              </Button>
+            </SendFlowDialogTrigger>
+          )}
+          {manualCapiSignal}
         </div>
+        {translationSettingsEntry}
       </div>
     )
   }
 
   return (
     <div className="m-3 shrink-0 rounded-xl border pt-2">
+      {tagGrid}
       <Form {...form}>
         <form
           aria-label="Message input form"
@@ -640,6 +754,18 @@ export const MessageInput = () => {
               }}
               reason={sendQueue.holdReason}
             />
+          )}
+          {composerTranslation.kind === "unknownLanguage" && (
+            <p className="mx-2.5 mb-1 flex items-center gap-1.5 text-muted-foreground text-xs">
+              {isDetectingLanguage ? (
+                <Loader2Icon aria-hidden className="size-3.5 animate-spin" />
+              ) : (
+                <LanguagesIcon aria-hidden className="size-3.5" />
+              )}
+              {isDetectingLanguage
+                ? t("inboxTranslation.composer.hintDetecting")
+                : t("inboxTranslation.composer.hintUnknown")}
+            </p>
           )}
           {replyToMessage && (
             <div className="mx-2.5 mb-1 flex items-start gap-2 rounded-lg border-primary bg-muted px-3 py-2 text-sm">
@@ -692,6 +818,14 @@ export const MessageInput = () => {
               )}
             />
           </div>
+          {composerTranslation.kind === "active" && (
+            <ComposerTranslationPreview
+              language={composerTranslation.language}
+              onEdit={editPreview}
+              onTranslate={translatePreview}
+              preview={translationPreview}
+            />
+          )}
           {!isInstagramPostComment && (
             <div className="px-2">
               <FileUploadPreview ref={fileUploadRef} />
@@ -725,13 +859,21 @@ export const MessageInput = () => {
             </div>
           )}
           <div className="scrollbar-hide flex w-full items-center gap-2 overflow-x-auto ps-2.5">
-            <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1">
               <InboxIcon
                 channel={
                   (conversation?.contactInboxes[0]?.channel ??
                     "webchat") as ChannelType
                 }
               />
+              {conversation && (
+                <ComposerTargetLanguage
+                  conversation={conversation}
+                  onPreviewEnabledChange={setPreviewEnabled}
+                  previewEnabled={previewEnabled}
+                  state={composerTranslation}
+                />
+              )}
             </div>
 
             <div className="message-toolbar flex shrink-0 items-center gap-2">
@@ -739,6 +881,7 @@ export const MessageInput = () => {
                 <InputMenu
                   bypassThreadControlLock={bypassThreadControlLock}
                   contactInbox={conversation?.contactInboxes[0]}
+                  manualCapiSignal={manualCapiSignal}
                   onSelectSavedReply={applySavedReply}
                   setContent={setContent}
                 />

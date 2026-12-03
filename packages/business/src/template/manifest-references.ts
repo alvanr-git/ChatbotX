@@ -10,6 +10,7 @@ import { isNumericId } from "@chatbotx.io/utils/id"
 import { VARIABLE_PLACEHOLDER_SOURCE } from "@chatbotx.io/utils/variables"
 import { z } from "zod"
 import type { TemplateHardDependency } from "./adapters/types"
+import { collectResourceLinkDependencies } from "./resource-links"
 import {
   collectTriggerConditionReferences,
   triggerConditionRowSchema,
@@ -27,6 +28,12 @@ const DEPENDENCY_CATEGORY_BY_KIND = {
   sequence: "sequences",
   questionnaire: "questionnaires",
   couponTopic: "couponTopics",
+  miniApp: "miniApps",
+  minigame: "minigames",
+  leaderboard: "leaderboards",
+  poll: "polls",
+  openHours: "openHours",
+  vendor: "vendors",
 } as const satisfies Partial<Record<string, TemplateResourceCategory>>
 
 /** The shipped-category rows `value` names, as hard dependencies of its owner. */
@@ -37,18 +44,27 @@ export const collectResourceDependencies = (
     DEPENDENCY_CATEGORY_BY_KIND,
   ) as (keyof typeof DEPENDENCY_CATEGORY_BY_KIND)[]
   const byKind = collectReferencesByKind(value, kinds)
-  return kinds.flatMap((kind) =>
-    [...(byKind.get(kind) ?? [])].map((sourceId) => ({
-      category: DEPENDENCY_CATEGORY_BY_KIND[kind],
-      sourceId,
-    })),
-  )
+  return [
+    ...kinds.flatMap((kind) =>
+      [...(byKind.get(kind) ?? [])].map((sourceId) => ({
+        category: DEPENDENCY_CATEGORY_BY_KIND[kind],
+        sourceId,
+      })),
+    ),
+    // A public link to a tool carries its id in a URL, not in a reference slot.
+    ...collectResourceLinkDependencies(value),
+  ]
 }
 
 const COUPON_PREFIX = "coupon:"
 const BOT_FIELD_PREFIX = "bot_field:"
 const PIPELINE_PREFIX = "pipelines."
 const RAW_PREFIX = "raw:"
+const SHORT_LINK_PREFIXES = [
+  "leaderboard_code:",
+  "minigame_code:",
+  "mini_app_code:",
+]
 
 export type ManifestReferences = {
   tagIds: Set<string>
@@ -72,15 +88,16 @@ export type ManifestReferences = {
  * The custom-field name a `{{token}}` addresses, or `null` when the token is
  * something else. Mirrors the runtime's resolver order
  * (`variables/src/contact-variable.ts`): a system field wins over a custom
- * field of the same name, and coupon / pipeline / bot-field tokens never reach
- * the custom-field resolver.
+ * field of the same name, and coupon / pipeline / bot-field / short-link
+ * tokens never reach the custom-field resolver.
  */
 export const customFieldNameFromToken = (token: string): string | null => {
   const name = token.trim()
   if (
     name.startsWith(COUPON_PREFIX) ||
     name.startsWith(BOT_FIELD_PREFIX) ||
-    name.startsWith(PIPELINE_PREFIX)
+    name.startsWith(PIPELINE_PREFIX) ||
+    SHORT_LINK_PREFIXES.some((prefix) => name.startsWith(prefix))
   ) {
     return null
   }

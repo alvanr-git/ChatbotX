@@ -125,6 +125,10 @@ import {
   handleExecuteJavascript,
 } from "./tool-handler"
 import { handleTriggerN8nStep } from "./trigger-n8n-handler"
+import {
+  zaloPersonalFindUser,
+  zaloPersonalFriendRequest,
+} from "./zalo-personal-steps"
 
 /**
  * The delivery statuses of a template step whose button does anything when the
@@ -594,6 +598,7 @@ export const flowStepHandlers: Record<
   [stepTypes.enum.whatsappFlow]: sendFlowMessage,
   [stepTypes.enum.sendProducts]: sendFlowMessage,
   [stepTypes.enum.sendCollection]: sendFlowMessage,
+  [stepTypes.enum.sendChannelPost]: sendFlowMessage,
   [stepTypes.enum.whatsappLocation]: sendFlowMessage,
   [stepTypes.enum.setMessengerUserPersistentMenu]:
     setMessengerUserPersistentMenu,
@@ -603,4 +608,6 @@ export const flowStepHandlers: Record<
   [stepTypes.enum.updateMessengerContactData]: updateMessengerContactData,
   [stepTypes.enum.findPlacesNearMe]: (props) =>
     findPlacesNearMe(props, sendFlowMessage),
+  [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUser,
+  [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequest,
 }

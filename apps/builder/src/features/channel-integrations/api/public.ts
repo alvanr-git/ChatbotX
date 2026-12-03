@@ -284,7 +284,10 @@ const coexistStatusResponse = z.object({
  * sync (history import) for a channel, through the same services as the
  * builder's toggle.
  */
-export const createCoexistRoute = (channel: CoexistChannel) => {
+export const createCoexistRoute = (
+  // Zalo personal has its own `zaloPersonal.*HistorySync` procedures.
+  channel: Exclude<CoexistChannel, "zaloPersonal">,
+) => {
   const label = channelLabels[channel]
   const listOperation = channelListOperations[channel]
   return {
@@ -378,6 +381,13 @@ export const createCoexistRoute = (channel: CoexistChannel) => {
               `Coexist is on, but Meta did not start the sync (${typeof reason === "string" ? reason : cause}). Try again.`,
               "coexistSyncNotStarted",
               502,
+            )
+          }
+          if (reason === "contact_import_running") {
+            throw new ChatbotXException(
+              "This page's contacts are still importing and its history sync follows by itself: wait for it.",
+              "coexistContactImportRunning",
+              409,
             )
           }
           throw notFoundException("Channel not found")

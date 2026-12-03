@@ -1,13 +1,18 @@
 import {
+  chargeCommentActionOnce,
+  commentLikeFence,
   contactActivityService,
   contactInboxService,
   contactService,
+  conversationParticipantService,
   conversationService,
   messageService,
+  messageUsageService,
   queueWorkspaceRealtimeEvent,
   threadControlService,
   whatsappFlowService,
 } from "@chatbotx.io/business"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import {
   channelTypes,
   isLegacyMemberMessage,
@@ -41,8 +46,8 @@ import {
   type CommentAnchor,
   type MessageButtonTemplate,
   type OutgoingSendResult,
-  parseSdkError,
   type ResolvedProductMessage,
+  resolveConversationMessagingWindow,
   type SendFlowStepData,
 } from "@chatbotx.io/sdk"
 import { resolveStackFrames } from "@chatbotx.io/utils/error-log"
@@ -68,11 +73,13 @@ import {
   allIntegrations,
   resolveIntegrationContextFromContactInbox,
 } from "../../services/integrations"
+import { assertChannelPostStillSendable } from "../utils/channel-post-send-check"
 import {
   shouldSuppressRetryableChannelError,
   willSendRetry,
 } from "../utils/retry"
 import { reconcileChannelSendError } from "./channel-send-error-reconcilers"
+import { clearReplyWatchAfterServiceSend } from "./reply-watch-service-send"
 
 // Keep private comment replies aligned with sendMessageToChannel's isPrivateReply
 // routing below and packages/business/src/message/create-outgoing.ts's DM routing.
@@ -81,6 +88,38 @@ const isDirectMessage = (
 ): boolean =>
   message.type !== "comment" ||
   message.contentAttributes?.isPrivateReply === true
+
+/**
+ * The queued job carries the contact inbox as it was at enqueue time. For a
+ * manual send whose stale window reads `closed`, re-read it once: an incoming
+ * message may have reopened the window while the job waited. Open or
+ * unlimited windows need no read. Only `lastIncomingMessageAt` is patched.
+ */
+async function refreshManualSendContactInbox(props: {
+  contactInbox: ContactInboxModel
+  sendFrom?: SendFrom
+  workspaceId: string
+}): Promise<ContactInboxModel> {
+  const { contactInbox } = props
+  if (!isManualSend(props.sendFrom)) {
+    return contactInbox
+  }
+  const { state } = resolveConversationMessagingWindow({
+    channel: contactInbox.channel,
+    sourceId: null,
+    lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+  })
+  if (state !== "closed") {
+    return contactInbox
+  }
+  const current = await contactInboxService.findByIdForWorkspace({
+    id: contactInbox.id,
+    workspaceId: props.workspaceId,
+  })
+  return current
+    ? { ...contactInbox, lastIncomingMessageAt: current.lastIncomingMessageAt }
+    : contactInbox
+}
 
 // Broadcasts and templates are deliberately NOT excluded: the inbox option
 // means "the bot's own direct messages count as read", and every bot send —
@@ -184,7 +223,8 @@ export const recordDeliveredWhenNoReceipts = async (props: {
  * the owner (Meta treats the escalation partner's send as an implicit take).
  * A never-observed thread is left alone, and an owned one costs nothing. The
  * send already happened, so a bookkeeping failure is logged, never rethrown
- * (a retry would send twice).
+ * (a retry would send twice). A Service send also answers a pending or flagged
+ * "no reply seen" watch of the thread, whoever owns it.
  */
 const recordServiceSent = async (props: {
   conversation: Pick<ConversationModel, "id" | "workspaceId">
@@ -200,6 +240,12 @@ const recordServiceSent = async (props: {
   dispatchedAt: Date
 }): Promise<void> => {
   const { conversation, contactInbox, isTemplateMessage, dispatchedAt } = props
+  await clearReplyWatchAfterServiceSend({
+    workspaceId: conversation.workspaceId,
+    contactInbox,
+    isTemplateMessage,
+    dispatchedAt,
+  })
   const state = resolveThreadControlState({
     ...readThreadControlColumns(contactInbox),
     now: new Date(),
@@ -225,11 +271,25 @@ const recordServiceSent = async (props: {
 }
 
 /**
- * An email reply threads under the contact's latest inbound mail (subject,
- * `In-Reply-To`, `References`). The thread headers live on the inbound message,
- * not on the agent's outgoing one, so they are attached here. An explicit
- * `contentAttributes.email` on the outgoing message (e.g. a composer subject)
- * wins over the inherited values.
+ * The channel conversation id handed to the channel handler. SMTP only gets one
+ * for threads we opened (outreach), stored explicitly; a thread an inbound
+ * customer mail opened has none, so the reply threads under that mail instead
+ * of reusing the customer's Message-ID.
+ */
+function resolveSourceConversationId(
+  conversation: Pick<ConversationModel, "sourceId" | "additionalAttributes">,
+  channel: string,
+): string | null {
+  if (channel !== channelTypes.enum.smtp) {
+    return resolveChannelConversationId(conversation)
+  }
+  const stored = conversation.additionalAttributes?.channelConversationId
+  return typeof stored === "string" && stored ? stored : null
+}
+
+/**
+ * Gives SMTP one complete stored parent. The caller may override only its
+ * subject; raw headers never come from the outgoing request.
  */
 async function withEmailThread<
   T extends { contentAttributes?: unknown },
@@ -241,26 +301,35 @@ async function withEmailThread<
   >
   contactInboxId: string
 }): Promise<T> {
-  const thread = await conversationService.findLastIncomingEmailThread({
-    conversation: props.conversation,
-    contactInboxId: props.contactInboxId,
-  })
-  if (!thread) {
-    return props.message
-  }
   const attributes = (props.message.contentAttributes ?? {}) as Record<
     string,
     unknown
   >
-  const explicit =
+  const replyToMessageId =
+    typeof attributes.emailReplyToMessageId === "string"
+      ? attributes.emailReplyToMessageId
+      : undefined
+  const parent = await conversationService.findEmailReplyParent({
+    conversation: props.conversation,
+    contactInboxId: props.contactInboxId,
+    replyToMessageId,
+  })
+  if (!parent) {
+    return props.message
+  }
+  const explicitEmail =
     typeof attributes.email === "object" && attributes.email !== null
       ? (attributes.email as Record<string, unknown>)
-      : {}
+      : undefined
+  const subject =
+    typeof explicitEmail?.subject === "string"
+      ? explicitEmail.subject
+      : undefined
   return {
     ...props.message,
     contentAttributes: {
       ...attributes,
-      email: { ...thread, ...explicit },
+      email: subject ? { ...parent, subject } : parent,
     },
   }
 }
@@ -365,12 +434,29 @@ export async function sendMessageToChannel(
       })
     }
 
+    // A shared post may have been removed since the send was queued.
+    if (!isComment) {
+      await assertChannelPostStillSendable({
+        contentAttributes: message.contentAttributes,
+        contactInbox,
+        workspaceId: conversation.workspaceId,
+      })
+    }
+
+    const dispatchContactInbox = await refreshManualSendContactInbox({
+      contactInbox,
+      sendFrom,
+      workspaceId: conversation.workspaceId,
+    })
     const handlerData = {
       ctx,
       data: {
         contact: {
-          ...contactInbox,
-          sourceConversationId: resolveChannelConversationId(conversation),
+          ...dispatchContactInbox,
+          sourceConversationId: resolveSourceConversationId(
+            conversation,
+            contactInbox.channel,
+          ),
         },
         message: handlerMessage,
         quickReplies: isComment ? undefined : quickReplies,
@@ -571,7 +657,8 @@ export async function sendMessageToChannel(
       } else if (message.senderType === "user" && message.senderId) {
         // A workspace member's message from the inbox composer. `api` and
         // `system` senders are not human agents and stay out of agent stats.
-        await emitHumanMessageSentEvents({
+        await recordHumanMessageSent({
+          conversationId: message.conversationId,
           workspaceId: conversation.workspaceId,
           contactInbox,
           result,
@@ -603,7 +690,7 @@ export async function sendMessageToChannel(
       metadata,
     })
     logger.error(error, "An error occurred while sending the message")
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
     // A reconciled error returns instead of throwing, so it is never retried.
     const willRetry =
       !isReconciledSendError &&
@@ -797,8 +884,34 @@ export async function editMessageFromChannel(
 export async function changeMessageStateOnChannel(
   data: ChatJobChangeChannelMessageState["data"],
 ) {
-  const { conversation, contactInbox, message, liked, hidden, moderation } =
-    data
+  const {
+    conversation,
+    contactInbox,
+    message,
+    liked,
+    likeSeq,
+    hidden,
+    moderation,
+    usageSource,
+  } = data
+  const fenceProps = {
+    commentId: message.id,
+    seq: likeSeq,
+    workspaceId: conversation.workspaceId,
+  }
+
+  // A later like/unlike of this comment was queued: it supersedes this one.
+  if (
+    liked !== undefined &&
+    hidden === undefined &&
+    !(await commentLikeFence.isLatest(fenceProps))
+  ) {
+    logger.info(
+      { messageId: message.id },
+      "changeMessageStateOnChannel: stale like superseded by a later one, skipping",
+    )
+    return
+  }
 
   const found = await messageService.findWithAttachments({
     id: message.id,
@@ -838,17 +951,31 @@ export async function changeMessageStateOnChannel(
   await settleCommentModeration(
     conversation.workspaceId,
     moderation,
-    (async () => {
-      const current =
-        (found.attributes as { liked?: boolean; hidden?: boolean } | null) ?? {}
-      const newAttributes = {
-        liked: liked === undefined ? (current.liked ?? false) : liked,
-        hidden: hidden === undefined ? (current.hidden ?? false) : hidden,
+    commentLikeFence.serialize(fenceProps, async () => {
+      // A hide a post comment setting asked for was queued while the quota had
+      // room; the backlog must not keep hiding (and charging) once it is gone.
+      if (
+        hidden === true &&
+        usageSource === "postCommentSetting" &&
+        !(await messageUsageService.hasRoom(conversation.workspaceId))
+      ) {
+        logger.info(
+          { messageId: message.id, workspaceId: conversation.workspaceId },
+          "changeMessageStateOnChannel: message quota reached, not applying the queued hide",
+        )
+        return
       }
-      await messageService.updateAttributes({
+      // Re-check right before the writes and the provider call: the lookups
+      // above are slow, and a later like may have been queued meanwhile.
+      const likeIsCurrent =
+        liked !== undefined && (await commentLikeFence.isLatest(fenceProps))
+      // Only the keys this job changes, as one JSON merge in the database: the
+      // row may have been written meanwhile (`phoneCounted`), and a write of the
+      // whole object read earlier would erase that.
+      await messageService.patchAttributes({
         id: message.id,
         workspaceId: conversation.workspaceId,
-        attributes: newAttributes,
+        patch: { hidden, liked: likeIsCurrent ? liked : undefined },
         createdAt: found.createdAt,
       })
 
@@ -859,7 +986,7 @@ export async function changeMessageStateOnChannel(
         })
 
       const calls: Promise<void>[] = []
-      if (liked !== undefined) {
+      if (liked !== undefined && likeIsCurrent) {
         calls.push(
           integration.runChannelHandler("comment", "likeComment", {
             ctx,
@@ -885,7 +1012,20 @@ export async function changeMessageStateOnChannel(
         )
       }
       await Promise.all(calls)
-    })(),
+
+      // Only a hide a per-post comment setting asked for consumes a message
+      // (moderation and every other state change are free), and only once the
+      // provider accepted it. The marker on the comment keeps a redelivery from
+      // charging again; a charge failure releases it and fails the job so the
+      // retry charges.
+      if (hidden === true && usageSource === "postCommentSetting") {
+        await chargeCommentActionOnce({
+          comment: { createdAt: found.createdAt, id: found.id },
+          key: "quotaChargedHide",
+          workspaceId: conversation.workspaceId,
+        })
+      }
+    }),
   )
 }
 
@@ -934,7 +1074,20 @@ export async function sendTypingToChannel(data: ChatJobSendTyping["data"]) {
 
   await integration.runChannelHandler("conversation", "sendTyping", {
     ctx,
-    data: { contact: contactInbox, typing, seconds, messageSourceId },
+    data: {
+      // Like a send, typing goes to the conversation's channel thread (a
+      // Telegram Business chat types as the business account, not the bot).
+      contact: {
+        ...contactInbox,
+        sourceConversationId: resolveSourceConversationId(
+          conversation,
+          contactInbox.channel,
+        ),
+      },
+      typing,
+      seconds,
+      messageSourceId,
+    },
   })
 }
 
@@ -1253,18 +1406,35 @@ async function updateMessageSourceId(
   createdAt: Date | undefined,
   result: OutgoingSendResult,
 ) {
+  const firstMessageId = result.messageIds[0]
+  if (!(messageId && firstMessageId && createdAt)) {
+    return
+  }
   try {
-    const firstMessageId = result?.messageIds?.[0]
-    if (messageId && firstMessageId && createdAt) {
-      await messageService.updateSourceId({
-        id: messageId,
-        sourceId: firstMessageId,
-        workspaceId,
-        createdAt,
-      })
+    const updated = result.email
+      ? await messageService.updateSourceIdAndEmail({
+          id: messageId,
+          sourceId: firstMessageId,
+          email: result.email,
+          workspaceId,
+          createdAt,
+        })
+      : await messageService.updateSourceId({
+          id: messageId,
+          sourceId: firstMessageId,
+          workspaceId,
+          createdAt,
+        })
+    if (!updated) {
+      throw new Error(
+        "Sent message was not found while recording its source ID",
+      )
     }
   } catch (err) {
-    logger.error(err, "Failed to update message sourceId with provider id")
+    logger.error(
+      { err, messageId, providerMessageId: firstMessageId, workspaceId },
+      "Failed to persist sent message source ID",
+    )
   }
 }
 
@@ -1392,6 +1562,29 @@ export function emitHumanMessageSentEvents(input: {
   })
 }
 
+/**
+ * A member's accepted send: records the human-message analytics and that the
+ * member replied in the conversation. Both are best-effort and independent —
+ * a failure in one never skips the other, and neither fails the send, which is
+ * already live on the channel. Both are idempotent, so a re-run is safe.
+ */
+export async function recordHumanMessageSent(
+  input: Parameters<typeof emitHumanMessageSentEvents>[0] & {
+    conversationId: string
+  },
+): Promise<void> {
+  const { conversationId, ...analytics } = input
+  await Promise.allSettled([
+    emitHumanMessageSentEvents(analytics),
+    conversationParticipantService.recordReply({
+      workspaceId: analytics.workspaceId,
+      conversationId,
+      userId: analytics.adminId,
+      at: analytics.occurredAt,
+    }),
+  ])
+}
+
 export async function sendFlowStepToChannel({
   conversation,
   contactInbox,
@@ -1463,11 +1656,11 @@ export async function sendFlowStepToChannel({
     }
   }
 
-  // Same gate as `sendMessageToChannel`: an email reply must carry the inbound
-  // mail's thread headers or it opens a new thread in the customer's client.
+  // SMTP replies use one stored message as their complete parent so flow sends
+  // and inbox sends produce identical RFC 5322 threading headers.
   const emailThread =
     contactInbox.channel === channelTypes.enum.smtp
-      ? await conversationService.findLastIncomingEmailThread({
+      ? await conversationService.findEmailReplyParent({
           conversation,
           contactInboxId: contactInbox.id,
         })
@@ -1477,12 +1670,20 @@ export async function sendFlowStepToChannel({
   const dispatchedAt = new Date()
   let result: OutgoingSendResult
   try {
+    const dispatchContactInbox = await refreshManualSendContactInbox({
+      contactInbox,
+      sendFrom,
+      workspaceId: conversation.workspaceId,
+    })
     result = await integration.runChannelHandler("message", "sendFlowStep", {
       ctx,
       data: {
         contact: {
-          ...contactInbox,
-          sourceConversationId: resolveChannelConversationId(conversation),
+          ...dispatchContactInbox,
+          sourceConversationId: resolveSourceConversationId(
+            conversation,
+            contactInbox.channel,
+          ),
         },
         flowId,
         flowVersionId,
@@ -1538,7 +1739,8 @@ export async function sendFlowStepToChannel({
 
   // A member's send is always a human message, even without a persisted id.
   if (humanSender) {
-    await emitHumanMessageSentEvents({
+    await recordHumanMessageSent({
+      conversationId: conversation.id,
       workspaceId: conversation.workspaceId,
       contactInbox,
       result,

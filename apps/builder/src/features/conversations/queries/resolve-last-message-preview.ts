@@ -1,6 +1,8 @@
 import {
   getInboundOrder,
   getWhatsappCallEntity,
+  isMessageChannelPostEntity,
+  isMessageUnsupportedContentEntity,
   resolveWhatsappCallActivityLabelKey,
   type WhatsappCallActivityLabelKey,
 } from "@chatbotx.io/sdk"
@@ -111,10 +113,27 @@ export function resolveLastMessagePreview(
     return message.text
   }
 
+  // An Instagram (nativeMedia) post share stores no text and no attachments:
+  // fall back to the post's caption, then to a generic label.
+  const contentAttributes = message?.contentAttributes
+  if (isMessageChannelPostEntity(contentAttributes)) {
+    const firstCaptionLine = contentAttributes.caption
+      ?.split("\n")
+      .map((line) => line.trim())
+      .find((line) => line.length > 0)
+    return firstCaptionLine ?? t("messages.sentPost")
+  }
+
   const attachmentCount =
     message?.attachmentCount ?? message?.attachments?.length ?? 0
   if (attachmentCount > 0) {
     return t("messages.sentAttachments", { count: attachmentCount })
+  }
+
+  // A TikTok GIF or voice message arrives with no content at all; the list
+  // names it instead of showing a blank line.
+  if (isMessageUnsupportedContentEntity(contentAttributes)) {
+    return t("messages.unsupportedContentPreview")
   }
 
   return EMPTY_PREVIEW

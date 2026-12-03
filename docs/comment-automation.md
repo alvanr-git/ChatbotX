@@ -131,9 +131,10 @@ Each filter that fails calls `logAutomationSkipped(..., reason)` (logged at `inf
 | `options.replyToNewContactsOnly` | Only first-time contacts | `getPriorContactInboxCount(contactId) > 1` → skip. Counts `ContactInbox` rows. |
 | `options.replyOncePerUserPerPost` | Once per user per post | `findDedup(automationId, contactId, postId)` exists → skip (fast path, keeps the miss reason). Then `claimDedup` — an `INSERT … ON CONFLICT DO NOTHING RETURNING` on `CommentAutomationReply_dedup_idx` — is the actual guard: two comments from one person milliseconds apart both pass the read, only one wins the row. A claimed row is released (`deleteDedup`) when nothing was dispatched. |
 | `options.replyToUsersWhoCommentedOnOtherPosts` (default **true**) | If off, only engage each user on their first post | When `false`, `hasRepliedOnOtherPost` (a dedup row with a different `postId`) → skip. |
-| `options.likeUserComment` | Auto-like the comment | Runs only if the incoming comment's DB message was found (`findBySourceId`). |
+| `options.likeUserComment` | Auto-like the comment | Runs only if the incoming comment's DB message was found (`findBySourceId`) and the channel can like (`supportsCommentLike`: Messenger and TikTok). On Instagram (both connections) and Threads a stored `true` is kept but the like is skipped and logged as `like comment unsupported`; the rule is never failed or retried. |
 | `options.trackUserTags` | Count who the commenter tagged | Not a filter — never skips. Adds the comment's counts to `Contact.totalTagged`/`totalNewTagged`, which back `{{total_tagged}}`/`{{total_new_tagged}}`. Once per comment, ahead of the reply filters. See [Tag tracking](#tag-tracking). |
 | `hideComments.*` | Auto-hide matching comments | Runs after the reply filters, on a comment the automation also answers (see [Moderation](#moderation-hide-rules--ai)). `matchHideRule` — `all`, `hasPhoneNumber` (PHONE_RE), `hasLink` (LINK_RE, matches bare domains too), `hasKeywords` (case- and accent-insensitive), `hasImage`/`hasVideo`/`hasGif` (attachment lookup, see below), `hasEmoji` (`\p{Extended_Pictographic}` on the text). A row written before `hasGif`/`hasEmoji` existed lacks the keys — absent reads as off. |
+| `hideComments.*` and message quota | Moderation hides are free | Hides, unhides and deletes queued by a comment automation never consume the message quota. Only the hide of a per-post comment setting (`hideComments` / `hidePhoneComments` on a post, job `usageSource: "postCommentSetting"`) is charged, see `docs/posts.md`. |
 | `hideComments.showCommentsAfter` | Auto-unhide delay | Enqueues a delayed unhide job (`jobId = unhide-comment-${commentId}`). Hide rules only — an AI moderation hide stays hidden. |
 | `hideComments.aiModeration` | AI moderation | Optional; absent = off. `enabled`, `engine` (`aiAgent` default / `decision`), `aiAgentId` (engine `aiAgent`; only the agent's model list is used, never its prompt), `decisionConnectionId` + `decisionModel` + `decisionThreshold` (engine `decision`: an enabled AI Router connection of this workspace and one of its `modelCatalog`, checked on every write; a template install switches it off and clears the connection with a `credentialRequired` warning), `categories` (`hate`/`offensive`/`harassment`/`negative`/`spam`), `instruction`, `action` (`hide`/`delete`; the service pins `delete` → `hide` on Threads, and pins `enabled` off on an Instagram Live automation). See [Moderation](#moderation-hide-rules--ai). |
 | `publicReply` / `privateReply` | The reply | See [Reply types](#reply-types). |
@@ -655,7 +656,7 @@ caption (Facebook `message`, Instagram `caption`, Threads `text`, TikTok `captio
   (`comment-automation:post-caption:{integrationId}:{postId}`, 10 min) → the channel API
   (`getPostDetails` contact handler for Meta, Threads `getPostDetails` action,
   `tiktokIntegrationService.getPostDetails`) with a 10 s timeout → on failure the caption
-  saved on `ChannelPost` (Facebook/Instagram only). "Unreadable" is cached for 60 s.
+  saved on `ChannelPost` (every channel whose posts are tracked). "Unreadable" is cached for 60 s.
   The 10-minute cache is why an owner who edits `#vip` into a post sees it apply within
   ~10 minutes.
 - **Unreadable caption = not answered** (`postCaptionUnavailable`). TikTok needs the
@@ -811,12 +812,12 @@ fails the comment is processed immediately.
   and, conditionally, on TikTok (`PRIVATE_REPLY_TEXT_SENDERS`); Threads has no DM API at
   all. Comment liking and hiding exist on the Meta channels and TikTok but not Threads.
   Among the Meta
-  channels liking exists only on `messenger` and
-  `instagramFacebook` — Instagram Login has no like API, so its `likeComment` handler
-  is a logged no-op — and the attachment lookup behind `hideComments.hasImage` /
+  channels liking exists only on `messenger` — neither Instagram connection can like
+  (the `/{igId}/likes` endpoint is not in Meta's official reference), so both
+  `likeComment` handlers are logged no-ops and the worker never enqueues the job — and the attachment lookup behind `hideComments.hasImage` /
   `hasVideo` is implemented only for `messenger` (`comment-attachment.ts`
   short-circuits every other channel to "no attachment"). The `ig-comments` form gates
-  each toggle separately: the like switch renders only for `instagramFacebook`, while
+  each toggle separately: the like switch is never offered for either variant (a rule saved with it on shows it as unavailable until turned off), while
   `hasImage`/`hasVideo` are hidden for both Instagram variants. Keep that pattern —
   hide an unsupported toggle rather than rendering a dead one.
 - **TikTok's private reply is conditional, and deferred because of it.**
@@ -857,15 +858,32 @@ fails the comment is processed immediately.
   after a partial failure posts a SECOND visible reply with no id to resume from. It is an
   allowlist, so a new channel keeps the default retry policy — only add one there once you
   have checked the channel deduplicates the reply itself.
-- **TikTok's `owner` flag is the only self-authorship check that channel has.**
+- **TikTok's `owner` flag is the main self-authorship check that channel has.**
   `receiveComment`'s `fromId === integrationIdentifier` guard cannot fire on TikTok: the
-  webhook reports a `unique_identifier` while the integration is keyed by `open_id`. So
-  when `resolveTiktokCommenterIdentity` cannot answer — the enrichment call failed, or the
-  comment is absent from the response — the result means "authorship unknown", not
-  "ordinary commenter". The comment is still ingested (a missing display name must not cost
-  the inbox a comment) but the automation is withheld, because answering a comment that may
-  be the business's own would have the account replying to itself on a channel whose reply
-  no retry policy can retract.
+  webhook reports a `unique_identifier` while the integration is keyed by `open_id`. Every
+  time a lookup answers `owner: true`, that comment's `unique_identifier` is stored on
+  `auth.metadata.ownerUniqueIdentifier` (a single-field `jsonb_set`, never a whole-`auth`
+  write). When `resolveTiktokCommenterIdentity` cannot answer — the enrichment call failed,
+  or the comment is absent from the response — `resolveTiktokAuthorship`
+  (`tiktok-comment-authorship.ts`) falls back to that stored id: a different commenter id is
+  someone else, the same id is the account itself. With no stored id yet, the result means
+  "authorship unknown", not "ordinary commenter". The comment is still ingested (a missing
+  display name must not cost the inbox a comment) but the automation is withheld, because
+  answering a comment that may be the business's own would have the account replying to
+  itself on a channel whose reply no retry policy can retract.
+- **A withheld TikTok comment is re-checked, never dropped on the first miss (#1715).**
+  On a photo post the comment can be missing from `business/comment/list/` for a moment,
+  and TikTok reports `set_to_public` for it about a second later. `withholdTiktokComment`
+  stores the comment as first delivered in Redis
+  (`tiktok:comment-identity-withheld:{openId}:{commentId}`, one hour) and re-enqueues the
+  whole `incomingComment` job after 5 s, 30 s and 2 min (`TIKTOK_IDENTITY_RECHECK_DELAYS_MS`,
+  `tiktokIdentityRecheck: { source: "retry", attempt }`). The webhook sends `set_to_public`
+  on as `tiktokIdentityRecheck: { source: "visibility" }`. A re-check runs only while the
+  Redis entry exists, and on the stored comment, not its own payload (`set_to_public` may
+  not carry the text) — so an old comment the shop un-hides is never answered. Re-running
+  the job is safe: the comment is not stored twice, post-comment triggers are claimed per
+  comment, and the automation job is keyed by comment id. The first run that settles the
+  author clears the entry, and the re-checks still pending stop early.
 - **An AI reply records its analytics event in two places.** The dispatcher opens the row
   with `replyText: null` (the text does not exist yet); `processCommentAIReply` settles it
   with the generated text, or marks it `failed` with the bail-out reason. Every

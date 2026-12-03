@@ -11,6 +11,7 @@ import {
   templateUninstallStates,
 } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
+import { embeddedVideoViewSchema } from "@chatbotx.io/utils/embedded-video"
 import { z } from "zod"
 import { saveTemplateRequest } from "./mutation"
 import {
@@ -39,7 +40,15 @@ export const publicTemplateResource = z.object({
   description: z.string().nullable(),
   imageUrl: z.string().nullable(),
   publisherName: z.string().nullable(),
-  youtubeVideoId: z.string().nullable(),
+  video: embeddedVideoViewSchema
+    .nullable()
+    .describe(
+      "The share page video, ready to play: `playback` is the exact iframe (or file) to embed. Echoing this object back as `video` on update keeps it.",
+    ),
+  youtubeVideoId: z
+    .string()
+    .nullable()
+    .describe("Deprecated: use `video`. Set only for a YouTube video."),
   testLink: z.string().nullable(),
   selection: templateSelectionSchema,
   defaultPermissions: templatePermissionsSchema,
@@ -99,14 +108,17 @@ export const createTemplatePublicRequest = z.object({
   publisherName: saved.publisherName.describe(
     "Publisher name shown on the share page.",
   ),
+  video: saved.video.describe(
+    'Video for the share page: `{ source }` where `source` is a link or embed code. YouTube: watch, youtu.be, shorts, live or embed link, or its <iframe> embed code. Vimeo: vimeo.com/{id}, vimeo.com/{id}/{hash} (unlisted), player.vimeo.com/video/{id}?h={hash}, or its <iframe>. Streamable: streamable.com/{id}, /e/{id} or /o/{id}, or its <iframe>. Cloudinary: a player.cloudinary.com/embed link (cloud_name and public_id) or its <iframe>, or a res.cloudinary.com/{cloud_name}/video/upload/[v{version}/]{public_id}.mp4 or .webm file URL (no transformations); a Cloudinary public_id is letters, digits, `_`, `.` and `-` in each `/`-separated segment (no empty, `.` or `..` segment; up to 255 characters, ASCII only). Omit to keep the current video; `null` or `{ "source": "" }` removes it. Takes precedence over the deprecated `youtubeVideoId`. An unsupported or unparsable source is refused with 422 `validation` (the message says why).',
+  ),
   youtubeVideoId: saved.youtubeVideoId.describe(
-    "11-character YouTube video id for the share page preview.",
+    "Deprecated, use `video`. 11-character YouTube video id; its value is not used when `video` is present (even `null`), but must still be a valid id or blank.",
   ),
   testLink: saved.testLink.describe(
     "URL where people can try the bot before installing.",
   ),
   selection: saved.selection.describe(
-    'Per category `{mode: "all"}` or `{mode: "ids", ids, lockedIds?}`; `lockAll` or `lockedIds` make items view-only for installers. Get ids from `templates.listSelectableResources`.',
+    'Per category `{mode: "all"}` or `{mode: "ids", ids, lockedIds?}`; `lockAll` or `lockedIds` make items view-only for installers. Get ids from `templates.listSelectableResources`. Not copied: history and runtime data (plays, scores, votes, submissions, logs, counters), tokens and credentials, payment setup, story ids and post ids. Leaderboards install as drafts; inbound webhooks (new token) and discount codes install switched off. Mini Apps published to WhatsApp and discount codes limited to specific customers are not offered. Vendors, discount codes, opening hours, store settings and products are skipped when either workspace sells from Shopify or WooCommerce.',
   ),
   defaultPermissions: saved.defaultPermissions.describe(
     "Whether installers may edit and delete what they install. Editing defaults to on, deleting to off.",
@@ -124,7 +136,9 @@ export const updateTemplatePublicRequest = createTemplatePublicRequest.extend({
 })
 
 export const listSelectableResourcesPublicRequest = z.object({
-  category: templateCategories.describe("Resource category to list."),
+  category: templateCategories.describe(
+    "Resource category to list. Includes magicLinks, polls, dynamicImages, placeLocations, miniApps, minigames, leaderboards, openHours, vendors, discountCodes, storeSettings, storyAutomations and inboundWebhooks; the Ecommerce ones list nothing when the workspace sells from Shopify or WooCommerce.",
+  ),
   keyword: z.string().trim().max(255).optional().describe("Name search."),
   cursor: z.string().optional().describe("`nextCursor` of the previous page."),
   limit: z.number().int().min(1).max(200).optional().describe("Page size."),
@@ -155,7 +169,7 @@ export const publicSelectableResourcesResponse = z.object({
 
 export const previewTemplateDependenciesPublicRequest = z.object({
   selection: saved.selection.describe(
-    "The same `selection` you would give `templates.create`.",
+    "The same `selection` you would give `templates.create`. Flow links to a selected-out tool are reported as dependencies.",
   ),
 })
 
@@ -192,6 +206,20 @@ export const templateDependenciesResponse = z.object({
     .number()
     .describe(
       "References to resources that no longer exist; the snapshot leaves them out.",
+    ),
+  miniAppPublishedExcluded: z
+    .array(
+      z.object({
+        flowName: z
+          .string()
+          .describe("Name of the flow that names the Mini App."),
+        miniAppName: z
+          .string()
+          .describe("Name of the Mini App that is left out of the template."),
+      }),
+    )
+    .describe(
+      "Flows that open or link a Mini App published to WhatsApp. Such a Mini App is never included, so the install removes that reference.",
     ),
 })
 
@@ -325,7 +353,13 @@ export const publicTemplatePreviewResponse = z.discriminatedUnion(
         description: z.string().nullable(),
         imageUrl: z.string().nullable(),
         publisherName: z.string().nullable(),
-        youtubeVideoId: z.string().nullable(),
+        video: embeddedVideoViewSchema
+          .nullable()
+          .describe("The share page video, ready to play."),
+        youtubeVideoId: z
+          .string()
+          .nullable()
+          .describe("Deprecated: use `video`. Set only for a YouTube video."),
         testLink: z.string().nullable(),
         categoryCounts,
       }),
@@ -447,6 +481,13 @@ const installationWarningGroup = z.object({
     .string()
     .nullable()
     .describe("Null when the resource no longer exists at the source."),
+  itemCount: z
+    .number()
+    .nullable()
+    .optional()
+    .describe(
+      "Set when the warning covers a whole category rather than one resource (`sourceId` and `name` are then null): how many items it covers. Null for a warning about one resource.",
+    ),
   skipped: z.boolean().describe("The install left this resource out."),
   issues: z.array(z.object({ code: z.string(), count: z.number() })),
 })

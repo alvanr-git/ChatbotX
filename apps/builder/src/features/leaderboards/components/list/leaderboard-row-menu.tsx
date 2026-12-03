@@ -29,6 +29,7 @@ import { useAction } from "next-safe-action/hooks"
 import { Fragment, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useIsUndeletable } from "@/features/templates/components/lock-context"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { changeLeaderboardStatusAction } from "../../actions/change-leaderboard-status.action"
 import { deleteLeaderboardAction } from "../../actions/delete-leaderboard.action"
@@ -53,7 +54,8 @@ const MENU_ITEM_CONFIG = {
     icon: UsersIcon,
     labelKey: "leaderboards.menu.viewParticipants",
   },
-  copyLink: { icon: CopyIcon, labelKey: "leaderboards.menu.copyLink" },
+  copyLink: { icon: CopyIcon, labelKey: "publicLinks.copyShortLink" },
+  copyFullLink: { icon: CopyIcon, labelKey: "publicLinks.copyFullLink" },
   export: { icon: DownloadIcon, labelKey: "actions.export" },
   triggerRewards: {
     icon: GiftIcon,
@@ -121,6 +123,7 @@ export function LeaderboardRowMenu({
   const t = useTranslations()
   const router = useRouter()
   const { handleCopy } = useClipboard()
+  const undeletable = useIsUndeletable(leaderboard.id)
   const invalidateLeaderboards = useInvalidateLeaderboards()
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const items = buildLeaderboardMenu(leaderboard.availableActions)
@@ -178,6 +181,9 @@ export function LeaderboardRowMenu({
       case "copyLink":
         handleCopy(leaderboard.viewUrl)
         return
+      case "copyFullLink":
+        handleCopy(leaderboard.fullViewUrl)
+        return
       case "publish":
       case "pause":
       case "start":
@@ -203,7 +209,7 @@ export function LeaderboardRowMenu({
             </Button>
           }
         />
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-max min-w-48">
           {items.map((item, index) => {
             const config = MENU_ITEM_CONFIG[item]
             const isDanger = DANGER_MENU_ITEMS.includes(item)
@@ -216,6 +222,7 @@ export function LeaderboardRowMenu({
               <Fragment key={item}>
                 {showSeparator ? <DropdownMenuSeparator /> : null}
                 <DropdownMenuItem
+                  disabled={item === "delete" && undeletable}
                   onClick={() => handleSelect(item)}
                   variant={isDanger ? "destructive" : "default"}
                 >

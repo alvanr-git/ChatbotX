@@ -14,6 +14,8 @@ and from every other reseller. This is modeled by a first-class **`Tenant`** tab
 | Reseller tenant | `Tenant` row with `ownerId` → the reseller `User` | One per reseller (`Tenant_ownerId_key`, partial unique on non-null `ownerId`). |
 | Sub-account | `User` row with `tenantId` → a reseller tenant | The reseller's end-customer, isolated inside that tenant. |
 
+**Deleting a reseller** (owner self-deletes via `/account/delete` or `DELETE /v1/me`) suspends the tenant, deletes every sub-account first, then deletes the `Tenant` row and the owner together; see `docs/account-deletion.md`.
+
 `ROOT_TENANT_ID` is defined in `packages/database/src/partials/shared.ts` (not in
 `tenant.ts`) so the eager constant sits outside the `tenant.ts` ↔ `auth-user.ts`
 circular FK; it is re-exported from `@chatbotx.io/database/schema`.
@@ -499,6 +501,14 @@ the database.**
 Independently, `unsubscribeExpiredTrials` tears down channels once a trial has
 been expired for seven days. `UserQuota.channelsTornDownAt` is the one-shot
 marker, making retries safe and preventing repeated provider disconnects.
+
+## MCP OAuth
+
+A reseller domain is its own MCP OAuth issuer and resource (`<domain>/mcp`),
+served by a per-domain better-auth instance. Tokens carry the issuing tenant;
+`resolvePrincipal` and the consent screen only allow workspaces of that
+tenant, and a disabled domain or suspended tenant rejects its tokens at once.
+Details: `docs/mcp-oauth.md#white-label-domains`.
 
 ## Residual security considerations
 

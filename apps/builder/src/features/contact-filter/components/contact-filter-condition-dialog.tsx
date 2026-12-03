@@ -25,15 +25,24 @@ import {
   DialogTitle,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
   isValidDateTimeFilterValue,
+  NEGATIVE_EXACT_MATCH_OPERATORS,
   valueContainsVariablePlaceholder,
 } from "@chatbotx.io/utils/contact-filter-value-format"
 import {
   canonicalBooleanLiteral,
   operatorTypes,
 } from "@chatbotx.io/utils/custom-field"
-import { SiInstagram, SiMessenger } from "@icons-pack/react-simple-icons"
+import {
+  SiInstagram,
+  SiMessenger,
+  SiThreads,
+  SiThreadsHex,
+  SiTiktok,
+  SiTiktokHex,
+} from "@icons-pack/react-simple-icons"
 import { useFormatter, useTranslations } from "next-intl"
 import { type ReactNode, useCallback, useMemo } from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -41,6 +50,7 @@ import { PlainTextEditorField } from "@/components/tiptap/plain-text-editor-fiel
 import { FieldValuePickerPopover } from "@/features/custom-fields/components/field-value-picker-popover"
 import {
   type ContactFilterCondition,
+  singleContactFilterConditionSchema,
   singleFlowConditionFilterConditionSchema,
 } from "../schema"
 import { ActivityReferenceValueField } from "./activity-reference-value-field"
@@ -58,7 +68,6 @@ import {
   getDefaultCouponTopicValue,
 } from "./coupon-topic-filter-config"
 import {
-  type CustomFieldValueInputConfig,
   customFieldOperatorRequiresArrayValue,
   getCustomFieldConditionOptions,
   getCustomFieldValueInputConfig,
@@ -77,11 +86,16 @@ import {
   getDefaultStaticFieldValue,
   getStaticFieldConditionOptions,
   getStaticFieldValueInputConfig,
+  getTextListConfig,
   staticFieldOperatorRequiresArrayValue,
+  type TextListConfig,
 } from "./static-field-filter-config"
+import { TextListValueInput } from "./text-list-value-input"
+import { useExactMatchValueError } from "./use-exact-match-value-error"
 import { useChannelPostSelectOptions } from "./use-workspace-option-sources"
 import {
   DATETIME_VALUE_INPUT_KINDS,
+  type ResolvedValueInput,
   resolveValueInputKind,
   type ValueInputKind,
 } from "./value-input-kind"
@@ -271,7 +285,7 @@ type ContactFilterValueFieldsProps = {
   /** `null` when operator is empty / isEmpty / isNotEmpty or no field selected */
   valueType: FormFieldType | null
   valueOptions: SelectOption[]
-  customFieldInput?: CustomFieldValueInputConfig
+  customFieldInput?: ResolvedValueInput
   /** True when the active field is a custom field or bot field (not static). */
   isDynamicField?: boolean
   isChannelPost?: boolean
@@ -280,6 +294,10 @@ type ContactFilterValueFieldsProps = {
   /** Names of the values already chosen (from `FieldConfig.valueLabels`). */
   selectedValueOptions?: SelectOption[]
   enableVariables: boolean
+  /** Sample value for a typed input's placeholder (a channel id's example). */
+  example?: string
+  /** How a pasted list is read; set only for fields whose list is typed, not picked. */
+  textList?: TextListConfig
 }
 
 type FreeTextInputKind = "text" | "number" | "date" | "datetime" | "boolean"
@@ -289,11 +307,14 @@ type FilterValueInputProps = {
   kind: FreeTextInputKind
   enableVariables: boolean
   label?: string
+  placeholder?: string
 }
 
 type ValueRenderContext = {
   enableVariables: boolean
   valueOptions: SelectOption[]
+  example?: string
+  textList?: TextListConfig
 }
 
 const FILTER_VALUE_INPUT_CONFIG = {
@@ -326,17 +347,38 @@ const FILTER_VALUE_INPUT_CONFIG = {
  * One icon per post-tracking channel. Typed against `PostTrackingChannel`, so
  * adding a channel to the capability list is a compile error until it gets one.
  */
-const POST_CHANNEL_ICONS: Record<PostTrackingChannel, typeof SiInstagram> = {
-  instagram: SiInstagram,
-  messenger: SiMessenger,
+const POST_CHANNEL_ICONS: Record<
+  PostTrackingChannel,
+  { Icon: typeof SiInstagram; fill?: string; className?: string }
+> = {
+  instagram: { Icon: SiInstagram },
+  messenger: { Icon: SiMessenger },
+  // Same brand fills and dark-mode classes as the inbox icons.
+  threads: {
+    Icon: SiThreads,
+    fill: SiThreadsHex,
+    className: "dark:fill-zinc-100",
+  },
+  tiktok: {
+    Icon: SiTiktok,
+    fill: SiTiktokHex,
+    className:
+      "[paint-order:stroke_fill] stroke-2 stroke-white dark:fill-zinc-100 dark:stroke-zinc-900",
+  },
 }
 
 const PostChannelIcon = ({ channel }: { channel: string | undefined }) => {
   if (!(channel && supportsPostTracking(channel))) {
     return null
   }
-  const Icon = POST_CHANNEL_ICONS[channel]
-  return <Icon aria-hidden="true" className="ms-2 size-4" />
+  const { Icon, fill, className } = POST_CHANNEL_ICONS[channel]
+  return (
+    <Icon
+      aria-hidden="true"
+      className={cn("ms-2 size-4", className)}
+      fill={fill}
+    />
+  )
 }
 
 const BooleanValueField = () => {
@@ -350,10 +392,11 @@ const FilterValueInput = ({
   kind,
   enableVariables,
   label,
+  placeholder: examplePlaceholder,
 }: FilterValueInputProps) => {
   const t = useTranslations()
   const inputConfig = FILTER_VALUE_INPUT_CONFIG[kind]
-  const placeholder = t(inputConfig.placeholderKey)
+  const placeholder = examplePlaceholder ?? t(inputConfig.placeholderKey)
 
   const renderInput = (inputKey?: number) =>
     enableVariables ? (
@@ -418,15 +461,51 @@ const IntervalValueInput = ({
   )
 }
 
-const VALUE_INPUT_RENDERERS = {
-  none: () => null,
-  text: ({ enableVariables }) => (
+const ExampleTextInput = ({
+  enableVariables,
+  example,
+}: Pick<ValueRenderContext, "enableVariables" | "example">) => {
+  const t = useTranslations()
+
+  return (
     <FilterValueInput
       enableVariables={enableVariables}
       kind="text"
       name="value"
+      placeholder={
+        example ? t("condition.valueExample", { example }) : undefined
+      }
     />
-  ),
+  )
+}
+
+const TextListInput = ({ textList, example }: ValueRenderContext) => {
+  const t = useTranslations()
+  // Free-text ids may hold commas, so only line breaks separate a pasted list.
+  const instructions = t(
+    textList?.freeText
+      ? "condition.textList.placeholderLines"
+      : "condition.textList.placeholder",
+  )
+
+  return textList ? (
+    <TextListValueInput
+      freeText={textList.freeText}
+      name="value"
+      normalize={textList.normalize}
+      placeholder={
+        example
+          ? `${instructions}\n${t("condition.valueExample", { example })}`
+          : instructions
+      }
+    />
+  ) : null
+}
+
+const VALUE_INPUT_RENDERERS = {
+  none: () => null,
+  text: (ctx) => <ExampleTextInput {...ctx} />,
+  textList: (ctx) => <TextListInput {...ctx} />,
   number: ({ enableVariables }) => (
     <FilterValueInput
       enableVariables={enableVariables}
@@ -481,14 +560,20 @@ const parseSaveableCondition = ({
   draft,
   config,
   valueInputKind,
+  enableVariables,
 }: {
   draft: ContactFilterConditionFormDraft
   config: FieldConfig | undefined
   valueInputKind: ValueInputKind
+  enableVariables: boolean
 }): ContactFilterCondition | null => {
-  const parsed = singleFlowConditionFilterConditionSchema.safeParse(
-    buildConditionDraft(draft, config),
-  )
+  // Only the flow Condition step runs variables, so only it may keep a
+  // `{{placeholder}}` as a value; other surfaces read it as literal text and
+  // reject it only where normalization fails.
+  const conditionSchema = enableVariables
+    ? singleFlowConditionFilterConditionSchema
+    : singleContactFilterConditionSchema
+  const parsed = conditionSchema.safeParse(buildConditionDraft(draft, config))
   if (!parsed.success) {
     return null
   }
@@ -532,6 +617,8 @@ const ContactFilterValueFields = ({
   activityValueSource,
   selectedValueOptions,
   enableVariables,
+  example,
+  textList,
 }: ContactFilterValueFieldsProps) => {
   const kind = resolveValueInputKind(customFieldInput, valueType)
 
@@ -563,17 +650,34 @@ const ContactFilterValueFields = ({
     )
   }
 
-  return VALUE_INPUT_RENDERERS[kind]({ enableVariables, valueOptions })
+  return VALUE_INPUT_RENDERERS[kind]({
+    enableVariables,
+    valueOptions,
+    example,
+    textList,
+  })
 }
 
-const ChannelPostValueField = () => {
+/**
+ * Multi-select of the workspace's channel posts, searched and paged on the
+ * server. `name` is the form field holding the selected ids (default `value`,
+ * the contact filter's), so a trigger condition can reuse it.
+ */
+export const ChannelPostValueField = ({
+  name = "value",
+  inboxId,
+}: {
+  name?: string
+  /** Lists only the posts of this inbox (page or account). */
+  inboxId?: string
+}) => {
   const t = useTranslations()
-  const value = useWatch<ContactFilterConditionFormDraft>({ name: "value" })
+  const value: unknown = useWatch({ name })
   const selectedIds = Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : []
   const { error, isLoading, onReachEnd, onSearchValueChange, options, retry } =
-    useChannelPostSelectOptions(selectedIds)
+    useChannelPostSelectOptions(selectedIds, inboxId)
   const statusIndicator = error ? (
     <div className="px-2 py-1.5 text-center">
       <button className="text-sm underline" onClick={retry} type="button">
@@ -592,7 +696,7 @@ const ChannelPostValueField = () => {
     <MultiSelectField
       emptyIndicator={emptyIndicator}
       hideSelectAll
-      name="value"
+      name={name}
       onReachEnd={onReachEnd}
       onSearchValueChange={onSearchValueChange}
       options={options}
@@ -644,7 +748,8 @@ export const ContactFilterConditionDialog = ({
   const form = useForm<ContactFilterConditionFormDraft>({
     defaultValues: initialDraft,
   })
-  const { control, setValue, getValues, handleSubmit } = form
+  const { control, setValue, getValues, handleSubmit, setError, clearErrors } =
+    form
 
   const format = useFormatter()
   const watchField = useWatch({ control, name: "field" })
@@ -717,6 +822,25 @@ export const ContactFilterConditionDialog = ({
     [resolvedFieldInput, valueType],
   )
 
+  const textList = useMemo(
+    () => getTextListConfig(activeConfig, enableVariables),
+    [activeConfig, enableVariables],
+  )
+  const isListInput = valueInputKind === "textList"
+  useExactMatchValueError({
+    field: watchField,
+    operator: watchOperator,
+    value: watchValue,
+    label: activeConfig?.label ?? "",
+    enableVariables,
+    setError,
+    clearErrors,
+  })
+  // A negative operator on a channel id also matches contacts without that channel.
+  const showsMissingChannelHint =
+    activeConfig?.identifier !== undefined &&
+    NEGATIVE_EXACT_MATCH_OPERATORS.has(watchOperator)
+
   const canSaveCondition = useMemo(() => {
     if (!(watchField && watchOperator)) {
       return false
@@ -733,9 +857,17 @@ export const ContactFilterConditionDialog = ({
         draft,
         config: activeConfig,
         valueInputKind,
+        enableVariables,
       }) !== null
     )
-  }, [watchField, watchOperator, watchValue, activeConfig, valueInputKind])
+  }, [
+    watchField,
+    watchOperator,
+    watchValue,
+    activeConfig,
+    valueInputKind,
+    enableVariables,
+  ])
 
   const triggerFieldChange = useCallback(
     (nextField: string) => {
@@ -802,6 +934,7 @@ export const ContactFilterConditionDialog = ({
       draft: getValues(),
       config: activeConfig,
       valueInputKind,
+      enableVariables,
     })
     if (!parsed) {
       return
@@ -846,7 +979,14 @@ export const ContactFilterConditionDialog = ({
                 options={activeOperationsList}
                 triggerValueChange={triggerOperatorChange}
               />
-              <div className="overflow-hidden truncate">
+              <div
+                className={cn(
+                  isListInput
+                    ? "md:col-span-3"
+                    : // The cell clips a long input value; the reason under it must wrap.
+                      "min-w-0 overflow-hidden truncate [&_[data-slot=form-message]]:whitespace-normal",
+                )}
+              >
                 <ContactFilterValueFields
                   activityValueSource={
                     isContactActivityValueSource(activeConfig?.optionSource)
@@ -855,16 +995,26 @@ export const ContactFilterConditionDialog = ({
                   }
                   customFieldInput={resolvedFieldInput}
                   enableVariables={enableVariables}
+                  example={activeConfig?.identifier?.example}
                   isChannelPost={activeConfig?.optionSource === "channelPosts"}
                   isDynamicField={Boolean(
                     activeConfig?.customFieldId || activeConfig?.botFieldId,
                   )}
                   selectedValueOptions={activeConfig?.valueLabels}
+                  textList={textList}
                   valueOptions={valueOptions}
                   valueType={valueType}
                 />
               </div>
             </div>
+
+            {showsMissingChannelHint ? (
+              <p className="text-muted-foreground text-xs">
+                {t("condition.identifier.negativeHint", {
+                  field: activeConfig?.label ?? "",
+                })}
+              </p>
+            ) : null}
 
             {isTrackedField ? (
               <p className="text-muted-foreground text-xs">

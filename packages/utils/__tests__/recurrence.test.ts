@@ -501,6 +501,29 @@ describe("recurrenceRuleSchema", () => {
     expect(recurrenceRuleSchema.safeParse(base).success).toBe(true)
   })
 
+  test.each([
+    "2026-01-15",
+    "2026-07-15",
+  ])("Atikokan schedules 09:30 local at 14:30 UTC on %s", (startsOn) => {
+    const timezone = "America/Atikokan"
+    const rule = recurrenceRuleSchema.parse({
+      ...base,
+      startsOn,
+      timeOfDay: "09:30",
+      timezone,
+    })
+
+    expect(canonicalizeTimezone(rule.timezone)).toBe(timezone)
+    expect(
+      iso(
+        computeNextOccurrence(rule, {
+          after: at(`${startsOn}T00:00:00.000Z`),
+          occurrenceCount: 0,
+        }),
+      ),
+    ).toBe(`${startsOn}T14:30:00.000Z`)
+  })
+
   test("rejects an offset timezone, an unknown zone and a fake date", () => {
     expect(issuesOf({ ...base, timezone: "+07:00" })).toContain("timezone")
     expect(issuesOf({ ...base, timezone: "Mars/Olympus" })).toContain(
@@ -536,6 +559,10 @@ describe("timezone helpers", () => {
     expect(canonicalizeTimezone("Europe/London")).toBe("Europe/London")
     expect(isValidTimezone("Asia/Saigon")).toBe(true)
     expect(isValidTimezone("UTC")).toBe(true)
+    // The workspace settings form stores `Etc/UTC` for UTC; Intl lists only canonical names.
+    expect(isValidTimezone("Etc/UTC")).toBe(true)
+    expect(isValidTimezone("GMT")).toBe(true)
+    expect(isValidTimezone("Etc/GMT")).toBe(true)
     expect(isValidTimezone("+07:00")).toBe(false)
     // Listed as an alias but not a zone the runtime can format with.
     expect(isValidTimezone("US")).toBe(false)

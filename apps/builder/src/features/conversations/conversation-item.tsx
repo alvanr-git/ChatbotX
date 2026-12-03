@@ -15,8 +15,10 @@ import {
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import {
+  type LucideIcon,
   MailIcon,
-  MessageCircleMoreIcon,
+  MessageCircleIcon,
+  MessageSquareTextIcon,
   PhoneIcon,
   PhoneIncomingIcon,
   PhoneMissedIcon,
@@ -25,10 +27,10 @@ import {
   StarIcon,
   UsersRoundIcon,
 } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { contactDisplayName } from "@/features/contacts/lib/contact-display-name"
-import { useNow } from "@/hooks/use-now"
+import { hasRealContactEmail } from "@/features/contacts/lib/has-real-contact-email"
 import { useUserAvatarUrl } from "@/lib/auth/avatar"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { useAvatarUrl } from "../contacts/utils"
@@ -36,11 +38,15 @@ import { InboxIcon } from "../inboxes/components/inbox-icon"
 import { useWhatsappVoipCallStore } from "../integration-whatsapp/calling/voip/voip-call-store"
 import { useOptionalWhatsappVoipCallContext } from "../integration-whatsapp/calling/voip/whatsapp-voip-call-context"
 import { useTenantSettings } from "../tenant/tenant-settings-provider"
+import { ConversationLanguageBadge } from "../translation/components/conversation-language-badge"
+import { ConversationParticipantStack } from "./components/conversation-participant-stack"
+import { ConversationTagPreview } from "./components/conversation-tag-preview"
+import { LastActivityAgo } from "./components/last-activity-ago"
 import { SlaPill } from "./components/sla-pill"
 import { ThreadControlPill } from "./components/thread-control-pill"
 import { useMarkConversationRead } from "./hooks/use-mark-conversation-read"
 import { isConversationUnread } from "./lib/is-conversation-unread"
-import { type ShortTimeUnit, shortTimeAgo } from "./lib/short-time-ago"
+import { ROW_PILL_CLASS } from "./lib/tag-preview"
 import {
   type CallPreviewKind,
   resolveCallPreviewKind,
@@ -68,8 +74,37 @@ const CALL_PREVIEW_ICON_BY_KIND: Record<CallPreviewKind, typeof PhoneIcon> = {
 type ConversationItemProps = {
   assigneeOptionNameByValue: ReadonlyMap<string, string>
   conversation: ListConversationItemResource
+  /** Whether the member may see contacts' email and phone: without it the row shows no such icons. */
+  canViewEmailAndPhone: boolean
   onSelect: () => void
 }
+
+/** A small icon that says the contact left this detail; the value shows on hover. */
+const ContactInfoIcon = ({
+  icon: Icon,
+  label,
+  value,
+  className,
+}: {
+  icon: LucideIcon
+  label: string
+  value: string
+  className?: string
+}) => (
+  <Tooltip>
+    <TooltipTrigger
+      render={
+        // The trigger wraps the icon in a <span> (see the comment on the type icon below).
+        <span aria-label={label} role="img">
+          <Icon className={cn("size-3.5 shrink-0", className)} />
+        </span>
+      }
+    />
+    <TooltipContent align="center" side="top">
+      {value}
+    </TooltipContent>
+  </Tooltip>
+)
 
 const assignedIcon = (
   conversation: ListConversationItemResource,
@@ -138,41 +173,6 @@ const AD_BADGE_STYLE = {
   color: "#6d28d9",
 } as const
 
-const AGE_LABEL_KEY: Record<Exclude<ShortTimeUnit, "now">, string> = {
-  minute: "messages.timeAgo.minutes",
-  hour: "messages.timeAgo.hours",
-  day: "messages.timeAgo.days",
-  month: "messages.timeAgo.months",
-  year: "messages.timeAgo.years",
-}
-
-const EXACT_TIME_FORMAT = { dateStyle: "medium", timeStyle: "short" } as const
-
-/**
- * "5m" / "3h" / "8d" for the row's last activity (never seconds — see
- * `shortTimeAgo`), with the exact time as the tooltip, re-rendered on the
- * shared minute tick so the list keeps up with the clock without anyone
- * touching it. Isolated in its own component so the tick re-renders only
- * this text, not the whole row.
- */
-function LastActivityAgo({ at }: { at: Date | string }) {
-  const t = useTranslations()
-  const format = useFormatter()
-  const now = useNow()
-  const date = new Date(at)
-  const age = shortTimeAgo(date, now)
-  return (
-    <time
-      dateTime={date.toISOString()}
-      title={format.dateTime(date, EXACT_TIME_FORMAT)}
-    >
-      {age.unit === "now"
-        ? t("messages.timeAgo.now")
-        : t(AGE_LABEL_KEY[age.unit], { count: age.count })}
-    </time>
-  )
-}
-
 // Compact violet "Ads" pill shown on the conversation row's bottom line when
 // the contact arrived from a Meta ad. The ad title (when present) is surfaced
 // in a tooltip. Channel-specific label (CTWA/CTM/CTID) is resolved by the caller.
@@ -185,7 +185,7 @@ function AdBadgePill({
 }) {
   const pill = (
     <Badge
-      className="shrink-0 rounded px-1.5 py-0 font-medium text-[10px] leading-4"
+      className={`${ROW_PILL_CLASS} shrink-0`}
       style={AD_BADGE_STYLE}
       variant="outline"
     >
@@ -209,6 +209,7 @@ function AdBadgePill({
 
 export default function ConversationItem({
   assigneeOptionNameByValue,
+  canViewEmailAndPhone,
   conversation,
   onSelect,
 }: ConversationItemProps) {
@@ -233,6 +234,9 @@ export default function ConversationItem({
   // ringingCallId would never be set either.
   const voipCallContext = useOptionalWhatsappVoipCallContext()
   const isComment = conversation.messages?.[0]?.type === "comment"
+  const contactPhone = conversation.contact?.phoneNumber || null
+  const storedEmail = conversation.contact?.email
+  const contactEmail = hasRealContactEmail(storedEmail) ? storedEmail : null
   const avatarUrl = useAvatarUrl(conversation.contact)
   const assignedAvatarUrl = useUserAvatarUrl(conversation.assignedUser?.image)
   const assignedUserOptionName =
@@ -361,17 +365,24 @@ export default function ConversationItem({
             >
               {contactName}
             </span>
-            {isComment ? (
-              <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-[10px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                <MessageCircleMoreIcon className="size-3" />
-                Comment
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded bg-sky-100 px-1.5 py-0.5 font-semibold text-[10px] text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
-                <MailIcon className="size-3" />
-                DM
-              </span>
-            )}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span>
+                    {isComment ? (
+                      <MessageSquareTextIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <MessageCircleIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                    )}
+                  </span>
+                }
+              />
+              <TooltipContent align="center" side="top">
+                {isComment
+                  ? t("fields.comment.label")
+                  : t("fields.directMessage.label")}
+              </TooltipContent>
+            </Tooltip>
           </div>
           <div
             className={cn(
@@ -385,7 +396,7 @@ export default function ConversationItem({
             <span className="truncate">{previewText}</span>
           </div>
           <div className="flex items-center justify-between gap-1 text-xs">
-            <div className="flex min-w-0 items-center gap-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
               {adBadge && (
                 <AdBadgePill
                   adTitle={adBadge.adTitle}
@@ -398,19 +409,44 @@ export default function ConversationItem({
                   label={t(googleAdsBadgeLabelKey(googleAdsBadge.channel))}
                 />
               )}
+              <ConversationLanguageBadge conversation={conversation} />
               <ThreadControlPill conversation={conversation} />
               <SlaPill
                 responseDueAt={conversation.responseDueAt}
                 responseSlaBreachingAt={conversation.responseSlaBreachingAt}
               />
+              {conversation.contact ? (
+                <ConversationTagPreview contact={conversation.contact} />
+              ) : null}
             </div>
-            <span className="text-neutral-400" suppressHydrationWarning>
-              {conversation.lastActivityAt ? (
-                <LastActivityAgo at={conversation.lastActivityAt} />
-              ) : (
-                " "
-              )}
-            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {canViewEmailAndPhone && contactPhone ? (
+                <ContactInfoIcon
+                  className="text-green-600"
+                  icon={PhoneIcon}
+                  label={t("fields.phoneNumber.label")}
+                  value={contactPhone}
+                />
+              ) : null}
+              {canViewEmailAndPhone && contactEmail ? (
+                <ContactInfoIcon
+                  className="text-muted-foreground"
+                  icon={MailIcon}
+                  label={t("fields.email.label")}
+                  value={contactEmail}
+                />
+              ) : null}
+              <ConversationParticipantStack
+                participants={conversation.recentParticipants}
+              />
+              <span className="text-neutral-400" suppressHydrationWarning>
+                {conversation.lastActivityAt ? (
+                  <LastActivityAgo at={conversation.lastActivityAt} />
+                ) : (
+                  " "
+                )}
+              </span>
+            </div>
           </div>
         </div>
       </Button>

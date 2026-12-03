@@ -40,6 +40,8 @@ type WorkspacesListProps = {
   activeTab?: HomeTab
   /** Whether the Templates tab is offered (the tenant's store has something to show). */
   showTemplatesTab?: boolean
+  /** The number shown next to the Templates tab: the catalog's card count. */
+  templateCount?: number
   /** The content of the Templates tab; the page fills it only while that tab is open. */
   templatesPanel?: ReactNode
 }
@@ -205,6 +207,7 @@ const WorkspacesList = async ({
   superAdminWorkspaceIds = [],
   activeTab = "workspaces",
   showTemplatesTab = false,
+  templateCount = 0,
   templatesPanel,
 }: WorkspacesListProps) => {
   const t = await getTranslations()
@@ -290,9 +293,9 @@ const WorkspacesList = async ({
         {showTemplatesTab ? (
           <HomeTabs
             activeTab={openTab}
+            counts={{ workspaces: usedCount, templates: templateCount }}
             labels={homeTabLabels}
             navLabel={t("home.tabs.label")}
-            workspaceCount={usedCount}
           />
         ) : (
           <>
@@ -318,11 +321,12 @@ const WorkspacesList = async ({
         actually shrink and scroll instead of pushing past the `<main>`'s
         `max-h` — same requirement as the rail's own scrolling body in
         `account-rail.tsx`. `overscroll-contain` stops scroll-chaining into
-        the document once the grid bottoms out.
+        the document once the grid bottoms out. `scrollbar-hide` keeps
+        wheel, touch and keyboard scrolling but not the bar itself.
       */}
       <section
         aria-labelledby={showTemplatesTab ? homeTabLinkId(openTab) : undefined}
-        className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2"
+        className="scrollbar-hide mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-2"
         key={openTab}
       >
         {tabContent[openTab]}

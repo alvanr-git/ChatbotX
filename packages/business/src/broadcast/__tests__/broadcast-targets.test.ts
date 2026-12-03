@@ -58,7 +58,10 @@ vi.mock("../plan-policy.service", () => ({
   },
 }))
 
-vi.mock("@chatbotx.io/database/schema", () => ({
+// The repositories index builds query fragments from the real tables when it loads, so
+// keep them and override only the models this test controls.
+vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/schema")>()),
   broadcastModel: {
     id: "Broadcast.id",
     workspaceId: "Broadcast.workspaceId",
@@ -179,6 +182,7 @@ vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
   pruneEmailPhoneFilterConditions: (contactFilter: unknown) => contactFilter,
+  usesRestrictedFields: () => false,
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({

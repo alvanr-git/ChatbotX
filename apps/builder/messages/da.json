@@ -3,6 +3,7 @@
     "scrollToBottom": "Rul til bunden",
     "retry": "Prøv igen",
     "copy": "Kopiér",
+    "copyId": "Kopiér ID",
     "copyUrl": "Kopiér URL",
     "chatWidget": "Chatwidget",
     "actions": "Handlinger",
@@ -150,20 +151,105 @@
     "clone": "Klon",
     "remove": "Fjern",
     "restore": "Gendan",
-    "loadMore": "Load more",
+    "loadMore": "Indlæs mere",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Se kørsler",
-    "editSchedule": "Rediger tidsplan",
-    "checkDmsAndComments": "Check for DMs & Comments",
-    "checkingDmsAndComments": "Checking for new DMs and comments...",
-    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
+    "editSchedule": "Rediger tidsplan"
   },
   "errors": {
     "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette."
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "Oversættelse af samtaler",
+      "description": "Oversæt kundernes beskeder til dit team, og dine svar til dine kunder, direkte i indbakken.",
+      "saved": "Oversættelsesindstillinger gemt",
+      "readOnly": "Kun arbejdsområdets administratorer kan ændre disse indstillinger.",
+      "languageHint": "Også det sprog, kundernes beskeder oversættes til, når oversættelse af samtaler er slået til.",
+      "alert": {
+        "needsReconfiguration": "Ny konfiguration nødvendig: AI-integrationen er fjernet eller slået fra.",
+        "noIntegration": "Tilslut først en AI-integration for at bruge oversættelse.",
+        "connect": "Tilslut AI"
+      },
+      "enabled": {
+        "label": "Oversæt samtaler",
+        "description": "Kundebeskeder oversættes kun, når nogen åbner samtalen. Chatteksten sendes til den AI-udbyder, du vælger, og faktureres på din AI-nøgle."
+      },
+      "integration": {
+        "label": "AI-integration",
+        "description": "Kun tilsluttede AI-udbydere vises."
+      },
+      "test": {
+        "label": "Test forbindelsen",
+        "button": "Test",
+        "result": "Færdig på {seconds} s: „{sample}“ → „{translated}“",
+        "slow": "Denne model er langsom: udgående beskeder bliver måske ikke oversat i tide og sendes så ikke.",
+        "failed": "Testen mislykkedes."
+      }
+    },
+    "message": {
+      "translating": "Oversætter…",
+      "stillWaiting": "Venter stadig på oversættelsen",
+      "requestAgain": "Anmod igen",
+      "failed": "Kunne ikke oversætte",
+      "translatedFrom": "Oversat fra {language}. Vis original",
+      "translatedFromNoLanguage": "Oversat. Vis original",
+      "sentIn": "Sendt på {language}. Vis det sendte",
+      "sentInNoLanguage": "Sendt oversat. Vis det sendte",
+      "hideOriginal": "Skjul original",
+      "hideSent": "Skjul det sendte",
+      "translatedLabelNoLanguage": "Oversat",
+      "sentLabelNoLanguage": "Sendt oversat"
+    },
+    "badge": {
+      "tooltip": "Kundens sprog: {language}"
+    },
+    "panel": {
+      "title": "Oversættelsesindstillinger",
+      "statusOn": "Til",
+      "statusOff": "Fra",
+      "translateConversation": "Oversæt denne samtale",
+      "translateConversationHint": "Oversæt beskeder automatisk",
+      "botActiveHint": "Botten håndterer samtalen, så oversættelse er slået fra. Slå den til for at oversætte samtalen.",
+      "botPausedHint": "Du har overtaget denne samtale fra botten, så oversættelse forbliver slået fra. Slå den til for at oversætte den.",
+      "displayOptions": "Visningsindstillinger",
+      "showOriginals": "Vis original tekst",
+      "previewBeforeSending": "Forhåndsvis oversættelsen før afsendelse"
+    },
+    "composer": {
+      "hintUnknown": "Sprog ikke registreret · Sendes som skrevet",
+      "hintDetecting": "Registrerer kundens sprog…",
+      "chip": {
+        "aria": "Oversættelsessprog",
+        "target": "→ {language}",
+        "sameLanguage": "Samme sprog som arbejdsområdet",
+        "unknown": "Sproget er ukendt",
+        "hasFiles": "Beskeder med filer oversættes ikke",
+        "off": "Oversættelse fra"
+      },
+      "popover": {
+        "customerLanguage": "Kundens sprog",
+        "chooseLanguage": "Vælg et sprog"
+      },
+      "preview": {
+        "title": "Kundeforhåndsvisning · {language}",
+        "translating": "Oversætter…",
+        "needsRetranslate": "Skal oversættes igen",
+        "retranslate": "Oversæt igen",
+        "failed": "Kunne ikke oversætte – det prøves igen, når du sender",
+        "done": "Færdig",
+        "ready": "Klar til afsendelse"
+      }
+    },
+    "send": {
+      "translating": "Oversætter…",
+      "failed": "Oversættelsen mislykkedes",
+      "turnedOff": "Oversættelse er ikke tilgængelig. Oversættelse er slået fra for denne samtale."
+    }
   },
   "states": {
     "success": "Succes",
@@ -457,8 +543,10 @@
       "close": "Luk",
       "options": "Tilgængelige valg",
       "remove": "Fjern",
-      "filterHint": "Filtre tæller kun hændelser registreret efter filtrering blev tilføjet: ældre hændelser har ingen indbakke, og ældre bot- og samtalehændelser har heller ingen kanal. Alle tæller altid alt.",
       "tooManyInboxes": "Vælg højst {max} indbakker, eller markér Alle."
+    },
+    "sections": {
+      "posts": "Opslag"
     }
   },
   "flowAnalytics": {
@@ -565,6 +653,10 @@
       "seen": "Set",
       "clicked": "Klikket",
       "failed": "Mislykkedes",
+      "leftPhone": "Oplyste telefonnummer",
+      "leftEmail": "Oplyste e-mailadresse",
+      "leftPhoneShort": "Telefon",
+      "leftEmailShort": "E-mail",
       "noContacts": "Ingen kontakter fundet",
       "pageInfo": "Side {page} af {pageCount}",
       "selectedAll": "Alle valgt",
@@ -649,7 +741,8 @@
       "template": "Skabelon",
       "integration": "Integration",
       "schedule": "Gentagelsesplan",
-      "runOf": "Kørsel af <link>{name}</link>"
+      "runOf": "Kørsel af <link>{name}</link>",
+      "linkNotFound": "Denne udsendelse findes ikke længere."
     },
     "filters": {
       "all": "All"
@@ -794,7 +887,8 @@
         "error": "Denne udsendelse kan ikke længere ændres"
       }
     },
-    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
+    "restrictedFilterNote": "Denne målgruppe bruger betingelser, du ikke har tilladelse til at se, så du kan ikke gemme eller sende den. Bed en administrator af arbejdsområdet om at ændre den.",
+    "receiversUnavailable": "Antal er ikke tilgængeligt"
   },
   "commentAutomation": {
     "stats": {
@@ -1113,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "Salgsmulighed",
-      "instagram": "Instagram",
       "analytics": "Analyse",
       "facebookInstagramComment": "Facebook-/Instagram-kommentar",
       "broadcastWhatsapp": "Udsendelse (WhatsApp)",
@@ -1190,6 +1283,31 @@
         "has": "Har",
         "hasNo": "Har ingen"
       }
+    },
+    "moreValues": "+{count} flere",
+    "valueExample": "f.eks. {example}",
+    "textList": {
+      "label": "Liste over ID'er",
+      "placeholder": "Indsæt ID'er, ét pr. linje eller adskilt med komma",
+      "placeholderLines": "Indsæt ID'er, ét pr. linje",
+      "count": "{count, plural, one {# ID} other {# ID'er}}",
+      "duplicates": "{count, plural, one {# dublet fjernet} other {# dubletter fjernet}}",
+      "invalid": "{count, plural, one {# ugyldig} other {# ugyldige}}",
+      "invalidValues": "Ugyldige: {values}",
+      "overLimit": "For mange ID'er. Grænsen er {max} pr. betingelse; fjern {extra} for at gemme.",
+      "clearAll": "Ryd alle"
+    },
+    "identifier": {
+      "negativeHint": "Kontakter uden {field} matcher også."
+    },
+    "exactMatch": {
+      "invalid": "Ugyldig {field}.",
+      "variablesNotAllowed": "Variabler kan kun bruges i et flows betingelsestrin.",
+      "tooLong": "For lang. Grænsen er {max} tegn."
+    },
+    "restricted": {
+      "value": "Skjult",
+      "label": "Du har ikke tilladelse til at se eller ændre denne betingelse."
     }
   },
   "fields": {
@@ -1226,6 +1344,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo Personlig"
     },
     "telegram": {
       "label": "Telegram",
@@ -1306,7 +1427,10 @@
       "label": "Notification Type",
       "notifyAdmin": "Notify Admin",
       "newMessageToHuman": "Ny Besked til Human",
-      "newOrder": "Ny Ordre"
+      "newOrder": "Ny Ordre",
+      "postFailed": "Opslag mislykkedes",
+      "postNeedsReview": "Opslag kræver gennemgang",
+      "publishConnection": "Udgivelsesforbindelse kræver opmærksomhed"
     },
     "notificationChannel": {
       "label": "Notification Kanal",
@@ -1591,10 +1715,10 @@
       "label": "Kontakt Id"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (sidebaseret ID)",
+      "igsid": "IGSID (Instagram-baseret ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (virksomhedsbaseret bruger-ID)",
       "zaloUserId": "Zalo Bruger-ID",
       "telegramChatId": "Telegram Chat-ID",
       "tiktokUserId": "TikTok Bruger-ID",
@@ -1603,6 +1727,20 @@
       "externalId": "Eksternt ID",
       "channelId": "Kanal-ID",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Følger virksomheden",
+      "followerCount": "Følgere",
+      "yes": "Ja",
+      "no": "Nej",
+      "messagingWindow": {
+        "label": "Beskedvindue",
+        "open": "Åbent • {time}",
+        "humanAgentOpen": "Medarbejdervindue • {time}",
+        "closed": "Lukket",
+        "tooltip": "Du kan svare i 24 timer efter kundens sidste besked.",
+        "tooltipHumanAgent": "Du kan svare i 24 timer efter kundens sidste besked. Derefter kan en medarbejder stadig svare i op til 7 dage."
+      }
     },
     "flow": {
       "label": "Flow"
@@ -2747,7 +2885,8 @@
       "pipelines": "Pipelines",
       "places": "Steder",
       "templates": "Skabeloner",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "Opslag"
     },
     "adReferral": {
       "label": "Ads",
@@ -2880,7 +3019,11 @@
         "skip": "Ikke fundet",
         "error": "Mislykkedes"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "TikTok-udgivelse"
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {
@@ -3061,7 +3204,11 @@
       "moreOptions": "Flere muligheder",
       "findPlacesNearMe": "Find steder i nærheden",
       "callPhoneNumber": "Ring til telefonnummer",
-      "copyText": "Kopiér tekst"
+      "copyText": "Kopiér tekst",
+      "sendChannelPost": "Send et opslag",
+      "zaloPersonal": "Zalo Personlig",
+      "zaloPersonalFindUser": "Find/tilføj Zalo-bruger",
+      "zaloPersonalFriendRequest": "Send venneanmodning på Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -3186,7 +3333,15 @@
     "dataWasSaved": "Data blev gemt",
     "media": {
       "stepUnsupportedOnChannel": "Denne kanal kan ikke sende denne medietype – trinnet springes over der. Fjern det, eller skift noden til en kanal der understøtter det.",
-      "buttonsSkippedOnChannel": "Denne kanal kan ikke sende knapper sammen med en mediebesked – de springes over der. Læg dem i stedet på et efterfølgende teksttrin."
+      "buttonsSkippedOnChannel": "Denne kanal kan ikke sende knapper sammen med en mediebesked – de springes over der. Læg dem i stedet på et efterfølgende teksttrin.",
+      "captionLabel": "Billedtekst",
+      "sendAsVoiceNote": "Send som talebesked",
+      "sendAsVideoNote": "Send som rund videobesked",
+      "voiceNoteHint": "Brug en OGG- (Opus), MP3- eller M4A-fil.",
+      "videoNoteHint": "Brug en kvadratisk MP4 på højst 1 minut.",
+      "videoNoteCaptionHint": "En rund videobesked har ingen billedtekst, så billedteksten sendes som en separat besked lige efter.",
+      "voiceNote": "Talebesked",
+      "videoNote": "Rund videobesked"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Rediger Knap",
@@ -3403,7 +3558,32 @@
       "fallbackHint": "På kanaler, der ikke kan kopiere tekst, modtager kontakten i stedet denne tekst som svar.",
       "viewerTitle": "Kopierer denne tekst"
     },
-    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
+    "sendChannelPost": {
+      "title": "Send et opslag",
+      "description": "Vælg et af dine opslag, der skal sendes til kunden.",
+      "inbox": "Indbakke",
+      "inboxPlaceholder": "Vælg en indbakke",
+      "noInboxes": "Tilslut en Instagram- eller Messenger-indbakke for at sende opslag.",
+      "search": "Søg i opslag",
+      "empty": "Der er endnu ingen opslag for denne indbakke.",
+      "loadError": "Opslagene kunne ikke indlæses.",
+      "retry": "Prøv igen",
+      "loadMore": "Indlæs flere",
+      "select": "Vælg et opslag",
+      "unavailable": "Dette opslag er ikke længere tilgængeligt.",
+      "noCaption": "Ingen billedtekst",
+      "openPost": "Åbn opslag",
+      "sendFailed": "Opslaget kunne ikke sendes.",
+      "reasons": {
+        "typeNotShareable": "Denne type opslag kan ikke sendes her",
+        "linkUnavailable": "Dette opslag har intet link at sende",
+        "linkTooLong": "Linket er for langt til at blive sendt",
+        "shareUnsupported": "Denne kanal kan ikke sende opslag",
+        "postNotFound": "Dette opslag findes ikke længere",
+        "inboxMismatch": "Dette opslag tilhører en anden indbakke"
+      },
+      "noMatch": "Ingen opslag matcher din søgning."
+    }
   },
   "folders": {
     "rootOption": "-- Rod --",
@@ -3816,13 +3996,13 @@
       },
       "channelFilter": {
         "label": "Kanal",
-        "allAccounts": "Alle konti",
         "allChannels": "Alle kanaler"
       },
       "retarget": "Retarget",
       "thoseWhoPurchased": "De, der har købt",
       "thoseWhoStartedConversation": "De, der har startet en samtale",
       "sendWhatsappBroadcast": "Send WhatsApp-broadcast",
+      "singleInboxActionsHint": "Eksport og retargeting dækker én indbakke ad gangen. Vælg én indbakke for at bruge dem.",
       "retargetOnChannel": "Retarget på {channel}",
       "from": "Fra",
       "to": "Til",
@@ -4272,7 +4452,7 @@
     "tabs": {
       "label": "Sektioner på startsiden",
       "backToTemplates": "Tilbage til skabeloner",
-      "templates": "Skabeloner"
+      "templates": "Virale skabeloner"
     }
   },
   "notFound": {
@@ -4479,10 +4659,13 @@
     "changeHideState": "Change hide state",
     "commentHidden": "Denne kommentar var hidden",
     "commentMediaUnavailable": "Denne kommentar indeholder en GIF, et klistermærke eller et billede, der ikke kan vises",
+    "unsupportedContent": "Denne besked (f.eks. en GIF eller talebesked) kan ikke vises her. Åbn appen for at se den.",
+    "unsupportedContentPreview": "Sendte en besked, der ikke understøttes",
     "messageDeleted": "Den besked har been slettet.",
     "sendFailed": "Afsendelse mislykkedes",
     "repliedToStory": "Svarede på din story",
     "sentAttachments": "Sendte {count, plural, one {1 vedhæftet fil} other {# vedhæftede filer}}",
+    "sentPost": "Sendte et opslag",
     "deleteComment": "Slet kommentar",
     "deleteCommentConfirmation": "Er du sikker du want til slet denne kommentar? Its svar vil also være slettet, both i din indbakke og på Facebook. Denne action kan ikke være undone.",
     "deleteMessageSuccess": "Besked slettet",
@@ -4672,7 +4855,11 @@
       "continue": "Fortsæt med at sende",
       "discard": "Kassér beskeder i kø",
       "dismiss": "Afvis"
-    }
+    },
+    "sendChannelPostPostRequired": "Vælg et opslag at sende.",
+    "mediaCaptionUnsupported": "Denne kanal kan ikke sende en billedtekst med medier. Fjern billedteksten, eller peg denne node mod en kanal, der understøtter billedtekster.",
+    "mediaCaptionTooLongForChannel": "Billedteksten er længere, end denne kanal tillader. Gør den kortere.",
+    "mediaNoteUnsupported": "Denne kanal kan ikke sende talebeskeder eller runde videobeskeder. Slå note-indstillingen fra."
   },
   "instagram": {
     "description": "Denne integration lets du opret Instagram bots.",
@@ -4715,7 +4902,8 @@
       "windowExpired": "Den 24-hour synkroniser window har udløbet. Venligst afbryd og forbind igen denne nummer til synkroniser igen.",
       "notEligible": "Denne nummer er ikke eligible for historical synkroniser.",
       "triggerFailed": "Could ikke start den synkroniser. Prøv igen senere.",
-      "unknown": "Could ikke aktivér synkroniser. Prøv igen senere."
+      "unknown": "Could ikke aktivér synkroniser. Prøv igen senere.",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -4919,6 +5107,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5056,7 +5249,8 @@
     "invalidApiKey": "Ugyldig API-nøgle",
     "maxMustBeGreaterThanMin": "{maxField} must være greater than eller equal til {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "Et valgt opslag findes ikke i dette workspace eller hører ikke til den valgte indbakke. Vælg opslagene igen, og gem igen."
     },
     "inboundWebhook": {
       "inboxRequired": "Vælg en inbox.",
@@ -5296,7 +5490,8 @@
       "usefulLinks": "Useful Links",
       "conversionsApi": "Ads Optimization",
       "settings": "Indstillinger",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI-agent (Meta)"
     },
     "accountHealths": {
       "title": "Administrer din WhatsApp konto",
@@ -5707,6 +5902,104 @@
     },
     "refreshPermissions": "Refresh tilladelser"
   },
+  "zaloPersonal": {
+    "connected": "Zalo-konto forbundet",
+    "renewed": "Zalo-login fornyet",
+    "reconnected": "Zalo-konto forbundet igen",
+    "reconnect": "Forbind igen",
+    "scanAgain": "Scan QR-koden igen",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Forbundet",
+      "needsReauth": "Skal forbindes igen",
+      "paused": "Sat på pause",
+      "disconnected": "Afbrudt"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo accepterer ikke længere dette login (logget ud eller udløbet). Scan en ny QR-kode.",
+      "sessionReplaced": "Zalo Web blev åbnet et andet sted, så beskederne stoppede. Forbind igen for at fortsætte (det Zalo Web bliver logget ud)."
+    },
+    "errors": {
+      "generic": "Noget gik galt. Prøv igen."
+    },
+    "qr": {
+      "title": "Forbind en personlig Zalo-konto",
+      "description": "Scan QR-koden med Zalo-appen på din telefon.",
+      "imageAlt": "QR-kode til Zalo-login",
+      "expiresIn": "Koden udløber om {seconds} s",
+      "step1": "Åbn Zalo-appen på din telefon",
+      "step2": "Gå til Indstillinger, og tryk på QR-scanneren",
+      "step3": "Scan denne kode, og bekræft login",
+      "noteParallel": "En konto kan være logget ind her, i Zalo-mobilappen og i Zalo til computer på samme tid.",
+      "noteZaloWeb": "Åbn ikke Zalo i en webbrowser (Zalo Web), mens kontoen er forbundet.",
+      "noteOtherBrowser": "Hvis du åbner Zalo Web i en anden browser, afbrydes kontoen her.",
+      "noteReconnect": "Hvis kontoen afbrydes, eller der ikke kommer flere svar, så scan en ny QR-kode.",
+      "noteRisk": "Dette er en uofficiel forbindelse. Mange beskeder eller beskeder til fremmede kan få Zalo til at begrænse kontoen.",
+      "newCode": "Opret en ny QR-kode",
+      "expired": "QR-koden er udløbet. Opret en ny.",
+      "declined": "Login blev afvist på telefonen.",
+      "cancelled": "Login blev annulleret.",
+      "preparing": "Forbereder QR-koden…",
+      "scanned": "Scannet. Bekræft login på din telefon.",
+      "scannedBy": "Scannet af {name}. Bekræft login på telefonen.",
+      "errors": {
+        "channelDuplicated": "Denne Zalo-konto er allerede forbundet til et andet workspace.",
+        "channelLimitReached": "Dit abonnement har ikke plads til endnu en kanal.",
+        "qrNotReady": "QR-koden kunne ikke klargøres. Prøv igen om et par minutter.",
+        "unknown": "Zalo-kontoen kunne ikke forbindes. Prøv igen."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Slå et telefonnummer op på Zalo med en personlig Zalo-konto.",
+      "account": "Zalo-konto",
+      "accountCurrent": "Denne samtales konto",
+      "phoneNumberHint": "Et nummer eller en variabel som '{{phone_number}}'.",
+      "ifFound": "Hvis en bruger findes",
+      "addFriend": "Send venneanmodning",
+      "friendMessage": "Besked til venneanmodningen",
+      "createContact": "Opret som kontakt",
+      "saveUserId": "Gem Zalo-bruger-id i",
+      "saveName": "Gem Zalo-navnet i",
+      "saveAvatar": "Gem profilbilledet i",
+      "findUserBranches": "Lykkedes: en Zalo-bruger har dette nummer. Fejl: ingen har det, eller Zalo afviste opslaget.",
+      "friendRequestDescription": "Send en venneanmodning fra denne samtales personlige Zalo-konto.",
+      "otherUser": "Anden kunde",
+      "zaloUserId": "Zalo-bruger-id",
+      "zaloUserIdHint": "Et Zalo-bruger-id eller en variabel, der indeholder et."
+    },
+    "historySync": {
+      "open": "Gamle beskeder",
+      "title": "Synkroniser gamle beskeder",
+      "description": "Importer denne kontos 1:1 Zalo-chats i indbakken med kontakterne og de oprindelige tidspunkter.",
+      "noteWindow": "Går op til 90 dage tilbage. Gruppechats springes over. Hvor langt tilbage afgøres af Zalo.",
+      "noteNoAutomation": "Gamle beskeder starter aldrig flows, nøgleordsregler, AI-svar eller notifikationer, og eksisterende beskeder dubleres ikke.",
+      "noteListener": "Kræver telefonen med denne Zalo-konto: du bekræfter synkroniseringen i Zalo-appen. Den starter inden for et minut, mens kontoen er forbundet.",
+      "aiReads": "Lad AI'en læse de gamle beskeder",
+      "start": "Start synkronisering",
+      "startAgain": "Synkroniser igen",
+      "stop": "Stop synkronisering",
+      "close": "Luk",
+      "started": "Synkronisering af gamle beskeder startet",
+      "stopped": "Synkronisering af gamle beskeder stoppet",
+      "counts": "{contacts} kontakter og {messages} beskeder importeret",
+      "status": {
+        "waiting": "Venter på at kontoen forbinder",
+        "confirmOnPhone": "Åbn Zalo-appen på telefonen, og tryk på “Sync now”",
+        "running": "Synkroniserer, hold venligst Zalo-appen åben",
+        "succeeded": "Færdig",
+        "partial": "Færdig, nogle chats fejlede",
+        "failed": "Mislykkedes"
+      },
+      "phoneError": {
+        "rejected": "Du annullerede synkroniseringen.",
+        "busy": "Telefonen er optaget af en anden synkronisering eller backup. Prøv igen senere.",
+        "lowStorage": "Telefonen har næsten ikke mere lagerplads.",
+        "loggedOut": "Zalo er logget ud på telefonen.",
+        "timeout": "Telefonen svarede ikke i tide. Åbn Zalo-appen, og prøv igen.",
+        "transfer": "Telefonen kunne ikke sende beskederne. Prøv igen."
+      }
+    }
+  },
   "telegram": {
     "description": "Denne integration lets du opret Telegram bots.",
     "title": "Telegram"
@@ -5733,8 +6026,7 @@
     "title": "Bruger Persistent Menus"
   },
   "webhooks": {
-    "title": "Webhooks",
-    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
+    "title": "Webhooks"
   },
   "reflinks": {
     "title": "Entry Point Links",
@@ -6116,7 +6408,16 @@
       "anyPipeline": "Alle pipelines",
       "anyStage": "Alle faser",
       "unavailablePipeline": "Slettet eller utilgængelig pipeline",
-      "unavailableStage": "Slettet eller utilgængelig fase"
+      "unavailableStage": "Slettet eller utilgængelig fase",
+      "contactCommentedOnPost": "Kontakt kommenterede på et opslag",
+      "contactFirstCommentedOnPost": "Kontakt kommenterede på et opslag for første gang",
+      "anyInbox": "Enhver side eller konto",
+      "unavailableInbox": "Slettet eller utilgængelig side eller konto",
+      "postScope": {
+        "any": "Ethvert opslag",
+        "selected": "Bestemte opslag",
+        "publishedFromPosts": "Kun opslag udgivet fra Opslag"
+      }
     },
     "actions": {
       "addTag": "Tilføj tag",
@@ -6185,8 +6486,7 @@
         "uploaded": "Klar",
         "failed": "Mislykkedes"
       }
-    },
-    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
+    }
   },
   "contactScan": {
     "menu": {
@@ -6325,8 +6625,7 @@
     }
   },
   "triggers": {
-    "title": "Udløsere",
-    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
+    "title": "Udløsere"
   },
   "users": {
     "title": "Brugere"
@@ -6415,13 +6714,11 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday",
-    "afterText": "Efter",
-    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
+    "afterText": "Efter"
   },
   "tools": {
     "title": "Værktøjer",
-    "beta": "Beta",
-    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
+    "beta": "Beta"
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -6900,7 +7197,8 @@
       "ignoreCommentReplies": "Don't svar til replies til kommentarer",
       "ignoreCommentRepliesDescription": "Spring over automatisering for kommentarer at er replies til anden kommentarer, ikke top-level kommentarer.",
       "trackUserTags": "Spor om en bruger tagger andre brugere",
-      "trackUserTagsDescription": "Tæller de konti, der tagges i hver kommentar, og lægger dem til kontaktens samlede antal på tværs af alle kommentarer. Brug '{{total_tagged}}' for alle taggede konti og '{{total_new_tagged}}' for konti, der aldrig har skrevet til din side eller været kontakt."
+      "trackUserTagsDescription": "Tæller de konti, der tagges i hver kommentar, og lægger dem til kontaktens samlede antal på tværs af alle kommentarer. Brug '{{total_tagged}}' for alle taggede konti og '{{total_new_tagged}}' for konti, der aldrig har skrevet til din side eller været kontakt.",
+      "likeUserCommentUnavailable": "Ikke tilgængelig på Instagram. Denne indstilling springes over; slå den fra for at fjerne den."
     },
     "hideComments": {
       "all": "Hide alle kommentarer",
@@ -7389,6 +7687,7 @@
       "resourcesTitle": "Installerede ressourcer",
       "noResources": "Intet er oprettet endnu.",
       "deletedResource": "Slettet ressource",
+      "wholeCategory": "{count, plural, one {# element} other {# elementer}}",
       "viewOnly": "Kun visning",
       "created": "Oprettet",
       "reused": "Genbrugt",
@@ -7423,8 +7722,17 @@
       "allowEdit": "Tillad redigering efter installation",
       "allowDelete": "Tillad sletning efter installation",
       "publisherName": "Udgivernavn",
-      "youtubeVideoId": "YouTube-video-id",
-      "youtubeVideoIdDescription": "Det 11-tegns id fra videoens URL, f.eks. \"xxxxxxxxxxx\" i youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Covervideo",
+      "videoDescription": "Indsæt et link til en YouTube-, Vimeo-, Streamable- eller Cloudinary-video, eller indlejringskoden fra den platform. Lad feltet være tomt, hvis der ikke er nogen video.",
+      "videoEmpty": "Indsæt et videolink nedenfor for at se en forhåndsvisning her.",
+      "videoOrientationNote": "Videoens retning (liggende eller stående) registreres, når du gemmer.",
+      "videoPreviewTitle": "Forhåndsvisning af video",
+      "videoErrors": {
+        "tooLong": "Videolinket eller indlejringskoden er for langt",
+        "invalidUrl": "Angiv et gyldigt https-videolink eller en gyldig indlejringskode",
+        "unsupportedProvider": "Kun videoer fra YouTube, Vimeo, Streamable og Cloudinary understøttes",
+        "invalidVideoId": "Videolinket indeholder ikke en gyldig video"
+      },
       "testLink": "Testlink",
       "imageUrl": "Forsidebillede",
       "installBehavior": "Installationsadfærd",
@@ -7443,7 +7751,12 @@
           "placeCategories": "Stedkategorier"
         }
       },
-      "viewOnlyCopyIncluded": "Noget, du har valgt (eller noget, det kræver), er installeret fra en skabelon med kun visning og kan ikke deles i en ny skabelon."
+      "viewOnlyCopyIncluded": "Noget, du har valgt (eller noget, det kræver), er installeret fra en skabelon med kun visning og kan ikke deles i en ny skabelon.",
+      "miniAppPublishedExcluded": {
+        "title": "Mini-app udeladt",
+        "hint": "Disse flows bruger en Mini-app, der er udgivet på WhatsApp. Den kan ikke deles, så skabelonen udelader den, og installationen fjerner henvisningen.",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "Flows",
@@ -7465,11 +7778,25 @@
       "aiFiles": "AI-vidensfiler",
       "questionnaires": "Questionnaires",
       "couponTopics": "Kuponemner",
-      "pipelines": "Pipelines"
+      "pipelines": "Pipelines",
+      "magicLinks": "Magiske links",
+      "polls": "Afstemninger",
+      "dynamicImages": "Dynamiske billeder",
+      "placeLocations": "Steder",
+      "miniApps": "Mini-apps",
+      "minigames": "Minispil",
+      "leaderboards": "Rangeringer",
+      "openHours": "Åbningstider",
+      "vendors": "Leverandører",
+      "discountCodes": "Rabatkoder",
+      "storeSettings": "Butiksindstillinger",
+      "storyAutomations": "Automatisering af Instagram Stories",
+      "inboundWebhooks": "Indgående webhook"
     },
     "locked": {
       "flowBanner": "Dette flow er installeret fra en skabelon med kun visning. Du kan se det, men ikke redigere det.",
       "badge": "Kun visning",
+      "tagEditorBanner": "Dette er installeret fra en skabelon med skrivebeskyttet adgang. Kun farven kan ændres.",
       "editorBanner": "Dette er installeret fra en skabelon med kun visning. Du kan se det, men ikke redigere det.",
       "badgeHint": "Installeret fra en skabelon med kun visning"
     },
@@ -7542,6 +7869,7 @@
       "flowNotPublished": "Flowet blev installeret som kladde og er ikke publiceret.",
       "flowSkippedRequiredReference": "Flowet blev sprunget over, fordi en påkrævet reference ikke kunne løses.",
       "folder": "Et refereret element blev ikke fundet i dette arbejdsområde, så linket blev fjernet.",
+      "inboundWebhookLimitReached": "Denne indgående webhook blev sprunget over: arbejdsområdet har allerede det maksimale antal indgående webhooks.",
       "inboxBindingRequired": "Vælg en indbakke til denne kanal; indtil da forbliver elementet inaktivt.",
       "integration": "Et refereret element blev ikke fundet i dette arbejdsområde, så linket blev fjernet.",
       "localModifiedOverwritten": "Et lokalt redigeret element blev overskrevet. En sikkerhedskopi blev gemt og kan gendannes.",
@@ -7562,7 +7890,25 @@
       "tag": "Et refereret element blev ikke fundet i dette arbejdsområde, så linket blev fjernet.",
       "unlisted": "Elementet blev ikke overført fuldt ud: {code}",
       "workspaceMember": "Tildelt et medlem, der ikke er i dette workspace.",
-      "workspaceUnavailable": "Dette arbejdsområde er ikke længere tilgængeligt, så elementet blev sprunget over."
+      "workspaceUnavailable": "Dette arbejdsområde er ikke længere tilgængeligt, så elementet blev sprunget over.",
+      "scheduleExpired": "Datoerne for dette element er overskredet; angiv nye, før du bruger det.",
+      "linkNotRemapped": "Et link til et værktøj, der ikke var med i skabelonen, blev ladet uændret.",
+      "dynamicImage": "Dette dynamiske billede blev sprunget over, fordi baggrunden ikke kunne kopieres.",
+      "dynamicImageFieldNotBound": "Vælg et brugerdefineret felt, som billedet kan cache på; det oprindelige findes allerede i dit workspace.",
+      "dynamicImageRerenderFailed": "Dette dynamiske billede blev slået fra, fordi dets baggrund ikke kunne gengives igen med dine kopierede links. Slå det til igen for at prøve igen.",
+      "pollImage": "Et billede kunne ikke kopieres.",
+      "leaderboardInvalid": "Rangeringens konfiguration kunne ikke installeres og blev sprunget over.",
+      "placeLocationInvalid": "Dette sted blev sprunget over, fordi dets navn er tomt.",
+      "minigame": "Det minispil, rangeringen scores fra, er ikke med i skabelonen og blev sprunget over.",
+      "minigameImage": "Et billede kunne ikke kopieres.",
+      "leaderboardImage": "Et billede kunne ikke kopieres.",
+      "leaderboardHostMissing": "Rangeringen kræver en egen kanal (eller et minispil), som denne installation ikke leverede, og blev sprunget over.",
+      "externalStoreSkipped": "Dette workspace sælger fra en forbundet butik (Shopify eller WooCommerce), så produkter, leverandører, rabatkoder, åbningstider og butiksindstillinger blev ikke installeret.",
+      "discountCodeSkipped": "Denne rabatkode blev sprunget over: de produkter eller den kategori, den gælder for, er ikke med i skabelonen, eller dens indstillinger blev afvist.",
+      "storeSettingsKept": "Dette workspace havde allerede butiksindstillinger, så de blev beholdt som de er.",
+      "vendorImage": "Et billede kunne ikke kopieres.",
+      "storeSettingsCurrencyKept": "Workspacet har produkter i en anden valuta, så dets valuta blev beholdt i stedet for skabelonens.",
+      "storySelectionRequired": "Vælg historierne igen: de oprindelige historier kunne ikke overføres."
     },
     "tabs": {
       "mine": "Mine skabeloner",
@@ -7789,7 +8135,6 @@
   "templatesPublicPage": {
     "invalidTitle": "Dette link er ikke længere tilgængeligt.",
     "invalidDescription": "Dette skabelon-dellink er ugyldigt, deaktiveret eller udløbet.",
-    "byPublisher": "Af {publisherName}",
     "videoTitle": "Skabelonens forhåndsvisningsvideo",
     "preview": "Forhåndsvisning",
     "aboutTemplate": "Om denne skabelon",
@@ -8147,6 +8492,32 @@
   "contactAdReferrals": {
     "title": "Annoncehistorik",
     "empty": "Der er endnu ikke registreret annonceklik for denne kontakt."
+  },
+  "contactTouchpoints": {
+    "title": "Tilmeldt via",
+    "empty": "Ingen tilmeldinger registreret for denne kontakt endnu.",
+    "kinds": {
+      "postComment": "Opslagskommentar",
+      "form": "Formular"
+    },
+    "details": {
+      "played": "{count, plural, one {# spil} other {# spil}}",
+      "lastPrize": "Seneste præmie: {prize}",
+      "score": "Point: {score}",
+      "completed": "Fuldført",
+      "inProgress": "I gang",
+      "submissions": "{count, plural, one {# indsendelse} other {# indsendelser}}",
+      "pollChoice": "Stemte på {name}",
+      "leads": "{count, plural, one {# lead} other {# leads}}",
+      "requests": "{count, plural, one {# forespørgsel} other {# forespørgsler}}",
+      "replies": "{count, plural, one {# svar} other {# svar}}",
+      "visits": "{count, plural, one {# besøg} other {# besøg}}",
+      "clicks": "{count, plural, one {# klik} other {# klik}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "Der er endnu ikke sendt nogen udsendelser til denne kontakt.",
+    "searchPlaceholder": "Søg efter navn eller ID"
   },
   "adsReferralStats": {
     "title": "Kontakter pr. annonce",
@@ -8952,6 +9323,57 @@
         "datasetFailed": "Meta tillod ikke oprettelse af et datasæt med denne forbindelse. Sørg for at give alle de ønskede tilladelser, og prøv igen.",
         "sessionExpired": "Forbindelsen tog for lang tid eller blev startet i en anden fane. Prøv igen.",
         "failed": "Conversions API kunne ikke tilsluttes. Prøv igen."
+      }
+    },
+    "manualSignal": {
+      "title": "Send Dataset CAPI-signal",
+      "openLabel": "Send Dataset CAPI-signal",
+      "settingsLabel": "Åbn indstillinger for Conversions API",
+      "signalLabel": "Signal *",
+      "valueLabel": "Ordreværdi (Value) *",
+      "orderIdLabel": "Ordre-ID (Order ID)",
+      "identifierLabel": "E-mail eller telefon",
+      "currencyLabel": "Valuta",
+      "testMode": "Testtilstand er slået til: begivenheder går til Events Manager → Testbegivenheder, ikke til dine annoncer.",
+      "loadFailed": "Kunne ikke indlæse status for Conversions API.",
+      "sendFailed": "Signalet kunne ikke sendes. Prøv igen.",
+      "openAdsTab": "Åbn annonceindstillinger",
+      "openErrorLog": "Åbn fejllog",
+      "support": {
+        "unsupportedChannel": "Denne samtales kanal understøtter ikke signaler fra Metas Conversions API.",
+        "unsupportedLogin": "Denne Instagram-konto blev forbundet med Instagram Business Login. Forbind den via Facebook for at sende signaler."
+      },
+      "connection": {
+        "notConnected": "Conversions API er ikke forbundet for denne kanal. Forbind den under fanen Annoncer for at sende signaler.",
+        "reconnect": "Tilladelserne til Conversions API er udløbet. Forbind den igen under fanen Annoncer for at sende signaler."
+      },
+      "result": {
+        "sending": "Dette signal sendes stadig.",
+        "sent": "Signalet er sendt til Meta.",
+        "failed": "Signalet nåede ikke Meta.",
+        "unconfirmed": "Meta har ikke bekræftet signalet.",
+        "alreadyRequested": "Dette signal er allerede blevet anmodet."
+      },
+      "failureReason": {
+        "notConnected": "Kanalens Conversions API er ikke forbundet.",
+        "noClickId": "Denne kontakt har ikke klikket på en Click-to-WhatsApp-annonce.",
+        "outcomeUnknown": "Leveringen blev afbrudt og er muligvis nået til Meta. Tjek Events Manager, før du sender igen.",
+        "expired": "Signalet blev ikke leveret inden for 7 dage og er droppet.",
+        "deliveryFailed": "Meta afviste signalet, eller Meta kunne ikke nås."
+      },
+      "errors": {
+        "signalNotManual": "Dette signal kan ikke sendes manuelt.",
+        "channelUnsupported": "Denne kanal understøtter ikke signaler fra Metas Conversions API.",
+        "notConnected": "Conversions API er ikke forbundet for denne kanal.",
+        "reconnectRequired": "Conversions API skal forbindes igen for denne kanal.",
+        "clickIdMissing": "WhatsApp-signaler kræver et klik på en Click-to-WhatsApp-annonce, som denne kontakt ikke har.",
+        "valueInvalid": "Angiv en positiv ordreværdi, f.eks. 19.99.",
+        "currencyInvalid": "Vælg en gyldig valuta.",
+        "orderIdInvalid": "Ordre-ID'et skal være på 1 til 200 tegn.",
+        "identifierRequired": "Angiv en e-mailadresse eller et telefonnummer.",
+        "emailInvalid": "E-mailadressen er ugyldig.",
+        "phoneInvalid": "Telefonnummeret er ugyldigt for dette arbejdsområdes land.",
+        "idempotencyKeyConflict": "Denne anmodning er allerede brugt til et andet signal. Ret et felt, og prøv igen."
       }
     }
   },
@@ -9875,8 +10297,9 @@
       "handedOver": "{previousOwner} gav denne samtale tilbage til dig",
       "selfHandling": "Du håndterer nu denne samtale",
       "takenOver": "Du overtog denne samtale",
+      "botTookOver": "Botten overtog denne chat",
       "released": "Samtalen er frigivet",
-      "passed": "Samtalen er sendt videre til eskaleringspartneren",
+      "passed": "Samtalen blev overdraget til en anden app",
       "serviceRejected": "Beskeden blev ikke sendt: {owner} håndterer denne samtale"
     },
     "context": {
@@ -10393,8 +10816,7 @@
       "finish": "Afslut",
       "resetPoints": "Nulstil point",
       "triggerRewards": "Udløs belønninger",
-      "viewParticipants": "Se deltagere",
-      "copyLink": "Kopiér offentligt link"
+      "viewParticipants": "Se deltagere"
     },
     "confirm": {
       "publishTitle": "Udgiv denne rangliste?",
@@ -11669,7 +12091,17 @@
       "error": "Kunne ikke indlæse tavlen",
       "processing": "Behandler denne fase…",
       "moveFailed": "Kunne ikke flytte kortet",
+      "reorderNeedsManualSort": "Skift sorteringen til Manuel rækkefølge for at omarrangere kort inden for en fase.",
+      "dragHandle": "Træk for at flytte kortet",
+      "dragInstructions": "For at tage et kort skal du trykke på mellemrum eller Enter på dets trækhåndtag. Brug piletasterne til at flytte det, mellemrum eller Enter til at slippe det og Escape til at annullere.",
+      "announce": {
+        "pickedUp": "{name} er taget op.",
+        "over": "{name} er over {stage}.",
+        "dropped": "{name} er sluppet i {stage}.",
+        "cancelled": "Flytning annulleret. {name} er tilbage på sin plads."
+      },
       "sortOptions": {
+        "manualAsc": "Manuel rækkefølge",
         "createdAtDesc": "Oprettelsesdato (Ny til Gammel)",
         "createdAtAsc": "Oprettelsesdato (Gammel til Ny)",
         "updatedAtDesc": "Opdateringsdato (Ny til Gammel)",
@@ -11992,41 +12424,138 @@
     "noWorkspaces": "Du er ikke administrator i noget arbejdsområde og kan derfor ikke godkende denne applikation."
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
-    "streamableUrl": "Streamable HTTP URL",
-    "sseUrl": "Legacy SSE URL",
+    "title": "MCP-connector",
+    "streamableUrl": "Streamable HTTP-URL",
+    "sseUrl": "Ældre SSE-URL",
     "guide": {
-      "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "title": "Tilslut en MCP-klient",
+      "subtitle": "Vælg den app, du bruger, og følg de tre trin.",
+      "ownerOnly": "Kun workspace-ejere og superAdmins kan godkende MCP-adgang. Du vælger workspace på godkendelsesskærmen.",
+      "otherClients": "Alle andre MCP-kompatible klienter virker også",
+      "otherIntro": "Brug disse endpoints og konfigurationer med enhver anden MCP-kompatibel klient.",
+      "opensInNewTab": "(åbner i en ny fane)",
+      "actions": {
+        "addConnector": "Tilføj connector",
+        "startChatting": "Begynd at chatte"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "Kopiér connector-URL'en",
+            "body": "Du indsætter denne URL i Claude i næste trin."
+          },
+          "step2": {
+            "title": "Gå til Claude → Customize → Connectors → Add custom connector",
+            "body": "Knappen nedenfor åbner dine connectors i Claude. Klik på Add custom connector, giv den et navn, og indsæt URL'en. Den vises også i Claudes desktop- og mobilapps."
+          },
+          "step3": {
+            "title": "Klik på Connect, og godkend adgang",
+            "body": "Log ind, vælg dit workspace, og godkend. Bed derefter Claude om at arbejde med dine kontakter, flows og broadcasts direkte fra chatten."
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "Kopiér connector-URL'en",
+            "body": "Du indsætter denne URL i ChatGPT i næste trin."
+          },
+          "step2": {
+            "title": "Gå til ChatGPT → Settings → Apps & Connectors → Create",
+            "body": "Knappen nedenfor åbner ChatGPT-indstillingerne. Kan du ikke se Create, så slå Developer mode til under Advanced settings. Navngiv connectoren, indsæt URL'en, og vælg OAuth."
+          },
+          "step3": {
+            "title": "Forbind, og godkend adgang",
+            "body": "Log ind, vælg dit workspace, og godkend. Slå derefter connectoren til i en ny chat for at bruge den."
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "Kopiér installationskommandoen",
+            "body": "Kør den i din terminal."
+          },
+          "step2": {
+            "title": "Log ind fra Claude Code",
+            "body": "Start Claude Code, skriv /mcp, vælg serveren, og vælg Authenticate. Et browservindue åbner."
+          },
+          "step3": {
+            "title": "Godkend adgang",
+            "body": "Vælg dit workspace, og godkend. Claude Code kan nu bruge dine workspace-værktøjer."
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "Kopiér konfigurationen",
+            "body": "Du indsætter den i Cursor i næste trin."
+          },
+          "step2": {
+            "title": "Åbn Cursor Settings → MCP → Add new MCP server",
+            "body": "Indsæt konfigurationen i mcp.json, og gem. Cursor viser en Login-knap ved serveren."
+          },
+          "step3": {
+            "title": "Godkend adgang",
+            "body": "Klik på Login, vælg dit workspace, og godkend. Værktøjerne vises i Cursors agent."
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "Installér pluginnet",
+            "body": "Kør denne kommando i din terminal."
+          },
+          "step2": {
+            "title": "Log ind",
+            "body": "Kør denne kommando. Et browservindue åbner."
+          },
+          "step3": {
+            "title": "Godkend adgang",
+            "body": "Vælg dit workspace, og godkend. OpenClaw kan nu bruge dine workspace-værktøjer."
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "Kopiér konfigurationen",
+            "body": "Du tilføjer den til din Hermes-konfiguration i næste trin."
+          },
+          "step2": {
+            "title": "Tilføj den til ~/.hermes/config.yaml",
+            "body": "Indsæt den under mcp_servers i ~/.hermes/config.yaml, og gem. Kør derefter denne kommando i Hermes."
+          },
+          "step3": {
+            "title": "Godkend adgang",
+            "body": "Hermes åbner et browservindue. Log ind, vælg dit workspace, og godkend. Hermes kan nu bruge dine workspace-værktøjer."
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
-      "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdio": "stdio-reserve",
+      "stdioHint": "Brug et workspace-token til denne reserve.",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "Andre klienter"
     },
     "grants": {
-      "title": "Authorized applications",
-      "description": "Grants belong to your account and apply to every workspace you administer; revoking disconnects the client everywhere.",
-      "empty": "OAuth grants appear here after you connect an MCP client.",
-      "client": "Client",
-      "scopes": "Scopes",
-      "firstAuthorizedAt": "First authorized",
-      "lastRefreshedAt": "Last refreshed",
-      "activeUntil": "Active until",
-      "noActiveToken": "No active token",
-      "revoke": "Revoke",
-      "revokeConfirmTitle": "Revoke application access?",
-      "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
-      "revokedSuccess": "Application access revoked.",
-      "notFound": "OAuth grant no longer exists"
+      "title": "Godkendte applikationer",
+      "description": "Tilladelser tilhører din konto og gælder for alle workspaces, du administrerer; tilbagekaldelse afbryder klienten overalt.",
+      "empty": "OAuth-tilladelser vises her, når du har tilsluttet en MCP-klient.",
+      "client": "Klient",
+      "scopes": "Omfang",
+      "firstAuthorizedAt": "Først godkendt",
+      "lastRefreshedAt": "Sidst fornyet",
+      "activeUntil": "Aktiv indtil",
+      "noActiveToken": "Intet aktivt token",
+      "revoke": "Tilbagekald",
+      "revokeConfirmTitle": "Tilbagekald applikationens adgang?",
+      "revokeConfirmDescription": "Tilbagekald adgangen for {clientName}? Det afbryder klienten overalt.",
+      "revokedSuccess": "Applikationens adgang er tilbagekaldt.",
+      "notFound": "OAuth-tilladelsen findes ikke længere"
+    },
+    "unavailableOnDomain": {
+      "title": "Ikke tilgængelig på dette domæne",
+      "body": "Forbindelse af AI-assistenter som Claude eller ChatGPT er endnu ikke tilgængelig på dette domæne. Eksisterende godkendelser vises nedenfor og kan stadig tilbagekaldes."
     }
   },
   "connectionStatus": {
@@ -12055,17 +12584,21 @@
     "add": "Tilføj",
     "addCategory": "Tilføj kategori",
     "renameCategory": "Omdøb",
-    "editCategories": "Rediger kategorier",
+    "editListing": "Rediger opslag",
     "templateId": "Skabelon-ID",
     "template": "Skabelon",
     "categories": "Kategorier",
     "categoriesPlaceholder": "Ingen kategori",
     "close": "Luk",
     "removeChip": "Fjern {name}",
+    "moreSelected": "+ {count} mere",
     "categoriesHint": "Valgfrit. Uden kategori vises skabelonen kun under “Alle”.",
+    "languages": "Sprog",
+    "allLanguages": "Alle sprog",
+    "languagesHint": "Valgfrit. Lad feltet stå tomt for at vise skabelonen på alle sprog.",
     "noCategoriesYet": "Ingen kategorier endnu.",
     "added": "Skabelon tilføjet til butikken",
-    "updated": "Kategorier opdateret",
+    "updated": "Opslag opdateret",
     "removed": "Skabelon fjernet fra butikken",
     "removeError": "Skabelonen kunne ikke fjernes",
     "removeTitle": "Fjern {name}?",
@@ -12107,16 +12640,18 @@
       "categoryLimit": "En butik kan højst have {categoryLimit} kategorier."
     },
     "store": {
-      "subtitle": "Færdige skabeloner, du installerer med ét klik.",
       "pageTitle": "{tenantName} – Skabelonbutik",
       "empty": "Ingen skabeloner i butikken endnu.",
       "search": "Søg efter skabeloner",
-      "all": "Alle",
-      "categories": "Butikkens kategorier",
-      "noResults": "Ingen skabeloner matcher din søgning.",
-      "clearSearch": "Ryd søgning",
-      "by": "Af {publisherName}",
-      "loadFailed": "Skabelonerne kunne ikke indlæses. Prøv igen senere."
+      "noResults": "Ingen skabeloner matcher dine filtre.",
+      "clearSearch": "Ryd filtre",
+      "loadFailed": "Skabelonerne kunne ikke indlæses. Prøv igen senere.",
+      "languageValue": "Sprog: {language}",
+      "allLanguages": "Alle sprog",
+      "otherLanguages": "Andre sprog",
+      "allChannels": "Alle kanaler",
+      "channel": "Kanal",
+      "uncategorized": "Andre"
     },
     "picker": {
       "placeholder": "Vælg en skabelon",
@@ -12125,12 +12660,29 @@
       "error": "Skabeloner kunne ikke indlæses.",
       "retry": "Prøv igen",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "Angiv kategorier",
+      "setLanguages": "Angiv sprog",
+      "categoriesHint": "Erstatter kategorierne for de valgte skabeloner ({count}). Lad feltet stå tomt for at fjerne alle kategorier.",
+      "languagesHint": "Erstatter sprogene for de valgte skabeloner ({count}). Lad feltet stå tomt for at vise dem på alle sprog.",
+      "updated": "De valgte skabeloner er opdateret",
+      "removeTitle": "Fjern de valgte skabeloner?",
+      "removeDescription": "Valgt: {count}. De forsvinder fra butikken; selve skabelonerne og deres installationer påvirkes ikke.",
+      "removed": "De valgte skabeloner er fjernet fra butikken",
+      "setChannels": "Angiv kanaler",
+      "channelsHint": "Erstatter kanalerne for de valgte skabeloner ({count}). Lad feltet stå tomt for alle kanaler."
+    },
+    "channels": "Kanaler",
+    "channelsHint": "Valgfrit. Lad feltet stå tomt, hvis skabelonen fungerer på alle kanaler. Vises som ikoner i butikken, hvor besøgende kan filtrere efter kanal."
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Arbejdsområder, der bliver slettet",
+    "moreWorkspaces": "og {count} mere",
     "noWorkspaces": "Du ejer ingen arbejdsområder.",
     "warningGracePeriod": "Sletning starter efter en frist på 24 timer.",
     "warningIrreversible": "Denne handling kan ikke fortrydes.",
@@ -12139,7 +12691,6 @@
     "confirmationLabel": "Bekræftelse",
     "confirmationHint": "Skriv <code>DELETE</code> for at bekræfte.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Annuller",
     "backToSignIn": "Tilbage til log ind",
@@ -12158,6 +12709,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -12178,6 +12730,110 @@
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
   },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "{count} værdier i brugerdefinerede felter sprunget over (inkompatibel type eller ugyldig værdi)",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
   "deleteAccountPage": {
     "title": "Slet din ChatbotX-konto",
     "intro": "Du kan slette din konto og dens data på en af disse måder.",
@@ -12193,5 +12849,2087 @@
     "sharedWorkspace": "Hvis andre er medlemmer af et workspace, du ejer, slettes det også for dem.",
     "retainedTitle": "Data, vi beholder",
     "retained": "Noter, du har skrevet i andres workspaces, bliver, uden dit navn. En registrering af, at sletningen har fundet sted, beholdes. Faktureringsdata kan opbevares så længe loven kræver det."
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "Sider, som denne kontakt skriver med",
+    "lastMessage": "Seneste besked",
+    "morePages": "+{count} mere"
+  },
+  "conversationParticipants": {
+    "joined": "{names} har deltaget i samtalen",
+    "joinedShort": "{count, plural, one {{names} deltog} other {{names} deltog}}",
+    "replied": "{name} svarede {time}",
+    "showMore": "Vis mere",
+    "label": "Hvem har svaret i denne samtale",
+    "unnamedMember": "Medlem",
+    "loadMoreFailed": "Kunne ikke indlæse flere medlemmer",
+    "lastMessageBy": "Seneste besked fra {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Farve",
+    "choose": "Vælg en farve",
+    "none": "Ingen",
+    "noneHint": "Tags uden farve vises ikke over indbakkens beskedfelt.",
+    "presetLabel": "Vælg farven {color}",
+    "previewLabel": "Forhåndsvisning af temafarve",
+    "previewPlaceholder": "Tagnavn"
+  },
+  "composerTags": {
+    "title": "Tags",
+    "searchLabel": "Søg efter tags",
+    "searchPlaceholder": "Søg efter tags",
+    "expand": "Vis alle",
+    "collapse": "Vis færre",
+    "loadMore": "Indlæs flere",
+    "loadError": "Tags kunne ikke indlæses.",
+    "noMatch": "Ingen tags matcher din søgning.",
+    "addFailed": "Tagget \"{name}\" kunne ikke tilføjes.",
+    "removeFailed": "Tagget \"{name}\" kunne ikke fjernes.",
+    "refreshFailed": "Kunne ikke opdatere tags. Genindlæs for at se de seneste.",
+    "disabledNoContact": "Denne samtale har ingen kontakt at tagge.",
+    "disabledBlocked": "Denne kontakt er blokeret, så dens tags kan ikke ændres.",
+    "disabledNoAccess": "Du har ikke adgang til at ændre denne kontakts tags."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {# tag mere} other {# tags mere}}"
+  },
+  "posts": {
+    "title": "Opslag",
+    "searchPlaceholder": "Søg efter tekst, link eller opslags-ID",
+    "dateFrom": "Fra dato",
+    "dateTo": "Til dato",
+    "export": {
+      "title": "Eksportér kommentarer fra opslagene i dette datointerval (op til {count} opslag)",
+      "needsRange": "Vælg en start- og en slutdato for at eksportere kommentarer.",
+      "nothing": "Ingen opslag matcher disse filtre i dette datointerval.",
+      "failed": "Eksporten mislykkedes. Prøv igen.",
+      "done": "{count, plural, one {Kommentarer fra # opslag er eksporteret.} other {Kommentarer fra # opslag er eksporteret.}}",
+      "doneLimited": "Kommentarer fra de {count} nyeste opslag er eksporteret. Flere opslag matcher; indsnævr datoerne for at eksportere resten.",
+      "truncated": "Eksporten blev afkortet ved rækkegrænsen. Indsnævr datoerne eller filtrene for at eksportere resten.",
+      "quotaExceeded": "Kontoens beskedkvote er brugt op, så downloadet blev ikke udført. Opgrader abonnementet, eller vent til næste faktureringsperiode.",
+      "blocked": "Abonnementet eller prøveperioden for dette arbejdsområde er udløbet.",
+      "menu": "Eksportér",
+      "rowsTitle": "Eksportér listen over opslag (én række pr. opslag)",
+      "rowsDone": "Listen over opslag er eksporteret.",
+      "rowsTruncated": "Listen blev afkortet ved grænsen for opslag. Indsnævr filtrene for at eksportere resten.",
+      "sourceStored": "Gemte data",
+      "sourceChannel": "Læs fra kanalen",
+      "columns": {
+        "commentId": "Kommentar-ID",
+        "createdAt": "Oprettet",
+        "firstCommentAt": "Første kommentar",
+        "post": "Opslag",
+        "customer": "Afsendernavn",
+        "senderId": "Afsender-ID",
+        "hidden": "Er skjult",
+        "text": "Besked",
+        "email": "E-mail",
+        "tags": "Tags",
+        "hasPhone": "Har telefonnummer",
+        "phone": "Telefonnummer",
+        "conversationLink": "Livechat-link",
+        "assignee": "Tildelt admin"
+      },
+      "dialog": {
+        "description": "Vælg, hvor der læses fra, og hvad filen indeholder.",
+        "source": "Datakilde",
+        "columns": "Kolonner",
+        "columnsPlaceholder": "Vælg kolonner",
+        "dedupe": "Fjern dubletter",
+        "dedupePhonesHint": "Én række pr. telefonnummer.",
+        "dedupeEmailsHint": "Én række pr. e-mailadresse.",
+        "tags": "Tags",
+        "tagsHint": "Beholder kun kommentarer fra kontakter, der har alle de valgte tags.",
+        "tagsMax": "Vælg op til {max} tags.",
+        "tagsLoading": "Indlæser tags...",
+        "noTags": "Dette arbejdsområde har ingen tags endnu.",
+        "submit": "Download CSV"
+      }
+    },
+    "showAllPosts": "Vis også opslag uden kommentarer",
+    "noCaption": "Ingen tekst",
+    "untitledPost": "{type} på {network} · {id}",
+    "liveNow": "Live",
+    "empty": "Ingen opslag matcher disse filtre.",
+    "loadMore": "Indlæs mere",
+    "columns": {
+      "content": "Opslag",
+      "topic": "Emne",
+      "author": "Forfatter",
+      "pages": "Sider",
+      "status": "Status"
+    },
+    "contentType": {
+      "text": "Tekst",
+      "photo": "Foto",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karrusel",
+      "story": "Story",
+      "live": "Live",
+      "link": "Link",
+      "audio": "Lyd",
+      "other": "Andet"
+    },
+    "filters": {
+      "channel": "Kanal",
+      "allChannels": "Alle kanaler",
+      "inbox": "Side / konto",
+      "allInboxes": "Alle sider og konti",
+      "postType": "Opslagstype",
+      "commentSettings": "Kommentarindstillinger",
+      "hidden": "Kommentarer skjult",
+      "notHidden": "Kommentarer ikke skjult",
+      "phoneHidden": "Kommentarer med telefonnummer skjult",
+      "phoneNotHidden": "Kommentarer med telefonnummer ikke skjult",
+      "skipped": "Kommentarer sprunget over",
+      "notSkipped": "Kommentarer ikke sprunget over",
+      "sort": "Sortér",
+      "topics": "Emner",
+      "title": "Filtre",
+      "engagement": "Engagement",
+      "topicSearch": "Søg efter emner",
+      "author": "Forfatter",
+      "allAuthors": "Alle forfattere"
+    },
+    "postType": {
+      "all": "Alle",
+      "photo": "Foto",
+      "video": "Video",
+      "post": "Opslag",
+      "pastLive": "Afsluttet live",
+      "liveNow": "Live nu"
+    },
+    "sort": {
+      "newest": "Nyeste",
+      "mostComments": "Flest kommentarer",
+      "fewestComments": "Færrest kommentarer",
+      "mostPhones": "Flest telefonnumre",
+      "fewestPhones": "Færrest telefonnumre",
+      "mostEngagement": "Mest engagement",
+      "leastEngagement": "Mindst engagement",
+      "mostShares": "Flest delinger",
+      "fewestShares": "Færrest delinger"
+    },
+    "settings": {
+      "hideComments": "Skjul alle kommentarer",
+      "hidePhoneComments": "Skjul kommentarer med telefonnummer",
+      "skipComments": "Spring kommentarer over (markér som læst)",
+      "unavailable": "Denne kanal understøtter endnu ikke kommentarindstillinger pr. opslag."
+    },
+    "sync": {
+      "refresh": "Opdater opslag",
+      "started": "Synkroniserer opslag. Nye opslag vises om lidt.",
+      "alreadyRunning": "En synkronisering kører allerede eller er lige afsluttet.",
+      "failedCount": "{count, plural, one {# side kunne ikke synkroniseres} other {# sider kunne ikke synkroniseres}}",
+      "reconnect": "Forbind kanalen igen",
+      "reconnectWithPermission": "Genopret forbindelsen og tillad adgang til opslag",
+      "retry": "Prøv igen"
+    },
+    "topics": {
+      "edit": "Rediger emner",
+      "newPlaceholder": "Navn på nyt emne",
+      "empty": "Ingen emner endnu. Skriv et navn for at oprette et."
+    },
+    "emptyHint": "Prøv et andet filter, eller slå “Vis også opslag uden kommentarer” til.",
+    "actions": {
+      "viewComments": "Se kommentarer",
+      "viewOriginal": "Se det oprindelige opslag",
+      "refreshPost": "Opdater fra kanalen",
+      "refreshRemoved": "Dette opslag findes ikke længere på kanalen, så det er skjult.",
+      "refreshUnavailable": "Opslaget kunne ikke læses fra kanalen. Prøv igen senere.",
+      "refreshRateLimited": "Kanalen bad om, at vi sænker tempoet. Prøv igen om et par minutter.",
+      "refreshCooldown": "Dette opslag blev lige opdateret. Prøv igen om et minut.",
+      "downloadPhones": "Download telefonnumre",
+      "downloadComments": "Download kommentarer",
+      "viewDetails": "Se detaljer",
+      "download": "Download",
+      "downloadEmails": "Download e-mails"
+    },
+    "merge": {
+      "title": "Slå opslag sammen",
+      "selectAll": "Vælg alle",
+      "selected": "{count} af {max} valgt",
+      "confirm": "Slå opslag sammen"
+    },
+    "comments": {
+      "title": "Alle kommentarer på dette opslag",
+      "mergedTitle": "Sammenlagte kommentarer fra {count} opslag",
+      "searchPlaceholder": "Søg i kommentarer",
+      "phoneOnly": "Med telefonnummer",
+      "empty": "Ingen kommentarer at vise.",
+      "loadOlder": "Indlæs ældre kommentarer",
+      "like": "Synes godt om kommentar",
+      "delete": "Slet kommentar",
+      "confirmDelete": "Klik igen for at slette",
+      "hidden": "Skjult",
+      "unknownAuthor": "Ukendt kunde",
+      "repliesTo": "Svar til {name}"
+    },
+    "state": {
+      "noChannelTitle": "Ingen kanal forbundet",
+      "noChannelHint": "Forbind en Messenger-, Instagram-, Threads- eller TikTok-kanal for at se opslagene her.",
+      "connectChannel": "Forbind en kanal",
+      "neverSyncedTitle": "Opslag er ikke indlæst endnu",
+      "neverSyncedHint": "Indlæs opslag fra dine forbundne kanaler. Det kører i baggrunden og kan tage nogle minutter.",
+      "loadPosts": "Indlæs opslag"
+    },
+    "counts": {
+      "comments": "Kommentarer",
+      "reactions": "Reaktioner",
+      "shares": "Delinger",
+      "phones": "Kommentarer med telefonnummer",
+      "unknown": "Ikke rapporteret"
+    },
+    "tabs": {
+      "posts": "Opslag",
+      "calendar": "Kalender",
+      "connect": "Forbind",
+      "feeds": "Feeds",
+      "analytics": "Analyser"
+    },
+    "calendar": {
+      "views": {
+        "month": "Måned",
+        "week": "Uge",
+        "day": "Dag",
+        "list": "Liste"
+      },
+      "viewLabel": "Kalendervisning",
+      "previous": "Forrige periode",
+      "next": "Næste periode",
+      "today": "I dag",
+      "network": "Netværk",
+      "destination": "Side eller profil",
+      "allNetworks": "Alle netværk",
+      "allDestinations": "Alle sider og profiler",
+      "noText": "(Ingen tekst)",
+      "noDate": "Ingen dato",
+      "noDateEmpty": "Kladder uden dato vises her. Slip et opslag her for at flytte det tilbage til kladder.",
+      "newPostOn": "Nyt opslag den {date}",
+      "more": "+{count} mere",
+      "emptyDay": "Ingen opslag på denne dag.",
+      "emptyHint": "Der er intet planlagt i denne periode.",
+      "loading": "Indlæser…",
+      "loadError": "Kalenderen kunne ikke indlæses.",
+      "retry": "Prøv igen",
+      "readOnly": "Dette arbejdsområde er skrivebeskyttet, så opslag kan ikke flyttes eller oprettes.",
+      "truncated": "Kun en del af opslagene i denne periode vises. Indsnævr perioden eller filtrer efter netværk eller konto.",
+      "openPost": "Åbn opslag",
+      "moveToDrafts": "Flyt til kladder",
+      "reschedule": "Planlæg igen",
+      "schedule": "Planlæg",
+      "rescheduleLabel": "Udgivelsestidspunkt",
+      "scheduleLabel": "Planlæg til",
+      "pickTime": "Vælg dato og tidspunkt",
+      "status": {
+        "draft": "Kladde"
+      },
+      "errors": {
+        "past": "Vælg et tidspunkt mindst 15 minutter fra nu.",
+        "cannotUnschedule": "Kun et planlagt opslag kan flyttes tilbage til kladder."
+      },
+      "list": {
+        "filterLabel": "Filtrer efter status",
+        "filterCount": "{label}, {count, plural, one {# opslag} other {# opslag}}",
+        "filters": {
+          "all": "Alle",
+          "drafts": "Kladder",
+          "scheduled": "Planlagte",
+          "published": "Udgivne",
+          "needsAttention": "Kræver opmærksomhed"
+        },
+        "empty": {
+          "all": "Ingen opslag",
+          "drafts": "Ingen kladder",
+          "scheduled": "Ingen planlagte opslag",
+          "published": "Ingen udgivne opslag",
+          "needsAttention": "Intet kræver opmærksomhed"
+        },
+        "loadMore": "Indlæs mere"
+      },
+      "freeSlots": {
+        "label": "Ledige opslagstidspunkter",
+        "compose": "Nyt opslag kl. {time}",
+        "truncated": "Flere ledige tidspunkter vises ikke"
+      }
+    },
+    "connect": {
+      "title": "Forbind",
+      "connectNetwork": "Forbind {network}",
+      "reconnect": "Forbind igen",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "Når du genopretter forbindelsen til én Side, opdateres alle Sider med samme Facebook-login.",
+      "comingSoon": "Ikke tilgængelig endnu",
+      "noneConnected": "Ingen {network}-konto er forbundet endnu.",
+      "tiktokInboxHint": "Forbinder kontoens kommentarer og beskeder. Publiceringskonti administreres separat.",
+      "addPublishingAccount": "Tilføj publiceringskonto",
+      "connectedAlready": "{count, plural, one {# konto forbundet. Klik for at tilføje en til.} other {# konti forbundet. Klik for at tilføje en til.}}",
+      "truncated": "Viser de første {count} sider.",
+      "tiktokTitle": "TikTok-konti til udgivelse",
+      "pageCount": "{count, plural, one {# side} other {# sider}}",
+      "verify": "Bekræft",
+      "verified": "Konto bekræftet.",
+      "syncDestinations": "Synkroniser sider",
+      "destinationsSynced": "Sider og profiler opdateret.",
+      "disconnect": "Afbryd",
+      "confirmDisconnect": "Klik igen for at afbryde",
+      "disconnected": "Konto afbrudt.",
+      "missingScopes": "Manglende tilladelser: {scopes}. Forbind igen for at give dem.",
+      "lastVerified": "Bekræftet {date}",
+      "status": {
+        "connected": "Forbundet",
+        "needsReauth": "Skal forbindes igen",
+        "disconnected": "Afbrudt"
+      },
+      "reason": {
+        "tokenRejected": "Platformen afviste den gemte login. Forbind kontoen igen.",
+        "tokenExpired": "Den gemte login er udløbet. Forbind kontoen igen.",
+        "refreshRejected": "Platformen afviste at forny login. Forbind kontoen igen.",
+        "permissionNotGranted": "Nogle tilladelser mangler. Forbind kontoen igen for at give dem."
+      },
+      "emptyTitle": "Ingen kanaler forbundet endnu",
+      "emptyAction": "Gå til kanaler",
+      "schedule": {
+        "open": "Opslagstidspunkter",
+        "title": "Opslagstidspunkter for {name}",
+        "description": "Et opslag, der føjes til køen, får det næste ledige tidspunkt på denne liste.",
+        "timezone": "Tidszone: {timezone}",
+        "maxTimes": "Op til {count} tidspunkter om dagen",
+        "dayOn": "Slå op på {day}",
+        "noTimes": "Ingen tidspunkter",
+        "addTime": "Tilføj tidspunkt",
+        "timeLabel": "Nyt tidspunkt for {day}",
+        "removeTime": "Fjern {time}",
+        "copyTo": "Kopiér til andre dage",
+        "copyApply": "Kopiér",
+        "save": "Gem",
+        "saved": "Opslagstidspunkter gemt.",
+        "reflowMoved": "{count, plural, one {# opslag i køen er flyttet til et nyt tidspunkt.} other {# opslag i køen er flyttet til nye tidspunkter.}}",
+        "reflowDetached": "{count, plural, one {# opslag i køen har ikke flere opslagstidspunkter. Det beholder sit tidspunkt, men er ikke længere i køen (nu tilpasset).} other {# opslag i køen har ikke flere opslagstidspunkter. De beholder deres tidspunkter, men er ikke længere i køen (nu tilpassede).}}"
+      }
+    },
+    "detail": {
+      "title": "Opslagsdetaljer",
+      "caption": "Tekst",
+      "metrics": "Engagement",
+      "metricsUnavailable": "Et tal vist som — er endnu ikke rapporteret af kanalen.",
+      "views": "Visninger",
+      "settings": "Kommentarindstillinger",
+      "settingsHint": "Disse indstillinger gælder for nye kommentarer på opslaget. Eksisterende kommentarer ændres ikke.",
+      "skipCommentsHint": "Markér hver ny kommentar som læst. Automatiseringer kører stadig.",
+      "hideCommentsHint": "Skjul hver ny kommentar på opslaget.",
+      "hidePhoneCommentsHint": "Skjul nye kommentarer med telefonnummer.",
+      "topics": "Emner",
+      "info": "Oplysninger",
+      "postId": "Opslags-ID",
+      "channel": "Kanal",
+      "contentType": "Type",
+      "author": "Forfatter",
+      "publishedAt": "Udgivet",
+      "metricsUpdated": "Tal opdateret",
+      "never": "Endnu ikke målt",
+      "ownerPage": "Side",
+      "ownerAccount": "Konto"
+    },
+    "feeds": {
+      "title": "Automatisk opslag fra feeds",
+      "description": "Gør nye elementer fra et RSS- eller Atom-feed til opslag. Den første kontrol registrerer kun, hvad feedet allerede indeholder.",
+      "add": "Tilføj feed",
+      "empty": "Ingen feeds endnu. Tilføj et for automatisk at gøre nye artikler til opslag.",
+      "status": {
+        "active": "Aktiv",
+        "paused": "Sat på pause",
+        "error": "Sat på pause – fejl i feed"
+      },
+      "mode": {
+        "draft": "Gem som kladde",
+        "queue": "Sæt automatisk i kø"
+      },
+      "lastChecked": "Sidst kontrolleret {time}",
+      "neverChecked": "Endnu ikke kontrolleret",
+      "firstCheckPending": "Den første kontrol registrerer kun, hvad feedet allerede indeholder; der oprettes ingen opslag ud fra det.",
+      "every": "Hvert {minutes}. min.",
+      "destinations": "{count, plural, one {# destination} other {# destinationer}}",
+      "actions": {
+        "checkNow": "Kontrollér nu",
+        "pause": "Sæt på pause",
+        "resume": "Genoptag",
+        "edit": "Rediger",
+        "delete": "Slet",
+        "items": "Elementer",
+        "sendTest": "Send test"
+      },
+      "toast": {
+        "checkStarted": "Kontrol startet",
+        "paused": "Feed sat på pause",
+        "resumed": "Feed genoptaget",
+        "deleted": "Feed slettet",
+        "saved": "Feed gemt",
+        "testDraftCreated": "Testudkast oprettet",
+        "openDraft": "Åbn udkast",
+        "testUsedTemplate": "AI kunne ikke skrive teksten, så tekstskabelonen blev brugt."
+      },
+      "deleteConfirm": "Slet dette feed og historikken for dets elementer? Opslag, der allerede er oprettet, bevares.",
+      "error": {
+        "blocked": "Feedadressen er ikke tilladt.",
+        "timeout": "Feedet var for længe om at svare.",
+        "tooLarge": "Feedet er større end 2 MB.",
+        "badStatus": "Feedet svarede med en fejl.",
+        "badContentType": "Adressen er ikke et RSS- eller Atom-feed.",
+        "unreachable": "Feedet kunne ikke nås.",
+        "tooManyRedirects": "Feedet omdirigerer for mange gange.",
+        "invalidFeed": "Feedet kunne ikke læses.",
+        "internal": "Noget gik galt under kontrol af feedet.",
+        "postRefused": "Et opslag kunne ikke oprettes (f.eks. er der ingen ledig opslagstid, eller arbejdsområdet er blokeret). Næste kontrol prøver igen."
+      },
+      "apiError": {
+        "feedUrlTaken": "Dette feed er allerede tilføjet.",
+        "feedCheckCooldown": "Et feed kan kun kontrolleres manuelt én gang hvert 5. minut.",
+        "feedPreviewRateLimited": "For mange forhåndsvisninger. Prøv igen senere.",
+        "feedNotParseable": "Denne adresse er ikke et RSS- eller Atom-feed. Prøv at tilføje /feed eller /rss til webstedets adresse.",
+        "feedUnreachable": "Adressen kunne ikke nås. Tjek den, og prøv igen.",
+        "feedTestRateLimited": "For mange testopslag. Prøv igen senere.",
+        "feedHasNoItems": "Feedet har ingen elementer endnu.",
+        "feedFetchRateLimited": "For mange kontroller af feed-adresser. Prøv igen senere.",
+        "feedCheckInProgress": "En kontrol af dette feed venter eller kører allerede."
+      },
+      "form": {
+        "createTitle": "Tilføj feed",
+        "editTitle": "Rediger feed",
+        "name": "Navn",
+        "url": "Feedadresse",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "Forhåndsvis",
+        "previewEmpty": "Der blev ikke fundet nogen elementer i dette feed.",
+        "destinations": "Slå op på",
+        "noDestinations": "Tilslut først en konto på sociale medier.",
+        "interval": "Kontrollér hvert",
+        "dailyCap": "Maks. antal opslag pr. dag",
+        "mode": "Nye elementer bliver",
+        "modeDraftHelp": "Hvert nyt element bliver en kladde, du kan gennemgå.",
+        "modeQueueHelp": "Hvert nyt element sættes i kø efter destinationens opslagsplan og udgives uden gennemgang.",
+        "template": "Opslagstekst",
+        "templateHelp": "Variabler du kan bruge: {variables}",
+        "save": "Gem",
+        "cancel": "Annuller",
+        "didYouMean": "Mente du {url}?",
+        "useSuggestion": "Brug",
+        "aiWrite": "Skriv hvert opslag med AI",
+        "aiWriteHelp": "AI skriver teksten ud fra elementets titel, resumé og link. Hvis den ikke kan, bruges tekstskabelonen nedenfor.",
+        "aiInstructions": "Ekstra instruktioner til AI (valgfrit)",
+        "aiInstructionsHelp": "For eksempel: venlig tone, nævn butikkens navn. Op til 300 tegn.",
+        "postLatestOnFirstCheck": "Opret opslag for det nyeste element ved første kontrol",
+        "postLatestOnFirstCheckHelp": "Uden dette registrerer den første kontrol kun det, feedet allerede har.",
+        "contentTitle": "Opslagets indhold",
+        "templateInsert": "Indsæt felt",
+        "templateVariables": "Elementets felter",
+        "templateFeedFields": "Felter fundet i dette feed",
+        "templatePresets": "Start fra en skabelon",
+        "presetTitleLink": "Titel og link",
+        "presetSummaryHashtags": "Titel, resumé, link og hashtags",
+        "presetProduct": "Produkt: titel, pris og link",
+        "templateLegacy": "Dette feed bruger de gamle {token}-tegn og bliver ved med at poste som før, indtil du konverterer det.",
+        "templateConvert": "Konvertér til den nye syntaks",
+        "templateHint": "Indsæt felter fra menuen, eller skriv dem, f.eks. {example}. Filtre du kan bruge: {filters}.",
+        "templateProblem": "Linje {line}, kolonne {column}: {message}",
+        "previewTitle": "Forhåndsvisning",
+        "previewSample": "Eksempelelement",
+        "previewHint": "Forhåndsvis feedets adresse for at se, hvordan et opslag bliver.",
+        "previewCharacters": "{network}: {count} tegn",
+        "previewDropped": "Destinationer udeladt fra dette opslag: {count}",
+        "previewFiltered": "Filtreret fra: {reason}",
+        "previewSkipped": "Dette element springes over.",
+        "previewNoPicture": "Intet billede",
+        "mediaTitle": "Billeder",
+        "mediaMode": "Billedkilde",
+        "mediaModeAuto": "Fra feedet (automatisk)",
+        "mediaModeField": "Fra et felt eller en adresse",
+        "mediaModeNone": "Intet billede",
+        "mediaField": "Felt eller adresse",
+        "mediaFieldHelp": "En skabelon, der giver billedets adresse, f.eks. {example}.",
+        "mediaLibrary": "Reservebilleder",
+        "mediaLibraryHelp": "Fra dit Mediebibliotek; bruges, når et element ikke har sit eget billede.",
+        "mediaLibraryAdd": "Tilføj billeder",
+        "mediaRemove": "Fjern",
+        "postAs": "Post som",
+        "postAsPhoto": "Billedopslag",
+        "postAsLink": "Link",
+        "postAsText": "Kun tekst",
+        "postAsHelpLink": "Link: et forhåndsvisningskort med artiklens billede på Facebook og Threads.",
+        "postAsHelpPhoto": "Billedopslag: elementets billede bliver slået op sammen med teksten.",
+        "postAsHelpText": "Kun tekst: kun ordene og adressen, uden billede.",
+        "postAsTextFacebookWarning": "Facebook opretter ikke et forhåndsvisningskort (billede) for et link inde i teksten. Vælg Link for at få kortet med artiklens billede.",
+        "noImageFallback": "Når et element ikke har noget billede",
+        "fallbackLink": "Del linket",
+        "fallbackText": "Kun tekst",
+        "fallbackSkip": "Spring elementet over",
+        "filtersTitle": "Filtre",
+        "filterInclude": "Indeholder et af",
+        "filterExclude": "Indeholder ingen af",
+        "filterCategories": "Kategorien er en af",
+        "filterTermsHelp": "Skriv et ord, og tryk på Enter. Store bogstaver og accenter ignoreres.",
+        "filterRequireImage": "Kun elementer med billede",
+        "filterMaxAge": "Kun elementer nyere end (timer)",
+        "networkTexts": "Forskellig tekst pr. netværk",
+        "networkTextsHelp": "Skriv en separat tekst til et netværk; netværk uden en egen tekst bruger den fælles tekst. En tekst, som et netværk afviser, springes over og forkortes aldrig. Opslag skrevet af AI bruger én fælles tekst.",
+        "networkTabShared": "Fælles",
+        "networkTextUsesShared": "Dette netværk bruger den fælles tekst.",
+        "networkTextClear": "Brug den fælles tekst",
+        "networkTextAria": "Tekst til {network}",
+        "fetchArticleImage": "Led efter et billede på artikelsiden",
+        "fetchArticleImageHelp": "Når et element ikke har noget billede, læses dets artikelside én gang for hovedbilledet (og:image). Kun for elementer, der bliver slået op; en side, der ikke kan læses, blokerer aldrig opslaget.",
+        "previewArticlePicture": "Artikelsiden bliver læst"
+      },
+      "items": {
+        "title": "Elementer fra {name}",
+        "empty": "Ingen elementer kontrolleret endnu.",
+        "loadMore": "Indlæs flere",
+        "openPost": "Åbn opslag",
+        "reasons": {
+          "existing": "Var allerede i feedet, da det blev tilføjet",
+          "undated": "Ingen udgivelsesdato",
+          "tooOld": "For gammelt",
+          "perRunLimit": "Over grænsen pr. kontrol",
+          "noDestination": "Ingen destination valgt",
+          "emptyText": "Opslagets tekst er tom",
+          "textTooLong": "Opslagets tekst er for lang",
+          "invalid": "Opslaget blev afvist",
+          "other": "Elementet kunne ikke bruges",
+          "aiFallback": "Skrevet ud fra skabelonen (AI kunne ikke skrive det)",
+          "excludedKeyword": "Indeholder et udelukket ord",
+          "missingKeyword": "Indeholder ingen af de påkrævede ord",
+          "category": "Ikke i de valgte kategorier",
+          "noImage": "Intet billede",
+          "tooOldForFilter": "Ældre end aldersfiltret",
+          "undatedForFilter": "Ingen dato at kontrollere aldersfiltret mod",
+          "imageFailed": "Billedet kunne ikke bruges",
+          "noImageFallback": "Postet uden billede",
+          "droppedTargets": "Nogle destinationer blev udeladt",
+          "templateError": "Skabelonen kunne ikke vises",
+          "noDestinationAccepts": "Ingen destination kan bære dette opslag",
+          "issueTextRequired": "Opslaget har ingen tekst",
+          "issueTextTooLong": "Teksten er for lang til et netværk",
+          "issueLinkNotSupported": "Et netværk accepterer ikke et link",
+          "issueLinkRequired": "Et netværk kræver et link",
+          "issueTooManyLinks": "Flere links, end et netværk tillader",
+          "issueContentType": "Et netværk udgiver ikke denne type opslag",
+          "issueMedia": "Billedet overholder ikke et netværks regler",
+          "issueOptions": "En netværksindstilling er ugyldig",
+          "issueParts": "Et netværk accepterer ikke opfølgende dele",
+          "issueDestination": "En destination kan ikke udgive lige nu",
+          "alreadyPosted": "Der findes allerede et opslag for dette element"
+        },
+        "createPost": "Opret opslag",
+        "picture": "Billede: {source}",
+        "dropped": "Udeladt: {count}",
+        "imageSources": {
+          "enclosure": "Billedvedhæftning",
+          "mediaContent": "Medieindhold",
+          "mediaThumbnail": "Miniaturebillede",
+          "itunesImage": "Podcast-cover",
+          "contentImage": "Billede i teksten",
+          "jsonFeed": "JSON Feed-billede",
+          "field": "Felt eller adresse",
+          "library": "Mediebibliotek",
+          "article": "Artikelside (og:image)"
+        },
+        "imageErrors": {
+          "unreachable": "Billedet kunne ikke hentes.",
+          "blocked": "Billedets adresse er ikke tilladt.",
+          "tooBig": "Billedet er for stort.",
+          "notImage": "Filen er ikke et brugbart billede.",
+          "storage": "Billedet kunne ikke gemmes.",
+          "articleUnreachable": "Artikelsiden kunne ikke læses.",
+          "articleNoImage": "Artikelsiden angiver intet billede."
+        }
+      },
+      "outcome": {
+        "created": "Opslag oprettet",
+        "skippedOld": "Sprunget over: findes allerede eller er for gammelt",
+        "skippedInvalid": "Sprunget over: afvist",
+        "skippedFiltered": "Sprunget over: filtreret fra",
+        "skippedNoImage": "Sprunget over: intet billede"
+      },
+      "deleteConfirmTitle": "Slet “{name}”?",
+      "sendTestConfirm": {
+        "title": "Send et testopslag?",
+        "description": "Der oprettes en kladde ud fra det nyeste element i dette feed, på samme måde som feedet ville skrive den. Intet bliver udgivet; du kan åbne kladden og gennemse den."
+      },
+      "bulkDelete": {
+        "selectAll": "Vælg alle",
+        "selectFeed": "Vælg {name}",
+        "deleteSelected": "Slet valgte ({count})",
+        "confirmTitle": "{count, plural, one {Slet # feed?} other {Slet # feeds?}}",
+        "confirmDescription": "De valgte feeds og deres elementhistorik slettes. Opslag, der allerede er lavet, bliver stående.",
+        "success": "{count, plural, one {# feed slettet} other {# feeds slettet}}"
+      },
+      "columns": {
+        "name": "Feed",
+        "status": "Status",
+        "mode": "Tilstand",
+        "schedule": "Tjekinterval",
+        "destinations": "Destinationer",
+        "lastChecked": "Sidst tjekket"
+      },
+      "filters": {
+        "search": "Søg i feeds",
+        "searchPlaceholder": "Søg på navn eller feedadresse",
+        "status": "Filtrer efter status",
+        "mode": "Filtrer efter tilstand",
+        "destination": "Filtrer efter destination",
+        "allStatuses": "Alle statusser",
+        "allModes": "Alle tilstande",
+        "allDestinations": "Alle destinationer",
+        "destinationsSelected": "{count, plural, one {# destination} other {# destinationer}}",
+        "noDestinations": "Der er endnu ingen destinationer at filtrere på.",
+        "clear": "Ryd filtre",
+        "noMatch": "Ingen feeds matcher disse filtre."
+      },
+      "destinationsDialog": {
+        "title": "Destinationer for {name}",
+        "removed": "Fjernet destination",
+        "close": "Luk",
+        "edit": "Rediger destinationer"
+      },
+      "lastRun": {
+        "noNew": "Ingen nye elementer i kilden",
+        "skippedOnly": "Nye elementer blev sprunget over (for gamle eller filtreret fra)",
+        "stale": "Kilden returnerede en ældre kopi; tjekker igen snart",
+        "notModified": "Kilden er uændret siden sidste kontrol",
+        "created": "{count, plural, one {# opslag oprettet} other {# opslag oprettet}}",
+        "refused": "{count, plural, one {# element afvist af et netværk} other {# elementer afvist af et netværk}}",
+        "waiting": "{count, plural, one {# nyt element venter på næste kontrol} other {# nye elementer venter på næste kontrol}}",
+        "dailyCap": "Daglig grænse nået ({cap} pr. 24 timer) — {count, plural, one {# nyt element venter} other {# nye elementer venter}}",
+        "dailyCapUntil": "Daglig grænse nået ({cap} pr. 24 timer) — {count, plural, one {# nyt element venter} other {# nye elementer venter}}. Næste plads frigøres: {until}"
+      }
+    },
+    "show": {
+      "label": "Vis",
+      "channels": "På kanaler"
+    },
+    "composed": {
+      "deleted": "Opslaget er slettet.",
+      "deleteTitle": "Slet dette opslag?",
+      "deleteDescription": "En kladde slettes for altid. Et planlagt opslag annulleres og bliver ikke udgivet."
+    },
+    "analytics": {
+      "title": "Opslagsanalyse",
+      "filters": {
+        "title": "Analysefiltre",
+        "allContentTypes": "Alle indholdstyper",
+        "allTopics": "Alle emner"
+      },
+      "metrics": {
+        "comments": "Kommentarer",
+        "reactions": "Reaktioner",
+        "shares": "Delinger",
+        "engagement": "Engagement",
+        "views": "Visninger"
+      },
+      "metricsLower": {
+        "comments": "kommentarer",
+        "reactions": "reaktioner",
+        "shares": "delinger",
+        "engagement": "engagement",
+        "views": "visninger"
+      },
+      "kpi": {
+        "title": "Nøgletal",
+        "notReported": "Ikke rapporteret",
+        "notReportedHint": "Denne kanal rapporterer ikke dette tal.",
+        "vsPrevious": "sammenlignet med forrige periode",
+        "noComparison": "Ingen sammenligning tilgængelig",
+        "previous": "Forrige periode: {value}",
+        "postsPublished": "{count, plural, one {# opslag udgivet i denne periode} other {# opslag udgivet i denne periode}}"
+      },
+      "chart": {
+        "title": "Vækst pr. dag",
+        "description": "Daglig stigning i {metricLower}",
+        "groupBy": "Gruppér diagrammet",
+        "group": {
+          "none": "I alt",
+          "channel": "Efter kanal",
+          "inbox": "Efter side eller konto"
+        },
+        "other": "Andre",
+        "viewTable": "Vis som tabel",
+        "hideTable": "Skjul tabel",
+        "day": "Dag",
+        "summary": "{metric} pr. dag fra {from} til {to}: {total} i alt.",
+        "empty": "Ingen vækst registreret",
+        "emptyHint": "Der er ikke sket ændringer i denne periode, eller sporingen var ikke startet endnu."
+      },
+      "breakdown": {
+        "title": "Fordeling",
+        "description": "{metric} pr. kanal eller side",
+        "by": {
+          "channel": "Kanaler",
+          "inbox": "Sider og konti"
+        },
+        "empty": "Ingen data for disse filtre"
+      },
+      "topPosts": {
+        "title": "Topopslag",
+        "description": "Rangeret efter {metricLower}",
+        "rankBy": "Rangér efter",
+        "rank_gained": "Største stigning",
+        "rank_total": "Højeste total",
+        "rank": "#",
+        "post": "Opslag",
+        "channel": "Kanal",
+        "gained": "Stigning",
+        "total": "I alt",
+        "published": "Udgivet",
+        "open": "Åbn opslag",
+        "noCaption": "Ingen billedtekst",
+        "empty": "Ingen opslag at rangere",
+        "emptyHint": "Opslag vises her, når deres tal er blevet sporet."
+      },
+      "bestTimes": {
+        "title": "Bedste tidspunkter at poste",
+        "description": "Opslag sammenlignet med det typiske opslag på samme side, i tidszonen {timezone}.",
+        "caption": "Engagementscore efter ugedag og time",
+        "cell": "{when}: score {score}, {posts, plural, one {# opslag} other {# opslag}}",
+        "cellEmpty": "{when}: ingen opslag",
+        "legendLow": "Lavere",
+        "legendHigh": "Højere",
+        "legendTop": "Bedste tidsrum",
+        "scoreHint": "En score på 1,0 svarer til et typisk opslag på samme side.",
+        "topHeading": "Stærkeste tidsrum",
+        "slotDetail": "Score {score} · {posts, plural, one {# opslag} other {# opslag}}",
+        "insufficientTitle": "Endnu ikke nok data",
+        "insufficientHint": "De bedste tidspunkter kræver mindst {min} opslag udgivet for 90 til 3 dage siden. Fundet: {count}.",
+        "capped": "Der er kun brugt et udsnit af de nyeste opslag."
+      },
+      "coverage": {
+        "noneTitle": "Ingen historik endnu",
+        "partialTitle": "Historikken er stadig under opbygning",
+        "fullTitle": "Kun en del af dine opslag måles",
+        "since": "Væksten tælles fra {date}, hvor sporingen startede. Tidligere aktivitet er ikke med.",
+        "sinceUnknown": "Væksten tælles fra sporingens start. Tidligere aktivitet er ikke med.",
+        "withHistory": "{withHistory} af {posts} nylige opslag har en vækstHistorik.",
+        "truncated": "Der er flere opslag, end der kan måles på én gang; de nyeste vises."
+      },
+      "states": {
+        "error": "Denne sektion kunne ikke indlæses.",
+        "retry": "Prøv igen",
+        "noChannelHint": "Tilslut en Messenger-, Instagram-, Threads- eller TikTok-kanal for at se, hvordan opslagene klarer sig."
+      },
+      "perPost": {
+        "title": "Ydeevne",
+        "description": "Daglig ændring i de tal, kanalen rapporterer, baseret på vores egne daglige målinger.",
+        "metric": "Måling",
+        "notReported": "Denne kanal rapporterer det ikke.",
+        "empty": "Ingen vækst registreret endnu",
+        "since": "Sporet siden {date}. Ændringer vises efter den næste daglige måling.",
+        "notTracked": "Dette opslag spores ikke endnu.",
+        "summary": "{metric} pr. dag: {total} i alt.",
+        "totalNow": "i denne periode · {total} i alt"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "Endnu ikke udgivet.",
+          "notLinked": "Endnu ikke matchet med et opslag på kanalen. Tallene vises, når det er sket.",
+          "networkNotSupported": "Dette netværk rapporterer ikke tal for opslag.",
+          "removed": "Fjernet fra kanalen."
+        }
+      }
+    },
+    "channelExport": {
+      "started": "Læser kommentarer fra kanalen. Det kan tage et stykke tid.",
+      "progress": "Læser fra kanalen… {count} rækker indtil videre.",
+      "progressEstimate": "Læser fra kanalen… {count} rækker indtil videre (omkring {expected} kommentarer i alt).",
+      "ready": "Filen er klar.",
+      "download": "Download",
+      "truncated": "Eksporten stoppede ved en sikkerhedsgrænse, så filen er ufuldstændig. Eksportér færre opslag for at få resten.",
+      "forbidden": "Du har ikke tilladelse til at downloade telefonnumre og e-mails.",
+      "startFailed": "Eksporten kunne ikke startes. Prøv igen.",
+      "inProgress": "Eksporten er ved at starte, prøv igen om et øjeblik.",
+      "failure": {
+        "channelDisconnected": "Kanalen er afbrudt. Forbind den igen, og prøv igen.",
+        "postNotFound": "Et opslag findes ikke længere på kanalen.",
+        "notSupported": "Kommentarerne på denne kanal kan ikke læses fra kanalen.",
+        "rateLimited": "Kanalen bad om at sænke tempoet. Prøv igen om nogle minutter.",
+        "failed": "Eksporten mislykkedes. Prøv igen."
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "Dette netværk kan endnu ikke forbindes.",
+      "appNotConfigured": "Platformens app til dette netværk er ikke sat op til dit arbejdsområde."
+    },
+    "connectResult": {
+      "success": "Konto forbundet.",
+      "cancelled": "Forbindelsen blev annulleret.",
+      "notFound": "Forbindelsen kunne ikke gennemføres.",
+      "sessionExpired": "Forbindelsessessionen er udløbet. Prøv at forbinde igen.",
+      "permissionNotGranted": "Kontoen blev ikke forbundet, fordi disse tilladelser ikke blev givet: {permissions}.",
+      "accountUnsupported": "Denne kontotype kan ikke udgive. Brug en professionel konto.",
+      "notSupported": "Dette netværk kan endnu ikke forbindes.",
+      "failed": "Kontoen kunne ikke forbindes. Prøv igen."
+    }
+  },
+  "composer": {
+    "publishTo": "Udgiv på",
+    "reconnect": "Tilslut igen",
+    "noDestinations": "Ingen forbundne sider eller profiler kan udgive endnu.",
+    "sharedContent": "Delt indhold",
+    "text": "Opslagstekst",
+    "textPlaceholder": "Skriv dit opslag",
+    "link": "Link",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "Angiv et fuldt link, der starter med https://",
+    "removeMedia": "Fjern fil",
+    "addMedia": "Tilføj foto eller video",
+    "removeDestination": "Fjern destination",
+    "customise": "Tilpas til denne kanal",
+    "usesSharedContent": "Bruger det delte indhold",
+    "channelText": "Tekst til denne kanal",
+    "channelTextPlaceholder": "Lad feltet stå tomt for at bruge den delte tekst",
+    "contentType": "Indholdstype",
+    "previewEmpty": "Vælg en destination for at se en forhåndsvisning.",
+    "noText": "Ingen tekst",
+    "justNow": "Lige nu",
+    "linkInCaption": "Linket tilføjes til sidst i billedteksten.",
+    "previewMediaAlt": "Vedhæftet fil {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "Slide {current} af {total}",
+    "previewPrevious": "Forrige slide",
+    "previewNext": "Næste slide",
+    "publishNow": "Udgiv nu",
+    "newPost": "Nyt opslag",
+    "draftSaved": "Kladde gemt",
+    "noTargets": "Vælg mindst én destination for at starte.",
+    "preview": "Forhåndsvisning",
+    "previewError": "Forhåndsvisningen kunne ikke opdateres.",
+    "issueCount": "Problemer at rette: {count}",
+    "saveDraft": "Gem kladde",
+    "retry": "Prøv igen",
+    "noAccountsTitle": "Ingen konti tilsluttet",
+    "noAccountsHint": "Forbind en konto under fanen Forbind for at begynde at skrive opslag.",
+    "goToAccounts": "Gå til Forbind",
+    "notEditable": "Dette opslag kan ikke længere redigeres.",
+    "options": {
+      "shareToFeed": "Del også i feedet",
+      "title": "Titel",
+      "thumbOffsetMs": "Forsidebillede (millisekunder)",
+      "privacyLevel": "Hvem kan se denne video",
+      "allowComment": "Kommentér",
+      "allowDuet": "Duet",
+      "allowStitch": "Stitch",
+      "commercialContent": "Angiv kommercielt indhold",
+      "brandOrganic": "Dit brand",
+      "brandContent": "Brandet indhold",
+      "isAigc": "Markér som AI-genereret indhold",
+      "coverTimestampMs": "Forsidebillede (millisekunder)"
+    },
+    "contentTypes": {
+      "text": "Tekst",
+      "link": "Link",
+      "image": "Billede",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Karrusel",
+      "story": "Story"
+    },
+    "issues": {
+      "accountDisconnected": "Denne konto blev frakoblet.",
+      "accountNeedsReauth": "Denne konto skal tilsluttes igen.",
+      "inboxDisconnected": "Denne kanal er afbrudt.",
+      "inboxNeedsReconnect": "Forbindelsen til denne kanal er udløbet. Opret forbindelse igen.",
+      "publishPermissionMissing": "Der er ikke givet tilladelse til udgivelse for denne kanal. Opret forbindelse igen for at tillade udgivelse.",
+      "contentTypeDisabled": "Denne indholdstype er endnu ikke tilgængelig.",
+      "contentTypeNotSupported": "Dette netværk understøtter ikke denne indholdstype.",
+      "destinationInactive": "Denne destination er slået fra.",
+      "destinationNotFound": "Denne destination blev ikke fundet.",
+      "linkNotSupported": "Denne indholdstype kan ikke indeholde et link.",
+      "linkRequired": "Et link er påkrævet.",
+      "mediaFormatNotSupported": "Et filformat understøttes ikke.",
+      "mediaKindNotAllowed": "En filtype er ikke tilladt her.",
+      "mediaTooFew": "Tilføj flere filer.",
+      "mediaTooLarge": "En fil er for stor.",
+      "mediaTooLong": "En video er for lang.",
+      "mediaTooMany": "For mange filer.",
+      "mediaTooShort": "En video er for kort.",
+      "optionsInvalid": "Indstillingerne er ugyldige.",
+      "textRequired": "Tekst er påkrævet.",
+      "textTooLong": "Teksten er for lang.",
+      "partsNotSupported": "Dette netværk udgiver ikke trådens dele.",
+      "firstCommentNotSupported": "Dette netværk udgiver ikke en første kommentar.",
+      "tooManyParts": "Der er flere dele, end netværket tillader.",
+      "partTextRequired": "Denne del skal have tekst.",
+      "partTextTooLong": "Denne del er længere, end netværket tillader.",
+      "tooManyLinks": "Denne tekst har flere links, end Threads tillader (højst 5)."
+    },
+    "publishStarted": "Udgivelsen er startet",
+    "publishRefused": "Opslaget kan ikke udgives som det er. Ret de viste problemer.",
+    "targetsStatus": "Destinationer",
+    "viewPost": "Se opslag",
+    "retryTarget": "Prøv igen",
+    "markPublished": "Markér som udgivet",
+    "retryReviewTitle": "Prøv igen med et opslag, der måske allerede er live?",
+    "retryReviewDescription": "Dette opslag er måske allerede live. Et nyt forsøg kan udgive det en gang til. Tjek siden først.",
+    "retryReviewConfirm": "Prøv igen alligevel",
+    "status": {
+      "pending": "Venter",
+      "publishing": "Udgiver",
+      "processing": "Behandler",
+      "published": "Udgivet",
+      "failed": "Mislykkedes",
+      "cancelled": "Annulleret",
+      "needsReview": "Skal gennemgås"
+    },
+    "schedule": "Planlæg",
+    "scheduleAt": "Udgiv",
+    "pickTime": "Vælg dato og tidspunkt",
+    "scheduleTooSoon": "Vælg et tidspunkt mindst 2 minutter fra nu.",
+    "scheduled": "Opslag planlagt.",
+    "repeatLabel": "Gentag",
+    "repeatHint": "Et gentaget opslag gemmes som en skabelon og udgives aldrig selv. En kopi planlægges ved hver gentagelse.",
+    "repeatInvalid": "Udfyld gentagelsesindstillingerne for at gemme.",
+    "repeatStateActive": "Gentages",
+    "repeatStatePaused": "Sat på pause",
+    "repeatStateEnded": "Serien er afsluttet",
+    "repeatNextRun": "Næste kørsel: {date}",
+    "repeatPause": "Sæt på pause",
+    "repeatResume": "Genoptag",
+    "repeatEnd": "Afslut serie",
+    "repeatUpdated": "Gentagelsesserien er opdateret",
+    "repeatScheduleOff": "Planlægning og udgivelse gælder for hver kopi, ikke for skabelonen.",
+    "moveMediaEarlier": "Flyt tidligere",
+    "moveMediaLater": "Flyt senere",
+    "removeFromAllChannels": "Fjern fra alle kanaler",
+    "removeTarget": "Fjern",
+    "removeTargetTitle": "Vil du fjerne dette opslag fra {destination}?",
+    "removeTargetDescription": "Det udgivne opslag fjernes fra {destination} på {network}. De andre destinationer beholder det. Det kan ikke fortrydes.",
+    "removeTargetConfirm": "Fjern",
+    "removing": "Fjerner…",
+    "removeFromChannelsTitle": "Fjern dette opslag fra netværkene?",
+    "removeFromChannelsDescription": "Det udgivne opslag fjernes fra alle netværk, der understøtter det. Netværk uden slettefunktion beholder det. Det kan ikke fortrydes.",
+    "removeFromChannelsConfirm": "Fjern",
+    "removeCancel": "Annuller",
+    "removeRequested": "{count, plural, one {Fjernelse startet for # destination.} other {Fjernelse startet for # destinationer.}}",
+    "removeUnsupported": "{count, plural, one {# destination kan ikke fjernes via netværkets API; fjern den i appen.} other {# destinationer kan ikke fjernes via netværkenes API; fjern dem i apps'ene.}}",
+    "removedFromChannel": "Fjernet fra netværket",
+    "removalPermissionMissing": "Tilslut denne konto igen for at tillade sletning af opslag.",
+    "removalQueueFailed": "Fjernelsen kunne ikke sættes i kø. Prøv igen.",
+    "postMessageQuotaExceeded": "Kontoens beskedkvote er brugt op, så dette opslag blev ikke udgivet. Opgrader abonnementet, eller vent til næste faktureringsperiode, og prøv igen.",
+    "tiktokLoading": "Indlæser indstillinger for TikTok-kontoen…",
+    "tiktokUnavailable": "Indstillingerne for TikTok-kontoen kunne ikke indlæses. Prøv igen.",
+    "tiktokCreator": "Opslag på TikTok-kontoen {nickname}",
+    "tiktokCannotPost": "Denne TikTok-konto kan ikke slå op lige nu. Prøv igen senere.",
+    "tiktokPrivacyPlaceholder": "Vælg hvem der kan se",
+    "tiktokInteractions": "Tillad andre at",
+    "tiktokInteractionDisabled": "Slået fra i kontoens TikTok-indstillinger",
+    "tiktokYourBrand": "Dit brand",
+    "tiktokBrandedContent": "Brandet indhold",
+    "tiktokLabelPromotional": "Din video markeres som “Reklameindhold”.",
+    "tiktokLabelPaid": "Din video markeres som “Betalt partnerskab”.",
+    "tiktokCommercialRequired": "Angiv om dit indhold promoverer dig selv, en tredjepart eller begge dele.",
+    "tiktokBrandedNotPrivate": "Synligheden af brandet indhold kan ikke være privat.",
+    "tiktokConsentMusic": "Når du opslår, accepterer du TikToks <music>bekræftelse af musikbrug</music>.",
+    "tiktokConsentBranded": "Når du opslår, accepterer du TikToks <branded>politik for brandet indhold</branded> og <music>bekræftelse af musikbrug</music>.",
+    "tiktokMaxDuration": "Den længste video, denne konto kan slå op, er {seconds} sekunder.",
+    "tiktokProcessingNote": "Efter udgivelsen kan det tage et par minutter, før videoen er behandlet og vises på profilen.",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Alle",
+      "MUTUAL_FOLLOW_FRIENDS": "Venner",
+      "FOLLOWER_OF_CREATOR": "Følgere",
+      "SELF_ONLY": "Kun mig"
+    },
+    "partsTitle": "Trådens dele",
+    "partsHint": "Hver del bliver lagt op som svar på den foregående, lige efter hovedopslaget.",
+    "partLabel": "Del {number}",
+    "partPlaceholder": "Skriv næste del",
+    "partMoveUp": "Flyt delen op",
+    "partMoveDown": "Flyt delen ned",
+    "partRemove": "Fjern delen",
+    "partsAdd": "Tilføj del",
+    "partsRemaining": "{count, plural, one {# del mere kan tilføjes} other {# dele mere kan tilføjes}}",
+    "firstCommentTitle": "Første kommentar",
+    "firstCommentPlaceholder": "Lægges op som kommentar lige efter opslaget",
+    "aiAssist": "Skriv med AI",
+    "aiPrivacy": "Teksten du angiver sendes til den AI-udbyder, du vælger nedenfor. Intet gemmes eller udgives, før du indsætter det.",
+    "aiIntegration": "AI-integration",
+    "aiNoIntegration": "Der er endnu ikke tilsluttet nogen AI-integration.",
+    "aiConnectIntegration": "Tilslut en AI-integration",
+    "aiMode": "Hvad skal AI’en gøre?",
+    "aiModes": {
+      "write": "Skrive et nyt opslag",
+      "rewrite": "Omskriv",
+      "shorten": "Forkort",
+      "expand": "Udvid",
+      "tone": "Skift tone",
+      "fit": "Tilpas til destinationens grænse",
+      "hashtags": "Foreslå hashtags"
+    },
+    "aiTone": "Tone",
+    "aiTones": {
+      "friendly": "Venlig",
+      "professional": "Professionel",
+      "casual": "Afslappet",
+      "playful": "Legende",
+      "formal": "Formel",
+      "persuasive": "Overbevisende",
+      "inspiring": "Inspirerende"
+    },
+    "aiBrief": "Hvad handler opslaget om?",
+    "aiBriefPlaceholder": "For eksempel: annoncér vores weekendudsalg, 20 % rabat",
+    "aiUsesPostText": "Bruger opslagsteksten ovenfor.",
+    "aiNeedsPostText": "Skriv først opslagsteksten.",
+    "aiFitNeedsDestination": "Vælg først en destination.",
+    "aiGenerate": "Generér",
+    "aiGenerating": "Skriver…",
+    "aiSuggestion": "Forslag",
+    "aiCutToLimit": "Afkortet til grænsen på {limit, plural, one {# tegn} other {# tegn}}.",
+    "aiInsert": "Indsæt til sidst",
+    "aiReplace": "Erstat opslagsteksten",
+    "aiHashtags": "Hashtags",
+    "aiEmoji": "Emoji",
+    "aiCallToAction": "Opfordring til handling",
+    "aiCallToActionText": "Ordlyd af opfordringen (valgfri)",
+    "aiCallToActionPlaceholder": "For eksempel: Book dit bord i dag",
+    "aiVariants": "Muligheder",
+    "aiPerNetwork": "Skriv pr. kanal",
+    "aiPerNetworkHint": "Én version i hvert netværks stil.",
+    "aiOption": "Mulighed {number}",
+    "aiApplyTo": "Anvend på {network}",
+    "aiApplyToEach": "Anvend på hver kanal",
+    "aiHashtagPick": "Klik på et hashtag for at tilføje det til opslaget.",
+    "aiErrors": {
+      "modelNotChosen": "Vælg en AI-integration og en model for at skrive med AI.",
+      "needsReconfiguration": "Den valgte AI-integration mangler, er deaktiveret eller ugyldig.",
+      "rateLimited": "For mange AI-anmodninger. Prøv igen om et øjeblik.",
+      "timeout": "AI-modellen svarede ikke i tide. Prøv igen.",
+      "provider": "AI-udbyderen kunne ikke skrive teksten. Prøv igen.",
+      "inProgress": "En AI-anmodning kører allerede.",
+      "blocked": "Abonnementet eller prøveperioden for dette arbejdsområde er udløbet.",
+      "generic": "Teksten kunne ikke skrives. Prøv igen."
+    },
+    "snippets": "Tekstblokke",
+    "snippetsKinds": {
+      "signature": "Signatur",
+      "hashtags": "Hashtags",
+      "text": "Tekst"
+    },
+    "snippetsLoadFailed": "Tekstblokke kunne ikke indlæses.",
+    "snippetsEmpty": "Ingen tekstblokke endnu.",
+    "snippetsSignature": "Signatur",
+    "snippetsSignatureHint": "Tilføjes én gang til sidst i teksten, når du opretter opslaget. Destinationer med egen tekst får den ikke.",
+    "snippetsSignatureChosen": "Signatur: {name}",
+    "snippetsManage": "Administrer tekstblokke",
+    "snippetsName": "Navn",
+    "snippetsKind": "Type",
+    "snippetsContent": "Tekst",
+    "snippetsAdd": "Tilføj tekstblok",
+    "snippetsSaved": "Tekstblok gemt.",
+    "snippetsDeleted": "Tekstblok slettet.",
+    "snippetsNameTaken": "Der findes allerede en tekstblok med dette navn.",
+    "targetSets": "Sidegrupper",
+    "targetSetsLoadFailed": "Grupperne kunne ikke indlæses.",
+    "targetSetsEmpty": "Ingen gemte grupper endnu.",
+    "targetSetsName": "Gruppenavn",
+    "targetSetsNamePlaceholder": "Navngiv gruppen…",
+    "targetSetsSave": "Gem",
+    "targetSetsNeedsSelection": "Vælg sider for at gemme dem som en gruppe.",
+    "targetSetsSaved": "Gruppen er gemt.",
+    "targetSetsDeleted": "Gruppen er slettet.",
+    "targetSetsNameTaken": "Der findes allerede en gruppe med dette navn.",
+    "targetSetsApplied": "Siderne i “{name}” er valgt.",
+    "targetSetsSkipped": "{count, plural, one {# side blev sprunget over, fordi den kræver opmærksomhed.} other {# sider blev sprunget over, fordi de kræver opmærksomhed.}}",
+    "destinationState": {
+      "ready": "Klar til udgivelse",
+      "inboxDisconnected": "Forbindelsen er afbrudt",
+      "needsReconnect": "Forbindelsen er udløbet",
+      "permissionMissing": "Tilladelse til udgivelse er ikke givet"
+    },
+    "destinationPause": {
+      "until": "Sat på pause indtil {time}",
+      "reason": {
+        "limitReached": "Netværket har begrænset denne kontos opslag. Opslag venter og bliver udgivet efter pausen.",
+        "accountRestricted": "Netværket har begrænset denne konto. Opslag venter og bliver udgivet efter pausen.",
+        "spamRisk": "Netværket har markeret denne kontos aktivitet som spamrisiko. Opslag venter og bliver udgivet efter pausen."
+      }
+    },
+    "viaFacebook": "via Facebook",
+    "openProfile": "Åbn {name} på {network}",
+    "someNeedAttention": "Nogle sider eller profiler kan ikke udgive, før du opretter forbindelse igen.",
+    "viewPosts": "Vis",
+    "queue": {
+      "modeLabel": "Hvornår der skal postes",
+      "atTime": "Vælg tidspunkt",
+      "next": "Sæt i kø",
+      "top": "Post først",
+      "nextHint": "Postes i det næste ledige tidsrum for hver side.",
+      "topHint": "Postes i det nærmeste tidsrum; opslag i køen rykker ét tidsrum senere.",
+      "noDestination": "Vælg en side for at se dens posttidspunkter.",
+      "noSchedule": "{names} har ingen posttidspunkter sat op.",
+      "setUpSlots": "Opsæt posttidspunkter"
+    },
+    "targetOwnTime": "Separat tidspunkt for denne kanal",
+    "targetTimeInvalid": "Vælg et tidspunkt mellem 2 minutter og 1 år fra nu.",
+    "targetMediaOwn": "Andre filer til denne kanal",
+    "targetMediaNone": "Ingen filer: denne kanal udgiver uden filer.",
+    "occurrencesUpcoming": "Kommende kørsler",
+    "occurrencesNoUpcoming": "Ingen kommende kørsler.",
+    "occurrenceSkip": "Spring over",
+    "occurrenceRestore": "Gendan",
+    "occurrenceSkipped": "Kørsel sprunget over.",
+    "occurrenceRestored": "Kørsel gendannet.",
+    "occurrencesHistory": "Vis tidligere kørsler",
+    "occurrencesHideHistory": "Skjul tidligere kørsler",
+    "occurrencesLoadFailed": "Kørslerne kunne ikke indlæses.",
+    "occurrencesNoHistory": "Ingen kørsler endnu.",
+    "occurrencesLoadMore": "Indlæs flere",
+    "occurrenceOpen": "Åbn opslag",
+    "targetSetsUpdated": "Gruppen er opdateret.",
+    "targetSetsMembers": "Sider i denne gruppe",
+    "targetSetsNeedsMember": "Behold mindst én side.",
+    "occurrenceOutcomes": {
+      "created": "Planlagt",
+      "excluded": "Sprunget over",
+      "missed": "Overset",
+      "skipped": "Ikke oprettet"
+    }
+  },
+  "postCommentVariables": {
+    "group": "Opslagskommentar",
+    "postLink": "Opslagslink",
+    "postText": "Opslagstekst",
+    "postPublishedAt": "Opslag udgivet",
+    "postPageName": "Opslagets sidenavn",
+    "postId": "Opslags-ID",
+    "commentText": "Kommentartekst",
+    "commentId": "Kommentar-ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI-agent",
+    "adminOnly": "Kun workspace-superadministratorer kan ændre dette.",
+    "done": "Færdig",
+    "checkAgain": "Tjek igen",
+    "note": "Når den er slået til, besvarer Meta AI nye samtaler først. Dit team kan overtage enhver samtale i Indbakken. Fakturering og routing administreres i <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "off": "Slået fra",
+      "turnOff": "Slå fra",
+      "onTestNumbers": "Til · kun testnumre",
+      "onEveryone": "Til · alle",
+      "essentials": "Grundlæggende gjort: {done} af {total}"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Lad Meta AI besvare dine kunder",
+        "description": "Metas AI svarer på dette WhatsApp-nummer ud fra dine virksomhedsoplysninger, FAQ og instruktioner. Du kan prøve den her, før nogen kunde ser den. Dit team kan stadig overtage i Indbakken.",
+        "action": "Konfigurer"
+      },
+      "preparing": {
+        "title": "Meta forbereder din agent…",
+        "description": "Det tager normalt under et minut."
+      },
+      "termsRequired": {
+        "title": "Accepter Metas vilkår for Meta AI",
+        "description": "Meta kræver, at virksomhedens ejer accepterer vilkårene én gang i WhatsApp Manager → Kontoværktøjer → Meta Business Agent. Vend tilbage hertil, når det er gjort.",
+        "open": "Åbn WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI er ikke tilgængelig for dette nummer",
+        "reason": "Meta oplyser: “{reason}”",
+        "noReason": "Meta tilbyder ikke Meta AI til dette nummer lige nu. Der er ikke noget galt med din opsætning. Tjek igen senere.",
+        "technicalDetails": "Tekniske detaljer"
+      },
+      "noAccess": {
+        "title": "Kan ikke nå Meta AI for dette nummer",
+        "description": "WhatsApp-forbindelsen mangler en tilladelse. Forbind nummeret igen for at løse det.",
+        "action": "Forbind WhatsApp igen"
+      },
+      "notSupported": {
+        "title": "Meta AI er ikke tilgængelig på denne kanal",
+        "description": "Meta AI-agenter understøttes foreløbig kun på WhatsApp-numre."
+      },
+      "loadFailed": {
+        "title": "Meta AI-agenten kunne ikke indlæses",
+        "description": "Meta svarede ikke. Prøv igen om lidt."
+      },
+      "missingEssentials": "Tilføj grundoplysningerne nedenfor, så AI'en kan svare godt. Du kan allerede prøve testchatten.",
+      "offReady": "Klar til at prøve. Stil den et par spørgsmål i testchatten.",
+      "offTried": "Tilføj næste gang din egen telefon, så du kan prøve den på rigtig WhatsApp.",
+      "offWithTesters": "{count, plural, one {# testnummer tilføjet} other {# testnumre tilføjet}}. Slå til, så AI'en kun svarer dem.",
+      "onTestNoTesters": "Slået til, men der er ingen testnumre endnu – ingen får AI-svar.",
+      "onTest": "Svarer på {count, plural, one {dit # testnummer} other {dine # testnumre}}. AI'en svarer ikke til andre.",
+      "onTestMember": "Svarer på {count, plural, one {# testnummer} other {# testnumre}}.",
+      "onEveryone": "Svarer alle. Send en testbesked for at bekræfte, at svarene kommer frem. Dit team kan overtage i Indbakken.",
+      "instructionsInReview": "Meta gennemgår dine instruktioner. Du kan prøve testchatten i mellemtiden.",
+      "onTestUnknownCount": "Svarer på dine testnumre. AI'en svarer ikke andre.",
+      "preparingStale": {
+        "title": "Meta er stadig ved at forberede",
+        "description": "Meta er længere om det end normalt. Tjek igen om et minut."
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "Virksomhedsoplysninger",
+        "empty": "Fortæl agenten, hvad din virksomhed er og laver",
+        "summary": "{count, plural, one {# felt udfyldt} other {# felter udfyldt}}"
+      },
+      "faqs": {
+        "title": "FAQ",
+        "empty": "Tilføj de spørgsmål, kunderne oftest stiller",
+        "summary": "{count, plural, one {# spørgsmål} other {# spørgsmål}}"
+      },
+      "instructions": {
+        "title": "Instruktioner",
+        "empty": "Fortæl agenten, hvordan den skal opføre sig i en situation",
+        "total": "{count, plural, one {# instruktion} other {# instruktioner}}",
+        "active": "{count} aktive",
+        "inReview": "{count} under gennemgang",
+        "blocked": "{count} blokeret",
+        "inReviewHelp": "Meta gennemgår den. Det kan tage et stykke tid; prøv testchatten i mellemtiden.",
+        "blockedHelp": "Meta har blokeret den. Rediger den og fjern private oplysninger som telefonnumre eller id'er."
+      },
+      "storeConnection": {
+        "title": "Butiksforbindelse"
+      }
+    },
+    "testChat": {
+      "title": "Prøv din agent",
+      "description": "Gratis. Sendes aldrig til kunder.",
+      "newChat": "Ny chat",
+      "newChatConfirm": {
+        "title": "Start en ny chat?",
+        "description": "Denne samtale bliver ryddet.",
+        "confirm": "Start ny chat"
+      },
+      "inputLabel": "Skriv som en kunde",
+      "placeholder": "Spørg, som en kunde ville gøre…",
+      "starterHours": "Hvad er jeres åbningstider?",
+      "starterReturns": "Kan jeg returnere en vare?",
+      "handoverMissing": "Ved det sidste spørgsmål ville agenten overdrage til dit team: der mangler oplysninger.",
+      "handoverOther": "Ved det sidste spørgsmål ville agenten overdrage til dit team.",
+      "addBusinessInfo": "Tilføj det under Virksomhedsoplysninger",
+      "steps": {
+        "title": "Hvorfor svarede AI'en sådan?",
+        "model": "Tænkte over svaret",
+        "tool": "Brugte {toolName}",
+        "toolWithStatus": "Brugte {toolName} – {status}",
+        "statusSuccess": "lykkedes",
+        "statusError": "mislykkedes",
+        "statusTimeout": "fik timeout",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s i alt",
+        "technicalDetails": "Tekniske detaljer",
+        "rawToolName": "Værktøjsnavn fra Meta",
+        "toolInput": "Værktøjets input",
+        "toolOutput": "Værktøjets output",
+        "modelOutput": "Forhåndsvisning af modellens output",
+        "turnId": "tur {turnId}",
+        "truncated": "Noget tekst blev afkortet, fordi den var for lang.",
+        "unavailable": "Detaljer er ikke tilgængelige for dette svar.",
+        "seeAll": "Se alle trin i denne chat",
+        "checkAgain": "Tjek igen",
+        "loadMore": "Indlæs mere"
+      },
+      "components": {
+        "previewLabel": "Forhåndsvisning – kan ikke klikkes",
+        "technicalDetails": "Tekniske detaljer",
+        "catalog": "Katalog",
+        "image": "Billede",
+        "video": "Video",
+        "document": "Dokument",
+        "flow": "Åbner en WhatsApp-formular",
+        "unsupported": "Forhåndsvisning ikke tilgængelig",
+        "product": "Produkt",
+        "productCount": "{count, plural, one {# produkt} other {# produkter}}",
+        "technical": {
+          "id": "Komponent-id",
+          "host": "Linkets vært",
+          "imageHost": "Billedets vært",
+          "flowId": "Flow-id",
+          "productIds": "Produkt-id'er",
+          "originalType": "Type sendt af Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI'en svarede ikke.",
+        "handedOver": "Den overdrog denne chat til dit team og stoppede derfor med at svare.",
+        "generic": "Den valgte ikke at svare på denne besked.",
+        "startNewChat": "Start en ny chat for at teste igen"
+      },
+      "addFaqHint": "For at rette det skal du tilføje en FAQ eller instruktion, der dækker dette spørgsmål."
+    },
+    "businessInfo": {
+      "title": "Virksomhedsoplysninger",
+      "description": "Skriv det, som du ville briefe en ny medarbejder. Lad et felt stå tomt, hvis det ikke er relevant.",
+      "fields": {
+        "description": "Om din virksomhed",
+        "openingHours": "Åbningstider",
+        "email": "Kontakt-e-mail",
+        "address": "Adresse",
+        "paymentMethods": "Betalingsmetoder",
+        "deliveryAndShipping": "Levering og forsendelse",
+        "returnPolicy": "Returnering og refusion",
+        "howToOrder": "Sådan bestiller du"
+      }
+    },
+    "faqs": {
+      "title": "FAQ",
+      "description": "Spørgsmål, kunder ofte stiller, med det svar, du ønsker givet.",
+      "add": "Tilføj spørgsmål",
+      "question": "Spørgsmål",
+      "answer": "Svar",
+      "empty": "Ingen spørgsmål endnu.",
+      "savedNote": "Gemt hos Meta med det samme · {count, plural, one {# spørgsmål} other {# spørgsmål}}",
+      "contentRejected": "Meta accepterede ikke dette svar. Fjern personoplysninger som private telefonnumre, og gem igen.",
+      "editQuestion": "Rediger spørgsmål",
+      "deleteQuestion": "Slet spørgsmål"
+    },
+    "instructions": {
+      "title": "Instruktioner",
+      "description": "Fortæl agenten, hvordan den skal opføre sig i en situation. Meta gennemgår hver enkelt, før den tages i brug.",
+      "add": "Tilføj instruktion",
+      "name": "Navn",
+      "whenToUse": "Hvornår skal den gælde?",
+      "body": "Hvad skal agenten gøre?",
+      "personalDataHint": "Undgå personoplysninger (telefonnumre, id-numre). Meta blokerer instruktioner, der indeholder dem.",
+      "empty": "Ingen instruktioner endnu.",
+      "when": "Hvornår: {text}",
+      "status": {
+        "active": "Aktiv",
+        "inReview": "Under gennemgang",
+        "blocked": "Blokeret"
+      }
+    },
+    "storeConnection": {
+      "title": "Forbind din butik",
+      "description": "Så kan Meta AI svare på “har I…?”, “hvad koster…?” og “har I åbent nu?” med live data.",
+      "canRead": "Meta AI kan læse",
+      "readProducts": "Produkter til salg: navn, pris, lagerbeholdning, foto, link til butikken",
+      "readStore": "Butikkens åbningstider, adresse, betalings- og leveringsmuligheder",
+      "cannotSee": "Meta AI kan ikke se",
+      "cannotSeeItems": "Ordrer, kontakter, samtaler eller andet i dit workspace",
+      "disconnectNote": "Du kan afbryde forbindelsen når som helst. Adgangen stopper med det samme.",
+      "confirm": "Forbind butik",
+      "tryAgain": "Prøv igen",
+      "failed": "Meta kunne ikke gennemføre forbindelsen. Intet blev delt.",
+      "disconnectTitle": "Afbryd forbindelsen til din butik?",
+      "disconnectDescription": "Meta AI kan ikke længere slå dine produkter eller åbningstider op. Adgangen stopper med det samme.",
+      "errors": {
+        "invalidAppUrl": "Dit workspaces adresse kan ikke nås fra internettet, så Meta kan ikke oprette forbindelse til det.",
+        "nameTaken": "Der findes allerede en anden forbindelse med samme navn hos Meta for dette nummer.",
+        "providerRejected": "Meta accepterede ikke forbindelsen. Intet blev delt.",
+        "providerUnavailable": "Meta svarede ikke. Intet blev delt. Prøv igen om lidt.",
+        "toolSetupFailed": "Meta kunne ikke sætte butiksopslagene op. Intet blev delt.",
+        "smokeTestFailed": "Forbindelsen blev oprettet, men testopslaget mislykkedes. Intet blev delt."
+      }
+    },
+    "enable": {
+      "visible": "Du kan se Meta AI's samtaler i Indbakken.",
+      "notVisible": "Du kan ikke se Meta AI's samtaler i Indbakken, før der er brug for et menneske.",
+      "turnOnVisibility": "Slå synlighed til i Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → din konto → Conversation routing",
+      "payment": "Meta afviste at slå AI til for alle. Det betyder normalt, at Meta Business Agent-kontoen ikke har en betalingsmetode. Tilføj en (Fakturering og betalinger → Konti → Meta Business Agent-konti), og tjek samtalerouting.",
+      "addBilling": "Tilføj i Meta Billing",
+      "routing": "Vælg Meta Business Agent som den, der svarer først på dette nummer.",
+      "review": "Meta gennemgår stadig denne agent. Prøv igen, når gennemgangen er færdig.",
+      "openBusinessSuite": "Åbn Business Suite",
+      "afterFixing": "Når du har rettet det hos Meta, så tryk på “{action}” igen."
+    },
+    "disable": {
+      "title": "Slå Meta AI fra?",
+      "description": "Meta AI holder straks op med at svare. Samtaler, den håndterede, går tilbage til din bot, når kunden skriver næste gang. Hvis du slår den til igen senere, svarer den kun på nye samtaler.",
+      "newCustomers": "Nye kunder går automatisk tilbage til din bot. Flows, nøgleord og din AI-agent starter igen.",
+      "confirm": "Slå fra"
+    },
+    "errors": {
+      "termsRequired": "Accepter først Metas vilkår for Meta AI i WhatsApp Manager.",
+      "noAccess": "Meta afviste forbindelsen til dette nummer. Forbind WhatsApp igen, og prøv igen.",
+      "notSetUp": "Konfigurer først Meta AI-agenten for dette nummer.",
+      "rateLimited": "For mange anmodninger. Vent lidt, og prøv igen.",
+      "unavailable": "Meta svarede ikke. Prøv igen om lidt.",
+      "busy": "En anden ændring er i gang. Prøv igen om lidt.",
+      "contentRejected": "Meta accepterede ikke dette indhold. Fjern personoplysninger som private telefonnumre, og gem igen.",
+      "outcomeUnknown": "Meta har muligvis gemt ændringen, men det kunne ikke bekræftes. Genindlæs og tjek, før du prøver igen.",
+      "businessInfoReset": "Meta ryddede dine virksomhedsoplysninger, da et felt blev fjernet, og kunne ikke gemme resten igen. Indtast dem igen.",
+      "conflict": "Meta ændrede det samme på samme tid. Prøv igen.",
+      "paymentRequired": "Meta afviste at slå AI til for alle. Det betyder normalt, at Meta Business Agent-kontoen ikke har en betalingsmetode. Tilføj en (Fakturering og betalinger → Konti → Meta Business Agent-konti), og tjek samtalerouting.",
+      "routingSetupRequired": "Vælg Meta Business Agent som den, der svarer først på dette nummer, hos Meta.",
+      "reviewRequired": "Meta gennemgår stadig denne agent. Prøv igen, når gennemgangen er færdig.",
+      "storeEmpty": "Tilføj først mindst ét produkt til din butik.",
+      "budgetChanged": "Grænserne blev ændret et andet sted. Indlæs dem igen, og prøv igen.",
+      "budgetInvalid": "Disse grænser er ugyldige. Tjek hver række.",
+      "connectorManaged": "ChatbotX administrerer denne forbindelse, så den kan ikke ændres her.",
+      "fileChanged": "Filen blev ændret, efter den blev uploadet. Upload den igen.",
+      "fileTooLarge": "Filen er større end 100 MB.",
+      "fileTypeUnsupported": "Meta accepterer ikke denne filtype.",
+      "nameTaken": "Der findes allerede en forbindelse eller handling med dette navn.",
+      "testNumbersFull": "Testlisten er fuld. Fjern et nummer for at tilføje et andet.",
+      "tooManyUploads": "For mange uploads er ikke færdige. Vent, til én er færdig.",
+      "unexpectedResponse": "Meta svarede på en måde, vi ikke kunne læse. Prøv igen om lidt.",
+      "uploadNotFound": "Denne upload findes ikke længere. Upload filen igen.",
+      "workspaceDeletionStarted": "Dette workspace er ved at blive slettet."
+    },
+    "optional": "Valgfrit",
+    "adminOnlyNote": "Kun administratorer kan ændre dette",
+    "actions": {
+      "addBusinessInfo": "Tilføj virksomhedsoplysninger",
+      "addFaqs": "Tilføj FAQ",
+      "addInstructions": "Tilføj instruktioner",
+      "tryTestChat": "Prøv i testchatten",
+      "addPhoneAsTestNumber": "Tilføj din telefon som testnummer",
+      "turnOnForTestNumbers": "Slå til for testnumre",
+      "addTestNumber": "Tilføj et testnummer",
+      "messageFromTestPhone": "Skriv til din virksomhed fra en testtelefon",
+      "answerEveryone": "Svar alle",
+      "editInstructions": "Rediger instruktioner"
+    },
+    "setup": {
+      "change": "Skift",
+      "toggleSection": "Vis eller skjul denne sektion",
+      "unavailable": "Kunne ikke tjekkes lige nu",
+      "pills": {
+        "done": "Færdig",
+        "toDo": "Mangler",
+        "none": "Ingen",
+        "unknown": "Ukendt",
+        "connected": "Forbundet",
+        "connecting": "Forbinder…",
+        "disconnecting": "Afbryder…",
+        "failed": "Mislykkedes",
+        "notConnected": "Ikke forbundet",
+        "reading": "Læser…",
+        "stillReading": "Læser stadig",
+        "ready": "Klar",
+        "problem": "Problem",
+        "needsAttention": "Kræver opmærksomhed",
+        "off": "Fra",
+        "testOnly": "Kun test",
+        "everyone": "Alle",
+        "flagged": "{count} at tjekke",
+        "default": "Standard",
+        "customised": "Tilpasset",
+        "inReview": "Under gennemgang",
+        "blocked": "Blokeret"
+      },
+      "knows": {
+        "title": "1 · Hvad AI'en ved",
+        "description": "Den svarer kun ud fra det, du tilføjer her."
+      },
+      "canDo": {
+        "title": "2 · Hvad AI'en kan",
+        "description": "Lad den slå ting op for kunder."
+      },
+      "answers": {
+        "title": "3 · Hvem AI'en svarer",
+        "description": "Start med din egen telefon, og åbn den derefter for alle."
+      },
+      "files": {
+        "title": "Filer",
+        "added": "{count} tilføjet",
+        "summary": "{count, plural, one {# fil tilføjet} other {# filer tilføjet}}",
+        "empty": "Prislister, vejledninger og politikker, som AI'en kan læse"
+      },
+      "websites": {
+        "title": "Websteder",
+        "summary": "{count, plural, one {# websted} other {# websteder}}",
+        "readingNote": "læsning kan tage flere minutter",
+        "stillReadingNote": "over 1 time — tjek at siden er offentlig",
+        "failedNote": "{count} kunne ikke læses",
+        "empty": "Lad AI'en læse dit websted"
+      },
+      "store": {
+        "title": "Din ChatbotX-butik",
+        "connected": "Produkter, lagerstatus og åbningstider · ordrer og kontakter forbliver private",
+        "connecting": "Forbinder…",
+        "disconnecting": "Afbryder…",
+        "failed": "Det seneste forsøg på at forbinde mislykkedes",
+        "notConnected": "Lad AI'en slå dine produkter og åbningstider op",
+        "stale": "Forbinder stadig hos Meta. Tjek igen om et minut."
+      },
+      "connections": {
+        "title": "Forbind din egen API (til udviklere)",
+        "empty": "Lad AI'en kalde dine egne systemer, for eksempel til ordrestatus eller bookinger",
+        "summary": "{count, plural, one {# forbindelse} other {# forbindelser}}",
+        "problems": "{count} kræver opmærksomhed"
+      },
+      "audience": {
+        "title": "Svar",
+        "everyone": "Alle",
+        "testNumbers": "Kun testnumre ({count})",
+        "testNumbersUnknown": "Kun testnumre",
+        "offWithTesters": "Kun testnumre ({count}), når den er slået til",
+        "offNobody": "Ingen – AI'en er slået fra"
+      },
+      "noReply": {
+        "title": "Intet svar set",
+        "autoTaken": "Botten overtog {count, plural, one {# chat} other {# chats}} inden for de seneste 7 dage",
+        "flagged": "{count, plural, one {# chat kræver} other {# chats kræver}} en person (botten kunne ikke tage tilbage)",
+        "pending": "{count, plural, one {# kunde venter} other {# kunder venter}} på et svar (under 5 minutter)",
+        "allClear": "Alle kunder uden for testlisten fik et svar",
+        "allClearEveryone": "Ingen kunder venter på et svar",
+        "monitoringUnavailable": "Vi kan ikke se, om kunder uden for testlisten fik svar. ChatbotX skal kunne tage chats tilbage og se dem: tjek Samtalerouting hos Meta.",
+        "idle": "Kontrolleres kun, mens AI'en kun svarer til testnumre",
+        "openInbox": "Åbn i Indbakken",
+        "openRouting": "Åbn routingindstillinger"
+      },
+      "behaviour": {
+        "title": "Overdragelse og opfølgning",
+        "letsGo": "AI'en træder til side, når den har overdraget chatten til dit team",
+        "keepsChat": "AI'en beholder chatten, efter at den har overdraget den til dit team",
+        "followUpOn": "følger op på tavse kunder",
+        "followUpOff": "ingen opfølgning",
+        "phrases": "{count, plural, one {# sætning at undgå} other {# sætninger at undgå}}"
+      },
+      "usageLimits": {
+        "title": "4 · Grænser for AI-brug",
+        "description": "Gælder for alle numre i din virksomhedsportefølje.",
+        "noLimit": "Ingen grænse · gælder for hele {portfolio}-porteføljen",
+        "limits": "{count, plural, one {# grænse} other {# grænser}} · gælder for hele {portfolio}-porteføljen",
+        "unknown": "Vi kunne ikke finde dette nummers virksomhedsportefølje",
+        "loadFailed": "Vi kunne ikke indlæse dine forbrugsgrænser.",
+        "noLimitUnnamed": "Ingen grænse · gælder hele din virksomhedskonto",
+        "limitsUnnamed": "{count, plural, one {# grænse} other {# grænser}} · gælder hele din virksomhedskonto"
+      }
+    },
+    "goLive": {
+      "title": "Gå live på en sikker måde",
+      "description": "Prøv først AI'en på din egen telefon. Indtil du vælger “Svar alle”, får andre kunder intet AI-svar; botten svarer dem muligvis omkring 5 minutter senere.",
+      "back": "Tilbage",
+      "next": {
+        "next": "Næste",
+        "doneNext": "Færdig, næste",
+        "itWorks": "Det virker, næste",
+        "turnOn": "Slå til for testnumre",
+        "checkRouting": "Tjek routing",
+        "tryAgain": "Prøv igen",
+        "answerEveryone": "Svar alle",
+        "finish": "Afslut"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Prøv i testchatten",
+          "body": "Spørg om det, kunder plejer at spørge om. Intet bliver sendt til nogen."
+        },
+        "testNumbers": {
+          "title": "Tilføj testnumre",
+          "body": "Tilføj dit eget WhatsApp-nummer (op til 20 personer). I starten får kun disse numre AI-svar."
+        },
+        "routing": {
+          "title": "Tjek routing",
+          "body": "Det er en live ændring at slå til, også for testnumre: ChatbotX holder op med at være den første, der svarer på chats på dette nummer."
+        },
+        "turnOn": {
+          "title": "Slå til for testnumre",
+          "body": "Vi slår AI'en til kun for testnumre og tjekker derefter hos Meta, hvad der er ændret."
+        },
+        "testPhone": {
+          "title": "Besked fra en testtelefon",
+          "body": "Start en ny chat med {phoneNumber} fra en testtelefon.\nTjek, at AI'en svarer, og overtag derefter chatten i Indbakken."
+        },
+        "everyone": {
+          "title": "Svar alle",
+          "body": "AI'en besvarer alle nye chats. Dit team kan stadig overtage i Indbakken."
+        },
+        "confirmReply": {
+          "title": "Bekræft et rigtigt svar",
+          "body": "Send én besked fra en telefon, der ikke er et testnummer, og tjek, at AI'en svarer."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# testnummer} other {# testnumre}} indtil videre"
+      },
+      "routing": {
+        "heading": "Før du slår til · routing på dette nummer lige nu",
+        "answers": "ChatbotX håndterer i øjeblikket:",
+        "noRoles": "ChatbotX er ikke sat op til at håndtere nogen chats på dette nummer.",
+        "escalationHeld": "ChatbotX kan automatisk tage chats tilbage.",
+        "escalationMissing": "ChatbotX kan ikke automatisk tage chats tilbage på dette nummer.",
+        "fix": "Ret i Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX kan ikke tage chats tilbage fra AI'en",
+        "monitoring": "overvågning af svar er ikke tilgængelig",
+        "testList": "testlisten kunne ikke læses"
+      },
+      "warning": {
+        "wontReply": "Kunder uden for testlisten får ikke svar, mens kun-test er slået til ({reasons}). Brug et separat testnummer.",
+        "mayNotReply": "Kunder uden for testlisten får muligvis ikke svar, mens kun-test er slået til ({reasons}). Brug et separat testnummer.",
+        "mayWait": "Kunder uden for testlisten kan vente omkring 5 minutter, før botten svarer."
+      },
+      "verify": {
+        "heading": "Efter du har slået til · hvad der er ændret",
+        "checking": "Tjekker hos Meta…",
+        "failed": "Kunne ikke bekræfte routing – prøv igen.",
+        "lost": "ChatbotX har ikke længere disse tilladelser:",
+        "held": "ChatbotX har stadig disse tilladelser:",
+        "heldNone": "ChatbotX har nu ingen routingtilladelser på dette nummer.",
+        "failedWhy": "Det kan ske, hvis Meta er langsom, eller hvis samtalerouting endnu ikke er sat op for dette nummer. Prøv igen, eller tjek indstillingerne hos Meta."
+      },
+      "everyone": {
+        "locked": "Låst, indtil routing er bekræftet i trin 4.",
+        "payment": "Kunder får først AI-svar, når der er tilføjet en betalingsmetode til Meta Business Agent – en betalingsmetode til beskeder er ikke nok. I WhatsApp Manager: Fakturering og betalinger → Konti → Meta Business Agent-konti.",
+        "openBilling": "Åbn fakturering"
+      }
+    },
+    "audience": {
+      "title": "Hvem AI'en svarer",
+      "description": "Kun nye eller inaktive chats. Dit team kan overtage enhver chat i Indbakken.",
+      "answer": "Svar",
+      "testNumbersOnly": "Kun testnumre",
+      "testNumbersOnlyHint": "Kun dine testnumre får AI-svar; andre kunder får ingen, mens dette er slået til. Ingen betalingsmetode nødvendig.",
+      "everyone": "Alle",
+      "everyoneHint": "Kræver en betalingsmetode til Meta Business Agent i WhatsApp Manager, ellers får kunder ikke AI-svar.",
+      "testNumbers": "Testnumre",
+      "count": "{count} af {max}",
+      "remove": "Fjern {phone}",
+      "addNumber": "Tilføj et WhatsApp-nummer",
+      "addNumberHint": "Inkluder landekoden. Vi formaterer det for dig.",
+      "full": "Listen er fuld. Fjern et nummer for at tilføje et andet.",
+      "alreadyPresent": "{phone} er allerede et testnummer.",
+      "noPhoneNumber": "Kunde uden telefonnummer",
+      "everyoneLocked": "For at svare alle, mens AI'en er slået til, skal du først tjekke routingen."
+    },
+    "behaviour": {
+      "title": "Overdragelse og opfølgning",
+      "description": "Hvordan AI'en overdrager en chat, følger op, og hvad den aldrig siger.",
+      "letGo": "Træd til side efter overdragelsen",
+      "letGoHint": "Når AI'en har overdraget chatten til dit team, træder den til side.",
+      "letGoOffWarning": "AI'en beholder chatten efter overdragelsen; en person skal bruge Overtag i Indbakken.",
+      "handoffMessage": "Overdragelsesbesked",
+      "handoffMessageHint": "Det kunden ser, når AI'en overdrager samtalen.",
+      "handoffMessageOffNote": "Meta gemmer ingen overdragelsesbesked, mens dette er slået fra.",
+      "handoffModes": {
+        "default": "Metas standardbesked",
+        "aiWritten": "Lad AI'en skrive den til hver chat",
+        "custom": "Din egen besked"
+      },
+      "customMessage": "Din overdragelsesbesked",
+      "customMessageRequired": "Skriv den besked, kunden skal se.",
+      "followUp": "Opfølgning",
+      "followUpHint": "Hvis en kunde holder op med at svare, følger AI'en op efter det tidspunkt, du vælger.",
+      "followUpDelay": "Ventetid før opfølgning",
+      "pickDelay": "Vælg et tidspunkt",
+      "followUpDelayRequired": "Vælg, hvor længe der skal ventes, før der følges op.",
+      "delays": {
+        "5m": "Efter 5 minutter",
+        "15m": "Efter 15 minutter",
+        "30m": "Efter 30 minutter",
+        "1h": "Efter 1 time",
+        "2h": "Efter 2 timer",
+        "8h": "Efter 8 timer",
+        "24h": "Efter 24 timer"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# time} other {# timer}}",
+        "minutes": "{count, plural, one {# minut} other {# minutter}}",
+        "seconds": "{count, plural, one {# sekund} other {# sekunder}}"
+      },
+      "currentInterval": "Er i øjeblikket sat til {interval}. Vælg et tidspunkt for at ændre det.",
+      "followUpMessage": "Opfølgningsbesked (valgfri)",
+      "followUpMessagePlaceholder": "Lad feltet stå tomt, så AI'en selv formulerer den.",
+      "followUpOffWarning": "Hvis du slår opfølgning fra, ryddes tidspunkt og besked hos Meta – du skal indstille dem igen næste gang.",
+      "phrases": "Sætninger at undgå",
+      "phrasesHint": "Hvis et svar indeholder en af disse præcise sætninger, sender AI'en ikke det svar.",
+      "addPhrase": "Tilføj en sætning",
+      "removePhrase": "Fjern “{phrase}”",
+      "on": "Til",
+      "off": "Fra"
+    },
+    "usageLimits": {
+      "title": "Grænser for AI-brug",
+      "description": "Angiv, hvor meget AI'en må bruge i en rullende periode.",
+      "portfolioNote": "Gælder for alle numre i virksomhedsporteføljen {name}, ikke kun dette.",
+      "portfolioNoteUnnamed": "Gælder for alle numre i denne virksomhedsportefølje, ikke kun dette.",
+      "limitReached": "Når en grænse nås, afslutter AI'en sit nuværende svar og holder derefter stille op med at svare og overdrager chats til dit team, indtil perioden nulstilles. Meta advarer dig ikke, når det sker.",
+      "noLimit": "Ingen grænse – AI'en kan svare uden loft.",
+      "portfolioUnknown": "Vi kunne ikke finde dette nummers virksomhedsportefølje, så grænser kan ikke vises.",
+      "units": {
+        "aiReplies": "AI-svar pr. chat",
+        "tokens": "AI-forbrug (hele virksomhedskontoen)"
+      },
+      "hints": {
+        "aiReplies": "Tælles pr. chat: Hver kundechat kan højst få {limit, number} AI-svar i enhver rullende periode på {days, plural, one {en dag} other {# dage}}.",
+        "tokens": "Tælles på tværs af hele din virksomhedskonto: højst {limit, number} enheder AI-forbrug i en løbende periode på {days, plural, one {en dag} other {# dage}}."
+      },
+      "window": "{days, plural, one {# dag} other {# dage}}",
+      "count": "Hvad der skal tælles",
+      "limit": "Grænse",
+      "every": "Hver",
+      "remove": "Fjern grænse {number}",
+      "period": "Begræns til en kampagneperiode (valgfrit)",
+      "periodHint": "Start- og slutdato; perioden må ikke være længere end tidsvinduet. Datoer bruger WhatsApp-kontoens tidszone.",
+      "startDate": "Startdato",
+      "endDate": "Slutdato",
+      "add": "Tilføj en grænse",
+      "save": "Gem grænser",
+      "changedElsewhere": "Grænserne blev ændret et andet sted (for eksempel i WhatsApp Manager). Indlæs dem igen, før du gemmer.",
+      "reload": "Indlæs igen",
+      "changedWhileSaving": "Grænserne blev ændret, mens du gemte – gennemgå dem.",
+      "issues": {
+        "limitInvalid": "Grænsen skal være 1 eller mere.",
+        "periodIncomplete": "Angiv både en start- og en slutdato, eller ingen af dem.",
+        "periodOrder": "Slutdatoen ligger før startdatoen.",
+        "periodTooLong": "Perioden må ikke være længere end tidsvinduet.",
+        "duplicate": "En anden grænse tæller allerede det samme i samme tidsvindue og periode."
+      },
+      "summary": "{limit, number} pr. {days, plural, one {dag} other {# dage}}"
+    },
+    "websites": {
+      "title": "Websteder",
+      "description": "AI'en læser disse sider og holder dem opdateret. Læsning kan tage flere minutter.",
+      "address": "Webstedets adresse",
+      "crawlLabel": "Hvilke sider der skal læses",
+      "wholeSite": "Hele webstedet",
+      "onlyThesePages": "Kun disse sider",
+      "pageAddresses": "Sideadresser",
+      "onePerLine": "Én adresse pr. linje.",
+      "skipTitle": "Spring nogle sider over (valgfrit)",
+      "onlyAddressContains": "Læs kun sider, hvis adresse indeholder…",
+      "skipAddressContains": "Spring sider over, hvis adresse indeholder…",
+      "onlySubdomains": "Læs kun disse underdomæner",
+      "skipSubdomains": "Spring disse underdomæner over",
+      "skipHint": "Én pr. linje, for eksempel /blog eller /admin. Sider, hvis adresse indeholder det, matches.",
+      "rules": "Kun https-adresser på det offentlige internet.",
+      "savingRestarts": "Når du gemmer, starter læsningen forfra.",
+      "add": "Tilføj websted",
+      "editWebsite": "Rediger websted",
+      "removeWebsite": "Fjern websted",
+      "readAgo": "læst {time}",
+      "status": {
+        "waitingToStart": "Venter på at starte",
+        "reading": "Læser… det kan tage flere minutter",
+        "stillReading": "Læser stadig efter 1 time — tjek at siden er offentlig",
+        "ready": "Klar – {count, plural, one {# side} other {# sider}}",
+        "readyNoData": "Læst, men intet brugbart fundet – tjek, at siden har tekst",
+        "failed": "Vi kunne ikke læse dette websted. Tjek, at adressen kan åbnes i en browser, og tryk derefter på Prøv igen.",
+        "unknown": "Vi kan ikke sige det endnu – tjek igen senere"
+      },
+      "errors": {
+        "addressInvalid": "Det er ikke en webstedsadresse. Tjek den, og prøv igen.",
+        "addressNotHttps": "Kun https-adresser kan læses. Ret http:// til https://.",
+        "addressCredentials": "Fjern brugernavn og adgangskode fra adressen.",
+        "pagesRequired": "Tilføj mindst én sideadresse."
+      },
+      "technicalDetails": "Tekniske detaljer"
+    },
+    "files": {
+      "title": "Filer",
+      "description": "Prislister, vejledninger og politikker, som AI'en kan læse. PDF, Word eller billeder, op til {size} MB hver.",
+      "dropZone": "Slip en fil her, eller vælg en",
+      "uploading": "Uploader · {percent}%",
+      "added": "Tilføjet",
+      "addedOutside": "Tilføjet uden for ChatbotX",
+      "sending": "Sender til Meta…",
+      "sendingStale": "Sender til Meta… behandles stadig – tjek senere",
+      "notSure": "Vi er ikke sikre på, at dette nåede frem til Meta. Tjek, før du prøver igen.",
+      "checkStatus": "Tjek status",
+      "uploadAgain": "Upload igen",
+      "secondCopyWarning": "kan tilføje en ekstra kopi",
+      "removeFile": "Fjern fil",
+      "dismiss": "Afvis",
+      "footerNote": "“Tilføjet” betyder, at Meta har filen. Meta oplyser ikke, hvornår den er færdig med at læse den – prøv et spørgsmål i testchatten.",
+      "errors": {
+        "unknown": "Denne fil kunne ikke tilføjes. Upload den igen.",
+        "unsupportedType": "Kun PDF-, Word- eller billedfiler kan tilføjes. Vælg en anden fil.",
+        "tooLarge": "Denne fil er større end {size} MB. Vælg en mindre.",
+        "uploadFailed": "Filen blev ikke færdig med at uploade. Tjek din forbindelse, og prøv igen.",
+        "targetUnavailable": "Meta var ikke tilgængelig, da vi forsøgte at sende denne fil. Upload den igen om et par minutter.",
+        "retriesExhausted": "Vi forsøgte flere gange at sende denne fil til Meta, men det lykkedes ikke. Upload den igen senere.",
+        "fileChanged": "Filen blev ændret under upload. Gør dig færdig med at redigere den, og upload den derefter igen.",
+        "expired": "Uploaden tog for lang tid og udløb. Upload filen igen.",
+        "objectMissing": "Filen blev ikke færdig med at uploade. Upload den igen.",
+        "sizeMismatch": "Filen, der ankom, havde ikke den forventede størrelse. Upload den igen.",
+        "fileTooLarge": "Denne fil er større end {size} MB. Brug en mindre fil.",
+        "contentRejected": "Meta accepterede ikke denne fil. Tjek, at typen passer til navnet (en PDF skal ende på .pdf), og upload den igen.",
+        "accessDenied": "Meta tillod ikke ChatbotX at tilføje filer til dette nummer. Tilslut WhatsApp igen, og upload derefter igen.",
+        "notReady": "Dette nummer er ikke klar til filer endnu. Gør opsætningen af AI-agenten færdig, og upload derefter igen."
+      },
+      "tryAgain": "Prøv igen"
+    },
+    "connections": {
+      "title": "Forbind din egen API",
+      "description": "Til udviklere: Lad AI'en kalde dine systemer, f.eks. til ordrestatus eller bookinger.",
+      "new": "Ny forbindelse",
+      "close": "Luk",
+      "errors": "Fejl",
+      "refresh": "Opdater handlinger",
+      "replaceKey": "Udskift nøgle",
+      "checkAgain": "Tjek igen",
+      "managed": "Administreres af ChatbotX",
+      "managedHint": "Skrivebeskyttet her. Ret det under “Din ChatbotX-butik”.",
+      "expiredHint": "Udskift API-nøglen for at forbinde igen.",
+      "oauthSet": "OAuth-legitimationsoplysninger er angivet. “Forbundet” beviser ikke, at login virker, så kør en test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP-server",
+      "mcpReading": "MCP-server · læser handlinger…",
+      "mcpReady": "MCP-server · {count, plural, one {# handling fundet} other {# handlinger fundet}}",
+      "lastRefreshed": "sidst opdateret {when}",
+      "mcpRefreshFailed": "Kunne ikke opdatere handlingerne.",
+      "mcpRefreshFailedKept": "Kunne ikke opdatere – bruger stadig {count, plural, one {# tidligere handling} other {# tidligere handlinger}}.",
+      "status": {
+        "active": "Forbundet",
+        "pendingOauth": "Venter på login",
+        "expired": "Nøglen er udløbet",
+        "error": "Fejl"
+      },
+      "auth": {
+        "none": "Intet login",
+        "apiKey": "API-nøgle",
+        "oauth": "OAuth",
+        "other": "Andet login"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Ny forbindelse",
+      "titleEdit": "Rediger forbindelse",
+      "name": "Navn",
+      "nameHint": "Kun bogstaver, tal og _",
+      "type": "Type",
+      "typeHint": "HTTP API: Du beskriver hver handling. MCP-server: Handlingerne findes automatisk.",
+      "typeLocked": "Kan ikke ændres efter oprettelsen",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP-server"
+      },
+      "description": "Hvad den gør (AI'en læser dette)",
+      "baseUrl": "Basis-URL",
+      "baseUrlHint": "Kun https på det offentlige internet",
+      "managed": "Denne forbindelse administreres af ChatbotX. Ret den under “Din ChatbotX-butik”.",
+      "close": "Luk",
+      "delete": "Slet forbindelse",
+      "deleteTitle": "Slet {name}?",
+      "deleteDescription": "AI'en holder op med at kalde denne API, og dens handlinger fjernes. Dette kan ikke fortrydes.",
+      "issues": {
+        "nameInvalid": "Brug bogstaver, tal og enkelte understregninger i navnet, ikke i begyndelsen eller slutningen.",
+        "descriptionRequired": "Beskriv, hvad forbindelsen gør.",
+        "baseUrlNotHttps": "Basis-URL'en skal starte med https://.",
+        "injectionIncomplete": "Angiv feltnavnet for kundens login."
+      },
+      "signIn": {
+        "title": "Login",
+        "apiKey": "API-nøgle · {keys}",
+        "oauth": "OAuth-klientoplysninger",
+        "oauthSet": "OAuth-legitimationsoplysninger er angivet",
+        "none": "Intet login",
+        "other": "En anden type login",
+        "replace": "Udskift legitimationsoplysninger…",
+        "saveCredentials": "Gem legitimationsoplysninger"
+      },
+      "credentials": {
+        "kind": "Logintype",
+        "kinds": {
+          "apiKey": "API-nøgle",
+          "oauth": "OAuth-klientoplysninger",
+          "none": "Ingen"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Formular",
+          "json": "JSON"
+        },
+        "sendIn": "Send i",
+        "keyName": "Navn",
+        "prefix": "Præfiks",
+        "keyValue": "Værdi",
+        "newValue": "Ny værdi",
+        "addKey": "Tilføj nøgle",
+        "removeKey": "Fjern nøgle {position}",
+        "tokenUrl": "Token-URL",
+        "clientId": "Klient-id",
+        "clientSecret": "Klienthemmelighed",
+        "scopes": "Scopes (adskilt af mellemrum)",
+        "contentType": "Format for tokenanmodning",
+        "replaceWarning": "Dette erstatter alle nøgler for denne forbindelse. Enhver nøgle, du ikke angiver her, fjernes.",
+        "replaceOauthWarning": "Dette erstatter det gemte klient-id og den gemte hemmelighed.",
+        "issues": {
+          "keyIncomplete": "Hver nøgle skal have et navn og en værdi.",
+          "keyHidden": "Angiv den rigtige nøgle. Skjulte værdier kan ikke sendes.",
+          "oauthIncomplete": "Angiv token-URL, klient-id og klienthemmelighed.",
+          "tokenUrlNotHttps": "Token-URL'en skal starte med https://."
+        }
+      },
+      "advanced": {
+        "title": "Avanceret",
+        "requiresCertificate": "Tjenesten kræver et klientcertifikat",
+        "certificateSummary": "Klientcertifikat: {subject} · udløber {expires}",
+        "addCertificate": "Tilføj certifikat…",
+        "replaceCertificate": "Udskift certifikat…",
+        "saveCertificate": "Gem certifikat",
+        "certificateInvalid": "Indsæt certifikatet og nøglen som PEM-tekst, der starter med -----BEGIN.",
+        "clientCertificate": "Klientcertifikat",
+        "clientKey": "Privat nøgle",
+        "caCertificate": "Certifikatudsteder (valgfrit)",
+        "loadFile": "Indlæs {name} fra en fil",
+        "userAuth": "Videregiv kundens login til din API",
+        "injectionLocation": "Hvor loginnet placeres",
+        "injectionField": "Feltnavn",
+        "injectionPrefix": "Præfiks",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Sti",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Handlinger",
+        "add": "Tilføj handling",
+        "edit": "Rediger {name}",
+        "remove": "Slet {name}",
+        "removeTitle": "Slet handlingen {name}?",
+        "removeDescription": "AI'en kan ikke længere bruge denne handling."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Ny handling",
+      "titleEdit": "Handling: {name}",
+      "subtitle": "Forbindelse {name} · AI'en afgør ud fra beskrivelsen, hvornår den skal bruges",
+      "name": "Navn",
+      "description": "Hvornår den skal bruges",
+      "method": "Metode",
+      "path": "Sti",
+      "addPlaceholder": "Tilføj {name} som input",
+      "inputs": "Input",
+      "addInput": "Tilføj input",
+      "inputName": "Inputnavn",
+      "inputWhere": "Hvor {name} placeres",
+      "inputType": "Type for {name}",
+      "removeInput": "Fjern input {name}",
+      "required": "Påkrævet",
+      "requiredOf": "{name} er påkrævet",
+      "requiresUserAuth": "Kræver, at kunden er logget ind",
+      "advanced": "Avanceret (angives via API'en)",
+      "responseShaping": "Svarbehandling: {count, plural, one {# trin} other {# trin}} · skrivebeskyttet her, bevares, når du gemmer.",
+      "signInAction": "Trin til kundens login · skrivebeskyttet her, bevares, når du gemmer.",
+      "save": "Gem handling",
+      "types": {
+        "string": "Tekst",
+        "integer": "Heltal",
+        "number": "Tal",
+        "boolean": "Ja / nej"
+      },
+      "where": {
+        "path": "Sti",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Værdien for {name} kommer fra",
+        "agent": "AI'en spørger kunden",
+        "fixed": "Fast værdi",
+        "conversation": "Fra samtalen: {field}",
+        "fixedValue": "Fast værdi for {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "kundens telefonnummer",
+        "customerPhoneNational": "kundens telefonnummer (national format)",
+        "customerIdentityHash": "kunde-id (hashet)",
+        "currentStatusId": "aktuel chatstatus",
+        "customerBsuid": "kundens WhatsApp-bruger-id",
+        "customerMessage": "kundens besked",
+        "whatsappConversationId": "WhatsApp-chat-id",
+        "whatsappMessageId": "WhatsApp-besked-id",
+        "instagramUserId": "Instagram-kunde-id",
+        "instagramConversationId": "Instagram-chat-id",
+        "requestId": "anmodnings-id"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON-felter med indlejrede grupper og lister. Grupper og lister kan ikke have en fast værdi.",
+        "addField": "Tilføj felt",
+        "fieldName": "Feltnavn",
+        "unnamed": "felt",
+        "object": "Gruppe af felter",
+        "array": "Liste",
+        "listItems": "Hvert element på listen",
+        "typeOf": "Type for {name}",
+        "descriptionOf": "Hvad {name} er",
+        "descriptionPlaceholder": "Hvad det er (AI'en læser dette)",
+        "requiredOf": "{name} er påkrævet",
+        "removeField": "Fjern feltet {name}"
+      },
+      "issues": {
+        "nameRequired": "Giv handlingen et navn.",
+        "descriptionRequired": "Angiv, hvornår handlingen skal bruges.",
+        "pathMustStartWithSlash": "Stien skal starte med /.",
+        "placeholderWithoutInput": "Stien har {name} i tuborgklammer, men der er intet input med det navn.",
+        "inputWithoutPlaceholder": "Stiinputtet {name} står ikke i stien. Skriv det som {name} i tuborgklammer.",
+        "inputNameRequired": "Hvert input skal have et navn.",
+        "inputNameDuplicate": "To inputs hedder {name}.",
+        "fixedValueInvalid": "Den faste værdi for {name} passer ikke til dens type."
+      },
+      "test": {
+        "title": "Test denne handling",
+        "run": "Kør test",
+        "sample": "Eksempel – i rigtige chats kommer dette fra samtalen ({field})",
+        "fixed": "Fastlagt af handlingen",
+        "booleanPlaceholder": "true eller false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Du har ændringer, der ikke er gemt. Testen kører den gemte handling.",
+        "missing": "Udfyld {name}, før du tester.",
+        "notInteger": "{name} skal være et heltal.",
+        "notNumber": "{name} skal være et tal.",
+        "notBoolean": "{name} skal være true eller false.",
+        "notJson": "{name} skal være gyldig JSON.",
+        "answered": "Din API svarede {status}",
+        "answeredNoStatus": "Din API svarede",
+        "failed": "Din API fejlede: {message}",
+        "unknown": "Vi kunne ikke bekræfte resultatet – der blev ikke prøvet igen. Tjek din API, før du kører igen.",
+        "truncated": "Svaret blev afkortet.",
+        "sensitive": "Resultater kan indeholde kundedata. De gemmes ikke."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Kald, AI'en har foretaget til din API i rigtige samtaler.",
+      "summary": "Oversigt",
+      "events": "Hændelser",
+      "range": "Tidsrum",
+      "ranges": {
+        "day": "Seneste 24 timer",
+        "week": "Seneste 7 dage"
+      },
+      "calls": "Kald",
+      "succeeded": "Lykkedes",
+      "slowest": "Langsomste 5 %",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# gang} other {# gange}}",
+      "unknownFailure": "Ukendt fejl",
+      "empty": "Ingen kald i denne periode.",
+      "truncated": "Beskeden blev afkortet.",
+      "lagNote": "Seneste kald og testkørsler vises muligvis ikke her endnu. Se resultatet af en test i handlingseditoren."
+    },
+    "confirmRemove": {
+      "title": "Fjern “{name}”?",
+      "description": "Det fjernes fra AI'en med det samme og kan ikke fortrydes.",
+      "confirm": "Fjern"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Kort link",
+    "fullLink": "Fuldt link",
+    "copyShortLink": "Kopiér kort link",
+    "copyFullLink": "Kopiér fuldt link",
+    "hint": "Korte links passer til tekstbeskeder. Det fulde link indeholder selve tokenet: brug det, hvor tokenet skal stå sidst i URL'en, fx en knap i en Messenger-skabelon."
   }
 }

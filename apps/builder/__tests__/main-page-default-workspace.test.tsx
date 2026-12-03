@@ -116,7 +116,7 @@ describe("MainPage default workspace", () => {
     mocks.resolveTenantByDomain.mockResolvedValue("1")
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: false,
+      templateCount: 0,
       catalog: null,
     })
   })
@@ -172,7 +172,6 @@ describe("MainPage default workspace", () => {
 })
 
 const catalog = {
-  tenantName: "Acme",
   categories: [],
   templates: [],
 }
@@ -187,6 +186,10 @@ describe("MainPage templates tab", () => {
   const workspacesListProps = (tree: unknown) =>
     findElements(tree, mocks.WorkspacesList)[0]?.props
 
+  /** The class of the page's outermost container, which sets the Home width. */
+  const containerClassName = (tree: unknown) =>
+    (tree as RenderedElement).props.className as string
+
   /** The props the page hands to the Templates tab body. */
   const templatesPanelProps = (tree: unknown) =>
     (workspacesListProps(tree)?.templatesPanel as RenderedElement | undefined)
@@ -195,7 +198,7 @@ describe("MainPage templates tab", () => {
   test("the default tab only probes the store, with the tenant resolved once", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: true,
+      templateCount: 3,
       catalog: null,
     })
 
@@ -211,6 +214,7 @@ describe("MainPage templates tab", () => {
       showTemplatesTab: true,
     })
     expect(findElements(tree, mocks.DeletedWorkspaces)).toHaveLength(1)
+    expect(containerClassName(tree)).toContain("max-w-7xl")
     expect(templatesPanelProps(tree)).toMatchObject({
       panel: "none",
       catalog: null,
@@ -220,7 +224,7 @@ describe("MainPage templates tab", () => {
   test("an empty store hides the Templates tab", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: false,
+      templateCount: 0,
       catalog: null,
     })
 
@@ -235,7 +239,7 @@ describe("MainPage templates tab", () => {
   test("a store that could not be read hides the tab and the page still renders", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "failed",
-      hasTemplates: false,
+      templateCount: 0,
       catalog: null,
     })
 
@@ -251,13 +255,15 @@ describe("MainPage templates tab", () => {
   test("?tab=templates loads the catalog and shows it instead of the deleted workspaces", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: true,
+      templateCount: 3,
       catalog,
     })
 
     const tree = await renderHome({ tab: "templates" })
 
     expect(mocks.loadHomeTemplateStore.mock.calls[0][0].tab).toBe("templates")
+    expect(containerClassName(tree)).toContain("max-w-[92rem]")
+    expect(containerClassName(tree)).not.toContain("max-w-7xl")
     expect(workspacesListProps(tree)).toMatchObject({
       activeTab: "templates",
       showTemplatesTab: true,
@@ -272,7 +278,7 @@ describe("MainPage templates tab", () => {
   test("?tab=templates on an empty store goes back to the plain home URL", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: false,
+      templateCount: 0,
       catalog,
     })
 
@@ -282,7 +288,7 @@ describe("MainPage templates tab", () => {
   test("?tab=templates keeps the tab open when the store cannot be read", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "failed",
-      hasTemplates: false,
+      templateCount: 0,
       catalog: null,
     })
 
@@ -308,7 +314,7 @@ describe("MainPage templates tab", () => {
     }
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: true,
+      templateCount: 3,
       catalog: null,
       openedTemplate,
     })
@@ -334,7 +340,7 @@ describe("MainPage templates tab", () => {
   test("an unknown template key stays in the tab and says so, without a redirect", async () => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: true,
+      templateCount: 3,
       catalog: null,
       openedTemplate: null,
     })
@@ -353,8 +359,8 @@ describe("MainPage templates tab", () => {
   ])("$name the tab asks for the catalog and shows it", async ({ query }) => {
     mocks.loadHomeTemplateStore.mockResolvedValue({
       status: "ready",
-      hasTemplates: true,
-      catalog: { tenantName: "Acme", categories: [], templates: [] },
+      templateCount: 3,
+      catalog: { categories: [], templates: [] },
       openedTemplate: null,
     })
 

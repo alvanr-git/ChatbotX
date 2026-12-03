@@ -9,6 +9,12 @@ import { logger } from "../lib/logger"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { runWorker } from "../lib/shutdown"
 import {
+  clearExpiredReplyWatchOutcomes,
+  recoverStaleReplyWatches,
+} from "../meta-business-agent/reply-watch-sweeps"
+import { recoverTemporaryFiles } from "../temporary-file/recovery"
+import { purgeTemporaryFiles } from "../temporary-file/retention"
+import {
   cleanupTriggerExecutions,
   scanDateTimeTriggers,
 } from "../trigger/datetime-trigger-scanner"
@@ -22,6 +28,7 @@ import { dispatchProfileSnapshots } from "./handlers/dispatch-profile-snapshots"
 import { enqueueBroadcast } from "./handlers/enqueue-broadcast"
 import { enqueueMarketingMessages } from "./handlers/enqueue-marketing-messages"
 import { enqueueRecurringBroadcasts } from "./handlers/enqueue-recurring-broadcasts"
+import { enqueueSocialPostTargets } from "./handlers/enqueue-social-post-targets"
 import { expireUnpaidOrders } from "./handlers/expire-unpaid-orders"
 import { finalizeBroadcasts } from "./handlers/finalize-broadcasts"
 import { finalizeMarketingMessages } from "./handlers/finalize-marketing-messages"
@@ -33,10 +40,13 @@ import {
   finishOverdueLeaderboards,
   maintainLeaderboardRankings,
 } from "./handlers/leaderboard-schedules"
+import { maintainChannelPostMetricPartitions } from "./handlers/maintain-channel-post-metric-partitions"
 import { maintainLeaderboardPartitions } from "./handlers/maintain-leaderboard-partitions"
 import { maintainMacPartitions } from "./handlers/maintain-mac-partitions"
 import { pollInstagramComments } from "./handlers/poll-instagram-comments"
 import { materializeRecurringBroadcasts } from "./handlers/materialize-recurring-broadcasts"
+import { materializeSocialPostRecurrences } from "./handlers/materialize-social-post-recurrences"
+import { metaCapiHousekeeping } from "./handlers/meta-capi-housekeeping"
 import { pollSmtpInboxes } from "./handlers/poll-smtp-inboxes"
 import { prepareBroadcast } from "./handlers/prepare-broadcast"
 import { processBroadcastContacts } from "./handlers/process-broadcast-contacts"
@@ -57,17 +67,22 @@ import { purgeWorkspaces } from "./handlers/purge-workspaces"
 import { reconcileBroadcasts } from "./handlers/reconcile-broadcasts"
 import { reconcileMetaCatalogSyncs } from "./handlers/reconcile-meta-catalog-syncs"
 import { reconcileTenants } from "./handlers/reconcile-tenants"
+import { recoverSocialPostTargets } from "./handlers/recover-social-post-targets"
 import { redispatchInboundWebhookRequests } from "./handlers/redispatch-inbound-webhook-requests"
 import { redispatchTemplateJobs } from "./handlers/redispatch-template-jobs"
 import { refreshChannelTokens } from "./handlers/refresh-channel-tokens"
 import { refreshLicense } from "./handlers/refresh-license"
+import { refreshSocialAccountTokens } from "./handlers/refresh-social-account-tokens"
 import { registerSchedules } from "./handlers/register-schedules"
 import { scanAbandonedCarts } from "./handlers/scan-abandoned-carts"
 import { scanAiHandoverBulkRuns } from "./handlers/scan-ai-handover-bulk-runs"
 import { scanAppointmentReminders } from "./handlers/scan-appointment-reminders"
+import { scanChannelPostSyncs } from "./handlers/scan-channel-post-syncs"
 import { scanCoexistRuns } from "./handlers/scan-coexist-runs"
 import { scanContactScans } from "./handlers/scan-contact-scans"
+import { scanContactSyncRuns } from "./handlers/scan-contact-sync-runs"
 import { scanSmartDelay } from "./handlers/scan-smart-delay"
+import { scanSocialPostFeeds } from "./handlers/scan-social-post-feeds"
 import { sweepStaleWhatsappCalls } from "./handlers/sweep-stale-whatsapp-calls"
 import { syncUserQuota } from "./handlers/sync-user-quota"
 import { teardownExpiredTrial } from "./handlers/teardown-expired-trial"
@@ -189,6 +204,10 @@ async function startScheduleWorker() {
               await maintainMacPartitions()
               return
 
+            case ScheduleJobData.maintainChannelPostMetricPartitions:
+              await maintainChannelPostMetricPartitions()
+              return
+
             case ScheduleJobData.maintainLeaderboardPartitions:
               await maintainLeaderboardPartitions()
               return
@@ -209,12 +228,40 @@ async function startScheduleWorker() {
               await scanContactScans()
               return
 
+            case ScheduleJobData.scanChannelPostSyncs:
+              await scanChannelPostSyncs()
+              return
+
+            case ScheduleJobData.enqueueSocialPostTargets:
+              await enqueueSocialPostTargets()
+              return
+
+            case ScheduleJobData.materializeSocialPostRecurrences:
+              await materializeSocialPostRecurrences()
+              return
+
+            case ScheduleJobData.scanSocialPostFeeds:
+              await scanSocialPostFeeds()
+              return
+
+            case ScheduleJobData.recoverSocialPostTargets:
+              await recoverSocialPostTargets()
+              return
+
+            case ScheduleJobData.refreshSocialAccountTokens:
+              await refreshSocialAccountTokens()
+              return
+
             case ScheduleJobData.pollSmtpInboxes:
               await pollSmtpInboxes()
               return
 
             case ScheduleJobData.scanAiHandoverBulkRuns:
               await scanAiHandoverBulkRuns()
+              return
+
+            case ScheduleJobData.scanContactSyncRuns:
+              await scanContactSyncRuns()
               return
 
             case ScheduleJobData.reconcileMetaCatalogSyncs:
@@ -247,6 +294,10 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.googleAdsHousekeeping:
               await googleAdsHousekeeping()
+              return
+
+            case ScheduleJobData.metaCapiHousekeeping:
+              await metaCapiHousekeeping()
               return
 
             case ScheduleJobData.googleAdsSyncSetups:
@@ -304,6 +355,27 @@ async function startScheduleWorker() {
 
             case ScheduleJobData.sweepStaleWhatsappCalls:
               await sweepStaleWhatsappCalls()
+              return
+
+            // Not workspace-scoped: sweeps every workspace's temporary files;
+            // each row's destination call runs behind its own blocked-owner guard.
+            case ScheduleJobData.recoverTemporaryFiles:
+              await recoverTemporaryFiles()
+              return
+
+            case ScheduleJobData.purgeTemporaryFiles:
+              await purgeTemporaryFiles()
+              return
+
+            // Meta Business Agent test-only mode: re-queues the job of a stale
+            // "no reply seen" watch.
+            case ScheduleJobData.recoverStaleReplyWatches:
+              await recoverStaleReplyWatches()
+              return
+
+            // Clears the old `autoTaken` reply-watch outcomes.
+            case ScheduleJobData.clearExpiredReplyWatchOutcomes:
+              await clearExpiredReplyWatchOutcomes()
               return
 
             case ScheduleJobData.refreshChannelTokens:

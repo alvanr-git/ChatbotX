@@ -22,6 +22,11 @@ export const router = {
       default: m.googleAdsAPI,
     })),
   ),
+  zaloPersonalAPI: lazy(() =>
+    import("@/features/integration-zalo-personal/api").then((m) => ({
+      default: m.zaloPersonalAPI,
+    })),
+  ),
   appointmentCalendarsAPI: lazy(() =>
     import("@/features/appointment-calendars/api").then((m) => ({
       default: m.appointmentCalendarsAPI,
@@ -73,6 +78,11 @@ export const router = {
   pipelinesAPI: lazy(() =>
     import("@/features/pipelines/api").then((m) => ({
       default: m.pipelinesAPI,
+    })),
+  ),
+  metaConversionsAPI: lazy(() =>
+    import("@/features/meta-conversions/api").then((m) => ({
+      default: m.metaConversionsAPI,
     })),
   ),
   pollsAPI: lazy(() =>
@@ -149,14 +159,69 @@ export const router = {
       default: m.contactScanAPIs,
     })),
   ),
+  translationAPI: lazy(() =>
+    import("@/features/translation/api").then((m) => ({
+      default: m.translationAPI,
+    })),
+  ),
+  contactSyncAPIs: lazy(() =>
+    import("@/features/contact-sync/api").then((m) => ({
+      default: m.contactSyncAPIs,
+    })),
+  ),
   aiHandoverAPIs: lazy(() =>
     import("@/features/integration-ai-handover/api").then((m) => ({
       default: m.aiHandoverAPIs,
     })),
   ),
+  metaBusinessAgentAPIs: lazy(() =>
+    import("@/features/meta-business-agent/api").then((m) => ({
+      default: m.metaBusinessAgentAPIs,
+    })),
+  ),
   channelPostAPIs: lazy(() =>
     import("@/features/channel-posts/api").then((m) => ({
       default: m.channelPostAPIs,
+    })),
+  ),
+  socialPostsAPIs: lazy(() =>
+    import("@/features/social-posts/api/private").then((m) => ({
+      default: m.socialPostsAPIs,
+    })),
+  ),
+  socialPostsAiAPIs: lazy(() =>
+    import("@/features/social-posts-ai/api/private").then((m) => ({
+      default: m.socialPostsAiAPIs,
+    })),
+  ),
+  postSnippetsAPIs: lazy(() =>
+    import("@/features/social-post-snippets/api/private").then((m) => ({
+      default: m.postSnippetsAPIs,
+    })),
+  ),
+  postFeedsAPIs: lazy(() =>
+    import("@/features/social-post-feeds/api/private").then((m) => ({
+      default: m.postFeedsAPIs,
+    })),
+  ),
+  publishDestinationsAPIs: lazy(() =>
+    import("@/features/publish-destinations/api/private").then((m) => ({
+      default: m.publishDestinationsAPIs,
+    })),
+  ),
+  socialAccountsAPIs: lazy(() =>
+    import("@/features/social-accounts/api/private").then((m) => ({
+      default: m.socialAccountsAPIs,
+    })),
+  ),
+  channelPostManagementAPIs: lazy(() =>
+    import("@/features/channel-posts/api/management-private").then((m) => ({
+      default: m.channelPostManagementAPIs,
+    })),
+  ),
+  postAnalyticsAPIs: lazy(() =>
+    import("@/features/post-analytics/api/private").then((m) => ({
+      default: m.postAnalyticsAPIs,
     })),
   ),
   botFieldAPIs: lazy(() =>

@@ -773,6 +773,96 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/channel-integrations",
   },
   {
+    "method": "POST",
+    "operationId": "channelPostManagement.bulkUpdate",
+    "path": "/v1/channel-posts/management/bulk-update",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "channelPostManagement.deleteComment",
+    "path": "/v1/channel-posts/management/{id}/comments/{commentId}",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.exportComments",
+    "path": "/v1/channel-posts/management/export",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.get",
+    "path": "/v1/channel-posts/management/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.getCommentExport",
+    "path": "/v1/channel-posts/management/exports/{fileId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.getMetrics",
+    "path": "/v1/channel-posts/management/{id}/metrics",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.likeComment",
+    "path": "/v1/channel-posts/management/{id}/comments/{commentId}/like",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.list",
+    "path": "/v1/channel-posts/management",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.listAuthors",
+    "path": "/v1/channel-posts/management/authors",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.listComments",
+    "path": "/v1/channel-posts/management/{id}/comments",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.listConnections",
+    "path": "/v1/channel-posts/management/connections",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.mergeComments",
+    "path": "/v1/channel-posts/management/merge-view",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.refresh",
+    "path": "/v1/channel-posts/management/{id}/refresh",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.refreshMetrics",
+    "path": "/v1/channel-posts/management/refresh-metrics",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.startCommentExport",
+    "path": "/v1/channel-posts/management/exports",
+  },
+  {
+    "method": "POST",
+    "operationId": "channelPostManagement.startSync",
+    "path": "/v1/channel-posts/sync",
+  },
+  {
+    "method": "GET",
+    "operationId": "channelPostManagement.syncStatus",
+    "path": "/v1/channel-posts/sync/status",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "channelPostManagement.update",
+    "path": "/v1/channel-posts/management/{id}",
+  },
+  {
     "method": "GET",
     "operationId": "channelPosts.list",
     "path": "/v1/channel-posts",
@@ -1039,6 +1129,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "contacts.listBroadcasts",
+    "path": "/v1/contacts/{identifier}/broadcasts",
+  },
+  {
+    "method": "GET",
     "operationId": "contacts.listCustomFields",
     "path": "/v1/contacts/{identifier}/custom-fields",
   },
@@ -1081,6 +1176,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "contacts.listTags",
     "path": "/v1/contacts/{identifier}/tags",
+  },
+  {
+    "method": "GET",
+    "operationId": "contacts.listTouchpoints",
+    "path": "/v1/contacts/{identifier}/touchpoints",
   },
   {
     "method": "GET",
@@ -1204,6 +1304,56 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "contactSyncs.cancel",
+    "path": "/v1/contact-syncs/{runId}/cancel",
+  },
+  {
+    "method": "POST",
+    "operationId": "contactSyncs.create",
+    "path": "/v1/contact-syncs",
+  },
+  {
+    "method": "GET",
+    "operationId": "contactSyncs.get",
+    "path": "/v1/contact-syncs/{runId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "contactSyncs.getAvailability",
+    "path": "/v1/contact-syncs/availability",
+  },
+  {
+    "method": "GET",
+    "operationId": "contactSyncs.getSchema",
+    "path": "/v1/contact-syncs/sources/{inboxId}/schema",
+  },
+  {
+    "method": "GET",
+    "operationId": "contactSyncs.list",
+    "path": "/v1/contact-syncs",
+  },
+  {
+    "method": "GET",
+    "operationId": "contactSyncs.listSources",
+    "path": "/v1/contact-syncs/sources",
+  },
+  {
+    "method": "POST",
+    "operationId": "contactSyncs.retryHistory",
+    "path": "/v1/contact-syncs/sources/{inboxId}/retry-history",
+  },
+  {
+    "method": "PUT",
+    "operationId": "contactSyncs.saveMappings",
+    "path": "/v1/contact-syncs/sources/{inboxId}/mappings",
+  },
+  {
+    "method": "POST",
+    "operationId": "contactSyncs.startConnectImport",
+    "path": "/v1/contact-syncs/connect-import",
+  },
+  {
+    "method": "POST",
     "operationId": "conversations.archive",
     "path": "/v1/conversations/{id}/archive",
   },
@@ -1236,6 +1386,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "conversations.list",
     "path": "/v1/conversations",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversations.listParticipants",
+    "path": "/v1/conversations/{id}/participants",
   },
   {
     "method": "POST",
@@ -1944,6 +2099,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "inboxes.listAvatars",
+    "path": "/v1/inboxes/avatars",
+  },
+  {
+    "method": "GET",
     "operationId": "inboxes.listChannels",
     "path": "/v1/channels",
   },
@@ -2539,6 +2699,291 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "metaBusinessAgent.addTestNumber",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-numbers",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.addWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.checkFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}/check",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.completeFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}/complete",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.connectStore",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.createTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.deleteFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs/{faqId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.deleteInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.disable",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/enabled",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.disconnectStore",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.dismissFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.enable",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/enabled",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.get",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getAudience",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/audience",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBehaviour",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/behaviour",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBudget",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/budget",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getBusinessInfo",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getConnectorLogs",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/logs",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getFileUpload",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/uploads/{uploadId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getSetupSummary",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/setup-summary",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getStoreConnection",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/store-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.getTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listConnectors",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listFaqs",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listFiles",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listInstructions",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listNoReplyChats",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/no-reply-chats",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listTestSteps",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-messages/{conversationId}/steps",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listTools",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaBusinessAgent.listWebsites",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.refreshConnectorTools",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tool-refresh",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeFile",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/files/{fileId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeTestNumber",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-numbers/{testNumberId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "metaBusinessAgent.removeWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites/{websiteId}",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.runToolTest",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}/test-runs",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.sendTestMessage",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/test-messages",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.setConnectorCertificate",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/certificate",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.setConnectorCredentials",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/credentials",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaBusinessAgent.setup",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/setup",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateAudience",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/audience",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateBehaviour",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/behaviour",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateBudget",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/budget",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateBusinessInfo",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/business-info",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateConnector",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateFaq",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/faqs/{faqId}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateInstruction",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/instructions/{instructionId}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "metaBusinessAgent.updateTool",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/connectors/{connectorId}/tools/{toolId}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "metaBusinessAgent.updateWebsite",
+    "path": "/v1/inboxes/{inboxId}/meta-business-agent/websites/{websiteId}",
+  },
+  {
+    "method": "POST",
+    "operationId": "metaCapiEvents.create",
+    "path": "/v1/contacts/{identifier}/meta-capi-events",
+  },
+  {
+    "method": "GET",
+    "operationId": "metaCapiEvents.get",
+    "path": "/v1/meta-capi-events/{id}",
+  },
+  {
+    "method": "POST",
     "operationId": "miniApps.create",
     "path": "/v1/mini-apps",
   },
@@ -3013,6 +3458,161 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/polls/{id}",
   },
   {
+    "method": "GET",
+    "operationId": "postAnalytics.bestTimes",
+    "path": "/v1/post-analytics/best-times",
+  },
+  {
+    "method": "GET",
+    "operationId": "postAnalytics.summary",
+    "path": "/v1/post-analytics/summary",
+  },
+  {
+    "method": "GET",
+    "operationId": "postAnalytics.timeseries",
+    "path": "/v1/post-analytics/timeseries",
+  },
+  {
+    "method": "GET",
+    "operationId": "postAnalytics.topPosts",
+    "path": "/v1/post-analytics/top-posts",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.bulkDelete",
+    "path": "/v1/post-feeds/bulk-delete",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.check",
+    "path": "/v1/post-feeds/{id}/check",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.create",
+    "path": "/v1/post-feeds",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "postFeeds.delete",
+    "path": "/v1/post-feeds/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postFeeds.get",
+    "path": "/v1/post-feeds/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postFeeds.itemDraftContent",
+    "path": "/v1/post-feeds/{id}/items/{itemId}/draft-content",
+  },
+  {
+    "method": "GET",
+    "operationId": "postFeeds.list",
+    "path": "/v1/post-feeds",
+  },
+  {
+    "method": "GET",
+    "operationId": "postFeeds.listItems",
+    "path": "/v1/post-feeds/{id}/items",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.pause",
+    "path": "/v1/post-feeds/{id}/pause",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.preview",
+    "path": "/v1/post-feeds/preview",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.resume",
+    "path": "/v1/post-feeds/{id}/resume",
+  },
+  {
+    "method": "POST",
+    "operationId": "postFeeds.test",
+    "path": "/v1/post-feeds/{id}/test",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "postFeeds.update",
+    "path": "/v1/post-feeds/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "postSnippets.create",
+    "path": "/v1/post-snippets",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "postSnippets.delete",
+    "path": "/v1/post-snippets/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postSnippets.get",
+    "path": "/v1/post-snippets/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postSnippets.list",
+    "path": "/v1/post-snippets",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "postSnippets.update",
+    "path": "/v1/post-snippets/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "postTargetSets.create",
+    "path": "/v1/post-target-sets",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "postTargetSets.delete",
+    "path": "/v1/post-target-sets/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postTargetSets.get",
+    "path": "/v1/post-target-sets/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postTargetSets.list",
+    "path": "/v1/post-target-sets",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "postTargetSets.update",
+    "path": "/v1/post-target-sets/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "postTopics.create",
+    "path": "/v1/post-topics",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "postTopics.delete",
+    "path": "/v1/post-topics/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "postTopics.list",
+    "path": "/v1/post-topics",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "postTopics.update",
+    "path": "/v1/post-topics/{id}",
+  },
+  {
     "method": "POST",
     "operationId": "productCategories.create",
     "path": "/v1/product-categories",
@@ -3161,6 +3761,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "productVendors.update",
     "path": "/v1/product-vendors/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "publishDestinations.get",
+    "path": "/v1/posts/destinations/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "publishDestinations.getPostingSlots",
+    "path": "/v1/posts/destinations/{id}/posting-schedule",
+  },
+  {
+    "method": "GET",
+    "operationId": "publishDestinations.getPublishingSettings",
+    "path": "/v1/posts/destinations/{id}/publishing-settings",
+  },
+  {
+    "method": "GET",
+    "operationId": "publishDestinations.list",
+    "path": "/v1/posts/destinations",
+  },
+  {
+    "method": "GET",
+    "operationId": "publishDestinations.listFreeSlots",
+    "path": "/v1/posts/destinations/{id}/free-slots",
+  },
+  {
+    "method": "POST",
+    "operationId": "publishDestinations.recheckPermissions",
+    "path": "/v1/posts/destinations/recheck-permissions",
+  },
+  {
+    "method": "PUT",
+    "operationId": "publishDestinations.updatePostingSlots",
+    "path": "/v1/posts/destinations/{id}/posting-schedule",
   },
   {
     "method": "POST",
@@ -3443,6 +4078,156 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/smtp-integrations/{id}",
   },
   {
+    "method": "DELETE",
+    "operationId": "socialAccounts.disconnect",
+    "path": "/v1/social-accounts/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialAccounts.get",
+    "path": "/v1/social-accounts/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialAccounts.list",
+    "path": "/v1/social-accounts",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialAccounts.syncDestinations",
+    "path": "/v1/social-accounts/{id}/sync-destinations",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialAccounts.verify",
+    "path": "/v1/social-accounts/{id}/verify",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.contentTypes",
+    "path": "/v1/posts/content-types",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.counts",
+    "path": "/v1/posts/counts",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.create",
+    "path": "/v1/posts",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "socialPosts.delete",
+    "path": "/v1/posts/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.duplicate",
+    "path": "/v1/posts/{id}/duplicate",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "socialPosts.endRecurrence",
+    "path": "/v1/posts/{id}/recurrence",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.get",
+    "path": "/v1/posts/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.getMetrics",
+    "path": "/v1/posts/{id}/metrics",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.list",
+    "path": "/v1/posts",
+  },
+  {
+    "method": "GET",
+    "operationId": "socialPosts.listOccurrences",
+    "path": "/v1/posts/{id}/recurrence/occurrences",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.pauseRecurrence",
+    "path": "/v1/posts/{id}/recurrence/pause",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.preview",
+    "path": "/v1/posts/preview",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.publish",
+    "path": "/v1/posts/{id}/publish",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.removeTarget",
+    "path": "/v1/posts/{id}/targets/{targetId}/remove",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.reschedule",
+    "path": "/v1/posts/{id}/reschedule",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.resolveTarget",
+    "path": "/v1/posts/{id}/targets/{targetId}/resolve",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.restoreOccurrences",
+    "path": "/v1/posts/{id}/recurrence/occurrences/restore",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.resumeRecurrence",
+    "path": "/v1/posts/{id}/recurrence/resume",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.retryTarget",
+    "path": "/v1/posts/{id}/targets/{targetId}/retry",
+  },
+  {
+    "method": "PUT",
+    "operationId": "socialPosts.setRecurrence",
+    "path": "/v1/posts/{id}/recurrence",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.skipOccurrences",
+    "path": "/v1/posts/{id}/recurrence/occurrences/skip",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.unschedule",
+    "path": "/v1/posts/{id}/unschedule",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "socialPosts.update",
+    "path": "/v1/posts/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPosts.validate",
+    "path": "/v1/posts/validate",
+  },
+  {
+    "method": "POST",
+    "operationId": "socialPostsAi.generate",
+    "path": "/v1/posts/ai/generate",
+  },
+  {
     "method": "POST",
     "operationId": "spreadsheets.create",
     "path": "/v1/spreadsheets",
@@ -3498,8 +4283,13 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/tags",
   },
   {
-    "method": "PUT",
+    "method": "PATCH",
     "operationId": "tags.update",
+    "path": "/v1/tags/{id}",
+  },
+  {
+    "method": "PUT",
+    "operationId": "tags.updateLegacy",
     "path": "/v1/tags/{id}",
   },
   {
@@ -3756,6 +4546,41 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "token.get",
     "path": "/v1/token",
+  },
+  {
+    "method": "GET",
+    "operationId": "translation.getConversationState",
+    "path": "/v1/conversations/{conversationId}/translation",
+  },
+  {
+    "method": "GET",
+    "operationId": "translation.getSettings",
+    "path": "/v1/translation/settings",
+  },
+  {
+    "method": "POST",
+    "operationId": "translation.previewText",
+    "path": "/v1/conversations/{conversationId}/translation/preview",
+  },
+  {
+    "method": "POST",
+    "operationId": "translation.requestMessages",
+    "path": "/v1/conversations/{conversationId}/translation/requests",
+  },
+  {
+    "method": "POST",
+    "operationId": "translation.testSettings",
+    "path": "/v1/translation/settings/test",
+  },
+  {
+    "method": "PUT",
+    "operationId": "translation.updateConversationState",
+    "path": "/v1/conversations/{conversationId}/translation",
+  },
+  {
+    "method": "PUT",
+    "operationId": "translation.updateSettings",
+    "path": "/v1/translation/settings",
   },
   {
     "method": "POST",
@@ -4126,6 +4951,61 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PATCH",
     "operationId": "zaloChannels.updateTagSync",
     "path": "/v1/zalo-channels/{id}/tag-sync",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.cancelQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}/cancel",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "zaloPersonal.delete",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.findUser",
+    "path": "/v1/zalo-personal/{id}/find-user",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.get",
+    "path": "/v1/zalo-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.getHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.getQrLogin",
+    "path": "/v1/zalo-personal/qr-logins/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "zaloPersonal.list",
+    "path": "/v1/zalo-personal",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.reconnect",
+    "path": "/v1/zalo-personal/{id}/reconnect",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.sendFriendRequest",
+    "path": "/v1/zalo-personal/{id}/friend-requests",
+  },
+  {
+    "method": "PUT",
+    "operationId": "zaloPersonal.setHistorySync",
+    "path": "/v1/zalo-personal/{id}/history-sync",
+  },
+  {
+    "method": "POST",
+    "operationId": "zaloPersonal.startQrLogin",
+    "path": "/v1/zalo-personal/qr-logins",
   },
 ]
 `;

@@ -29,12 +29,16 @@ export const allInboxConfigs = {
     value: "instagram",
   },
   whatsapp: {
-    label: "Whatsapp",
+    label: "WhatsApp",
     value: "whatsapp",
   },
   zalo: {
     label: "Zalo OA",
     value: "zalo",
+  },
+  zaloPersonal: {
+    label: "Zalo Personal",
+    value: "zaloPersonal",
   },
   telegram: {
     label: "Telegram",

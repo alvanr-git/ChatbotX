@@ -4,6 +4,7 @@ import {
   resolveTemplateShareUrl,
   type TemplateDetail,
   templateService,
+  toTemplateVideoProjection,
 } from "@chatbotx.io/business"
 import { templateUninstallService } from "@chatbotx.io/business/template-uninstall"
 import { z } from "zod"
@@ -55,10 +56,15 @@ type TemplateRow = Omit<
 /**
  * The public fields come from the schema itself, so a new template column is
  * added in the service type and the schema only; extra row fields (share
- * token, payload hash) are dropped by the parse.
+ * token, payload hash) are dropped by the parse. The video is the exception:
+ * it is projected from the row (reconciled `embeddedVideo` + legacy id, no
+ * network) the same way the share page and previews do.
  */
 const toPublicTemplateBase = (row: TemplateRow) =>
-  publicTemplateBaseResource.parse(row)
+  publicTemplateBaseResource.parse({
+    ...row,
+    ...toTemplateVideoProjection(row),
+  })
 
 const toPublicTemplate = (row: TemplateDetail) => ({
   ...toPublicTemplateBase(row),
@@ -249,7 +255,7 @@ export const templatesPublicRouter = {
       path: "/v1/templates/dependencies-preview",
       summary: "Preview template selection dependencies",
       description:
-        "Read only. Given the `selection` you would give `templates.create`, lists the resources that are included automatically because a selected one needs them (`includedDependencies`) and the tags, custom fields, folders and the like the template ships (`manifests`). Each `includedDependencies` row carries this workspace's `sourceId` and its display `name`. Refused like `templates.create` when any of those rows is in a category the token may not use. `droppedReferenceCount` is how many references to deleted or unshipped things the install would drop.",
+        "Read only. Given the `selection` you would give `templates.create`, lists the resources that are included automatically because a selected one needs them (`includedDependencies`) and the tags, custom fields, folders and the like the template ships (`manifests`). Each `includedDependencies` row carries this workspace's `sourceId` and its display `name`. Refused like `templates.create` when any of those rows is in a category the token may not use. `droppedReferenceCount` is how many references to deleted or unshipped things the install would drop. `miniAppPublishedExcluded` lists the flows (`flowName`) that open or link a Mini App published to WhatsApp (`miniAppName`): such a Mini App is never included, so the install removes that reference.",
       tags: TAGS,
       spec: mcpSpec({ hitlPolicy: "none", readOnlyHint: true }),
     })

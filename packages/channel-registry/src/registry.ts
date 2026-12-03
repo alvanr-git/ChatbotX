@@ -39,6 +39,7 @@ import { integration as integrationTiktok } from "@chatbotx.io/integration-tikto
 import { integration as integrationWebchat } from "@chatbotx.io/integration-webchat"
 import { integration as integrationWhatsapp } from "@chatbotx.io/integration-whatsapp"
 import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
+import { integration as integrationZaloPersonal } from "@chatbotx.io/integration-zalo-personal"
 import {
   type AuthValue,
   type BaseConfig,
@@ -48,7 +49,10 @@ import {
   type IntegrationDefinition,
   SdkException,
 } from "@chatbotx.io/sdk"
-import { IntegrationNotFoundError } from "./errors"
+import {
+  INTEGRATION_AUTH_MISSING_CODE,
+  IntegrationNotFoundError,
+} from "./errors"
 
 export { IntegrationNotFoundError } from "./errors"
 
@@ -78,6 +82,7 @@ export const integrations = {
   webchat: integrationWebchat,
   whatsapp: integrationWhatsapp,
   zalo: integrationZalo,
+  zaloPersonal: integrationZaloPersonal,
 } as const
 
 export type IntegrationKey = keyof typeof integrations
@@ -187,6 +192,11 @@ export const integrationService = {
         columnName = "oaId"
         break
       }
+      case "zaloPersonal": {
+        modelName = "IntegrationZaloPersonal"
+        columnName = "zaloUserId"
+        break
+      }
       case "instagram":
       case "instagramFacebook": {
         modelName = "IntegrationInstagram"
@@ -252,7 +262,7 @@ export const integrationService = {
         throw new ChannelError(
           `Unable to find integration auth for channel: ${contactInbox.channel}`,
           ChannelErrorCategory.AUTH_FAILED,
-          { code: "integration_auth_missing" },
+          { code: INTEGRATION_AUTH_MISSING_CODE },
         )
       }
 
@@ -273,6 +283,7 @@ export const integrationService = {
       webchat: "IntegrationWebchat",
       whatsapp: "IntegrationWhatsapp",
       zalo: "IntegrationZalo",
+      zaloPersonal: "IntegrationZaloPersonal",
     }
     const integrationTable = integrationTableByChannel[contactInbox.channel]
     if (!integrationTable) {
@@ -292,7 +303,7 @@ export const integrationService = {
       throw new ChannelError(
         `Unable to find integration auth for channel: ${contactInbox.channel}`,
         ChannelErrorCategory.AUTH_FAILED,
-        { code: "integration_auth_missing" },
+        { code: INTEGRATION_AUTH_MISSING_CODE },
       )
     }
 

@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import type { Locale } from "@chatbotx.io/utils/ui-locale"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
 import { afterAll, beforeAll, describe, expect, test } from "vitest"
@@ -10,6 +11,7 @@ import {
   isUniqueViolationError,
   sql,
 } from "../../src/client"
+import type { TemplateChannel } from "../../src/partials/template"
 import {
   TEMPLATE_STORE_MAX_LISTINGS,
   type TemplateStoreListingStatus,
@@ -21,6 +23,7 @@ import * as schema from "../../src/schema"
 import { realDatabaseUrl } from "./database-url"
 
 const databaseUrl = realDatabaseUrl()
+const INTEGRAL_MICROS = /^\d+$/
 const suffix = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`
 
 describe.skipIf(!databaseUrl)("template store repository", () => {
@@ -74,16 +77,18 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
     tenantId: string,
     templateId: string,
     categoryIds: string[],
+    languages: Locale[] = [],
+    channels: TemplateChannel[] = [],
   ) => {
     const row = await repo.createListing(
-      { tenantId, templateId, createdBy: null },
+      { tenantId, templateId, languages, channels, createdBy: null },
       db,
     )
     if (!row) {
       throw new Error("listing exists")
     }
     await repo.replaceListingCategories(
-      { tenantId, listingId: row.id, categoryIds },
+      { tenantId, listingIds: [row.id], categoryIds },
       db,
     )
     return row.id
@@ -155,6 +160,226 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
     expect(result.rows[0].rank).toBe(0)
   })
 
+  test("a raw insert that omits languages reads the database default, an empty list", async () => {
+    const t = (await insertTenant("lang-default")).tenantId
+    const templateId = await insertTemplate(t)
+    const result = await db.execute<{ languages: string[] }>(
+      sql`insert into "TemplateStoreListing" ("id","tenantId","templateId") values (${`8${Date.now()}${Math.floor(Math.random() * 1000)}`}, ${t}, ${templateId}) returning "languages"`,
+    )
+    expect(result.rows[0].languages).toEqual([])
+  })
+
+  test("a listing's languages are saved, replaced and scoped to its tenant", async () => {
+    const t = (await insertTenant("lang-update")).tenantId
+    const listingId = await approve(
+      t,
+      await insertTemplate(t),
+      [],
+      ["vi", "en"],
+    )
+    const read = async () =>
+      (
+        await repo.listListingsForAdmin(
+          { tenantId: t, page: 1, perPage: 10 },
+          db,
+        )
+      ).rows[0]?.languages
+
+    expect(await read()).toEqual(["vi", "en"])
+    expect(
+      await repo.updateListingLanguages(
+        { tenantId: t, listingIds: [listingId], languages: ["fr"] },
+        db,
+      ),
+    ).toBe(1)
+    expect(await read()).toEqual(["fr"])
+    expect(
+      await repo.updateListingLanguages(
+        { tenantId: t, listingIds: [listingId], languages: [] },
+        db,
+      ),
+    ).toBe(1)
+    expect(await read()).toEqual([])
+    expect(
+      await repo.updateListingLanguages(
+        { tenantId: tenantB, listingIds: [listingId], languages: ["de"] },
+        db,
+      ),
+    ).toBe(0)
+    expect(await read()).toEqual([])
+  })
+
+  test("bulk writes cover every listing, and refuse when one is another tenant's", async () => {
+    const t = (await insertTenant("bulk")).tenantId
+    const otherTenant = (await insertTenant("bulk-other")).tenantId
+    const a = await category(t, "A")
+    const b = await category(t, "B")
+    const first = await approve(t, await insertTemplate(t), [a])
+    const second = await approve(t, await insertTemplate(t), [])
+    const foreign = await approve(
+      otherTenant,
+      await insertTemplate(otherTenant),
+      [],
+    )
+    const linksOf = async (listingId: string) =>
+      (
+        await db
+          .select()
+          .from(schema.templateStoreListingCategoryModel)
+          .where(
+            eq(schema.templateStoreListingCategoryModel.listingId, listingId),
+          )
+      )
+        .map((link) => link.categoryId)
+        .sort()
+
+    expect(
+      await repo.replaceListingCategories(
+        {
+          tenantId: t,
+          listingIds: [first, second, first],
+          categoryIds: [a, b],
+        },
+        db,
+      ),
+    ).toBe("updated")
+    expect(await linksOf(first)).toEqual([a, b].sort())
+    expect(await linksOf(second)).toEqual([a, b].sort())
+    expect(
+      await repo.replaceListingCategories(
+        { tenantId: t, listingIds: [first, foreign], categoryIds: [] },
+        db,
+      ),
+    ).toBe("listingUnavailable")
+    expect(await linksOf(first)).toEqual([a, b].sort())
+
+    expect(
+      await repo.updateListingLanguages(
+        {
+          tenantId: t,
+          listingIds: [first, second, foreign],
+          languages: ["vi"],
+        },
+        db,
+      ),
+    ).toBe(2)
+    expect(
+      await repo.deleteListings({ tenantId: t, ids: [first, foreign] }, db),
+    ).toBe(1)
+    expect(await repo.countListings(otherTenant, db)).toBe(1)
+  })
+
+  test("the public catalog's language filter keeps the tagged and the untagged templates", async () => {
+    const t = (await insertTenant("lang-filter")).tenantId
+    await approve(t, await insertTemplate(t, { name: "En" }), [], ["en"])
+    await approve(t, await insertTemplate(t, { name: "Fr" }), [], ["fr", "en"])
+    await approve(t, await insertTemplate(t, { name: "Any" }), [], [])
+    await approve(t, await insertTemplate(t, { name: "De" }), [], ["de"])
+    const names = async (language?: Locale) =>
+      (await repo.listPublishedTemplates({ tenantId: t, language }, db))
+        .map((row) => row.name)
+        .sort()
+
+    expect(await names()).toEqual(["Any", "De", "En", "Fr"])
+    expect(await names("en")).toEqual(["Any", "En", "Fr"])
+    expect(await names("de")).toEqual(["Any", "De"])
+    expect(await names("ja")).toEqual(["Any"])
+  })
+
+  test("a raw insert that omits channels reads the database default, an empty list", async () => {
+    const t = (await insertTenant("channels-default")).tenantId
+    const templateId = await insertTemplate(t)
+    const result = await db.execute<{ channels: string[] }>(
+      sql`insert into "TemplateStoreListing" ("id","tenantId","templateId") values (${`8${Date.now()}${Math.floor(Math.random() * 1000)}`}, ${t}, ${templateId}) returning "channels"`,
+    )
+    expect(result.rows[0].channels).toEqual([])
+  })
+
+  test("a listing's channels are saved, replaced and scoped to its tenant", async () => {
+    const t = (await insertTenant("channels-update")).tenantId
+    const listingId = await approve(
+      t,
+      await insertTemplate(t),
+      [],
+      [],
+      ["whatsapp", "telegram"],
+    )
+    const read = async () =>
+      (
+        await repo.listListingsForAdmin(
+          { tenantId: t, page: 1, perPage: 10 },
+          db,
+        )
+      ).rows[0]?.channels
+
+    expect(await read()).toEqual(["whatsapp", "telegram"])
+    expect(
+      await repo.updateListingChannels(
+        { tenantId: t, listingIds: [listingId], channels: ["line"] },
+        db,
+      ),
+    ).toBe(1)
+    expect(await read()).toEqual(["line"])
+    expect(
+      await repo.updateListingChannels(
+        { tenantId: t, listingIds: [listingId], channels: [] },
+        db,
+      ),
+    ).toBe(1)
+    expect(await read()).toEqual([])
+    expect(
+      await repo.updateListingChannels(
+        { tenantId: tenantB, listingIds: [listingId], channels: ["zalo"] },
+        db,
+      ),
+    ).toBe(0)
+    expect(await read()).toEqual([])
+  })
+
+  test("the public catalog returns each listing's channels and filters by one", async () => {
+    const t = (await insertTenant("channel-filter")).tenantId
+    const channelsOf: Record<string, TemplateChannel[]> = {
+      Multi: ["whatsapp", "telegram"],
+      Telegram: ["telegram"],
+      Line: ["line"],
+      Untagged: [],
+    }
+    for (const [name, channels] of Object.entries(channelsOf)) {
+      await approve(t, await insertTemplate(t, { name }), [], [], channels)
+    }
+    const rows = async (channel?: TemplateChannel) =>
+      await repo.listPublishedTemplates({ tenantId: t, channel }, db)
+    const names = async (channel?: TemplateChannel) =>
+      (await rows(channel)).map((row) => row.name).sort()
+
+    expect(await names()).toEqual(["Line", "Multi", "Telegram", "Untagged"])
+    // An untagged listing works on every channel, so it shows under each filter.
+    expect(await names("telegram")).toEqual(["Multi", "Telegram", "Untagged"])
+    expect(await names("line")).toEqual(["Line", "Untagged"])
+    expect(await names("whatsapp")).toEqual(["Multi", "Untagged"])
+    expect(await names("threads")).toEqual(["Untagged"])
+    const multi = (await rows()).find((row) => row.name === "Multi")
+    expect(multi?.channels).toEqual(["whatsapp", "telegram"])
+    const untagged = (await rows()).find((row) => row.name === "Untagged")
+    expect(untagged?.channels).toEqual([])
+  })
+
+  test("a listing holding only stale channel values counts as every channel", async () => {
+    const t = (await insertTenant("channel-stale")).tenantId
+    const templateId = await insertTemplate(t, { name: "Stale" })
+    const listingId = await approve(t, templateId, [])
+    await db.execute(
+      sql`update "TemplateStoreListing" set "channels" = '{fax}' where "id" = ${listingId}`,
+    )
+
+    const rows = await repo.listPublishedTemplates(
+      { tenantId: t, channel: "telegram" },
+      db,
+    )
+
+    expect(rows.map((row) => row.name)).toEqual(["Stale"])
+  })
+
   test("concurrent category creates under the store lock get distinct ranks", async () => {
     const t = (await insertTenant("race")).tenantId
     await Promise.all(
@@ -193,7 +418,13 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
         db.transaction(async (tx) => {
           await repo.lockTenantStore(t, tx)
           return await repo.createListing(
-            { tenantId: t, templateId, createdBy: null },
+            {
+              tenantId: t,
+              templateId,
+              languages: [],
+              channels: [],
+              createdBy: null,
+            },
             tx,
           )
         }),
@@ -211,13 +442,13 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
 
     expect(
       await repo.replaceListingCategories(
-        { tenantId: t, listingId, categoryIds: [own, foreign] },
+        { tenantId: t, listingIds: [listingId], categoryIds: [own, foreign] },
         db,
       ),
     ).toBe("categoryUnavailable")
     expect(
       await repo.replaceListingCategories(
-        { tenantId: tenantB, listingId, categoryIds: [foreign] },
+        { tenantId: tenantB, listingIds: [listingId], categoryIds: [foreign] },
         db,
       ),
     ).toBe("listingUnavailable")
@@ -296,68 +527,6 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
       expect(
         await repo.listPublishedTemplates({ tenantId: t }, tx),
       ).toHaveLength(1)
-    })
-  })
-
-  test("hasPublishedTemplates follows the same rule as the catalog", async () => {
-    const t = (await insertTenant("probe")).tenantId
-    const c = await category(t, "C")
-    expect(await repo.hasPublishedTemplates(t, db)).toBe(false)
-
-    // Nothing in the store is visible: share off, expired, template deleted.
-    await approve(
-      t,
-      await insertTemplate(t, { name: "Off", shareEnabled: false }),
-      [c],
-    )
-    await approve(
-      t,
-      await insertTemplate(t, {
-        name: "Expired",
-        shareExpiresAt: new Date(Date.now() - 60_000),
-      }),
-      [c],
-    )
-    await approve(
-      t,
-      await insertTemplate(t, { name: "Deleted", deletedAt: new Date() }),
-      [c],
-    )
-    expect(await repo.hasPublishedTemplates(t, db)).toBe(false)
-
-    // A visible template with no category still counts: it shows under "All".
-    await approve(t, await insertTemplate(t, { name: "Uncategorised" }), [])
-    expect(await repo.hasPublishedTemplates(t, db)).toBe(true)
-    expect(
-      (await repo.listPublishedTemplates({ tenantId: t }, db)).length,
-    ).toBe(1)
-  })
-
-  test("hasPublishedTemplates ignores another tenant's store and a foreign template", async () => {
-    const t = (await insertTenant("probe-scope")).tenantId
-    const c = await category(t, "C")
-    // Another tenant's visible template, approved into this tenant's store.
-    await approve(t, await insertTemplate(tenantB, { name: "Foreign" }), [c])
-    expect(await repo.hasPublishedTemplates(t, db)).toBe(false)
-
-    const other = (await insertTenant("probe-other")).tenantId
-    await approve(other, await insertTemplate(other, { name: "Own" }), [
-      await category(other, "C"),
-    ])
-    expect(await repo.hasPublishedTemplates(other, db)).toBe(true)
-    expect(await repo.hasPublishedTemplates(t, db)).toBe(false)
-  })
-
-  test("hasPublishedTemplates treats a share expiring exactly now as live", async () => {
-    const t = (await insertTenant("probe-equal")).tenantId
-    const id = await insertTemplate(t, { name: "Equal" })
-    await approve(t, id, [await category(t, "C")])
-    await db.transaction(async (tx) => {
-      await tx
-        .update(schema.templateModel)
-        .set({ shareExpiresAt: sql`now()` })
-        .where(eq(schema.templateModel.id, id))
-      expect(await repo.hasPublishedTemplates(t, tx)).toBe(true)
     })
   })
 
@@ -515,5 +684,204 @@ describe.skipIf(!databaseUrl)("template store repository", () => {
 
   test("the listing cap constant bounds the public query", () => {
     expect(TEMPLATE_STORE_MAX_LISTINGS).toBe(500)
+  })
+
+  describe("readSnapshot", () => {
+    const EXPIRY_MICROS = 1_800_000_000_123_456n
+    let snapshotTenantCount = 0
+    const snapshotTenant = async () => {
+      snapshotTenantCount += 1
+      const t = (await insertTenant(`snapshot-${snapshotTenantCount}`)).tenantId
+      const catA = await category(t, "A")
+      const catB = await category(t, "B")
+      const live = await insertTemplate(t, {
+        name: "Live ΣΑΣ",
+        publisherName: "Pub İ",
+      })
+      const expired = await insertTemplate(t, {
+        name: "Expired",
+        shareExpiresAt: new Date(Date.now() - 3_600_000),
+      })
+      const dated = await insertTemplate(t, {
+        name: "Dated",
+      })
+      // A JS Date holds milliseconds; the column keeps microseconds.
+      await db.execute(
+        sql`update "Template" set "shareExpiresAt" = to_timestamp(${EXPIRY_MICROS.toString()}::numeric / 1000000) where "id" = ${dated}`,
+      )
+      const shareOff = await insertTemplate(t, {
+        name: "Off",
+        shareEnabled: false,
+      })
+      const deleted = await insertTemplate(t, {
+        name: "Deleted",
+        deletedAt: new Date(),
+      })
+      const foreign = await insertTemplate(tenantB, { name: "Foreign" })
+      const listingIds = {
+        live: await approve(t, live, [catB, catA]),
+        expired: await approve(t, expired, []),
+        dated: await approve(t, dated, [catA]),
+        off: await approve(t, shareOff, []),
+        deleted: await approve(t, deleted, []),
+      }
+      // A listing in this tenant whose template belongs to another tenant.
+      await repo.createListing(
+        {
+          tenantId: t,
+          templateId: foreign,
+          languages: [],
+          channels: [],
+          createdBy: null,
+        },
+        db,
+      )
+      return { t, catA, catB, listingIds }
+    }
+
+    test("returns the tenant's non-gone, share-enabled rows, newest first, expiry not applied", async () => {
+      const { t, catA, catB, listingIds } = await snapshotTenant()
+      const snapshot = await repo.readSnapshot(t)
+      expect(snapshot.tenantId).toBe(t)
+      expect(snapshot.rows.map((row) => row.listingId)).toEqual([
+        listingIds.dated,
+        listingIds.expired,
+        listingIds.live,
+      ])
+      const live = snapshot.rows.find(
+        (row) => row.listingId === listingIds.live,
+      )
+      expect(live?.categoryIds).toEqual([catA, catB].sort())
+      expect(live?.searchName).toBe("live σασ")
+      expect(live?.searchPublisherName).toBe(
+        (await db.execute<{ l: string }>(sql`select lower('Pub İ') as l`))
+          .rows[0].l,
+      )
+      expect(live?.shareExpiresAtMicros).toBeNull()
+      const dated = snapshot.rows.find(
+        (row) => row.listingId === listingIds.dated,
+      )
+      expect(dated?.shareExpiresAtMicros).toBe(EXPIRY_MICROS.toString())
+      const expired = snapshot.rows.find(
+        (row) => row.listingId === listingIds.expired,
+      )
+      expect(expired?.shareExpiresAtMicros).toMatch(INTEGRAL_MICROS)
+      expect(
+        BigInt(expired?.shareExpiresAtMicros ?? "0") <
+          BigInt(snapshot.loadedAtMicros),
+      ).toBe(true)
+    })
+
+    test("rows match listPublishedTemplates on every shared column once expiry is applied", async () => {
+      const { t } = await snapshotTenant()
+      const snapshot = await repo.readSnapshot(t)
+      const visible = snapshot.rows
+        .filter(
+          (row) =>
+            row.shareExpiresAtMicros === null ||
+            BigInt(row.shareExpiresAtMicros) >= BigInt(snapshot.loadedAtMicros),
+        )
+        .map(
+          ({
+            shareExpiresAtMicros: _expiry,
+            searchName: _name,
+            searchPublisherName: _publisher,
+            ...published
+          }) => published,
+        )
+      expect(visible).toEqual(
+        await repo.listPublishedTemplates({ tenantId: t }, db),
+      )
+    })
+
+    test("categories are all of the tenant's, rank then id, and other tenants are isolated", async () => {
+      const { t, catA, catB } = await snapshotTenant()
+      const snapshot = await repo.readSnapshot(t)
+      expect(snapshot.categories).toEqual([
+        { id: catA, name: "A" },
+        { id: catB, name: "B" },
+      ])
+      const other = await repo.readSnapshot(tenantB)
+      expect(other.tenantId).toBe(tenantB)
+      expect(other.rows.every((row) => row.name !== "Live ΣΑΣ")).toBe(true)
+      expect(other.categories.map((c) => c.id)).not.toContain(catA)
+    })
+
+    test("the clock is integral microseconds", async () => {
+      const { t } = await snapshotTenant()
+      const snapshot = await repo.readSnapshot(t)
+      expect(snapshot.loadedAtMicros).toMatch(INTEGRAL_MICROS)
+    })
+
+    test("infinity expiry reads as never expiring and -infinity rows are left out, like the live query", async () => {
+      const t = (await insertTenant("snapshot-infinity")).tenantId
+      const forever = await insertTemplate(t, { name: "Forever" })
+      const never = await insertTemplate(t, { name: "Never" })
+      const foreverListing = await approve(t, forever, [])
+      await approve(t, never, [])
+      await db.execute(
+        sql`update "Template" set "shareExpiresAt" = 'infinity' where "id" = ${forever}`,
+      )
+      await db.execute(
+        sql`update "Template" set "shareExpiresAt" = '-infinity' where "id" = ${never}`,
+      )
+      const snapshot = await repo.readSnapshot(t)
+      expect(snapshot.rows.map((row) => row.listingId)).toEqual([
+        foreverListing,
+      ])
+      expect(snapshot.rows[0].shareExpiresAtMicros).toBeNull()
+      expect(
+        (await repo.listPublishedTemplates({ tenantId: t }, db)).map(
+          (row) => row.listingId,
+        ),
+      ).toEqual([foreverListing])
+    })
+
+    test("a tenant with no store has version 0 and nothing else", async () => {
+      const empty = (await insertTenant("snapshot-empty")).tenantId
+      await expect(repo.readSnapshot(empty)).resolves.toMatchObject({
+        version: "0",
+        rows: [],
+        categories: [],
+      })
+    })
+  })
+
+  describe("hasListingsForWorkspace", () => {
+    test("is true for a workspace whose template has a listing, false otherwise", async () => {
+      const [other] = await db
+        .insert(schema.workspaceModel)
+        .values({ name: `store-other-${suffix}`, ownerId: actorId })
+        .returning({ id: schema.workspaceModel.id })
+      try {
+        await expect(repo.hasListingsForWorkspace(other.id, db)).resolves.toBe(
+          false,
+        )
+        const unlisted = await insertTemplate(tenantB, {
+          workspaceId: other.id,
+        })
+        await expect(repo.hasListingsForWorkspace(other.id, db)).resolves.toBe(
+          false,
+        )
+        await approve(tenantB, unlisted, [])
+        await expect(repo.hasListingsForWorkspace(other.id, db)).resolves.toBe(
+          true,
+        )
+      } finally {
+        await db
+          .delete(schema.workspaceModel)
+          .where(eq(schema.workspaceModel.id, other.id))
+      }
+    })
+  })
+
+  describe("readKeywordCollationSupport", () => {
+    test("reports a UTF-8 database with deterministic collations", async () => {
+      await expect(repo.readKeywordCollationSupport(db)).resolves.toEqual({
+        isUtf8: true,
+        nameUsesDefaultDeterministicCollation: true,
+        publisherNameUsesDefaultDeterministicCollation: true,
+      })
+    })
   })
 })

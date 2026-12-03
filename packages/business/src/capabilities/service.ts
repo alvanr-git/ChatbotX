@@ -271,8 +271,17 @@ const getFlowSpecCapabilities = (
           }
         : null,
       limits: policy.limits,
+      mediaNotes: [...policy.mediaNotes],
       ...(policy.productMessages
         ? { productMessages: policy.productMessages }
+        : {}),
+      ...(policy.channelPostShare
+        ? {
+            channelPostShare: {
+              mode: policy.channelPostShare.mode,
+              contentTypes: [...policy.channelPostShare.contentTypes],
+            },
+          }
         : {}),
     },
   }

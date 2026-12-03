@@ -18,6 +18,8 @@ import type { CoexistSyncRunModel } from "../../types"
 import { getPaginationWithDefaults, parseOrderByAsObject } from "../../utils"
 import {
   type CoexistIntegrationRow,
+  integrationIdsByInbox,
+  integrationLocks,
   integrationLookups,
   integrationUpdates,
 } from "./integration-access"
@@ -182,6 +184,12 @@ export type PickDueRunsInput = {
    * after the one-hour stale window. Omitted by coexist, which stays unchanged.
    */
   releasedGraceMs?: number
+  /**
+   * Channels whose runs something other than the scheduler drives (Zalo
+   * personal: the account's listener). They are never picked, so they never
+   * burn an attempt.
+   */
+  excludeChannels?: readonly CoexistChannel[]
   tx?: DatabaseClient
 }
 
@@ -351,6 +359,35 @@ export class CoexistSyncRunRepository {
     )
   }
 
+  /**
+   * The claimable (`init | running`) coexist runs of one channel among these
+   * integrations, newest first per integration. For a driver that holds the
+   * integrations itself rather than being handed runs by the scheduler (the
+   * Zalo personal listener supervisor, every sweep).
+   */
+  async findClaimableRunsForIntegrations(input: {
+    channel: CoexistChannel
+    integrationIds: string[]
+    tx?: DatabaseClient
+  }): Promise<
+    Pick<CoexistSyncRunModel, "id" | "integrationId" | "workspaceId">[]
+  > {
+    const { tx = db } = input
+    if (input.integrationIds.length === 0) {
+      return []
+    }
+    return await tx.query.coexistSyncRunModel.findMany({
+      columns: { id: true, integrationId: true, workspaceId: true },
+      where: {
+        integrationId: { in: input.integrationIds },
+        channel: input.channel,
+        status: { in: PULL_CLAIMABLE_STATUSES },
+        type: "coexist",
+      },
+      orderBy: { createdAt: "desc" },
+    })
+  }
+
   async findRunById(input: {
     runId: string
     tx?: DatabaseClient
@@ -493,6 +530,13 @@ export class CoexistSyncRunRepository {
       input.releasedGraceMs === undefined
         ? sql``
         : sql`OR (status = 'running' AND "claimToken" IS NULL AND "lastHeartbeatAt" < NOW() - make_interval(secs => ${input.releasedGraceMs / 1000}))`
+    const excludedClause =
+      input.excludeChannels && input.excludeChannels.length > 0
+        ? sql`AND channel NOT IN (${sql.join(
+            input.excludeChannels.map((channel) => sql`${channel}`),
+            sql`, `,
+          )})`
+        : sql``
     const picked = await tx.execute<PickedCoexistRun>(sql`
       UPDATE "CoexistSyncRun"
       SET attempts = attempts + 1,
@@ -506,6 +550,7 @@ export class CoexistSyncRunRepository {
           ${releasedClause}
         )
         AND type = ${input.type}
+        ${excludedClause}
         AND attempts < ${input.maxAttempts}
         ORDER BY "createdAt" ASC
         LIMIT ${input.batchSize}
@@ -807,6 +852,39 @@ export class CoexistSyncRunRepository {
       integrationId: input.integrationId,
       enabled: input.enabled,
       aiReadsSyncedHistory: input.aiReadsSyncedHistory,
+    })
+  }
+
+  /**
+   * Locks the channel integration row until the transaction ends. A history
+   * start, a connect-import start and a follow-up handoff all take it before
+   * they look at the page's live runs, so exactly one of them gets in.
+   */
+  lockIntegration(input: {
+    channel: CoexistChannel
+    workspaceId: string
+    integrationId: string
+    tx: DatabaseClient
+  }): Promise<void> {
+    return integrationLocks[input.channel]({
+      tx: input.tx,
+      workspaceId: input.workspaceId,
+      integrationId: input.integrationId,
+    })
+  }
+
+  /** The id of the channel integration an inbox belongs to, or `null`. */
+  findIntegrationIdByInbox(input: {
+    channel: CoexistChannel
+    workspaceId: string
+    inboxId: string
+    tx?: DatabaseClient
+  }): Promise<string | null> {
+    const { tx = db } = input
+    return integrationIdsByInbox[input.channel]({
+      tx,
+      workspaceId: input.workspaceId,
+      inboxId: input.inboxId,
     })
   }
 

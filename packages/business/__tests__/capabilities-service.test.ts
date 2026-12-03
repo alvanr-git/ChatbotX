@@ -72,7 +72,7 @@ describe("getCapabilities", () => {
     })
 
     expect(result.flowSpec?.selectedChannelPolicy).toMatchObject({
-      policyVersion: 4,
+      policyVersion: 6,
       nativeButtonTypes,
       limits: { buttonCount },
     })
@@ -82,6 +82,28 @@ describe("getCapabilities", () => {
     expect(result.flowSpec?.selectedChannelPolicy?.noButtonSteps).toEqual(
       expect.arrayContaining(noButtonSteps),
     )
+  })
+
+  test("exposes Telegram's caption limit and media notes, and none elsewhere", async () => {
+    const telegram = capabilitiesResponseSchema.parse(
+      await getCapabilities({
+        channel: "telegram",
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      }),
+    ).flowSpec?.selectedChannelPolicy
+    expect(telegram?.limits.caption).toBe(1024)
+    expect(telegram?.mediaNotes).toEqual(["sendAudio", "sendVideo"])
+
+    const messenger = capabilitiesResponseSchema.parse(
+      await getCapabilities({
+        channel: "messenger",
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      }),
+    ).flowSpec?.selectedChannelPolicy
+    expect(messenger?.limits.caption).toBeUndefined()
+    expect(messenger?.mediaNotes).toEqual([])
   })
 
   test("exposes LINE's button styles and 5-button step and card limits", async () => {
@@ -146,6 +168,39 @@ describe("getCapabilities", () => {
       )
       expect(
         other.flowSpec?.selectedChannelPolicy?.productMessages,
+      ).toBeUndefined()
+    }
+  })
+
+  test("exposes the post-share rules only for a channel that can send posts", async () => {
+    for (const [channel, mode] of [
+      ["instagram", "nativeMedia"],
+      ["messenger", "textLink"],
+    ] as const) {
+      const response = await getCapabilities({
+        channel,
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      })
+      const policy =
+        capabilitiesResponseSchema.parse(response).flowSpec
+          ?.selectedChannelPolicy
+      expect(policy?.unsupportedSteps).not.toContain("sendChannelPost")
+      expect(policy?.channelPostShare?.mode).toBe(mode)
+      expect(policy?.channelPostShare?.contentTypes).toContain("photo")
+    }
+
+    for (const channel of ["omnichannel", "whatsapp", "telegram"] as const) {
+      const other = await getCapabilities({
+        channel,
+        include: ["flowSpec"],
+        workspaceId: "ws-1",
+      })
+      expect(other.flowSpec?.selectedChannelPolicy?.unsupportedSteps).toContain(
+        "sendChannelPost",
+      )
+      expect(
+        other.flowSpec?.selectedChannelPolicy?.channelPostShare,
       ).toBeUndefined()
     }
   })

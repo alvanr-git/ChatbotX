@@ -1,13 +1,20 @@
 import type {
   BroadcastPlanLimitData,
   BroadcastPlanLimitReason,
+  CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   ImagesNotSupportedOnChannelReason,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
   ProductMessageUnresolvableReason,
   RestrictedBroadcastPlanPolicy,
 } from "@chatbotx.io/database/partials"
-import { SdkException } from "@chatbotx.io/sdk"
+import {
+  type ParsedError,
+  parseSdkError,
+  SdkException,
+  UNKNOWN_ERROR,
+} from "@chatbotx.io/sdk"
+import type { ChannelPostShareRefusalReason } from "@chatbotx.io/utils/channel-post"
 import { DrizzleQueryError } from "drizzle-orm"
 
 /**
@@ -273,8 +280,31 @@ export class BroadcastValidationException extends ChatbotXException {
   }
 }
 
+/**
+ * A caller who may not view email, phone or WhatsApp ID tried to send, copy or
+ * change an audience filter that uses them. Its own code, so the app layer can
+ * show a translated message instead of this English text.
+ */
+export class BroadcastRestrictedFilterException extends ChatbotXException {
+  constructor() {
+    super(
+      "This audience filter uses fields you cannot view, so it cannot be sent, copied or changed from your account.",
+      "broadcastRestrictedFilter",
+      403,
+    )
+  }
+}
+
 export const notFoundException = (message: string) =>
   new ChatbotXException(message, "notFound", 404)
+
+/** A manual send past the channel's messaging window: nothing was queued. */
+export const messagingWindowClosedException = (channel: string) =>
+  new ChatbotXException(
+    `The ${channel} messaging window is closed: the contact must message first to reopen it.`,
+    "messagingWindowClosed",
+    409,
+  )
 
 export const conflictException = (message: string, code: string) =>
   new ChatbotXException(message, code, 409)
@@ -611,6 +641,68 @@ export class ProductMessageUnresolvableError extends ChatbotXException {
       ...(productIds ? { productIds: productIds.join(",") } : {}),
     }
   }
+}
+
+const channelPostShareRefusedCode: typeof CHANNEL_POST_SHARE_REFUSED_CODE =
+  "channelPostShareRefused"
+
+/**
+ * The post cannot be sent into this conversation. Permanent for this send (the
+ * post, the inbox or the channel has to change), so it is not worth retrying.
+ * `reason` is one of the typed refusals the composer, the API and a flow run
+ * all report.
+ */
+export class ChannelPostShareRefusedError extends ChatbotXException {
+  readonly reason: ChannelPostShareRefusalReason
+
+  constructor(reason: ChannelPostShareRefusalReason) {
+    // The reason rides in the message too: the inbox composer only receives the
+    // message (not `data`), and the agent there needs to know what to fix.
+    super(
+      `The post cannot be sent: ${reason}`,
+      channelPostShareRefusedCode,
+      422,
+    )
+    this.reason = reason
+    this.data = { reason }
+  }
+}
+
+/**
+ * The template cannot be sent from the contact's page or number: it is not
+ * approved there, was deleted, or the page is no longer connected. Meta approves
+ * a template for one Messenger Page or one WhatsApp Business account, so a flow,
+ * sequence or broadcast that pins one reaches only contacts there. Permanent for
+ * this send: the template, the connection or the audience has to change.
+ */
+export class MessageTemplateUnavailableError extends ChatbotXException {
+  constructor(templateId: string) {
+    super(
+      `Template ${templateId} is not available on this contact's page or number.`,
+      "messageTemplateUnavailable",
+      422,
+    )
+  }
+}
+
+/**
+ * The `ParsedError` a failed send records: the `message:failed` `errorData` and
+ * a broadcast or sequence run's `errorContent`. A channel error keeps its parsed
+ * provider fields. A `ChatbotXException` is a refusal we raise on purpose, so it
+ * keeps its code and public message, and a new one reads correctly without
+ * touching this function. Anything else stays `UNKNOWN_ERROR`: an unexpected
+ * error's message can carry internals.
+ */
+export const parseSendError = async (error: unknown): Promise<ParsedError> => {
+  if (error instanceof ChatbotXException) {
+    return {
+      message: toPublicErrorMessage(error, UNKNOWN_ERROR.message),
+      code: error.code,
+      statusCode: error.httpStatusCode,
+      subcode: UNKNOWN_ERROR.subcode,
+    }
+  }
+  return await parseSdkError(error)
 }
 
 const imagesNotSupportedOnChannelCode: typeof IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE =

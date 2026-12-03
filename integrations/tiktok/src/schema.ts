@@ -1,4 +1,9 @@
-import type { Oauth2AuthValue, Oauth2Config } from "@chatbotx.io/sdk"
+import type {
+  Context,
+  Handler,
+  Oauth2AuthValue,
+  Oauth2Config,
+} from "@chatbotx.io/sdk"
 import { z } from "zod"
 
 /**
@@ -61,10 +66,38 @@ export type TiktokAuthValue = Oauth2AuthValue & {
       /** ISO-8601; when the status above was last read back from TikTok. */
       checkedAt: string
     }
+    /**
+     * The `unique_identifier` TikTok's comment webhook reports when this
+     * account comments itself, learned from a comment lookup that answered
+     * `owner: true`. Lets the worker tell the account's own comments apart
+     * when a lookup returns nothing (seen on photo posts, #1715). Absent until
+     * the account's first own comment has been looked up.
+     *
+     * Must be preserved across token refresh, which re-stamps `metadata`.
+     */
+    ownerUniqueIdentifier?: string
   }
 }
 
-export type TiktokActions = Record<string, never>
+export type TiktokListCommentsInput = {
+  videoId: string
+  commentIds?: string[]
+  includeReplies?: boolean
+} & TiktokCommentListOptions
+
+/**
+ * Called through `integration.runAction`, never as bare API functions, so the
+ * SDK refreshes an expiring token first and retries once on a
+ * `TiktokAuthException`. Code that called the API directly with the stored
+ * token kept failing after the token expired (#1754).
+ */
+export type TiktokActions = {
+  /** `business/comment/list/` for the connected account (`business_id` from auth). */
+  listComments: Handler<
+    { ctx: Context<TiktokAuthValue>; input: TiktokListCommentsInput },
+    TiktokCommentListResult
+  >
+}
 
 // ─── Webhook event schemas ────────────────────────────────────────────────────
 
@@ -132,6 +165,9 @@ export type TiktokDmMessageContent = z.infer<
 >
 
 // ─── Comment webhook (`comment.update`) ───────────────────────────────────────
+
+/** Echo of a message the business sent through the API. */
+export const TIKTOK_ECHO_EVENT = "im_send_msg"
 
 export const TIKTOK_COMMENT_EVENT = "comment.update"
 
@@ -414,6 +450,8 @@ export type TiktokVideo = {
   create_time?: number
   comments?: number
   likes?: number
+  shares?: number
+  video_views?: number
 }
 
 export type TiktokVideoListResult = {

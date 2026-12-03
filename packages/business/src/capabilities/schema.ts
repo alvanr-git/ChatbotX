@@ -1,10 +1,15 @@
 import {
   buttonStyles,
   buttonTypes,
+  mediaNoteStepTypes,
   productMessageConditions,
   sendProductsDisplays,
   waTemplateParamsSchema,
 } from "@chatbotx.io/flow-config"
+import {
+  channelPostContentTypes,
+  channelPostShareModes,
+} from "@chatbotx.io/utils/channel-post"
 import { z } from "zod"
 
 const productMessageConditionSchema = z.enum(productMessageConditions)
@@ -68,7 +73,18 @@ const capabilitiesChannelPolicySchema = z.object({
     cardTitle: z.number().optional(),
     text: z.number(),
     viewCatalog: z.object({ footer: z.number(), text: z.number() }).optional(),
+    caption: z
+      .number()
+      .optional()
+      .describe(
+        "Most characters in the `caption` of a `sendImage` / `sendVideo` step. Absent when the channel cannot send a caption on a media message; publish then refuses one.",
+      ),
   }),
+  mediaNotes: z
+    .array(z.enum(mediaNoteStepTypes))
+    .describe(
+      "Media steps this channel can send as a note when `asNote` is true: `sendAudio` as a voice message, `sendVideo` as a round video message. Empty when the channel has no notes; publish then refuses `asNote`.",
+    ),
   productMessages: z
     .object({
       displays: z
@@ -80,6 +96,21 @@ const capabilitiesChannelPolicySchema = z.object({
     .optional()
     .describe(
       "Present only on channels that can send products with the `sendProducts` step.",
+    ),
+  channelPostShare: z
+    .object({
+      mode: z
+        .enum(channelPostShareModes)
+        .describe(
+          "`nativeMedia`: the platform's own post card. `textLink`: a text with the post's name and link.",
+        ),
+      contentTypes: z
+        .array(channelPostContentTypes)
+        .describe("The post kinds this channel can send."),
+    })
+    .optional()
+    .describe(
+      "Present only on channels that can send one of the business's posts (the `sendChannelPost` step, and `channelPost` on `messages.create`). Pick ids from `channelPostManagement.list` with `shareableOnly=true`.",
     ),
 })
 

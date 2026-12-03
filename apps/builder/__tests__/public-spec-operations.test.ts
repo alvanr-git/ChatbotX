@@ -10,7 +10,7 @@ import {
 } from "@orpc/openapi"
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
 import { beforeAll, describe, expect, test, vi } from "vitest"
-import { IDEMPOTENCY_EXEMPT_READ_PATHS } from "@/lib/idempotency/constants"
+import { IDEMPOTENCY_EXEMPT_PATHS } from "@/lib/idempotency/constants"
 
 // `@/routers/public` transitively imports every feature's `api/public.ts`,
 // which pulls in `@chatbotx.io/database/client` (opens a real `pg.Pool` at
@@ -35,6 +35,7 @@ type JsonSchema = {
   allOf?: JsonSchema[]
   anyOf?: JsonSchema[]
   description?: string
+  enum?: string[]
   oneOf?: JsonSchema[]
   properties?: Record<string, JsonSchema>
   required?: string[]
@@ -510,9 +511,9 @@ describe("public API spec — operation naming guard", () => {
       "contacts.listMessages",
       "contacts.getMessage",
       "contacts.refreshProfile",
-      // Deprecated aliases sharing `contacts.list`'s response schema
-      // (`contactResponse`/`listContactsResponse`/`publicListContactsResponse`)
-      // — same pre-existing leak, not new.
+      // `contacts.search` (POST-body variant of `contacts.list`) and the
+      // deprecated `contacts.findByCustomField` share its response schema —
+      // same pre-existing leak, not new.
       "contacts.search",
       "contacts.findByCustomField",
       "conversations.list",
@@ -696,6 +697,7 @@ describe("public API spec — operation naming guard", () => {
   const DEPRECATED_METHOD_FLIP_ALIASES = new Set<string>([
     "ads.updateRuleLegacy",
     "contacts.updateLegacy",
+    "tags.updateLegacy",
   ])
 
   test("every PUT/PATCH addressing a resource by its trailing path id matches its body's required-ness", () => {
@@ -881,6 +883,8 @@ describe("public API spec — error response coverage", () => {
   // items to another stage before deleting it instead of deleting them.
   // `me.unregisterDeviceToken` (`token`) names which of the user's push tokens
   // to remove; a push token has no path id and the value is opaque.
+  // `channelPostManagement.deleteComment` (`createdAt`) locates the comment in
+  // sharded message storage, the same reason as `messages.delete`.
   test("DELETE operations with a request body are exactly the reviewed set", () => {
     const deletesWithBody = operations
       .filter((op) => op.method === "DELETE" && op.bodySchema)
@@ -888,6 +892,7 @@ describe("public API spec — error response coverage", () => {
       .sort()
 
     expect(deletesWithBody).toEqual([
+      "channelPostManagement.deleteComment",
       "contacts.removeTags",
       "contacts.removeTagsByName",
       "contacts.unsubscribeSequences",
@@ -900,6 +905,72 @@ describe("public API spec — error response coverage", () => {
       "miniApps.delete",
       "pipelines.deleteStage",
     ])
+  })
+})
+
+describe("public API spec — pipeline manual item order", () => {
+  const operation = (operationId: string) =>
+    operations.find((op) => op.operationId === operationId)
+
+  test("pipelines.moveItem documents the three placement fields", () => {
+    const body = operation("pipelines.moveItem")?.bodySchema
+    const properties = body?.properties ?? {}
+
+    expect(Object.keys(properties)).toEqual(
+      expect.arrayContaining(["beforeItemId", "afterItemId", "placement"]),
+    )
+    expect(body?.required ?? []).not.toEqual(
+      expect.arrayContaining(["beforeItemId", "afterItemId", "placement"]),
+    )
+    expect(properties.beforeItemId?.description).toContain("directly above")
+    expect(properties.afterItemId?.description).toContain("directly below")
+    expect(properties.placement?.description).toContain("`top` or `bottom`")
+    expect(properties.placement?.enum).toEqual(["top", "bottom"])
+  })
+
+  test("pipelines.moveItem says it reorders and lists its errors", () => {
+    const description = operation("pipelines.moveItem")?.description ?? ""
+
+    expect(operation("pipelines.moveItem")?.summary).toBe(
+      "Move or reorder item",
+    )
+    for (const phrase of [
+      "422",
+      "stageBusy",
+      "conflict",
+      "does nothing",
+      "lower position",
+    ]) {
+      expect(description.toLowerCase()).toContain(phrase.toLowerCase())
+    }
+  })
+
+  test("pipelines.listItems documents the manual sort and its stage rule", () => {
+    const description = operation("pipelines.listItems")?.description ?? ""
+    const sort = operation("pipelines.listItems")?.parameters.find(
+      (param) => param.name === "sort",
+    )
+
+    expect(description).toContain("sort=manual")
+    expect(description).toContain("stageId")
+    expect(sort?.schema?.enum).toContain("manual")
+    expect(sort?.description ?? sort?.schema?.description).toContain("stageId")
+    const direction = operation("pipelines.listItems")?.parameters.find(
+      (param) => param.name === "direction",
+    )
+    expect(direction?.schema).not.toHaveProperty("default")
+    expect(direction?.description ?? direction?.schema?.description).toContain(
+      "`asc` for `sort=manual`",
+    )
+  })
+
+  test("the item resource exposes position", () => {
+    const schema = responseSchemasByOperationId["pipelines.moveItem"] as {
+      properties?: Record<string, { type?: string; description?: string }>
+    }
+
+    expect(schema.properties?.position?.type).toBe("number")
+    expect(schema.properties?.position?.description).toContain("moveItem")
   })
 })
 
@@ -1011,9 +1082,7 @@ describe("public API spec — declared codes match what the mapper throws", () =
     const writeMethods = ["POST", "PUT", "PATCH", "DELETE"]
     const writesMissingCodes = procedures
       .filter((procedure) => writeMethods.includes(procedure.method))
-      .filter(
-        (procedure) => !IDEMPOTENCY_EXEMPT_READ_PATHS.has(procedure.routePath),
-      )
+      .filter((procedure) => !IDEMPOTENCY_EXEMPT_PATHS.has(procedure.routePath))
       .map((procedure) => ({
         path: procedure.path,
         absent: idempotencyCodes.filter(

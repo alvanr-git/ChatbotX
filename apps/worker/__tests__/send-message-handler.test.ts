@@ -16,8 +16,9 @@ const {
   mockRecordPermanentGrant,
   mockMarkReadByOutbound,
   mockFindConversation,
-  mockFindEmailThread,
+  mockFindEmailReplyParent,
   mockRecordDelivered,
+  mockPatchAttributes,
   mockAllIntegrations,
 } = vi.hoisted(() => {
   const updateChain = {
@@ -50,13 +51,16 @@ const {
     mockRecordPermanentGrant: vi.fn().mockResolvedValue(undefined),
     mockMarkReadByOutbound: vi.fn().mockResolvedValue(true),
     mockFindConversation: vi.fn(),
-    mockFindEmailThread: vi.fn(),
+    mockFindEmailReplyParent: vi.fn(),
     mockRecordDelivered: vi.fn().mockResolvedValue(true),
+    mockPatchAttributes: vi.fn().mockResolvedValue({ id: "msg-1" }),
     mockAllIntegrations: {} as Record<string, { deliveryReceipts: boolean }>,
   }
 })
 
 const mockSettleEvent = vi.fn().mockResolvedValue(undefined)
+const mockRecordParticipantReply = vi.fn().mockResolvedValue(undefined)
+const mockFindContactInboxById = vi.hoisted(() => vi.fn())
 const mockHardDelete = vi.hoisted(() =>
   vi.fn().mockResolvedValue([{ id: "removed" }]),
 )
@@ -70,16 +74,31 @@ vi.mock("../src/chat/handlers/account-send-blocked", () => ({
   reconcileAccountSendBlocked: mockReconcileAccountSendBlocked,
 }))
 
+const mockLikeIsLatest = vi.hoisted(() => vi.fn())
+const mockChargeCommentActionOnce = vi.hoisted(() => vi.fn())
+const mockSerializeLike = vi.hoisted(() => vi.fn())
+const mockHasRoom = vi.hoisted(() => vi.fn())
+const mockResolveChannelPost = vi.hoisted(() => vi.fn())
+
 vi.mock("@chatbotx.io/business", () => ({
+  chargeCommentActionOnce: mockChargeCommentActionOnce,
+  commentLikeFence: {
+    isLatest: mockLikeIsLatest,
+    serialize: mockSerializeLike,
+  },
+  messageUsageService: { hasRoom: mockHasRoom },
+  channelPostShareService: { resolveForSend: mockResolveChannelPost },
   contactActivityService: { recordDelivered: mockRecordDelivered },
   contactInboxService: {
+    findByIdForWorkspace: mockFindContactInboxById,
     recordOutboundMessageSent: mockRecordOutboundMessageSent,
     recordSendFailure: mockRecordSendFailure,
   },
   contactService: { unblockIfBlocked: mockContactUnblockIfBlocked },
+  conversationParticipantService: { recordReply: mockRecordParticipantReply },
   conversationService: {
     findBy: mockFindConversation,
-    findLastIncomingEmailThread: mockFindEmailThread,
+    findEmailReplyParent: mockFindEmailReplyParent,
     markReadByOutbound: mockMarkReadByOutbound,
   },
   publishWorkspaceRealtimeEvent: mockQueueWorkspaceRealtimeEvent,
@@ -87,6 +106,7 @@ vi.mock("@chatbotx.io/business", () => ({
   messageService: {
     findWithAttachments: vi.fn().mockResolvedValue(null),
     hardDelete: mockHardDelete,
+    patchAttributes: mockPatchAttributes,
     updateAttributes: vi.fn().mockResolvedValue(undefined),
     updateSendError: (input: {
       createdAt: Date
@@ -172,6 +192,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
 }))
 
 const {
+  changeMessageStateOnChannel,
   sendFlowStepToChannel,
   sendMessageToChannel,
   settleFailedOutgoingMessage,
@@ -371,11 +392,11 @@ describe("chat send-message handlers", () => {
       mockRunChannelHandler.mock.calls[0]?.[2].data.message
 
     beforeEach(() => {
-      mockFindEmailThread.mockResolvedValue(undefined)
+      mockFindEmailReplyParent.mockResolvedValue(undefined)
     })
 
     test("attaches the last inbound email's thread headers to the outgoing message", async () => {
-      mockFindEmailThread.mockResolvedValue({
+      mockFindEmailReplyParent.mockResolvedValue({
         subject: "Order 1234",
         messageId: "<in@example.com>",
       })
@@ -386,9 +407,10 @@ describe("chat send-message handlers", () => {
         message: outgoing({ keep: true }),
       })
 
-      expect(mockFindEmailThread).toHaveBeenCalledWith({
+      expect(mockFindEmailReplyParent).toHaveBeenCalledWith({
         conversation,
         contactInboxId: "ci-1",
+        replyToMessageId: undefined,
       })
       expect(sentMessage().contentAttributes).toEqual({
         keep: true,
@@ -397,7 +419,7 @@ describe("chat send-message handlers", () => {
     })
 
     test("an explicit subject on the outgoing message wins over the inherited one", async () => {
-      mockFindEmailThread.mockResolvedValue({
+      mockFindEmailReplyParent.mockResolvedValue({
         subject: "Order 1234",
         messageId: "<in@example.com>",
       })
@@ -424,6 +446,38 @@ describe("chat send-message handlers", () => {
       expect(sentMessage().contentAttributes).toBeUndefined()
     })
 
+    test("hands SMTP the thread id only for an outreach thread we opened", async () => {
+      await sendMessageToChannel({
+        conversation: {
+          ...conversation,
+          sourceId: "email:<customer@example.com>",
+          additionalAttributes: null,
+        } as never,
+        contactInbox: smtpInbox as never,
+        message: outgoing(),
+      })
+      expect(
+        mockRunChannelHandler.mock.calls.at(-1)?.[2].data.contact
+          .sourceConversationId,
+      ).toBeNull()
+
+      await sendMessageToChannel({
+        conversation: {
+          ...conversation,
+          sourceId: "email:<out@acme.test>",
+          additionalAttributes: {
+            channelConversationId: "email:<out@acme.test>",
+          },
+        } as never,
+        contactInbox: smtpInbox as never,
+        message: outgoing(),
+      })
+      expect(
+        mockRunChannelHandler.mock.calls.at(-1)?.[2].data.contact
+          .sourceConversationId,
+      ).toBe("email:<out@acme.test>")
+    })
+
     test("does not look up an email thread for other channels", async () => {
       await sendMessageToChannel({
         conversation: conversation as never,
@@ -431,7 +485,7 @@ describe("chat send-message handlers", () => {
         message: outgoing(),
       })
 
-      expect(mockFindEmailThread).not.toHaveBeenCalled()
+      expect(mockFindEmailReplyParent).not.toHaveBeenCalled()
     })
 
     const flowSend = (inbox: unknown) =>
@@ -453,11 +507,11 @@ describe("chat send-message handlers", () => {
 
     test("passes the last inbound email's thread to a flow step send", async () => {
       const thread = { subject: "Order 1234", messageId: "<in@example.com>" }
-      mockFindEmailThread.mockResolvedValue(thread)
+      mockFindEmailReplyParent.mockResolvedValue(thread)
 
       await flowSend(smtpInbox)
 
-      expect(mockFindEmailThread).toHaveBeenCalledWith({
+      expect(mockFindEmailReplyParent).toHaveBeenCalledWith({
         conversation,
         contactInboxId: "ci-1",
       })
@@ -473,10 +527,74 @@ describe("chat send-message handlers", () => {
     test("does not look up an email thread for a flow step on other channels", async () => {
       await flowSend(contactInbox)
 
-      expect(mockFindEmailThread).not.toHaveBeenCalled()
+      expect(mockFindEmailReplyParent).not.toHaveBeenCalled()
       expect(mockRunChannelHandler.mock.calls[0]?.[2].data.emailThread).toBe(
         undefined,
       )
+    })
+  })
+
+  describe("manual-send contact inbox refresh", () => {
+    const manualMessage = {
+      id: "msg-1",
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      contentType: "text",
+      messageType: "outgoing",
+      senderType: "user",
+      text: "hello",
+    } as never
+    const DAY_MS = 24 * 60 * 60 * 1000
+    const whatsappInbox = (ageMs: number) =>
+      ({
+        ...contactInbox,
+        channel: "whatsapp",
+        lastIncomingMessageAt: new Date(Date.now() - ageMs),
+      }) as never
+
+    beforeEach(() => {
+      mockFindContactInboxById.mockReset()
+    })
+
+    test("re-reads a closed window and passes the fresh timestamp", async () => {
+      const fresh = new Date()
+      mockFindContactInboxById.mockResolvedValue({
+        lastIncomingMessageAt: fresh,
+      })
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: whatsappInbox(2 * DAY_MS),
+        message: manualMessage,
+        sendFrom: "inbox",
+      })
+
+      expect(mockFindContactInboxById).toHaveBeenCalledOnce()
+      expect(
+        mockRunChannelHandler.mock.calls[0]?.[2].data.contact,
+      ).toMatchObject({ lastIncomingMessageAt: fresh })
+    })
+
+    test("does not re-read an open window", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: whatsappInbox(DAY_MS / 2),
+        message: manualMessage,
+        sendFrom: "inbox",
+      })
+
+      expect(mockFindContactInboxById).not.toHaveBeenCalled()
+    })
+
+    test("does not re-read for automation sends", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: whatsappInbox(2 * DAY_MS),
+        message: manualMessage,
+      })
+
+      expect(mockFindContactInboxById).not.toHaveBeenCalled()
     })
   })
 
@@ -875,6 +993,120 @@ describe("chat send-message handlers", () => {
       expect(humanSentCalls()).toHaveLength(0)
     })
 
+    test("records the member as a participant at the message time", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing({}),
+      })
+
+      expect(mockRecordParticipantReply).toHaveBeenCalledExactlyOnceWith({
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        userId: "admin-1",
+        at: new Date("2026-07-09T08:37:21.108Z"),
+      })
+    })
+
+    test("a private reply records the participant against the message's own conversation", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing({ conversationId: "dm-conv-9" }),
+      })
+
+      expect(mockRecordParticipantReply).toHaveBeenCalledWith(
+        expect.objectContaining({ conversationId: "dm-conv-9" }),
+      )
+    })
+
+    test.each([
+      "api",
+      "system",
+      "contact",
+    ] as const)("records no participant for a %s sender", async (senderType) => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing({ senderType }),
+      })
+
+      expect(mockRecordParticipantReply).not.toHaveBeenCalled()
+    })
+
+    test("records no participant for a user message without a sender id", async () => {
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing({ senderId: null }),
+      })
+
+      expect(mockRecordParticipantReply).not.toHaveBeenCalled()
+    })
+
+    test("records no participant when the channel send fails", async () => {
+      mockRunChannelHandler.mockRejectedValueOnce(new Error("channel down"))
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing({}),
+      }).catch(() => undefined)
+
+      expect(mockRecordParticipantReply).not.toHaveBeenCalled()
+    })
+
+    test("still emits the human-sent analytics when recording the participant rejects", async () => {
+      mockRecordParticipantReply.mockRejectedValueOnce(new Error("db down"))
+
+      await expect(
+        sendMessageToChannel({
+          conversation: conversation as never,
+          contactInbox: contactInbox as never,
+          message: outgoing({}),
+        }),
+      ).resolves.toEqual(expect.objectContaining({ sentCount: 1 }))
+
+      expect(humanSentCalls()).toHaveLength(1)
+    })
+
+    test("records the participant even when the human-sent analytics emit rejects", async () => {
+      mockEmit.mockImplementation((type: string) =>
+        type === "analytics:dashboard"
+          ? Promise.reject(new Error("redis unavailable"))
+          : Promise.resolve(undefined),
+      )
+
+      await expect(
+        sendMessageToChannel({
+          conversation: conversation as never,
+          contactInbox: contactInbox as never,
+          message: outgoing({}),
+        }),
+      ).resolves.toEqual(expect.objectContaining({ sentCount: 1 }))
+
+      expect(humanSentCalls().length).toBeGreaterThan(0)
+      expect(mockRecordParticipantReply).toHaveBeenCalledOnce()
+      mockEmit.mockReset()
+    })
+
+    test("a re-run of the same message records the same participant time", async () => {
+      const message = outgoing({})
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message,
+      })
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message,
+      })
+
+      const [first, second] = mockRecordParticipantReply.mock.calls
+      expect(first).toEqual(second)
+    })
+
     test("emits nothing for a user message without a sender id", async () => {
       await sendMessageToChannel({
         conversation: conversation as never,
@@ -1231,6 +1463,13 @@ describe("chat send-message handlers", () => {
     expect(withoutId).toMatchObject({ adminId: "admin-1", occurredAt: sentAt })
     expect(withoutId).not.toHaveProperty("eventId")
     expect(mockEmit.mock.calls.filter(isBotSentDashboardCall)).toHaveLength(0)
+    expect(mockRecordParticipantReply).toHaveBeenCalledTimes(2)
+    expect(mockRecordParticipantReply).toHaveBeenCalledWith({
+      workspaceId: conversation.workspaceId,
+      conversationId: conversation.id,
+      userId: "admin-1",
+      at: sentAt,
+    })
   })
 
   test("emits flow-step bot events using supplied trigger metadata", async () => {
@@ -2437,6 +2676,335 @@ describe("chat send-message handlers", () => {
 
       expect(mockHardDelete).toHaveBeenCalledTimes(1)
       expect(mockUpdateSendError).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("changing a comment's like / hidden state", () => {
+    const stored = {
+      id: "msg-1",
+      workspaceId: "ws-1",
+      type: "comment",
+      sourceId: "comment-1",
+      createdAt: new Date("2026-11-22T10:00:00.123Z"),
+      // The row as the job read it: a `phoneCounted` mark may have been added
+      // by the comment path since, which a write of this object would erase.
+      attributes: { hidden: false, liked: false },
+      contentAttributes: { postId: "post-1" },
+    }
+    const job = (overrides: Record<string, unknown> = {}) => ({
+      conversation: conversation as never,
+      contactInbox: contactInbox as never,
+      message: { id: "msg-1", createdAt: stored.createdAt },
+      ...overrides,
+    })
+
+    beforeEach(async () => {
+      const { messageService } = await import("@chatbotx.io/business")
+      vi.mocked(messageService.findWithAttachments).mockResolvedValue(
+        stored as never,
+      )
+      mockPatchAttributes.mockClear()
+      mockRunChannelHandler.mockClear()
+      mockRunChannelHandler.mockResolvedValue(undefined)
+      mockLikeIsLatest.mockReset()
+      mockLikeIsLatest.mockResolvedValue(true)
+      mockChargeCommentActionOnce.mockReset()
+      mockChargeCommentActionOnce.mockResolvedValue(true)
+      mockSerializeLike.mockReset()
+      mockSerializeLike.mockImplementation(
+        (_props: unknown, fn: () => Promise<unknown>) => fn(),
+      )
+      mockHasRoom.mockReset()
+      mockHasRoom.mockResolvedValue(true)
+    })
+
+    test("a queued post-setting hide is not applied or charged once the quota ran out", async () => {
+      mockHasRoom.mockResolvedValue(false)
+
+      await changeMessageStateOnChannel(
+        job({ hidden: true, usageSource: "postCommentSetting" }) as never,
+      )
+
+      expect(mockHasRoom).toHaveBeenCalledWith("ws-1")
+      expect(mockPatchAttributes).not.toHaveBeenCalled()
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockChargeCommentActionOnce).not.toHaveBeenCalled()
+    })
+
+    test("a moderation hide ignores the message quota", async () => {
+      mockHasRoom.mockResolvedValue(false)
+
+      await changeMessageStateOnChannel(job({ hidden: true }) as never)
+
+      expect(mockHasRoom).not.toHaveBeenCalled()
+      expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+    })
+
+    test("a like that waits for the comment lock while a newer unlike runs is stale once it gets the lock", async () => {
+      // The newer unlike was queued while this like waited for the lock.
+      mockSerializeLike.mockImplementation(
+        (_props: unknown, fn: () => Promise<unknown>) => {
+          mockLikeIsLatest.mockResolvedValue(false)
+          return fn()
+        },
+      )
+
+      await changeMessageStateOnChannel(
+        job({ liked: true, likeSeq: 1 }) as never,
+      )
+
+      expect(mockSerializeLike).toHaveBeenCalledWith(
+        { commentId: "msg-1", seq: 1, workspaceId: "ws-1" },
+        expect.any(Function),
+      )
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockPatchAttributes.mock.calls[0]?.[0].patch.liked).toBeUndefined()
+    })
+
+    test("a hide asked by a post comment setting charges one message after the provider hid it", async () => {
+      mockRunChannelHandler.mockImplementation(() => {
+        expect(mockChargeCommentActionOnce).not.toHaveBeenCalled()
+        return Promise.resolve()
+      })
+
+      await changeMessageStateOnChannel(
+        job({ hidden: true, usageSource: "postCommentSetting" }) as never,
+      )
+
+      expect(mockChargeCommentActionOnce).toHaveBeenCalledTimes(1)
+      expect(mockChargeCommentActionOnce).toHaveBeenCalledWith({
+        comment: { createdAt: stored.createdAt, id: "msg-1" },
+        key: "quotaChargedHide",
+        workspaceId: "ws-1",
+      })
+    })
+
+    test("a provider failure charges nothing", async () => {
+      mockRunChannelHandler.mockRejectedValue(new Error("provider down"))
+
+      await expect(
+        changeMessageStateOnChannel(
+          job({ hidden: true, usageSource: "postCommentSetting" }) as never,
+        ),
+      ).rejects.toThrow("provider down")
+
+      expect(mockChargeCommentActionOnce).not.toHaveBeenCalled()
+    })
+
+    test("a moderation hide and any other state change are never charged", async () => {
+      await changeMessageStateOnChannel(job({ hidden: true }) as never)
+      await changeMessageStateOnChannel(job({ hidden: false }) as never)
+      await changeMessageStateOnChannel(
+        job({ liked: true, usageSource: "postCommentSetting" }) as never,
+      )
+
+      expect(mockChargeCommentActionOnce).not.toHaveBeenCalled()
+    })
+
+    test("a failing charge fails the job so the retry charges", async () => {
+      mockChargeCommentActionOnce.mockRejectedValue(new Error("redis down"))
+
+      await expect(
+        changeMessageStateOnChannel(
+          job({ hidden: true, usageSource: "postCommentSetting" }) as never,
+        ),
+      ).rejects.toThrow("redis down")
+    })
+
+    test("a stale like, superseded by a later unlike, never reaches the provider", async () => {
+      mockLikeIsLatest.mockResolvedValue(false)
+
+      await changeMessageStateOnChannel(
+        job({ liked: true, likeSeq: 1 }) as never,
+      )
+
+      expect(mockLikeIsLatest).toHaveBeenCalledWith({
+        commentId: "msg-1",
+        seq: 1,
+        workspaceId: "ws-1",
+      })
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockPatchAttributes).not.toHaveBeenCalled()
+    })
+
+    test("a like that becomes stale while the job runs is not sent", async () => {
+      mockLikeIsLatest.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+
+      await changeMessageStateOnChannel(
+        job({ liked: true, likeSeq: 1 }) as never,
+      )
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockPatchAttributes.mock.calls[0]?.[0].patch.liked).toBeUndefined()
+    })
+
+    test("the latest like is applied", async () => {
+      await changeMessageStateOnChannel(
+        job({ liked: false, likeSeq: 2 }) as never,
+      )
+
+      expect(mockRunChannelHandler).toHaveBeenCalledWith(
+        "comment",
+        "likeComment",
+        expect.objectContaining({
+          data: { commentId: "comment-1", liked: false },
+        }),
+      )
+    })
+
+    test("a hide job is never fenced", async () => {
+      mockLikeIsLatest.mockResolvedValue(false)
+
+      await changeMessageStateOnChannel(job({ hidden: true }) as never)
+
+      expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+      expect(mockRunChannelHandler.mock.calls[0]?.[1]).toBe("hideComment")
+    })
+
+    test("patches only the key it changes, never the whole attributes object", async () => {
+      await changeMessageStateOnChannel(job({ hidden: true }) as never)
+
+      expect(mockPatchAttributes).toHaveBeenCalledTimes(1)
+      expect(mockPatchAttributes).toHaveBeenCalledWith({
+        createdAt: stored.createdAt,
+        id: "msg-1",
+        patch: { hidden: true, liked: undefined },
+        workspaceId: "ws-1",
+      })
+    })
+
+    test("a concurrent phoneCounted write survives: the job writes no copy of the row it read", async () => {
+      await changeMessageStateOnChannel(job({ liked: true }) as never)
+
+      const written = mockPatchAttributes.mock.calls[0]?.[0]
+      // The patch holds the changed key only; nothing of the stale row's
+      // attributes object (which lacks the mark) is sent back.
+      expect(
+        Object.keys(written.patch).filter(
+          (key) => written.patch[key] !== undefined,
+        ),
+      ).toEqual(["liked"])
+      expect(written).not.toHaveProperty("attributes")
+    })
+
+    test("both keys are patched when both are given", async () => {
+      await changeMessageStateOnChannel(
+        job({ hidden: false, liked: true }) as never,
+      )
+
+      expect(mockPatchAttributes.mock.calls[0]?.[0].patch).toEqual({
+        hidden: false,
+        liked: true,
+      })
+    })
+  })
+
+  describe("a shared post", () => {
+    const postMessage = (overrides: Record<string, unknown> = {}) => ({
+      id: "msg-post",
+      workspaceId: "ws-1",
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      contentType: "text",
+      messageType: "outgoing",
+      senderType: "user",
+      text: "Summer sale\nhttps://example.com/p/1",
+      createdAt: new Date("2026-09-15T06:11:52.105Z"),
+      contentAttributes: {
+        type: "channel_post",
+        shareMode: "textLink",
+        channelPostId: "post-1",
+        externalPostId: "ext-1",
+        permalink: "https://example.com/p/1",
+        thumbnail: null,
+        caption: "Summer sale",
+      },
+      ...overrides,
+    })
+    const send = (
+      overrides: Record<string, unknown> = {},
+      sendFrom: "inbox" | "api" = "inbox",
+    ) =>
+      sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: postMessage(overrides) as never,
+        sendFrom,
+      })
+
+    beforeEach(() => {
+      mockResolveChannelPost.mockResolvedValue({})
+    })
+
+    test("is re-checked against the post and the inbox right before it is dispatched", async () => {
+      await send()
+
+      expect(mockResolveChannelPost).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        inboxId: "inbox-1",
+        channel: "messenger",
+        channelPostId: "post-1",
+      })
+      expect(mockResolveChannelPost.mock.invocationCallOrder[0]).toBeLessThan(
+        mockRunChannelHandler.mock.invocationCallOrder[0] ?? 0,
+      )
+      expect(mockRunChannelHandler).toHaveBeenCalledTimes(1)
+    })
+
+    test("a post removed since the send was queued is never dispatched, is not retried, and a member's message keeps its error", async () => {
+      const { ChannelPostShareRefusedError } = await import(
+        "@chatbotx.io/business/errors"
+      )
+      mockResolveChannelPost.mockRejectedValue(
+        new ChannelPostShareRefusedError("channelPostNotFound"),
+      )
+
+      const result = await send({}, "inbox")
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(result).toEqual({ messageIds: [], sentCount: 0 })
+      const failed = mockEmit.mock.calls.filter(
+        ([type]) => type === "message:failed",
+      )
+      expect(failed).toHaveLength(1)
+      expect(failed[0]?.[1]).toMatchObject({ willRetry: false })
+      expect(mockUpdateSendError).toHaveBeenCalled()
+    })
+
+    test("a post removed since the send was queued is removed, not kept, when the send did not come from the Inbox", async () => {
+      const { ChannelPostShareRefusedError } = await import(
+        "@chatbotx.io/business/errors"
+      )
+      mockResolveChannelPost.mockRejectedValue(
+        new ChannelPostShareRefusedError("channelPostNotFound"),
+      )
+
+      await send({}, "api")
+
+      expect(mockRunChannelHandler).not.toHaveBeenCalled()
+      expect(mockUpdateSendError).not.toHaveBeenCalled()
+    })
+
+    test("a provider rejection of a post share goes through the existing failure path", async () => {
+      mockRunChannelHandler.mockRejectedValueOnce(
+        new ChannelError("rejected", ChannelErrorCategory.PAYLOAD_INVALID, {
+          code: 100,
+        }),
+      )
+
+      await send()
+
+      const failed = mockEmit.mock.calls.filter(
+        ([type]) => type === "message:failed",
+      )
+      expect(failed).toHaveLength(1)
+      expect(failed[0]?.[1]).toMatchObject({ willRetry: false })
+    })
+
+    test("a message that is not a post share is never looked up", async () => {
+      await send({ contentAttributes: null })
+
+      expect(mockResolveChannelPost).not.toHaveBeenCalled()
     })
   })
 })

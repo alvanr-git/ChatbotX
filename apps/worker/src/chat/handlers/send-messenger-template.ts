@@ -5,7 +5,14 @@ import {
   messageService,
   queueMessageCreatedEvent,
 } from "@chatbotx.io/business"
-import { SENT_FROM_INBOX_KEY } from "@chatbotx.io/database/partials"
+import {
+  MessageTemplateUnavailableError,
+  parseSendError,
+} from "@chatbotx.io/business/errors"
+import {
+  SENT_FROM_INBOX_KEY,
+  sentByUserAttributes,
+} from "@chatbotx.io/database/partials"
 import type { messageModel } from "@chatbotx.io/database/schema"
 import type {
   ContactInboxModel,
@@ -28,14 +35,10 @@ import {
   startExternalFlowStepDefaultFn,
   stepTypes,
 } from "@chatbotx.io/flow-config"
-import {
-  ChannelError,
-  ChannelErrorCategory,
-  parseSdkError,
-} from "@chatbotx.io/sdk"
+import { ChannelError, ChannelErrorCategory } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { resolveStackFrames } from "@chatbotx.io/utils/error-log"
-import type { SendFrom } from "@chatbotx.io/utils/send-from"
+import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { contactVariableService } from "@chatbotx.io/variables"
 import type {
   BotResponseTrackingContext,
@@ -250,7 +253,7 @@ export async function processMessengerTemplate(
         { templateId: template.id, inboxId: contactInbox.inboxId },
         "Messenger template validation failed - not approved or not found",
       )
-      throw new Error(`Messenger template validation failed: ${template.id}`)
+      throw new MessageTemplateUnavailableError(template.id)
     }
 
     // Extracted once per send and shared by the header guard and the button
@@ -316,6 +319,7 @@ export async function processMessengerTemplate(
       ...(trackingContext && { trackingContext }),
       metadata,
       ...(sendFrom && { [SENT_FROM_INBOX_KEY]: sendFrom === "inbox" }),
+      ...(isManualSend(sendFrom) ? sentByUserAttributes(sentByUserId) : {}),
     }
 
     newMessage = await messageService.create({
@@ -433,7 +437,7 @@ export async function processMessengerTemplate(
       message: { ...newMessage, sourceId: providerMessageId || null },
     }
   } catch (error) {
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
 
     logger.error(
       {
@@ -530,13 +534,11 @@ export async function sendMessengerTemplateMessage(
     )
 
     if (!validated) {
-      const error = new Error(
-        `Messenger template not found or not approved: templateId=${templateId}, inboxId=${contactInbox.inboxId}`,
-      )
+      const error = new MessageTemplateUnavailableError(templateId)
       await emit(messageEventTypeSchema.enum["message:failed"], {
         ...eventLogData,
         action: { messageId: "", flowId: "" },
-        errorData: await parseSdkError(error),
+        errorData: await parseSendError(error),
         errorStack: resolveStackFrames(error),
         occurredAt: new Date(),
         willRetry: willSendRetry({

@@ -21,7 +21,7 @@
 | Result-returning operation (link, preview, test run/test send, stats, export, AI generation) — see "Result-returning operations" | `orpc-api` |
 | After any public API change (every one surfaces in the CLI/MCP), or CLI/MCP docs/skill drift | `cli-mcp-docs` |
 | Business logic, new service method, any DB read/write from app code | `business-data-access` |
-| New DB table or migration | `drizzle-database` |
+| New DB table or migration, Drizzle relational query, or `drizzle-orm`/`drizzle-kit` upgrade | `drizzle-database` |
 | New table / FK / workspace-scoped data, or any change to workspace deletion/purge/freeze | `workspace-purge` |
 | New background job or queue | `worker-development` |
 | New channel integration | `integration-channel` |
@@ -29,7 +29,7 @@
 | Comment automation (auto-reply/like/hide on post comments — Messenger, Instagram, Threads, TikTok) | `comment-automation` |
 | Minigame tool (Jackpot CRUD, prize draw, public play link/token, extending to a new minigame type) | `minigame` |
 | New flow step with states (success/error/skip routing) | `flow-step-development` |
-| New resource users build (shareable via Templates), new field/id reference on one (flow step, trigger action, contact filter, JSON column), or a write/delete path / list / editor of a template-copied kind | `template-integration` |
+| New resource users build (shareable via Templates), new field/id reference on one (flow step, trigger action, contact filter, JSON column), or a write/delete path / list / editor of a template-copied kind, adding a Tools card, or adding a column to a template-copied table | `template-integration` |
 | Dev/build/lint commands | `turborepo-workflow` |
 | Approved implementation plan | `implement-plan` |
 | Security-sensitive change (auth, scoping, webhooks, AI tools, permissions) | `security-review` |

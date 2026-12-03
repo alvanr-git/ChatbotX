@@ -17,15 +17,18 @@ import {
   type WhatsappVoipSignalingJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { env } from "../env"
 import { createQueueWorker } from "../lib/create-queue-worker"
 import { isBlockedWorkspace } from "../lib/is-blocked-workspace"
-import { hasExhaustedAttempts } from "../lib/job-attempts"
+import { hasExhaustedAttempts, isFinalAttempt } from "../lib/job-attempts"
 import { deferOnLockContention } from "../lib/lock-contention-deferral"
 import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { onShutdown, runWorker } from "../lib/shutdown"
+import { runMetaReplyWatch } from "../meta-business-agent/reply-watch-job"
+import { runMetaReplyWatchReplay } from "../meta-business-agent/reply-watch-replay-job"
 import { integrationService } from "../services/integrations"
 import { mintRandomFlowExecutionKey } from "./flow-execution-key"
 import { handleAdsAutomaticEvent } from "./handlers/ads-automatic-event"
@@ -45,6 +48,7 @@ import { runAsMissedCommentReplay } from "./handlers/comment-automation/replay-p
 import { confirmOrderPayment } from "./handlers/confirm-order-payment"
 import { updateContactAvatar } from "./handlers/contact/update-avatar"
 import { runContactScan } from "./handlers/contact-scan/engine"
+import { runContactSync } from "./handlers/contact-sync/engine"
 import { agentMarkAsRead, contactMarkAsRead } from "./handlers/conversation"
 import {
   runFlowNode,
@@ -275,6 +279,10 @@ function startIntegrationWorker() {
               await processIncomingMessage(job.data.data)
               return
             }
+            case IntegrationJobAction.liveVideoStatusChange: {
+              await recordLiveVideoStatusChange(job.data.data)
+              return
+            }
             case IntegrationJobAction.incomingComment: {
               await receiveComment(job.data.data)
               return
@@ -455,7 +463,7 @@ function startIntegrationWorker() {
               return
             }
             case IntegrationJobAction.sendMetaCapiEvent: {
-              await handleSendMetaCapiEvent(job.data.data)
+              await handleSendMetaCapiEvent(job.data.data, job)
               return
             }
             case IntegrationJobAction.sendGoogleAdsConversion: {
@@ -577,8 +585,29 @@ function startIntegrationWorker() {
               await runAiHandoverBulkToggle(job.data.data)
               return
             }
+            case IntegrationJobAction.contactSync: {
+              await runContactSync(job.data.data)
+              return
+            }
             case IntegrationJobAction.aiHandoverTakeBack: {
-              await runAiHandoverTakeBack(job.data.data)
+              await runAiHandoverTakeBack(job.data.data, (data) =>
+                job.updateData({
+                  type: IntegrationJobAction.aiHandoverTakeBack,
+                  data,
+                }),
+              )
+              return
+            }
+            case IntegrationJobAction.metaReplyWatch: {
+              await runMetaReplyWatch(job.data.data, {
+                isFinalAttempt: isFinalAttempt(job),
+              })
+              return
+            }
+            case IntegrationJobAction.metaReplyWatchReplay: {
+              await runMetaReplyWatchReplay(job.data.data, {
+                isFinalAttempt: isFinalAttempt(job),
+              })
               return
             }
             case IntegrationJobAction.createMessage: {

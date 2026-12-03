@@ -15,7 +15,13 @@ import type {
   BulkThreadControlAction,
   BulkThreadControlLimits,
   BulkThreadControlResult,
+  ChannelLiveBroadcast,
+  ChannelPostCommentPage,
   ChannelPostDetails,
+  ChannelPostListItem,
+  ChannelPostListPage,
+  ChannelPostLiveState,
+  ChannelPostMetricsItem,
   CommentAnchor,
   Context,
   HandleRequestProps,
@@ -53,7 +59,12 @@ const sleep = (ms: number): Promise<void> =>
 // Channel handler types
 // ---------------------------------------------------------------------------
 
-export type ChannelHandlerGroup = "message" | "conversation" | "contact" | "bot"
+export type ChannelHandlerGroup =
+  | "message"
+  | "conversation"
+  | "contact"
+  | "bot"
+  | "post"
 
 export type RichResponseContentAttributes = {
   executionId: string
@@ -106,6 +117,13 @@ export type ChannelSendFlowStepProps<IAuth extends AuthValue> = {
 }
 export type OutgoingSendResult = {
   messageIds: string[]
+  /** The SMTP headers sent with this result. Other channels omit it. */
+  email?: {
+    messageId: string
+    subject: string
+    inReplyTo?: string
+    references?: string[]
+  }
   /** Number of discrete channel messages accepted by the provider. */
   sentCount: number
 }
@@ -515,6 +533,77 @@ export type BotHandlers<IAuth extends AuthValue> = {
   >
 }
 
+/**
+ * Reading a channel's own posts for the Posts menu. Separate from the contact
+ * handlers: it lists posts of the connected account (with their counts), while
+ * `contact.getPostDetails` describes one post a contact commented on.
+ */
+export type PostHandlers<IAuth extends AuthValue> = {
+  /** One page of the account's posts, newest first. */
+  listPosts: Handler<
+    {
+      ctx: Context<IAuth>
+      data: { cursor?: string; limit: number }
+    },
+    ChannelPostListPage
+  >
+  /**
+   * One post of the account by its external id, with the same fields the
+   * listing reports. Throws a `ChannelError`; only the `NOT_FOUND` category
+   * means the channel confirmed the post is gone. A channel whose "does not
+   * exist" answer also covers a missing permission (the Graph API's) never
+   * raises it, so a caller must not mark a post removed on any other failure.
+   */
+  getPost: Handler<
+    { ctx: Context<IAuth>; data: { postId: string } },
+    ChannelPostListItem
+  >
+  /**
+   * The counts of up to `CHANNEL_POST_METRICS_BATCH_MAX` posts in as few channel calls
+   * as the channel allows. A post the channel does not answer for (gone,
+   * hidden, a failed sub-read) is simply absent from the result: the caller
+   * leaves its stored counts alone and never marks it removed. A failure that
+   * affects the whole account (auth, rate limit, permission) is thrown as a
+   * `ChannelError`.
+   */
+  getPostsMetrics?: Handler<
+    { ctx: Context<IAuth>; data: { postIds: string[] } },
+    ChannelPostMetricsItem[]
+  >
+  /**
+   * Reads one broadcast by its own id, for a channel whose live-state webhook
+   * names only that id. `null` means nothing to record (scheduled, unpublished,
+   * or the read names no post).
+   */
+  readLiveBroadcast?: Handler<
+    { ctx: Context<IAuth>; data: { liveVideoId: string } },
+    ChannelLiveBroadcast | null
+  >
+  /**
+   * Whether the broadcast behind a post is on right now, for a channel that
+   * reports live broadcasts. Answers `unknown` when the read cannot tell (the
+   * caller then leaves the stored status alone); only an authoritative read may
+   * answer `ended`.
+   */
+  getLiveState?: Handler<
+    { ctx: Context<IAuth>; data: { postId: string } },
+    ChannelPostLiveState
+  >
+  /**
+   * One page of every comment and reply on a post, behind an opaque cursor
+   * (omit it for the first page). A channel returns a complete traversal: the
+   * caller pages until `nextCursor` is `null`. Errors are thrown, never
+   * swallowed, so the caller can tell a rate limit from a missing permission;
+   * a cursor the channel did not issue throws a `PAYLOAD_INVALID`
+   * `ChannelError`. A channel whose API cannot read a post's comments does not
+   * implement it.
+   */
+  listComments?: Handler<
+    { ctx: Context<IAuth>; data: { postId: string; cursor?: string } },
+    ChannelPostCommentPage
+  >
+}
+
 export type IChannel<
   IAuth extends AuthValue,
   TStep extends SendFlowStepData = SendFlowStepData,
@@ -524,11 +613,23 @@ export type IChannel<
   conversation?: Partial<ConversationHandlers<IAuth>>
   contact?: Partial<ContactHandlers<IAuth>>
   bot?: Partial<BotHandlers<IAuth>>
+  post?: Partial<PostHandlers<IAuth>>
 }
 
 // ---------------------------------------------------------------------------
 // Integration definition
 // ---------------------------------------------------------------------------
+
+/**
+ * How a channel recognises a webhook that only echoes the business's own
+ * sends, so the shared webhook request log can skip it.
+ */
+export type WebhookEchoDetector = {
+  /** Substrings every echo body contains; a body with none is never parsed. */
+  markers: readonly string[]
+  /** True when every event in the parsed body is an echo. */
+  isEchoOnly: (payload: unknown) => boolean
+}
 
 export type IntegrationDefinition<
   IConfig extends BaseConfig,
@@ -550,6 +651,8 @@ export type IntegrationDefinition<
    * successful send treated as the delivery moment.
    */
   deliveryReceipts?: boolean
+  /** Declared by a channel whose provider echoes the business's own sends. */
+  webhookEcho?: WebhookEchoDetector
   handleRequest: Handler<
     HandleRequestProps<IConfig>,
     Oauth2AuthValue | string | number
@@ -589,6 +692,7 @@ export type IntegrationHandlerMap<T> =
         conversation: ConversationHandlers<IAuth>
         contact: ContactHandlers<IAuth>
         bot: BotHandlers<IAuth>
+        post: PostHandlers<IAuth>
       }
     : never
 
@@ -638,6 +742,10 @@ export class Integration<
 
   get deliveryReceipts(): boolean {
     return this.props.deliveryReceipts === true
+  }
+
+  get webhookEcho(): WebhookEchoDetector | undefined {
+    return this.props.webhookEcho
   }
 
   get disconnect(): T["disconnect"] {
@@ -760,6 +868,13 @@ export class Integration<
     } catch (error) {
       if (error instanceof AuthException && this.props.refreshAuth) {
         ctx = await this.refreshAndPersist(ctx, { force: true })
+        // Without this line a token the provider rejected and the refresh that
+        // recovered it leave no trace, so operators cannot tell a self-healed
+        // channel from one that never failed.
+        sdkLogger.info(
+          { integration: this.name, reason: error.message },
+          "Access token rejected; refreshed it and retrying the call",
+        )
         return await handler({ ...(props as object), ctx })
       }
       throw error
@@ -876,6 +991,7 @@ export class Integration<
     throw new AuthRefreshException(
       `Integration "${this.name}" auth refresh failed after ${attempts} attempt(s).`,
       lastError,
+      isTerminal,
     )
   }
 }

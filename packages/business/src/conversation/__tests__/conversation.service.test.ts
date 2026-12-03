@@ -85,6 +85,7 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   questionnaireSubmissionModel: {},
   adsConversionEventModel: {},
   refLinkStatModel: {},
+  pollVoteModel: {},
   contactsOnSequenceModel: {},
   contactsOnBroadcastsModel: {},
   contactsToTagsModel: {},
@@ -184,6 +185,12 @@ vi.mock("../../thread-control/service", () => ({
   threadControlService: {
     releaseOwnedThreadsForContacts: mocks.releaseOwnedThreadsForContacts,
   },
+}))
+
+// The manual-send window gate imports the flow services at module scope,
+// which pulls the real schema resources into this test's mocked schema.
+vi.mock("../../message/assert-manual-send-window-open", () => ({
+  assertManualSendWindowOpen: vi.fn(),
 }))
 
 vi.mock("../../contact-inbox/service", () => ({

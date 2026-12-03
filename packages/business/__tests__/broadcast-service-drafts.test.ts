@@ -13,10 +13,11 @@ const findFirstIntegrationMessenger = vi.fn()
 const updateReturning = vi.fn()
 const findManyBroadcastTarget = vi.fn()
 const deleteTargetsWhere = vi.fn()
-const pruneFilter = vi.fn()
+const restrictedFields = vi.fn()
 const mockDispatchAuditRecord = vi.fn().mockResolvedValue(undefined)
 const selectForUpdate = vi.fn()
 const mockHasBroadcastRecipients = vi.fn()
+const mockExistsForSource = vi.fn()
 const mockScheduleAdd = vi.fn()
 const mockScheduleGetJob = vi.fn()
 
@@ -150,6 +151,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   hasBroadcastRecipients: (...args: unknown[]) =>
     mockHasBroadcastRecipients(...args),
   purgeBroadcastRecipients: vi.fn(),
+  purgeBroadcastCaptures: vi.fn(),
   broadcastRepository: {
     findByIdOrName: vi.fn(),
   },
@@ -161,10 +163,17 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
+vi.mock("@chatbotx.io/database/repositories/contact-info-capture", () => ({
+  contactInfoCaptureRepository: {
+    existsForSource: (...args: unknown[]) => mockExistsForSource(...args),
+  },
+}))
+
 vi.mock("@chatbotx.io/database/queries", () => ({
   buildContactInboxContactFilterSQL: vi.fn(),
   contactInboxInteractedWithin24hSQL: vi.fn(),
-  pruneEmailPhoneFilterConditions: (...args: unknown[]) => pruneFilter(...args),
+  pruneEmailPhoneFilterConditions: vi.fn(),
+  usesRestrictedFields: (...args: unknown[]) => restrictedFields(...args),
 }))
 
 vi.mock("@chatbotx.io/database/utils", () => ({
@@ -276,10 +285,12 @@ beforeEach(() => {
   updateReturning.mockReset()
   findManyBroadcastTarget.mockReset().mockResolvedValue([])
   deleteTargetsWhere.mockReset()
-  pruneFilter.mockReset().mockImplementation((filter: unknown) => filter)
+  restrictedFields.mockReset().mockReturnValue(false)
   mockDispatchAuditRecord.mockClear()
-  selectForUpdate.mockReset()
+  // A row-locked read of the stored filter: unrestricted unless a test says otherwise.
+  selectForUpdate.mockReset().mockResolvedValue([{ contactFilter: null }])
   mockHasBroadcastRecipients.mockReset().mockResolvedValue(false)
+  mockExistsForSource.mockReset().mockResolvedValue(false)
   mockScheduleAdd.mockReset().mockResolvedValue(undefined)
   mockScheduleGetJob.mockReset().mockResolvedValue(undefined)
   vi.mocked(broadcastPlanPolicyService.appliesToChannel).mockImplementation(
@@ -383,6 +394,30 @@ describe("broadcastService.scheduleDraft", () => {
         schedulesAt: new Date("2026-09-01T09:00:00Z"),
       }),
     ).resolves.toEqual({ id: "b-1" })
+  })
+
+  // The previous run's contact-info captures count as leftovers too: they would
+  // otherwise be mixed with the numbers of the new run.
+  test("refuses while the draft still holds contact-info captures and queues their cleanup", async () => {
+    mockExistsForSource.mockResolvedValue(true)
+    findFirstBroadcast.mockResolvedValue({ resumeCount: 2 })
+
+    await expect(
+      broadcastService.scheduleDraft({
+        workspaceId: "ws-1",
+        broadcastId: "b-1",
+        schedulesType: "future",
+        schedulesAt: new Date("2026-09-01T09:00:00Z"),
+      }),
+    ).rejects.toThrow("still clearing")
+
+    expect(mockExistsForSource).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      sourceType: "broadcast",
+      sourceId: "b-1",
+    })
+    expect(mockScheduleAdd).toHaveBeenCalledTimes(1)
+    expect(updateReturning).not.toHaveBeenCalled()
   })
 
   // Rows that are not this workspace's draft (another workspace, or a
@@ -1248,7 +1283,91 @@ describe("broadcastService.updateDraft", () => {
     })
   })
 
-  test("prunes email/phone conditions the member may not view", async () => {
+  test("refuses an incoming filter that uses fields the member may not view, writing nothing", async () => {
+    findFirstFlow.mockResolvedValue({ id: "flow-9", name: "Autumn sale" })
+    restrictedFields.mockImplementation(
+      (filter: unknown) => filter === contactFilter,
+    )
+
+    await expect(
+      broadcastService.updateDraft({
+        workspaceId: "ws-1",
+        broadcastId: "b-1",
+        canViewEmailAndPhone: false,
+        data: flowDraftData,
+      }),
+    ).rejects.toMatchObject({ code: "broadcastRestrictedFilter" })
+
+    expect(restrictedFields).toHaveBeenCalledWith(contactFilter, false)
+    expect(updateReturning).not.toHaveBeenCalled()
+  })
+
+  test("refuses to overwrite a stored filter the member may not view", async () => {
+    findFirstFlow.mockResolvedValue({ id: "flow-9", name: "Autumn sale" })
+    const stored = {
+      operator: "and",
+      conditions: [{ field: "whatsappId", operator: "in", value: ["1"] }],
+    }
+    selectForUpdate.mockResolvedValue([{ contactFilter: stored }])
+    restrictedFields.mockImplementation((filter: unknown) => filter === stored)
+
+    await expect(
+      broadcastService.updateDraft({
+        workspaceId: "ws-1",
+        broadcastId: "b-1",
+        canViewEmailAndPhone: false,
+        data: flowDraftData,
+      }),
+    ).rejects.toMatchObject({ code: "broadcastRestrictedFilter" })
+
+    expect(updateReturning).not.toHaveBeenCalled()
+  })
+
+  test("refuses to write when the locked read finds no draft, so an unjudged filter is never overwritten", async () => {
+    findFirstFlow.mockResolvedValue({ id: "flow-9", name: "Autumn sale" })
+    selectForUpdate.mockResolvedValue([])
+    updateReturning.mockResolvedValue([{ id: "b-1" }])
+
+    await expect(
+      broadcastService.updateDraft({
+        workspaceId: "ws-1",
+        broadcastId: "b-1",
+        canViewEmailAndPhone: false,
+        data: flowDraftData,
+      }),
+    ).rejects.toThrow("Broadcast is not a draft")
+
+    expect(updateReturning).not.toHaveBeenCalled()
+  })
+
+  test("judges the stored filter under the row lock, not on an earlier unlocked read", async () => {
+    findFirstFlow.mockResolvedValue({ id: "flow-9", name: "Autumn sale" })
+    // An unlocked read taken before the save would still see this clean
+    // filter; an admin then adds a restricted condition before the write.
+    const cleanBefore = { operator: "and", conditions: [] }
+    const restrictedAfter = {
+      operator: "and",
+      conditions: [{ field: "whatsappId", operator: "in", value: ["1"] }],
+    }
+    findFirstBroadcast.mockResolvedValue({ contactFilter: cleanBefore })
+    selectForUpdate.mockResolvedValue([{ contactFilter: restrictedAfter }])
+    restrictedFields.mockImplementation(
+      (filter: unknown) => filter === restrictedAfter,
+    )
+
+    await expect(
+      broadcastService.updateDraft({
+        workspaceId: "ws-1",
+        broadcastId: "b-1",
+        canViewEmailAndPhone: false,
+        data: flowDraftData,
+      }),
+    ).rejects.toMatchObject({ code: "broadcastRestrictedFilter" })
+
+    expect(updateReturning).not.toHaveBeenCalled()
+  })
+
+  test("saves the incoming filter unchanged when the member may not view fields it does not use", async () => {
     findFirstFlow.mockResolvedValue({ id: "flow-9", name: "Autumn sale" })
     updateReturning.mockResolvedValue([{ id: "b-1" }])
 
@@ -1259,7 +1378,11 @@ describe("broadcastService.updateDraft", () => {
       data: flowDraftData,
     })
 
-    expect(pruneFilter).toHaveBeenCalledWith(contactFilter, false)
+    expect(updateReturning).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.objectContaining({ contactFilter }),
+      }),
+    )
   })
 
   test("rejects a subaction the channel does not support", async () => {

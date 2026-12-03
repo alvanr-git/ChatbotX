@@ -10,13 +10,15 @@ import { useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 import { getContactInfoTypeOptions } from "@/features/contact-filter/components/contact-filter-config"
 import { useSequenceOptions } from "@/features/sequences/provider/sequence-hook"
-import { useTagSelectOptions } from "@/features/tags/provider/tag-hook"
+import { TagComboboxField } from "@/features/tags/components/tag-picker-field"
 import { CategoryReferenceCondition } from "./category-reference-condition"
 import { CustomFieldValueChanged } from "./custom-field-value-changed"
 import { DateTimeBasedTrigger } from "./date-time-based-trigger"
 import { PipelineItemCondition } from "./pipeline-item-condition"
+import { PostCommentCondition } from "./post-comment-condition"
 import { ProductReferenceCondition } from "./product-reference-condition"
 import { isPipelineItemEventType } from "./schema/pipeline-item"
+import { isPostCommentEvent } from "./schema/post-comment"
 
 export const ConditionEditor = ({
   parentName,
@@ -26,7 +28,6 @@ export const ConditionEditor = ({
   type: TriggerEventType
 }) => {
   const t = useTranslations()
-  const tagOptions = useTagSelectOptions()
   const contactInfoTypeOptions = useMemo(
     () => getContactInfoTypeOptions(t),
     [t],
@@ -45,18 +46,13 @@ export const ConditionEditor = ({
   if (isPipelineItemEventType(type)) {
     return <PipelineItemCondition parentName={parentName} type={type} />
   }
+  if (isPostCommentEvent(type)) {
+    return <PostCommentCondition parentName={parentName} />
+  }
   switch (type) {
     case triggerEventTypes.enum.tagApplied:
     case triggerEventTypes.enum.tagRemoved: {
-      return (
-        <ComboboxField
-          emptyText={t("actions.noRecordFound")}
-          name={`${parentName}.sourceId`}
-          options={tagOptions}
-          placeholder={t("actions.pleaseSelect")}
-          popoverClassName="w-[var(--anchor-width)]"
-        />
-      )
+      return <TagComboboxField name={`${parentName}.sourceId`} />
     }
     case triggerEventTypes.enum.contactInfoUpdated:
       return (

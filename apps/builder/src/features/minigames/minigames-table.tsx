@@ -29,6 +29,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import {
   CopyPlusIcon,
   HistoryIcon,
+  LinkIcon,
   MoreHorizontalIcon,
   PencilIcon,
   Trash2Icon,
@@ -38,10 +39,18 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import React, { use, useMemo } from "react"
 import { EnabledSwitchCell } from "@/components/data-table/enabled-switch-cell"
+import { LockBadge } from "@/features/templates/components/lock-badge"
+import {
+  LockedGuard,
+  TemplateLockedList,
+  UndeletableGuard,
+} from "@/features/templates/components/lock-context"
+import { useClipboard } from "@/hooks/use-clipboard"
 import { enableMinigameAction } from "./actions/enable-minigame.action"
 import { DuplicateMinigameDialog } from "./components/duplicate-minigame-dialog"
 import { MINIGAME_TYPE_CONFIGS } from "./constants"
 import { DeleteMinigamesDialog } from "./delete-minigames"
+import { buildMinigameFullPlayUrl, buildMinigamePlayUrl } from "./lib/play-url"
 import { MinigamesTableToolbarActions } from "./minigames-table-toolbar-actions"
 import type { ListMinigamesResponse } from "./schema/query"
 import type { MinigameResource } from "./schema/resource"
@@ -79,6 +88,7 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
   const t = useTranslations()
   const router = useRouter()
   const locale = useLocale()
+  const { handleCopy } = useClipboard()
   const [{ data, pageCount }] = use(promises)
 
   const [rowAction, setRowAction] =
@@ -143,8 +153,9 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
                   <Link
                     href={`/space/${workspaceId}/minigames/${row.original.id}/edit`}
                   >
-                    <div className="w-fit max-w-50 truncate">
-                      {row.original.name}
+                    <div className="flex w-fit max-w-50 items-center">
+                      <span className="truncate">{row.original.name}</span>
+                      <LockBadge resourceId={row.original.id} />
                     </div>
                   </Link>
                 </div>
@@ -263,7 +274,7 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
                 </Button>
               }
             />
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-max min-w-48">
               <DropdownMenuItem
                 onClick={() =>
                   router.push(
@@ -275,11 +286,33 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
                 {t("actions.edit")}
               </DropdownMenuItem>
 
+              <LockedGuard resourceId={row.original.id}>
+                {(locked) => (
+                  <DropdownMenuItem
+                    disabled={locked}
+                    onClick={() => setRowAction({ row, variant: "duplicate" })}
+                  >
+                    <CopyPlusIcon />
+                    {t("actions.duplicate")}
+                  </DropdownMenuItem>
+                )}
+              </LockedGuard>
+
               <DropdownMenuItem
-                onClick={() => setRowAction({ row, variant: "duplicate" })}
+                onClick={() =>
+                  handleCopy(buildMinigamePlayUrl(row.original.id))
+                }
               >
-                <CopyPlusIcon />
-                {t("actions.duplicate")}
+                <LinkIcon />
+                {t("publicLinks.copyShortLink")}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  handleCopy(buildMinigameFullPlayUrl(row.original.id))
+                }
+              >
+                <LinkIcon />
+                {t("publicLinks.copyFullLink")}
               </DropdownMenuItem>
 
               <DropdownMenuItem
@@ -293,13 +326,18 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
                 }
               />
 
-              <DropdownMenuItem
-                onClick={() => setRowAction({ row, variant: "delete" })}
-                variant="destructive"
-              >
-                <Trash2Icon />
-                {t("actions.delete")}
-              </DropdownMenuItem>
+              <UndeletableGuard resourceId={row.original.id}>
+                {(disabled) => (
+                  <DropdownMenuItem
+                    disabled={disabled}
+                    onClick={() => setRowAction({ row, variant: "delete" })}
+                    variant="destructive"
+                  >
+                    <Trash2Icon />
+                    {t("actions.delete")}
+                  </DropdownMenuItem>
+                )}
+              </UndeletableGuard>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
@@ -307,7 +345,7 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
         enableHiding: false,
       },
     ],
-    [t, router, workspaceId, locale],
+    [t, router, workspaceId, locale, handleCopy],
   )
 
   const { table } = useDataTable({
@@ -330,14 +368,20 @@ export function MinigamesTable({ workspaceId, promises }: MinigamesTableProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <DataTable table={table}>
-          <DataTableToolbar table={table}>
-            <MinigamesTableToolbarActions
-              table={table}
-              workspaceId={workspaceId}
-            />
-          </DataTableToolbar>
-        </DataTable>
+        <TemplateLockedList
+          resourceKind="minigame"
+          rows={data}
+          workspaceId={workspaceId}
+        >
+          <DataTable table={table}>
+            <DataTableToolbar table={table}>
+              <MinigamesTableToolbarActions
+                table={table}
+                workspaceId={workspaceId}
+              />
+            </DataTableToolbar>
+          </DataTable>
+        </TemplateLockedList>
 
         <DeleteMinigamesDialog
           minigames={rowAction?.row.original ? [rowAction.row.original] : []}

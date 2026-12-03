@@ -56,20 +56,60 @@ again equals the published content.
 - The revert action is destructive from the user's perspective because it discards
   local draft work, so the builder shows a confirmation dialog before executing it.
 
+## Media captions and notes
+
+`sendImage` and `sendVideo` take an optional `caption`; `sendAudio` and `sendVideo`
+take an optional `asNote` (a voice message for audio, a round video message for
+video). Both are gated by the channel's flow policy:
+
+- `limits.caption` — the caption limit. Only Telegram declares it (1024). The
+  builder shows the caption field only where it is declared, and publish refuses a
+  caption on any other channel (`mediaCaptionUnsupported`) or one over the limit
+  (`mediaCaptionTooLongForChannel`). A blank caption counts as none.
+- `mediaNotes` — the media steps the channel can send as notes. Only Telegram lists
+  any (`sendAudio` → `sendVoice`, `sendVideo` → `sendVideoNote`); publish refuses
+  `asNote` elsewhere (`mediaNoteUnsupported`).
+
+Agents read both in `capabilities.get` → `selectedChannelPolicy` (`limits.caption`,
+`mediaNotes`). A round video message has no caption, so Telegram sends a caption on
+a video note as a text message right after it, carrying the step's buttons. At send
+time the worker drops a caption or note the resolved channel cannot carry
+(`stripUnsupportedMediaFields`), since a node can reach a contact on another
+channel; the stored message shows the caption as its text. Telegram cuts a caption
+that variables grew past 1024 characters instead of failing the send.
+
 ## Button limits and button styles
 
 Each channel's flow policy (`packages/flow-config/src/channel-rules/policies/`) is the
 only place button limits live. `limits.buttonCount` caps a text or media step,
 `limits.cardButtonCount` caps a `sendCard` step and each card of a `sendCarousel`;
 `getButtonCountLimit(policy, "step" | "card")` is the one reader (publish, builder
-editors, the worker). Agents read both in `capabilities.get` →
-`selectedChannelPolicy.limits` (policy version 4).
+editors, the worker). `limits.buttonLabel` caps the characters of every button and
+quick-reply label. Agents read all three in `capabilities.get` →
+`selectedChannelPolicy.limits` (policy version 6).
 
-| Channel | Step buttons | Card buttons |
-|---|---|---|
-| LINE | 5 | 5 |
-| Telegram | 10 | 3 |
-| Every other channel (and omnichannel) | 3 | 3 |
+| Channel | Step buttons | Card buttons | Label characters |
+|---|---|---|---|
+| LINE | 5 | 5 | 20 |
+| Telegram | 10 | 3 | 64 |
+| Every other channel (and omnichannel) | 3 | 3 | 20 |
+
+### Button label length
+
+The button schema caps a label at `BUTTON_LABEL_MAX` (`steps/button-limits.ts`), which
+must equal the largest `buttonLabel` of any policy (Telegram's 64); a test pins it.
+Characters are counted as code points (`countMessageCharacters`), so an emoji is one.
+Publish rejects a longer label than the node's channel allows with the
+`constraintExceeded` / `maxButtonLabelLength` capability error (path
+`…buttons.<i>.label`, `…cards.<c>.buttons.<i>.label` or `…quickReplies.<i>.label`);
+the flow DSL holds a `send` button's `text` to the spec channel's limit the same way,
+so a draft is checked too. At send time the worker (`clampButtonLabelsToChannel` and
+`clampQuickReplyLabelsToChannel`, called from `sendFlowStep`) cuts a label to the
+**resolved** channel's limit, so a Telegram label reaching Messenger is not rejected.
+
+Code that sends a label to a 20-character platform outside a flow node's policy (TikTok
+encoders, WhatsApp template quick replies, Facebook marketing messages) uses
+`COMMON_BUTTON_LABEL_MAX`, never `BUTTON_LABEL_MAX`.
 
 The card schema's own ceiling, `CARD_BUTTON_MAX` (`steps/button-limits.ts`), must
 equal the largest `cardButtonCount`; a test pins it. Publish rejects more buttons
@@ -195,6 +235,7 @@ here, so it cannot drift from the schema.
 | `sendTemplate` | No | Sends an existing WhatsApp template by `templateName`. The template must resolve (by name) to a workspace template with status `APPROVED`. |
 | `sendCollection` | No | A product carousel (Messenger): `collectionType` `automated` picks the products matching `conditions` (`name`, `categoryId`, `subcategoryId`, `vendorId`) when sent, `manual` the chosen `productIds`; at most 10, only what the web shop shows. Each card opens the product in the web shop signed for the contact (`{{shop_token}}`). A collection matching nothing is skipped. See `docs/ecommerce.md`. |
 | `sendProducts` | No | Sends catalog products (`display`: `products` or `carousel`) by ChatbotX product id; get ids from `products.listSendable`. Needs a `channel` that supports product messages (WhatsApp); omnichannel flows reject it. Limits per channel come from `capabilities.get`. See `docs/product-messages.md`. |
+| `sendChannelPost` | No | Sends one of the business's own posts by `channelPostId` (from `channelPostManagement.list` with `shareableOnly=true`, on an inbox of the flow's channel). Instagram sends the post card; Messenger sends a text with the post's name and link. Set `channel` to `instagram` or `messenger`: publish rejects it on any other channel and in an omnichannel flow, and rejects a step with no post picked. A post that was removed, or belongs to another inbox than the one the flow runs on, fails the step at run time. See "Sending a post" in `docs/posts.md`. |
 | `sendViewCatalog` | No | Shares the product catalog: a message (`text`, optional `footer`) with a button that opens it. Optional `thumbnailProductId` is a catalog item's `retailerId` from `products.searchMetaCatalogItems`. Publish rejects it on channels that cannot deliver it (WhatsApp is the only one today; see `capabilities.get`'s `unsupportedSteps`). In an omnichannel flow (`channel` omitted) it is accepted but only sent to WhatsApp contacts; other contacts skip it. Set `channel: "whatsapp"` to get the publish-time check. |
 | `wait` | No | Pauses for a duration before continuing. |
 | `branch` | **Yes** | Contact-filter-style `cases` (`when`/`match`/`then`) plus an `otherwise`. Terminal within its own step list — nothing may follow a `branch` at the same level; continue inside `cases[].then` / `otherwise` instead. |

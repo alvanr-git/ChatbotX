@@ -149,6 +149,37 @@ export const getMcpResourceUrl = (): string => {
   return resource
 }
 
+/**
+ * The MCP resource URL for a white-label custom domain: `<origin>/mcp`. Same
+ * HTTPS rule as `getMcpResourceUrl` (loopback hosts exempt).
+ */
+export const getMcpResourceUrlForOrigin = (origin: string): string => {
+  const { origin: normalized, protocol, hostname } = new URL(origin)
+  if (protocol !== "https:" && !LOOPBACK_HOSTNAMES.has(hostname)) {
+    throw new Error(
+      `MCP resource origin must use HTTPS unless it is a loopback host (got ${origin}).`,
+    )
+  }
+  return `${normalized}/mcp`
+}
+
+/**
+ * MCP connector profiles served on their own path, each with its own OAuth
+ * resource and token audience (`<mcp resource>/<profile>`). A token issued
+ * for one profile never authenticates another.
+ */
+export const MCP_CONNECTOR_PROFILES = ["openai", "claude"] as const
+
+export type McpConnectorProfile = (typeof MCP_CONNECTOR_PROFILES)[number]
+
+export const getMcpProfileResourceUrl = (
+  profile: McpConnectorProfile,
+): string => `${getMcpResourceUrl()}/${profile}`
+
+/** Every connector-profile resource, in `MCP_CONNECTOR_PROFILES` order. */
+export const getMcpProfileResourceUrls = (): string[] =>
+  MCP_CONNECTOR_PROFILES.map(getMcpProfileResourceUrl)
+
 /** Whether self-service account creation is disabled. */
 export const isSignUpDisabled = (): boolean => env.AUTH_DISABLE_SIGNUP
 

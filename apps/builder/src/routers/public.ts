@@ -24,6 +24,7 @@ import {
   createHandoverResumeFlowRoute,
   createWhatsappRoutingRolesRoutes,
 } from "@/features/channel-integrations/api/public"
+import { channelPostManagementPublicRouter } from "@/features/channel-posts/api/management-public"
 import { channelPostsPublicRouter } from "@/features/channel-posts/api/public"
 import {
   connectionProvidersPublicRouter,
@@ -31,6 +32,7 @@ import {
   connectSessionsPublicRouter,
 } from "@/features/connections/api/public"
 import { contactScanPublicRouter } from "@/features/contact-scan/api/public"
+import { contactSyncPublicRouter } from "@/features/contact-sync/api/public"
 import { contactsPublicRouter } from "@/features/contacts/api/public"
 import { conversationsPublicRouter } from "@/features/conversations/api/public"
 import { couponsPublicRouter } from "@/features/coupons/api/public"
@@ -76,12 +78,15 @@ import {
 } from "@/features/integration-whatsapp/message-templates/api/public"
 import { whatsappPaymentPublicRouter } from "@/features/integration-whatsapp/payment/api/public"
 import { zaloChannelsPublicRouter } from "@/features/integration-zalo/api/public"
+import { zaloPersonalPublicRouter } from "@/features/integration-zalo-personal/api/public"
 import { integrationsPublicRouter } from "@/features/integrations/api/public"
 import { leaderboardsPublicRouter } from "@/features/leaderboards/api/public"
 import { magicLinksPublicRouter } from "@/features/magic-links/api/public"
 import { mePublicRouter } from "@/features/me/api/public"
 import { mediaLibraryPublicRouter } from "@/features/media-library/api/public"
 import { messagesPublicRouter } from "@/features/messages/api/public"
+import { metaBusinessAgentPublicRouter } from "@/features/meta-business-agent/api/public"
+import { metaCapiEventsPublicRouter } from "@/features/meta-conversions/api/public"
 import { miniAppsPublicRouter } from "@/features/mini-apps/api/public"
 import { minigamesPublicRouter } from "@/features/minigames/api/public"
 import { ordersPublicRouter } from "@/features/orders/api/public"
@@ -93,9 +98,12 @@ import {
   placeLocationsPublicRouter,
 } from "@/features/places-near-me/api/public"
 import { pollsPublicRouter } from "@/features/polls/api/public"
+import { postAnalyticsPublicRouter } from "@/features/post-analytics/api/public"
+import { postTopicsPublicRouter } from "@/features/post-topics/api/public"
 import { productCategoriesPublicRouter } from "@/features/product-categories/api/public"
 import { productVendorsPublicRouter } from "@/features/product-vendors/api/public"
 import { productsPublicRouter } from "@/features/products/api/public"
+import { publishDestinationsPublicRouter } from "@/features/publish-destinations/api/public"
 import { qrCodesPublicRouter } from "@/features/qr-codes/api/public"
 import { questionnairesPublicRouter } from "@/features/questionnaires/api/public"
 import { realtimePublicRouter } from "@/features/realtime/api/public"
@@ -105,6 +113,14 @@ import { savedRepliesPublicRouter } from "@/features/saved-replies/api/public"
 import { sequencesPublicRouter } from "@/features/sequences/api/public"
 import { commentAutomationsPublicRouter } from "@/features/shared/comment-automation/api/public"
 import { shopifyPublicRouter } from "@/features/shopify/api/public"
+import { socialAccountsPublicRouter } from "@/features/social-accounts/api/public"
+import { postFeedsPublicRouter } from "@/features/social-post-feeds/api/public"
+import {
+  postSnippetsPublicRouter,
+  postTargetSetsPublicRouter,
+} from "@/features/social-post-snippets/api/public"
+import { socialPostsPublicRouter } from "@/features/social-posts/api/public"
+import { socialPostsAiPublicRouter } from "@/features/social-posts-ai/api/public"
 import { spreadsheetsPublicRouter } from "@/features/spreadsheets/api/public"
 import { tagsPublicRouter } from "@/features/tags/api/public"
 import {
@@ -116,6 +132,7 @@ import {
 import { threadsCommentsPublicRouter } from "@/features/threads-comments/api/public"
 import { tiktokCommentsPublicRouter } from "@/features/tiktok-comments/api/public"
 import { tokenPublicRouter } from "@/features/token/api/public"
+import { translationPublicRouter } from "@/features/translation/api/public"
 import { triggersPublicRouter } from "@/features/triggers/api/public"
 import { userPersistentMenusPublicRouter } from "@/features/user-persistent-menus/api/public"
 import { webhooksPublicRouter } from "@/features/webhooks/api/public"
@@ -134,6 +151,8 @@ export const publicRouter = {
   aiAgents: aiAgentsPublicRouter,
   aiFiles: aiFilesPublicRouter,
   aiHandover: aiHandoverPublicRouter,
+  metaBusinessAgent: metaBusinessAgentPublicRouter,
+  translation: translationPublicRouter,
   aiFunctions: aiFunctionsPublicRouter,
   aiMcpServers: aiMcpServersPublicRouter,
   analytics: analyticsPublicRouter,
@@ -145,6 +164,14 @@ export const publicRouter = {
   botSimulator: botSimulatorPublicRouter,
   broadcasts: broadcastsPublicRouter,
   capabilities: capabilitiesPublicRouter,
+  channelPostManagement: channelPostManagementPublicRouter,
+  publishDestinations: publishDestinationsPublicRouter,
+  socialAccounts: socialAccountsPublicRouter,
+  socialPostsAi: socialPostsAiPublicRouter,
+  socialPosts: socialPostsPublicRouter,
+  postFeeds: postFeedsPublicRouter,
+  postSnippets: postSnippetsPublicRouter,
+  postTargetSets: postTargetSetsPublicRouter,
   channelPosts: channelPostsPublicRouter,
   carts: cartsPublicRouter,
   channels: channelsPublicRouter,
@@ -153,6 +180,7 @@ export const publicRouter = {
   connections: connectionsPublicRouter,
   connectSessions: connectSessionsPublicRouter,
   contactScans: contactScanPublicRouter,
+  contactSyncs: contactSyncPublicRouter,
   contacts: contactsPublicRouter,
   conversations: conversationsPublicRouter,
   coupons: couponsPublicRouter,
@@ -191,6 +219,7 @@ export const publicRouter = {
   me: mePublicRouter,
   mediaLibrary: mediaLibraryPublicRouter,
   messages: messagesPublicRouter,
+  metaCapiEvents: metaCapiEventsPublicRouter,
   messengerChannels: messengerChannelsPublicRouter,
   messengerPersonas: messengerPersonasPublicRouter,
   messengerTemplates: messengerTemplatesPublicRouter,
@@ -208,6 +237,8 @@ export const publicRouter = {
   placeCategories: placeCategoriesPublicRouter,
   placeLocations: placeLocationsPublicRouter,
   polls: pollsPublicRouter,
+  postTopics: postTopicsPublicRouter,
+  postAnalytics: postAnalyticsPublicRouter,
   productCategories: productCategoriesPublicRouter,
   products: productsPublicRouter,
   productVendors: productVendorsPublicRouter,
@@ -253,5 +284,6 @@ export const publicRouter = {
   workspaceMembers: workspaceMembersPublicRouter,
   workspaceSettings: workspaceSettingsPublicRouter,
   lineChannels: lineChannelsPublicRouter,
+  zaloPersonal: zaloPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
 }

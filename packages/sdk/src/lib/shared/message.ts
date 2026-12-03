@@ -1,4 +1,9 @@
 import type { ButtonPayload } from "@chatbotx.io/flow-config"
+import type {
+  ChannelPostContentType,
+  ChannelPostLiveStatus,
+  ChannelPostShareMode,
+} from "@chatbotx.io/utils/channel-post"
 import { z } from "zod"
 import type { ChannelError } from "../channel-error"
 import { guessFileTypeFromMimeType } from "../util"
@@ -31,6 +36,10 @@ export type MessageReferral = {
 
 export type IncomingContact = {
   sourceId: string
+  /**
+   * Channel-defined key that selects the conversation for an incoming message:
+   * a comment post id or an SMTP email thread (`email:<Message-ID>`).
+   */
   sourceConversationId?: string
   phoneNumber?: string
   phoneNumberId?: string
@@ -90,9 +99,114 @@ export type IncomingContact = {
 export type ChannelPostDetails = {
   caption?: string | null
   mediaType?: string | null
+  /**
+   * The channel could not describe the post; only derivable fields are set.
+   */
+  partial?: boolean
   permalink?: string | null
   publishedAt?: Date | null
   thumbnailUrl?: string | null
+}
+
+export type {
+  ChannelPostContentType,
+  ChannelPostLiveState,
+  ChannelPostLiveStatus,
+} from "@chatbotx.io/utils/channel-post"
+
+/**
+ * One post in a channel's own listing, in channel-neutral terms. A count is
+ * `null` when the platform does not report it in the listing: "unknown",
+ * never zero, so a sync never overwrites a known count with a guess.
+ */
+export type ChannelPostListItem = {
+  authorExternalId: string | null
+  authorName: string | null
+  caption: string | null
+  commentsCount: number | null
+  contentType: ChannelPostContentType | null
+  /** The id the channel's comment events report for this post. */
+  externalPostId: string
+  liveStatus: ChannelPostLiveStatus | null
+  /** The raw provider media kind, kept next to the neutral `contentType`. */
+  mediaType: string | null
+  permalink: string | null
+  publishedAt: Date | null
+  reactionsCount: number | null
+  sharesCount: number | null
+  thumbnailUrl: string | null
+  viewsCount: number | null
+}
+
+/**
+ * The counts a batch metrics read reports for one post: the same neutral count
+ * fields as {@link ChannelPostListItem}, with the same meaning of `null`
+ * (not reported: unknown, never zero).
+ */
+export type ChannelPostMetricsItem = Pick<
+  ChannelPostListItem,
+  | "commentsCount"
+  | "externalPostId"
+  | "reactionsCount"
+  | "sharesCount"
+  | "viewsCount"
+>
+
+/**
+ * A broadcast read by its own id (a live-state webhook names only that id): the
+ * post it lives in and whether it is on. Never carries a scheduled or
+ * unpublished broadcast, which has no post yet.
+ */
+export type ChannelLiveBroadcast = {
+  caption: string | null
+  /** The id the channel's comment events report for the post. */
+  externalPostId: string
+  liveStatus: Extract<ChannelPostLiveStatus, "live" | "ended">
+  permalink: string | null
+  publishedAt: Date | null
+}
+
+/**
+ * One page of a channel's post listing, newest first. `nextCursor` is opaque
+ * to the caller: it is handed back unchanged to fetch the following page, and
+ * is `null` after the last page.
+ */
+export type ChannelPostListPage = {
+  items: ChannelPostListItem[]
+  nextCursor: string | null
+}
+
+/**
+ * One comment (or reply) read from a channel's own comment edge, in
+ * channel-neutral terms. A flag is `null` when the platform does not report it:
+ * "unknown", never `false`.
+ */
+export type ChannelPostComment = {
+  author: { id: string | null; name: string | null }
+  /** `null` when the platform reports no creation time. */
+  createdAt: Date | null
+  /** Whether the account that owns the post wrote it. */
+  fromOwner: boolean | null
+  hidden: boolean | null
+  id: string
+  /** The comment this one answers; `null` for a top-level comment. */
+  parentId: string | null
+  text: string
+}
+
+/**
+ * One page of a post's comments. Replies are part of the same traversal. The
+ * cursor is opaque to the caller: handed back unchanged to fetch the next page,
+ * `null` after the last one.
+ */
+export type ChannelPostCommentPage = {
+  items: ChannelPostComment[]
+  nextCursor: string | null
+  /**
+   * The channel's own hint that the next read should wait this many ms (its
+   * usage budget is nearly spent); `null` or absent when it sent none.
+   */
+  pauseMs?: number | null
 }
 
 /**
@@ -477,6 +591,15 @@ export type ThreadOwnerResult = {
   aiAgentAppId?: string | null
 }
 
+/** A channel whose AI agent is a named app (Messenger's Business AI). */
+export type AiAgentAppIdIdentity = { kind: "appId"; appId: string }
+
+/** A channel whose AI agent is a thread-control role (WhatsApp's Meta Business Agent). */
+export type AiAgentRoleIdentity = { kind: "role" }
+
+/** How a channel names the AI agent that held a thread before this app took it. */
+export type AiAgentIdentity = AiAgentAppIdIdentity | AiAgentRoleIdentity
+
 export type ThreadControlWebhookResult =
   | { kind: "handover"; event: ThreadControlWebhookEvent }
   /** A thread request: parsed and ignored (no ownership change). */
@@ -493,13 +616,24 @@ export type ThreadControlWebhookResult =
        * (the channel does not resend it). Absent when it cannot be replayed.
        */
       ownerReplayPayload?: unknown
-      /** The channel's AI-agent app id, to recognise a thread this app took from it. */
-      aiAgentAppId?: string
+      /** How the channel names its AI agent, to recognise a thread this app took from it. */
+      aiAgentIdentity?: AiAgentIdentity
+      /**
+       * The provider's own time of the customer's message; absent when it sent
+       * none (never replaced by the receive time, which could not be ordered
+       * against another responder's reply).
+       */
+      providerTimestamp?: Date
     }
 export type MessageType = z.infer<typeof messageTypes>
 
 export type IncomingMessage = {
   sourceId: string
+  /**
+   * Source IDs of messages in the provider's ancestry, ordered closest parent
+   * first. SMTP uses these to resolve a thread before its root arrives.
+   */
+  threadSourceIds?: string[]
   messageType: MessageType
   contentType: ContentType
   text?: string
@@ -511,6 +645,7 @@ export type IncomingMessage = {
     | MessageWhatsappFlowResponseEntity
     | MessageStoryReplyEntity
     | MessageSharedPostEntity
+    | MessageUnsupportedContentEntity
     | MessageWhatsappCallEntity
     | MessageWhatsappCallPermissionReplyEntity
     | MessageWhatsappPaymentMethodEntity
@@ -570,6 +705,29 @@ export type MessageSharedPostEntity = {
     url?: string
   }
 }
+
+/**
+ * Carried on an inbound message whose content the channel never hands over:
+ * TikTok reports a GIF or voice message as `type: "other"` with no text, media
+ * or id to fetch it by, and no endpoint returns it later. The row is still kept
+ * so the agent knows the contact wrote; the inbox renders a "view it in the
+ * app" notice instead of an empty bubble.
+ *
+ * `channelContentType` is the channel's own label, verbatim, so a type the
+ * channel starts sending later can be told apart in the data without a deploy.
+ */
+export type MessageUnsupportedContentEntity = {
+  type: "unsupported_content"
+  channelContentType: string
+}
+
+export const isMessageUnsupportedContentEntity = (
+  value: unknown,
+): value is MessageUnsupportedContentEntity =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type === "unsupported_content"
 
 /**
  * Written when a WhatsApp call terminates. The single progressive activity message for a
@@ -1246,6 +1404,35 @@ export const isMessageProductEntity = (
   "payload" in value &&
   typeof value.payload === "object" &&
   value.payload !== null
+
+/**
+ * An outgoing message that shares one of the business's own posts, as stored on
+ * the message row. The inbox renders it as a post card from the snapshot; the
+ * channel integration sends the post itself (`nativeMedia`, by `externalPostId`)
+ * or the text the row already carries (`textLink`).
+ */
+export type MessageChannelPostEntity = {
+  type: "channel_post"
+  shareMode: ChannelPostShareMode
+  channelPostId: string
+  /** The platform's own id of the post: what a `nativeMedia` share is sent by. */
+  externalPostId: string
+  permalink: string | null
+  thumbnail: string | null
+  caption: string | null
+}
+
+export const isMessageChannelPostEntity = (
+  value: unknown,
+): value is MessageChannelPostEntity =>
+  typeof value === "object" &&
+  value !== null &&
+  "type" in value &&
+  value.type === "channel_post" &&
+  "externalPostId" in value &&
+  typeof value.externalPostId === "string" &&
+  "shareMode" in value &&
+  (value.shareMode === "nativeMedia" || value.shareMode === "textLink")
 
 /**
  * A catalog product as the contact's channel names it: raw identity only. An

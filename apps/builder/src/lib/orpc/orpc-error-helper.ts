@@ -1,6 +1,12 @@
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
+import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
   broadcastPlanLimitDataSchema,
+  CHANNEL_POST_SHARE_REFUSED_CODE,
+  channelPostShareRefusedDataSchema,
+  contactSyncAlreadyRunningDataSchema,
+  contactSyncCooldownDataSchema,
+  contactSyncMappingInvalidDataSchema,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   imagesNotSupportedOnChannelDataSchema,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
@@ -8,7 +14,14 @@ import {
 } from "@chatbotx.io/database/partials"
 import type { ErrorMap } from "@orpc/server"
 import { z } from "zod"
+import {
+  TRANSLATION_API_ERRORS,
+  type TRANSLATION_NOT_SENT_CODE,
+  TRANSLATION_NOT_SENT_ERROR,
+} from "@/features/translation/schema/errors"
 import { DENIAL_MESSAGES } from "@/lib/workspace/authorize-workspace-access"
+
+type ContactSyncErrorCodes = typeof CONTACT_SYNC_ERROR_CODES
 
 const notFound = {
   message: "Resource not found",
@@ -37,6 +50,16 @@ export const productMessageUnresolvable = {
 }
 
 /**
+ * A post that cannot be sent into the conversation. `data.reason` says why
+ * (removed, another inbox's, a kind or channel that cannot send it, no link).
+ */
+export const channelPostShareRefused = {
+  message: "The post cannot be sent",
+  status: 422,
+  data: channelPostShareRefusedDataSchema,
+}
+
+/**
  * The conversation's channel can't carry the message's images (Threads,
  * Instagram/TikTok comment replies) or not that many (a Messenger comment
  * reply takes one). `data.reason` and `data.max` say which.
@@ -50,7 +73,16 @@ export const imagesNotSupportedOnChannel = {
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   BROADCAST_PLAN_LIMIT_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
+  CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
+  // Literals checked against the code table at compile time only: no
+  // module-scope read of a value a narrow test mock may leave out.
+  "contactSyncMappingInvalid" satisfies ContactSyncErrorCodes["mappingInvalid"],
+  "contactSyncAlreadyRunning" satisfies ContactSyncErrorCodes["alreadyRunning"],
+  "contactSyncCooldown" satisfies ContactSyncErrorCodes["cooldown"],
+  "translationNotSent" satisfies typeof TRANSLATION_NOT_SENT_CODE,
+  "feedNotParseable",
+  "templateInvalid",
 ])
 
 /**
@@ -170,6 +202,19 @@ export const possibleErrorsOnFindingResource = {
   businessError,
 } satisfies ErrorMap
 
+/** Refused when the owner has no message left (a download or a publish consumes one). */
+const postMessageQuotaExceeded = {
+  message:
+    "The message quota of this account is used up. Upgrade the plan or wait for the next billing period.",
+  status: 429,
+}
+
+/** A download that consumes a message is refused when the owner has none left. */
+export const possibleErrorsOnExportingResource = {
+  ...possibleErrorsOnFindingResource,
+  postMessageQuotaExceeded,
+} satisfies ErrorMap
+
 export const possibleErrorsOnListingResource = {
   businessError,
 } satisfies ErrorMap
@@ -243,12 +288,354 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** A post topic name is unique per workspace: `postTopicService` answers `topicNameTaken`. */
+const topicNameTaken = {
+  topicNameTaken: {
+    message: "A topic with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnCreatingPostTopic = {
+  ...possibleErrorsOnCreatingResource,
+  ...topicNameTaken,
+} satisfies ErrorMap
+
+export const possibleErrorsOnMutatingPostTopic = {
+  ...possibleErrorsOnMutatingResource,
+  ...topicNameTaken,
+} satisfies ErrorMap
+
+/** An expired plan or trial refuses what spends money or creates posts (invariant 14). */
+const workspaceBlockedError = {
+  workspaceBlocked: {
+    message: "This workspace's plan or trial has expired",
+    status: 402,
+  },
+} satisfies ErrorMap
+
+/** Writing post text with AI: `generatePostText` answers these codes. */
+export const possibleErrorsOnGeneratingPostText = {
+  businessError,
+  ...workspaceBlockedError,
+  ...possibleIdempotencyErrors,
+  aiModelNotChosen: {
+    message: "Choose an AI integration and model to write with AI",
+    status: 409,
+  },
+  aiNeedsReconfiguration: {
+    message: "The chosen AI integration is missing, disabled or invalid",
+    status: 409,
+  },
+  aiRequestInProgress: {
+    message: "An AI writing request is already running",
+    status: 409,
+  },
+  aiKeyReused: {
+    message: "This idempotency key was already used with a different request",
+    status: 422,
+  },
+  aiRateLimited: { message: "Too many AI writing requests", status: 429 },
+  aiTimeout: { message: "The AI model did not answer in time", status: 504 },
+  aiProviderError: { message: "The AI provider failed", status: 502 },
+  aiEmptyOutput: { message: "The AI model returned no text", status: 502 },
+} satisfies ErrorMap
+
+/** A snippet or set name is unique per workspace: the services answer `snippetNameTaken` / `targetSetNameTaken`. */
+export const possibleErrorsOnCreatingPostSnippet = {
+  ...possibleErrorsOnCreatingResource,
+  ...workspaceBlockedError,
+  snippetNameTaken: {
+    message: "A snippet with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnMutatingPostSnippet = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  snippetNameTaken: {
+    message: "A snippet with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnCreatingPostTargetSet = {
+  ...possibleErrorsOnCreatingResource,
+  ...workspaceBlockedError,
+  targetSetNameTaken: {
+    message: "A set with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnMutatingPostTargetSet = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  targetSetNameTaken: {
+    message: "A set with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/**
+ * RSS/Atom feed auto-posting: `socialPostFeedService` answers these codes. A
+ * feed's address is unique per workspace, "run now" has a 5-minute cool-down
+ * and a preview is limited to 10 per hour.
+ */
+const postFeedConflicts = {
+  feedUrlTaken: {
+    message: "This feed is already registered in the workspace",
+    status: 409,
+  },
+  feedNotActive: {
+    message: "The feed is not active",
+    status: 409,
+  },
+  feedCheckCooldown: {
+    message: "A feed can be checked by hand once every 5 minutes",
+    status: 409,
+  },
+  feedCheckInProgress: {
+    message: "A check of this feed is already waiting or running",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/**
+ * An address is fetched and parsed before a feed is saved or previewed:
+ * `feedNotParseable` (not an RSS/Atom feed; `data.suggestedUrl` names the feed
+ * an HTML page advertises, when it does) and `feedUnreachable` (could not be
+ * fetched). Nothing is stored in either case.
+ */
+const postFeedAddressErrors = {
+  feedNotParseable: {
+    message: "The address is not an RSS or Atom feed",
+    status: 422,
+    data: z.object({ suggestedUrl: z.string().optional() }).optional(),
+  },
+  feedUnreachable: {
+    message: "The feed address could not be fetched",
+    status: 422,
+  },
+  feedFetchUnavailable: {
+    message: "Feed fetching is not available",
+    status: 503,
+  },
+} satisfies ErrorMap
+
+/** Saving an address fetches it; the workspace's hourly budget for outside fetches (`POST_FEED_FETCH_PER_HOUR`) can be spent. */
+const postFeedFetchRateError = {
+  feedFetchRateLimited: {
+    message: "Too many feed address checks. Try again later",
+    status: 429,
+  },
+} satisfies ErrorMap
+
+/** A feed template that does not parse: `data` says where (`line`, `column`) and in which field. */
+const postFeedTemplateErrors = {
+  templateInvalid: {
+    message: "The template is not valid",
+    status: 422,
+    data: z
+      .object({
+        code: z.string(),
+        column: z.number(),
+        field: z.string(),
+        line: z.number(),
+      })
+      .optional(),
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnCreatingPostFeed = {
+  ...possibleErrorsOnCreatingResource,
+  ...workspaceBlockedError,
+  ...postFeedAddressErrors,
+  ...postFeedFetchRateError,
+  ...postFeedTemplateErrors,
+  feedUrlTaken: postFeedConflicts.feedUrlTaken,
+} satisfies ErrorMap
+
+export const possibleErrorsOnMutatingPostFeed = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  ...postFeedAddressErrors,
+  ...postFeedFetchRateError,
+  ...postFeedTemplateErrors,
+  feedUrlTaken: postFeedConflicts.feedUrlTaken,
+} satisfies ErrorMap
+
+export const possibleErrorsOnChangingPostFeed = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  ...postFeedConflicts,
+} satisfies ErrorMap
+
+export const possibleErrorsOnReadingPostFeedItem = {
+  ...possibleErrorsOnFindingResource,
+  ...workspaceBlockedError,
+  ...postFeedAddressErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnTestingPostFeed = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  ...postFeedAddressErrors,
+  feedHasNoItems: {
+    message: "The feed has no items yet",
+    status: 422,
+  },
+  feedTestRateLimited: {
+    message: "Too many test posts. Try again later",
+    status: 429,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnPreviewingPostFeed = {
+  businessError,
+  ...possibleIdempotencyErrors,
+  ...workspaceBlockedError,
+  ...postFeedAddressErrors,
+  feedPreviewRateLimited: {
+    message: "Too many feed previews. Try again later",
+    status: 429,
+  },
+} satisfies ErrorMap
+
+/** Liking or deleting a comment the post's channel cannot do: `channelPostCommentsService` answers `commentActionUnsupported`. */
+export const possibleErrorsOnChangingPostComment = {
+  ...possibleErrorsOnMutatingResource,
+  commentActionUnsupported: {
+    message: "This channel does not support that action on comments",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/**
+ * Starting a read-from-channel comment export: `channelPostCommentExportService`
+ * answers `commentExportUnsupported` (a post's channel cannot be read) and
+ * `exportInProgress` (the start lock is being taken); an owner without a message
+ * left answers 429; an expired plan is refused first by the token gate (403
+ * `trialExpired` / `macLimitReached`), then by the handler's own check (402).
+ */
+export const possibleErrorsOnStartingChannelPostCommentExport = {
+  ...possibleErrorsOnMutatingResource,
+  ...workspaceBlockedError,
+  commentExportUnsupported: {
+    message: "The comments of this channel cannot be read from the channel",
+    status: 409,
+  },
+  exportInProgress: {
+    message: "An export of these posts is starting. Try again in a moment",
+    status: 409,
+  },
+  postMessageQuotaExceeded,
+} satisfies ErrorMap
+
+/** Calling the platform for a social account: `socialAccountOperations` answers these codes. */
+export const possibleErrorsOnUsingSocialAccount = {
+  ...possibleErrorsOnMutatingResource,
+  providerNotSupported: {
+    message: "This network cannot be used yet",
+    status: 422,
+  },
+  providerUnavailable: {
+    message: "The platform could not be reached",
+    status: 502,
+  },
+  socialAccountDisconnected: {
+    message: "The account is disconnected",
+    status: 409,
+  },
+  socialAccountNeedsReauth: {
+    message: "The platform rejected the account's token",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Composing a post: `socialPostService` and `assertWorkspaceNotBlocked` raise these. */
+export const possibleErrorsOnChangingSocialPost = {
+  ...possibleErrorsOnMutatingResource,
+  // Publishing now (and retrying) refuses when the owner has no message left.
+  postMessageQuotaExceeded,
+  socialPostKeyConflict: {
+    message: "This idempotency key was already used with a different post",
+    status: 409,
+  },
+  socialPostNotRemovable: {
+    message: "The post has no published destination to remove",
+    status: 409,
+  },
+  socialPostNotDeletable: {
+    message: "Only a draft can be deleted",
+    status: 409,
+  },
+  socialPostNotPublishable: {
+    message: "Only a draft or scheduled post can be published",
+    status: 409,
+  },
+  socialPostContentInvalid: {
+    message: "A destination cannot publish the post as composed",
+    status: 422,
+  },
+  socialPostTargetNotRetryable: {
+    message: "Only a failed target, or one waiting for review, can be retried",
+    status: 409,
+  },
+  socialPostTargetNotReviewable: {
+    message: "Only a target waiting for review can be resolved",
+    status: 409,
+  },
+  socialPostNotEditable: {
+    message: "Only a draft or scheduled post can be edited",
+    status: 409,
+  },
+  socialPostNotSchedulable: {
+    message: "Only a draft or scheduled post can be scheduled",
+    status: 409,
+  },
+  socialPostTargetNotReschedulable: {
+    message:
+      "A destination is publishing, was already tried, or is due within a minute, so the post cannot be moved",
+    status: 409,
+  },
+  socialPostPartNotResumable: {
+    message:
+      "Only the first part that is not published can be retried or resolved",
+    status: 409,
+  },
+  socialPostHeadUnconfirmed: {
+    message:
+      "The first post is not confirmed, so its follow-up parts cannot be published after it",
+    status: 409,
+  },
+  duplicateFailed: {
+    message: "The post could not be duplicated",
+    status: 409,
+  },
+  socialPostNotRecurrable: {
+    message: "Only a draft that is not itself a repeated copy can repeat",
+    status: 409,
+  },
+  socialPostRecurrenceEnded: {
+    message: "The series has ended; set a rule again to start a new one",
+    status: 409,
+  },
+  socialPostOccurrenceSettled: {
+    message: "A run that already happened cannot be skipped or restored",
+    status: 409,
+  },
+  socialPostIsRecurringTemplate: {
+    message:
+      "A repeating post is a template: end its series before publishing or scheduling it",
+    status: 409,
+  },
+  ...workspaceBlockedError,
+} satisfies ErrorMap
+
 export const possibleErrorsOnSchedulingAccountDeletion = {
   ...possibleErrorsOnMutatingResource,
-  accountDeletionSupportRequired: {
-    message: "Reseller accounts must contact support to delete their account",
-    status: 403,
-  },
 } satisfies ErrorMap
 
 /** Reindex with parameters while a processing run is already active. */
@@ -313,11 +700,25 @@ export const possibleErrorsOnMutatingDecisionProfile = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/**
+ * A manual send refused up front because the channel's messaging window is
+ * closed (`messagingWindowClosedException` in `@chatbotx.io/business`). On
+ * WhatsApp, send a template with `messages.sendWhatsappTemplate` instead.
+ */
+export const possibleErrorsOnClosedMessagingWindow = {
+  messagingWindowClosed: {
+    message: "The messaging window is closed for this conversation",
+    status: 409,
+  },
+} satisfies ErrorMap
+
 /** Sending a message that may carry products (`contacts.sendMessage`). */
 export const possibleErrorsOnSendingMessage = {
   ...possibleErrorsOnMutatingResource,
   [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
+  [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
   [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+  ...possibleErrorsOnClosedMessagingWindow,
 } satisfies ErrorMap
 
 /** WhatsApp calling settings/hours: Meta or the local mirror failing is a 502. */
@@ -388,7 +789,7 @@ export const possibleErrorsOnStartingContactImport = {
 
 /**
  * A read that uses POST because its filter body does not fit a query string.
- * It is exempt from idempotency (`IDEMPOTENCY_EXEMPT_READ_PATHS`), so it does
+ * It is exempt from idempotency (`IDEMPOTENCY_EXEMPT_PATHS`), so it does
  * not declare the idempotency codes.
  */
 export const possibleErrorsOnReadingWithBody = {
@@ -455,6 +856,31 @@ export const possibleErrorsOnGeneratingCallSummary = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/**
+ * Inbox translation: every way a translation can be refused or fail, each with
+ * its own code so an agent can branch on it (`translation<Name>`). Declared on
+ * the operations that surface them (settings, test, preview). A send with
+ * `translate: true` throws {@link possibleErrorsOnTranslatedSend} instead.
+ */
+export const possibleErrorsOnTranslating = {
+  notFound,
+  businessError,
+  ...Object.fromEntries(
+    Object.values(TRANSLATION_API_ERRORS).map(
+      ({ code, status, message }) => [code, { message, status }] as const,
+    ),
+  ),
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/**
+ * A send with `translate: true` whose text could not be translated: nothing was
+ * sent, and `data` says why and whether translation was turned off.
+ */
+export const possibleErrorsOnTranslatedSend = {
+  translationNotSent: TRANSLATION_NOT_SENT_ERROR,
+} satisfies ErrorMap
+
 /** AI hand-over apply-to-all: every refusal is a 422 with its own code. */
 const aiHandoverRefusal = (message: string) => ({ message, status: 422 })
 
@@ -503,9 +929,24 @@ export const possibleErrorsOnSettingCoexist = {
     message: "The channel's credentials are invalid: reconnect the channel.",
     status: 409,
   },
+  coexistContactImportRunning: {
+    message:
+      "This page's contacts are still importing and its history sync follows by itself: wait for it.",
+    status: 409,
+  },
   coexistSyncNotStarted: {
     message: "Coexist is on, but Meta did not start the sync. Try again.",
     status: 502,
+  },
+} satisfies ErrorMap
+
+/** Zalo personal old message sync: a contact import still holds the inbox (409). */
+export const possibleErrorsOnSettingZaloPersonalHistorySync = {
+  ...possibleErrorsOnMutatingResource,
+  coexistContactImportRunning: {
+    message:
+      "This account's contacts are still importing and its old message sync follows by itself: wait for it.",
+    status: 409,
   },
 } satisfies ErrorMap
 
@@ -523,6 +964,67 @@ export const possibleErrorsOnSendingCapiTestEvent = {
   capiTestEventRefused: {
     message: "The test event could not be sent.",
     status: 422,
+  },
+} satisfies ErrorMap
+
+/**
+ * Sending one Meta Conversions API signal by hand (`metaCapiEvents.create`).
+ * The codes and statuses mirror `metaCapiManualErrors` in
+ * `@chatbotx.io/business`, which throws them; a test pins the two together.
+ * The body-level idempotency conflict has its own code because
+ * `idempotencyKeyReused` already means a reused `Idempotency-Key` header.
+ */
+export const possibleErrorsOnSendingMetaCapiEvent = {
+  ...possibleErrorsOnCreatingResource,
+  notFound,
+  metaCapiSignalNotManual: {
+    message: "This event cannot be sent manually",
+    status: 422,
+  },
+  metaCapiChannelUnsupported: {
+    message: "This channel does not support Meta Conversions API events",
+    status: 422,
+  },
+  metaCapiNotConnected: {
+    message: "Meta Conversions API is not connected for this channel",
+    status: 409,
+  },
+  metaCapiReconnectRequired: {
+    message: "Meta Conversions API must be reconnected for this channel",
+    status: 409,
+  },
+  metaCapiClickIdMissing: {
+    message:
+      "WhatsApp events need a click-to-WhatsApp ad click id, which this contact does not have",
+    status: 409,
+  },
+  metaCapiValueInvalid: {
+    message: "A positive value such as 19.99 is required",
+    status: 422,
+  },
+  metaCapiCurrencyInvalid: {
+    message: "Currency must be a valid 3-letter ISO 4217 code such as USD",
+    status: 422,
+  },
+  metaCapiOrderIdInvalid: {
+    message: "The order id must be 1 to 200 characters",
+    status: 422,
+  },
+  metaCapiIdentifierRequired: {
+    message: "An email or a phone number is required",
+    status: 422,
+  },
+  metaCapiEmailInvalid: {
+    message: "The email address is not valid",
+    status: 422,
+  },
+  metaCapiPhoneInvalid: {
+    message: "The phone number is not valid for the workspace country",
+    status: 422,
+  },
+  metaCapiEventIdempotencyKeyConflict: {
+    message: "This idempotency key was already used for a different event",
+    status: 409,
   },
 } satisfies ErrorMap
 
@@ -772,6 +1274,112 @@ export const possibleErrorsOnSchedulingContactScan = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** Contact sync (`contactSyncs.*`): codes from `CONTACT_SYNC_ERROR_CODES`. */
+const contactSyncSourceErrors = {
+  contactSyncNotConfigured: {
+    message: "The AhaChat sync is not configured on this server",
+    status: 503,
+  },
+  contactSyncSourceUnavailable: {
+    message: "AhaChat could not be reached: retry shortly",
+    status: 503,
+  },
+  contactSyncSourceNotFound: { message: "Source not found", status: 404 },
+  contactSyncSourceNotEligible: {
+    message: "This source cannot be synced",
+    status: 422,
+  },
+} as const
+
+export const possibleErrorsOnReadingContactSyncSource = {
+  businessError,
+  ...contactSyncSourceErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnContactSyncSource = {
+  businessError,
+  ...contactSyncSourceErrors,
+  contactSyncMappingInvalid: {
+    message: "Some mappings are invalid",
+    status: 422,
+    data: contactSyncMappingInvalidDataSchema,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnSchedulingContactSync = {
+  businessError,
+  ...contactSyncSourceErrors,
+  contactSyncAlreadyRunning: {
+    message: "A contact sync is already running in this workspace",
+    status: 409,
+    data: contactSyncAlreadyRunningDataSchema,
+  },
+  contactSyncCooldown: {
+    message: "Contacts can be synced once every 4 hours",
+    status: 409,
+    data: contactSyncCooldownDataSchema,
+  },
+  contactSyncNoSources: { message: "Choose at least one source", status: 422 },
+  contactSyncTooManySources: {
+    message: "Too many sources in one sync",
+    status: 422,
+  },
+  contactSyncDuplicateSource: {
+    message: "A source is listed twice",
+    status: 422,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** Retrying an import's history sync: a write, so it takes an idempotency key. */
+export const possibleErrorsOnRetryingContactSyncHistory = {
+  businessError,
+  contactSyncSourceNotFound: { message: "Source not found", status: 404 },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/**
+ * Starting the contacts-first import at page connect: every page the service
+ * cannot import falls back with a reason instead of an error, so only a
+ * missing configuration refuses the call.
+ */
+export const possibleErrorsOnConnectingContactSyncImport = {
+  businessError,
+  contactSyncNotConfigured: {
+    message: "The AhaChat sync is not configured on this server",
+    status: 503,
+  },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** The session procedures' refusal of a member who is not a workspace admin. */
+export const contactSyncNotAdminError = {
+  contactSyncNotAdmin: {
+    message: "Only a workspace admin can sync contacts from AhaChat",
+    status: 403,
+  },
+} as const
+
+/** Session procedures of the sync dialog: a workspace admin only. */
+export const possibleErrorsOnContactSyncAdmin = {
+  businessError,
+  ...contactSyncSourceErrors,
+  ...contactSyncNotAdminError,
+  contactSyncRunNotFound: { message: "Contact sync not found", status: 404 },
+} satisfies ErrorMap
+
+export const possibleErrorsOnReadingContactSyncRun = {
+  businessError,
+  contactSyncRunNotFound: { message: "Contact sync not found", status: 404 },
+} satisfies ErrorMap
+
+export const possibleErrorsOnContactSyncRun = {
+  businessError,
+  contactSyncRunNotFound: { message: "Contact sync not found", status: 404 },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
 /**
  * Minigame create/update enforce `Minigame_workspaceId_name_key`, surfaced by
  * `minigameService.rethrowNameConflict` as `nameAlreadyExists`/409. Same
@@ -984,6 +1592,40 @@ export const possibleErrorsOnConnectingLine = {
     message: "LINE rejected the webhook URL",
     status: 400,
   },
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+/** A Zalo personal call (reconnect, phone lookup, friend request) Zalo answered. */
+const zaloPersonalErrors = {
+  zaloPersonalSessionExpired: {
+    message: "Zalo no longer accepts this account's login. Scan a new QR code.",
+    status: 409,
+  },
+  zaloPersonalRateLimited: {
+    message: "Zalo is limiting this account. Wait a while before trying again.",
+    status: 429,
+  },
+  zaloPersonalUnavailable: {
+    message: "Could not reach Zalo. Try again shortly.",
+    status: 503,
+  },
+  zaloPersonalRequestFailed: {
+    message: "Zalo refused the request",
+    status: 400,
+  },
+} satisfies ErrorMap
+
+export const possibleErrorsOnStartingZaloPersonalQrLogin = {
+  notFound,
+  businessError,
+  channelHidden,
+  ...possibleIdempotencyErrors,
+} satisfies ErrorMap
+
+export const possibleErrorsOnZaloPersonalRequest = {
+  notFound,
+  businessError,
+  ...zaloPersonalErrors,
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
@@ -1503,6 +2145,184 @@ export const possibleErrorsOnWooCommerce = {
   },
   woocommerceSyncInProgress: {
     message: "A WooCommerce sync is already running",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reading from the platform for a social account (a GET): the same codes as `possibleErrorsOnUsingSocialAccount`, with no write or idempotency codes. */
+export const possibleErrorsOnReadingSocialAccount = {
+  ...possibleErrorsOnFindingResource,
+  providerUnavailable: possibleErrorsOnUsingSocialAccount.providerUnavailable,
+  publishingSettingsNotSupported: {
+    message: "This network has no publishing settings to read",
+    status: 422,
+  },
+  socialAccountDisconnected:
+    possibleErrorsOnUsingSocialAccount.socialAccountDisconnected,
+  socialAccountNeedsReauth:
+    possibleErrorsOnUsingSocialAccount.socialAccountNeedsReauth,
+} satisfies ErrorMap
+
+/**
+ * Meta Business Agent: the named errors `metaBusinessAgentService` throws
+ * (`packages/business/src/meta-business-agent/errors.ts`), with the status they
+ * are thrown with. `busy` and `rateLimited` also carry a `Retry-After` header
+ * (set by `setRetryAfterOnError`).
+ */
+const metaBusinessAgentFailures = {
+  metaBusinessAgentTermsRequired: {
+    message: "Accept Meta's Terms of Service for the business account first",
+    status: 409,
+  },
+  metaBusinessAgentNoAccess: {
+    message:
+      "Meta refused the connection to this number: reconnect the channel",
+    status: 409,
+  },
+  metaBusinessAgentNotSetUp: {
+    message: "Set up Meta's AI agent for this number first",
+    status: 409,
+  },
+  metaBusinessAgentRateLimited: {
+    message: "Meta's AI agent service is rate limiting this number",
+    status: 429,
+  },
+  metaBusinessAgentUnavailable: {
+    message: "Meta's AI agent service did not answer",
+    status: 502,
+  },
+  metaBusinessAgentBusy: {
+    message: "Another change to this number's agent is running",
+    status: 409,
+  },
+  metaBusinessAgentUnexpectedResponse: {
+    message:
+      "Meta's AI agent service answered in a way this platform cannot read",
+    status: 502,
+  },
+} satisfies ErrorMap
+
+/** Reads of a number's agent (overview, business info, FAQs, instructions). */
+export const possibleErrorsOnMetaBusinessAgentRead = {
+  notFound,
+  ...metaBusinessAgentFailures,
+} satisfies ErrorMap
+
+/** Changes to a number's agent: Meta can refuse the content or a concurrent change. */
+export const possibleErrorsOnMetaBusinessAgentWrite = {
+  ...possibleErrorsOnMetaBusinessAgentRead,
+  ...possibleIdempotencyErrors,
+  metaBusinessAgentContentRejected: {
+    message: "Meta rejected this content",
+    status: 422,
+  },
+  metaBusinessAgentOutcomeUnknown: {
+    message: "Meta may have applied this change but it could not be confirmed",
+    status: 409,
+  },
+  metaBusinessAgentBusinessInfoReset: {
+    message:
+      "Meta reset the business info while clearing a field and could not save it back",
+    status: 409,
+  },
+  conflict: {
+    message: "Meta changed this at the same time",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Adding to the test list: Meta allows 20 entries. */
+export const possibleErrorsOnMetaBusinessAgentTestNumbers = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentTestNumbersFull: {
+    message: "The test list is full",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Custom connections and their tools: the store's own connection is never editable. */
+export const possibleErrorsOnMetaBusinessAgentConnectors = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentConnectorManaged: {
+    message: "This platform manages this connection: it cannot be changed here",
+    status: 409,
+  },
+  metaBusinessAgentNameTaken: {
+    message: "A connection or tool with this name already exists",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Reading one upload: the record may not exist. */
+export const possibleErrorsOnMetaBusinessAgentFileUploadRead = {
+  ...possibleErrorsOnMetaBusinessAgentRead,
+  metaBusinessAgentUploadNotFound: {
+    message: "Upload not found",
+    status: 404,
+  },
+} satisfies ErrorMap
+
+/** Knowledge files: an upload record and the checks before it reaches Meta. */
+export const possibleErrorsOnMetaBusinessAgentFiles = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  ...possibleErrorsOnMetaBusinessAgentFileUploadRead,
+  workspaceDeletionStarted: {
+    message: "Workspace deletion is already in progress",
+    status: 409,
+  },
+  metaBusinessAgentFileTooLarge: {
+    message: "The file is larger than Meta accepts",
+    status: 413,
+  },
+  metaBusinessAgentFileTypeUnsupported: {
+    message: "Meta does not accept this file type",
+    status: 422,
+  },
+  metaBusinessAgentTooManyUploads: {
+    message: "Too many uploads are unfinished: wait for one to finish",
+    status: 429,
+  },
+  metaBusinessAgentFileChanged: {
+    message: "The file changed after it was uploaded",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Usage limits of the business portfolio. */
+export const possibleErrorsOnMetaBusinessAgentBudget = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentBudgetChanged: {
+    message: "The budgets changed elsewhere: reload them",
+    status: 409,
+  },
+  metaBusinessAgentBudgetInvalid: {
+    message: "These budgets are not valid",
+    status: 422,
+  },
+} satisfies ErrorMap
+
+/** Turning the agent on or off. */
+export const possibleErrorsOnMetaBusinessAgentRollout = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentPaymentRequired: {
+    message: "Meta needs a payment method on the business account",
+    status: 409,
+  },
+  metaBusinessAgentRoutingSetupRequired: {
+    message: "Finish the conversation routing setup for this number in Meta",
+    status: 409,
+  },
+  metaBusinessAgentReviewRequired: {
+    message: "Meta must review this number's agent first",
+    status: 409,
+  },
+} satisfies ErrorMap
+
+/** Connecting or disconnecting the store the agent reads products from. */
+export const possibleErrorsOnMetaBusinessAgentStoreConnection = {
+  ...possibleErrorsOnMetaBusinessAgentWrite,
+  metaBusinessAgentStoreEmpty: {
+    message: "Add at least one product to the store first",
     status: 409,
   },
 } satisfies ErrorMap

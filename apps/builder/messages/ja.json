@@ -3,6 +3,7 @@
     "scrollToBottom": "一番下へスクロール",
     "retry": "再試行",
     "copy": "コピー",
+    "copyId": "IDをコピー",
     "copyUrl": "URLをコピー",
     "chatWidget": "チャットウィジェット",
     "actions": "操作",
@@ -150,20 +151,105 @@
     "clone": "複製",
     "remove": "削除",
     "restore": "復元",
-    "loadMore": "Load more",
+    "loadMore": "さらに読み込む",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "実行履歴を見る",
-    "editSchedule": "スケジュールを編集",
-    "checkDmsAndComments": "Check for DMs & Comments",
-    "checkingDmsAndComments": "Checking for new DMs and comments...",
-    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
+    "editSchedule": "スケジュールを編集"
   },
   "errors": {
     "superAdminRequired": "この操作を行うには、ワークスペースのスーパー管理者である必要があります。"
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "会話の翻訳",
+      "description": "お客様のメッセージをチーム向けに、あなたの返信をお客様向けに、受信トレイ内で翻訳します。",
+      "saved": "翻訳設定を保存しました",
+      "readOnly": "この設定を変更できるのはワークスペースの管理者のみです。",
+      "languageHint": "会話の翻訳が有効なときに、お客様のメッセージの翻訳先となる言語でもあります。",
+      "alert": {
+        "needsReconfiguration": "再設定が必要です：AI連携が削除または無効になりました。",
+        "noIntegration": "翻訳を使うには、先にAI連携を接続してください。",
+        "connect": "AIを接続"
+      },
+      "enabled": {
+        "label": "会話を翻訳する",
+        "description": "お客様のメッセージは、誰かが会話を開いたときにのみ翻訳されます。チャットの本文は選択したAIプロバイダーに送信され、お客様のAIキーに課金されます。"
+      },
+      "integration": {
+        "label": "AI連携",
+        "description": "接続済みのAIプロバイダーのみ表示されます。"
+      },
+      "test": {
+        "label": "接続をテスト",
+        "button": "テスト",
+        "result": "{seconds} 秒で完了：「{sample}」→「{translated}」",
+        "slow": "このモデルは低速です。送信メッセージの翻訳が間に合わない場合、そのメッセージは送信されません。",
+        "failed": "テストに失敗しました。"
+      }
+    },
+    "message": {
+      "translating": "翻訳中…",
+      "stillWaiting": "翻訳をまだ待っています",
+      "requestAgain": "再リクエスト",
+      "failed": "翻訳できませんでした",
+      "translatedFrom": "{language}から翻訳。原文を表示",
+      "translatedFromNoLanguage": "翻訳済み。原文を表示",
+      "sentIn": "{language}で送信。送信内容を表示",
+      "sentInNoLanguage": "翻訳して送信。送信内容を表示",
+      "hideOriginal": "原文を隠す",
+      "hideSent": "送信内容を隠す",
+      "translatedLabelNoLanguage": "翻訳済み",
+      "sentLabelNoLanguage": "翻訳して送信"
+    },
+    "badge": {
+      "tooltip": "お客様の言語：{language}"
+    },
+    "panel": {
+      "title": "翻訳設定",
+      "statusOn": "オン",
+      "statusOff": "オフ",
+      "translateConversation": "この会話を翻訳する",
+      "translateConversationHint": "メッセージを自動的に翻訳",
+      "botActiveHint": "この会話はボットが対応中のため、翻訳はオフです。翻訳するにはオンにしてください。",
+      "botPausedHint": "このチャットはボットから引き継いだため、翻訳はオフのままです。翻訳するにはオンにしてください。",
+      "displayOptions": "表示オプション",
+      "showOriginals": "原文を表示",
+      "previewBeforeSending": "送信前に翻訳をプレビュー"
+    },
+    "composer": {
+      "hintUnknown": "言語を検出できません · そのまま送信されます",
+      "hintDetecting": "お客様の言語を検出中…",
+      "chip": {
+        "aria": "翻訳言語",
+        "target": "→ {language}",
+        "sameLanguage": "ワークスペースと同じ言語",
+        "unknown": "言語不明",
+        "hasFiles": "ファイル付きのメッセージは翻訳されません",
+        "off": "翻訳オフ"
+      },
+      "popover": {
+        "customerLanguage": "お客様の言語",
+        "chooseLanguage": "言語を選択"
+      },
+      "preview": {
+        "title": "お客様へのプレビュー · {language}",
+        "translating": "翻訳中…",
+        "needsRetranslate": "再翻訳が必要です",
+        "retranslate": "再翻訳",
+        "failed": "翻訳できませんでした。送信時に再試行します",
+        "done": "完了",
+        "ready": "送信できます"
+      }
+    },
+    "send": {
+      "translating": "翻訳中…",
+      "failed": "翻訳に失敗しました",
+      "turnedOff": "翻訳を利用できません。この会話の翻訳はオフになりました。"
+    }
   },
   "states": {
     "success": "成功",
@@ -457,8 +543,10 @@
       "close": "閉じる",
       "options": "利用可能なオプション",
       "remove": "削除",
-      "filterHint": "フィルターはフィルター機能の追加後に記録されたイベントのみを集計します。それ以前のイベントには受信箱がなく、以前のボットと会話のイベントにはチャネルもありません。すべてを選ぶと常にすべてを集計します。",
       "tooManyInboxes": "受信箱は最大 {max} 件まで選択するか、すべてを選択してください。"
+    },
+    "sections": {
+      "posts": "投稿"
     }
   },
   "flowAnalytics": {
@@ -565,6 +653,10 @@
       "seen": "閲覧済み",
       "clicked": "クリック済み",
       "failed": "失敗",
+      "leftPhone": "電話番号を送信",
+      "leftEmail": "メールアドレスを送信",
+      "leftPhoneShort": "電話番号",
+      "leftEmailShort": "メール",
       "noContacts": "連絡先が見つかりません",
       "pageInfo": "{pageCount}ページ中{page}ページ",
       "selectedAll": "すべて選択済み",
@@ -649,7 +741,8 @@
       "template": "テンプレート",
       "integration": "連携",
       "schedule": "繰り返しスケジュール",
-      "runOf": "<link>{name}</link>の実行"
+      "runOf": "<link>{name}</link>の実行",
+      "linkNotFound": "この一斉配信は存在しません。"
     },
     "filters": {
       "all": "All"
@@ -794,7 +887,8 @@
         "error": "この配信はもう変更できません"
       }
     },
-    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
+    "restrictedFilterNote": "このオーディエンスには表示権限のない条件が含まれているため、保存も送信もできません。ワークスペースの管理者に変更を依頼してください。",
+    "receiversUnavailable": "件数は利用できません"
   },
   "commentAutomation": {
     "stats": {
@@ -1113,7 +1207,6 @@
     },
     "fieldGroups": {
       "opportunity": "商談",
-      "instagram": "Instagram",
       "analytics": "分析",
       "facebookInstagramComment": "Facebook／Instagramコメント",
       "broadcastWhatsapp": "一斉配信（WhatsApp）",
@@ -1190,6 +1283,31 @@
         "has": "あり",
         "hasNo": "なし"
       }
+    },
+    "moreValues": "ほか{count}件",
+    "valueExample": "例: {example}",
+    "textList": {
+      "label": "IDリスト",
+      "placeholder": "IDを貼り付けてください。1行に1つ、またはカンマ区切り",
+      "placeholderLines": "IDを貼り付けてください。1行に1つ",
+      "count": "{count, plural, one {#件のID} other {#件のID}}",
+      "duplicates": "{count, plural, one {重複#件を削除} other {重複#件を削除}}",
+      "invalid": "{count, plural, one {無効#件} other {無効#件}}",
+      "invalidValues": "無効: {values}",
+      "overLimit": "IDが多すぎます。1つの条件につき上限は{max}件です。保存するには{extra}件削除してください。",
+      "clearAll": "すべてクリア"
+    },
+    "identifier": {
+      "negativeHint": "{field}を持たない連絡先も一致します。"
+    },
+    "exactMatch": {
+      "invalid": "{field}が無効です。",
+      "variablesNotAllowed": "変数はフローの条件ステップでのみ使用できます。",
+      "tooLong": "長すぎます。上限は{max}文字です。"
+    },
+    "restricted": {
+      "value": "非表示",
+      "label": "この条件を表示または変更する権限がありません。"
     }
   },
   "fields": {
@@ -1226,6 +1344,9 @@
     },
     "zalo": {
       "label": "Zalo OA"
+    },
+    "zaloPersonal": {
+      "label": "Zalo 個人"
     },
     "telegram": {
       "label": "Telegram",
@@ -1306,7 +1427,10 @@
       "label": "通知タイプ",
       "notifyAdmin": "管理者に通知",
       "newMessageToHuman": "有人対応への新着メッセージ",
-      "newOrder": "新規注文"
+      "newOrder": "新規注文",
+      "postFailed": "投稿の失敗",
+      "postNeedsReview": "投稿の要確認",
+      "publishConnection": "公開用の接続に対応が必要"
     },
     "notificationChannel": {
       "label": "通知チャネル",
@@ -1591,10 +1715,10 @@
       "label": "連絡先ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ページスコープID)",
+      "igsid": "IGSID (InstagramスコープID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ビジネススコープのユーザーID)",
       "zaloUserId": "ZaloユーザーID",
       "telegramChatId": "TelegramチャットID",
       "tiktokUserId": "TikTokユーザーID",
@@ -1603,6 +1727,20 @@
       "externalId": "外部ID",
       "channelId": "チャネルID",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "ビジネスをフォロー中",
+      "followerCount": "フォロワー数",
+      "yes": "はい",
+      "no": "いいえ",
+      "messagingWindow": {
+        "label": "メッセージ送信可能期間",
+        "open": "受付中 • {time}",
+        "humanAgentOpen": "有人対応ウィンドウ • {time}",
+        "closed": "終了",
+        "tooltip": "顧客の最後のメッセージから24時間は返信できます。",
+        "tooltipHumanAgent": "顧客の最後のメッセージから24時間は返信できます。その後も、有人エージェントは最大7日間返信できます。"
+      }
     },
     "flow": {
       "label": "フロー"
@@ -2747,7 +2885,8 @@
       "pipelines": "パイプライン",
       "places": "場所",
       "templates": "テンプレート",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "投稿"
     },
     "adReferral": {
       "label": "Ads",
@@ -2880,7 +3019,11 @@
         "skip": "見つからない",
         "error": "失敗"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "TikTok投稿"
+    },
+    "beta": "Beta"
   },
   "flows": {
     "export": {
@@ -3061,7 +3204,11 @@
       "moreOptions": "その他のオプション",
       "findPlacesNearMe": "近くの場所を探す",
       "callPhoneNumber": "電話番号に発信",
-      "copyText": "テキストをコピー"
+      "copyText": "テキストをコピー",
+      "sendChannelPost": "投稿を送信",
+      "zaloPersonal": "Zalo 個人",
+      "zaloPersonalFindUser": "Zaloユーザーを検索/追加",
+      "zaloPersonalFriendRequest": "Zaloの友達リクエストを送信"
     },
     "externalRequest": {
       "errors": {
@@ -3186,7 +3333,15 @@
     "dataWasSaved": "データが保存されました",
     "media": {
       "stepUnsupportedOnChannel": "このチャネルではこの種類のメディアを送信できず、ステップはスキップされます。ステップを削除するか、対応しているチャネルにノードを切り替えてください。",
-      "buttonsSkippedOnChannel": "このチャネルではメディアメッセージと一緒にボタンを送信できず、ボタンはスキップされます。代わりに次のテキストステップに配置してください。"
+      "buttonsSkippedOnChannel": "このチャネルではメディアメッセージと一緒にボタンを送信できず、ボタンはスキップされます。代わりに次のテキストステップに配置してください。",
+      "captionLabel": "キャプション",
+      "sendAsVoiceNote": "ボイスメッセージとして送信",
+      "sendAsVideoNote": "丸いビデオメッセージとして送信",
+      "voiceNoteHint": "OGG (Opus)、MP3、M4A ファイルを使ってください。",
+      "videoNoteHint": "1 分以内の正方形の MP4 を使ってください。",
+      "videoNoteCaptionHint": "丸いビデオメッセージにはキャプションが付けられないため、キャプションは直後に別のメッセージとして送信されます。",
+      "voiceNote": "ボイスメッセージ",
+      "videoNote": "丸いビデオメッセージ"
     },
     "whatsappCallButton": {
       "editButtonTitle": "ボタンを編集",
@@ -3403,7 +3558,32 @@
       "fallbackHint": "テキストをコピーできないチャネルでは、連絡先はこのテキストを返信として受け取ります。",
       "viewerTitle": "このテキストをコピー"
     },
-    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
+    "sendChannelPost": {
+      "title": "投稿を送信",
+      "description": "お客様に送る投稿を選択してください。",
+      "inbox": "受信トレイ",
+      "inboxPlaceholder": "受信トレイを選択",
+      "noInboxes": "投稿を送信するには、InstagramまたはMessengerの受信トレイを接続してください。",
+      "search": "投稿を検索",
+      "empty": "この受信トレイにはまだ投稿がありません。",
+      "loadError": "投稿を読み込めませんでした。",
+      "retry": "再試行",
+      "loadMore": "さらに読み込む",
+      "select": "投稿を選択",
+      "unavailable": "この投稿は利用できなくなりました。",
+      "noCaption": "キャプションなし",
+      "openPost": "投稿を開く",
+      "sendFailed": "投稿を送信できませんでした。",
+      "reasons": {
+        "typeNotShareable": "この種類の投稿はここでは送信できません",
+        "linkUnavailable": "この投稿には送信できるリンクがありません",
+        "linkTooLong": "リンクが長すぎて送信できません",
+        "shareUnsupported": "このチャネルでは投稿を送信できません",
+        "postNotFound": "この投稿はもう存在しません",
+        "inboxMismatch": "この投稿は別の受信トレイのものです"
+      },
+      "noMatch": "検索に一致する投稿がありません。"
+    }
   },
   "folders": {
     "rootOption": "-- ルート --",
@@ -3816,13 +3996,13 @@
       },
       "channelFilter": {
         "label": "チャネル",
-        "allAccounts": "すべてのアカウント",
         "allChannels": "すべてのチャネル"
       },
       "retarget": "リターゲット",
       "thoseWhoPurchased": "購入したユーザー",
       "thoseWhoStartedConversation": "会話を開始したユーザー",
       "sendWhatsappBroadcast": "WhatsApp一斉配信を送信",
+      "singleInboxActionsHint": "エクスポートとリターゲティングは一度に1つの受信トレイが対象です。使用するには受信トレイを1つ選択してください。",
       "retargetOnChannel": "{channel}でリターゲット",
       "from": "開始",
       "to": "終了",
@@ -4456,10 +4636,13 @@
     "changeHideState": "非表示状態を変更",
     "commentHidden": "このコメントは非表示になりました",
     "commentMediaUnavailable": "このコメントには表示できないGIF、スタンプ、または画像が含まれています",
+    "unsupportedContent": "このメッセージ（GIF やボイスメッセージなど）はここでは表示できません。アプリを開いて確認してください。",
+    "unsupportedContentPreview": "サポートされていないメッセージを送信しました",
     "messageDeleted": "メッセージは削除されました。",
     "sendFailed": "送信に失敗しました",
     "repliedToStory": "あなたのストーリーに返信しました",
     "sentAttachments": "{count, plural, one {添付ファイル1件を送信} other {添付ファイル#件を送信}}",
+    "sentPost": "投稿を送信",
     "deleteComment": "コメントを削除",
     "deleteCommentConfirmation": "このコメントを削除してもよろしいですか？返信も受信トレイとFacebookの両方から削除されます。この操作は元に戻せません。",
     "deleteMessageSuccess": "メッセージを削除しました",
@@ -4649,7 +4832,11 @@
       "continue": "送信を続ける",
       "discard": "待機中のメッセージを破棄",
       "dismiss": "閉じる"
-    }
+    },
+    "sendChannelPostPostRequired": "送信する投稿を選択してください。",
+    "mediaCaptionUnsupported": "このチャネルではメディアにキャプションを付けて送信できません。キャプションを削除するか、キャプションに対応したチャネルにこのノードを向けてください。",
+    "mediaCaptionTooLongForChannel": "キャプションがこのチャネルの上限を超えています。短くしてください。",
+    "mediaNoteUnsupported": "このチャネルではボイスメッセージや丸いビデオメッセージを送信できません。ノートとして送信する設定をオフにしてください。"
   },
   "instagram": {
     "description": "この連携を使用すると、Instagramボットを作成できます。",
@@ -4692,7 +4879,8 @@
       "windowExpired": "24時間の同期期間が終了しました。再度同期するには、この番号を切断して再接続してください。",
       "notEligible": "この番号は履歴同期の対象ではありません。",
       "triggerFailed": "同期を開始できませんでした。しばらくしてからもう一度お試しください。",
-      "unknown": "同期を有効にできませんでした。しばらくしてからもう一度お試しください。"
+      "unknown": "同期を有効にできませんでした。しばらくしてからもう一度お試しください。",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -4896,6 +5084,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5033,7 +5226,8 @@
     "invalidApiKey": "APIキーが無効です",
     "maxMustBeGreaterThanMin": "{maxField}は{minField}以上である必要があります",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "選択した投稿がこのワークスペースに存在しないか、選択した受信トレイに属していません。投稿を選び直して、もう一度保存してください。"
     },
     "inboundWebhook": {
       "inboxRequired": "受信トレイを選択してください。",
@@ -5273,7 +5467,8 @@
       "usefulLinks": "便利なリンク",
       "conversionsApi": "広告最適化",
       "settings": "設定",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI エージェント (Meta)"
     },
     "accountHealths": {
       "title": "WhatsAppアカウントを管理",
@@ -5684,6 +5879,104 @@
     },
     "refreshPermissions": "権限を更新"
   },
+  "zaloPersonal": {
+    "connected": "Zaloアカウントを接続しました",
+    "renewed": "Zaloのログインを更新しました",
+    "reconnected": "Zaloアカウントを再接続しました",
+    "reconnect": "再接続",
+    "scanAgain": "QRコードを再スキャン",
+    "statusLabel": "ステータス",
+    "status": {
+      "connected": "接続済み",
+      "needsReauth": "再接続が必要",
+      "paused": "一時停止中",
+      "disconnected": "切断済み"
+    },
+    "lastError": {
+      "sessionExpired": "Zaloがこのログインを受け付けなくなりました（ログアウトまたは期限切れ）。新しいQRコードをスキャンしてください。",
+      "sessionReplaced": "Zalo Webが別の場所で開かれたため、メッセージが止まりました。再接続すると再開します（そのZalo Webはログアウトされます）。"
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。"
+    },
+    "qr": {
+      "title": "Zalo個人アカウントを接続",
+      "description": "スマートフォンのZaloアプリでQRコードをスキャンしてください。",
+      "imageAlt": "ZaloログインQRコード",
+      "expiresIn": "コードの有効期限まで {seconds} 秒",
+      "step1": "スマートフォンでZaloアプリを開く",
+      "step2": "設定でQRスキャナーをタップ",
+      "step3": "このコードをスキャンしてログインを確認",
+      "noteParallel": "1つのアカウントは、ここ、Zaloモバイルアプリ、Zaloデスクトップ版で同時にログインできます。",
+      "noteZaloWeb": "接続中はウェブブラウザでZalo（Zalo Web）を開かないでください。",
+      "noteOtherBrowser": "別のブラウザでZalo Webを開くと、ここでのアカウント接続が切れます。",
+      "noteReconnect": "アカウントが切断された場合や返信が届かない場合は、新しいQRコードをスキャンしてください。",
+      "noteRisk": "これは非公式の接続です。大量のメッセージ送信や知らない相手へのメッセージで、Zaloによりアカウントが制限されることがあります。",
+      "newCode": "新しいQRコードを作成",
+      "expired": "QRコードの有効期限が切れました。新しいコードを作成してください。",
+      "declined": "スマートフォンでログインが拒否されました。",
+      "cancelled": "ログインがキャンセルされました。",
+      "preparing": "QRコードを準備しています…",
+      "scanned": "スキャンされました。スマートフォンでログインを確認してください。",
+      "scannedBy": "{name} がスキャンしました。スマートフォンでログインを確認してください。",
+      "errors": {
+        "channelDuplicated": "このZaloアカウントは既に別のワークスペースに接続されています。",
+        "channelLimitReached": "現在のプランでは追加のチャネルを作成できません。",
+        "qrNotReady": "QRコードを準備できませんでした。数分後にもう一度お試しください。",
+        "unknown": "Zaloアカウントを接続できませんでした。もう一度お試しください。"
+      }
+    },
+    "steps": {
+      "findUserDescription": "Zalo個人アカウントで電話番号をZaloから検索します。",
+      "account": "Zaloアカウント",
+      "accountCurrent": "この会話のアカウント",
+      "phoneNumberHint": "番号、または '{{phone_number}}' などの変数。",
+      "ifFound": "ユーザーが見つかった場合",
+      "addFriend": "友達リクエストを送信",
+      "friendMessage": "友達リクエストのメッセージ",
+      "createContact": "連絡先として作成",
+      "saveUserId": "ZaloユーザーIDの保存先",
+      "saveName": "Zalo名の保存先",
+      "saveAvatar": "アバターの保存先",
+      "findUserBranches": "成功: この番号を使うZaloユーザーがいます。エラー: いない、またはZaloが検索を拒否しました。",
+      "friendRequestDescription": "この会話のZalo個人アカウントから友達リクエストを送信します。",
+      "otherUser": "別のお客様",
+      "zaloUserId": "ZaloユーザーID",
+      "zaloUserIdHint": "ZaloユーザーID、またはそれを保持する変数。"
+    },
+    "historySync": {
+      "open": "過去のメッセージ",
+      "title": "過去のメッセージを同期",
+      "description": "このアカウントのZalo 1対1チャットを、連絡先と元の日時付きで受信箱に取り込みます。",
+      "noteWindow": "最大90日前まで遡ります。グループチャットは対象外です。どこまで遡れるかはZalo次第です。",
+      "noteNoAutomation": "過去のメッセージがフロー、キーワードルール、AI返信、通知を起動することはなく、既存のメッセージは重複しません。",
+      "noteListener": "このZaloアカウントでログインしているスマートフォンが必要です。Zaloアプリで同期を承認します。アカウントの接続中であれば1分以内に開始します。",
+      "aiReads": "AIに過去のメッセージを読ませる",
+      "start": "同期を開始",
+      "startAgain": "再同期",
+      "stop": "同期を停止",
+      "close": "閉じる",
+      "started": "過去のメッセージの同期を開始しました",
+      "stopped": "過去のメッセージの同期を停止しました",
+      "counts": "連絡先{contacts}件、メッセージ{messages}件を取り込みました",
+      "status": {
+        "waiting": "アカウントの接続を待っています",
+        "confirmOnPhone": "スマートフォンでZaloアプリを開き、「Sync now」をタップしてください",
+        "running": "同期中です。Zaloアプリを開いたままにしてください",
+        "succeeded": "完了",
+        "partial": "完了（一部のチャットは失敗）",
+        "failed": "失敗"
+      },
+      "phoneError": {
+        "rejected": "同期をキャンセルしました。",
+        "busy": "スマートフォンが別の同期またはバックアップを実行中です。後でもう一度お試しください。",
+        "lowStorage": "スマートフォンの空き容量が不足しています。",
+        "loggedOut": "スマートフォンのZaloがログアウトしています。",
+        "timeout": "スマートフォンが時間内に応答しませんでした。Zaloアプリを開いてもう一度お試しください。",
+        "transfer": "スマートフォンがメッセージを送信できませんでした。もう一度お試しください。"
+      }
+    }
+  },
   "telegram": {
     "description": "この連携を使用すると、Telegramボットを作成できます。",
     "title": "Telegram"
@@ -5710,8 +6003,7 @@
     "title": "ユーザー固定メニュー"
   },
   "webhooks": {
-    "title": "Webhook",
-    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
+    "title": "Webhook"
   },
   "reflinks": {
     "title": "エントリーポイントリンク",
@@ -6093,7 +6385,16 @@
       "anyPipeline": "すべてのパイプライン",
       "anyStage": "すべてのステージ",
       "unavailablePipeline": "削除済みまたは利用できないパイプライン",
-      "unavailableStage": "削除済みまたは利用できないステージ"
+      "unavailableStage": "削除済みまたは利用できないステージ",
+      "contactCommentedOnPost": "連絡先が投稿にコメントした",
+      "contactFirstCommentedOnPost": "連絡先が投稿に初めてコメントした",
+      "anyInbox": "すべてのページまたはアカウント",
+      "unavailableInbox": "削除済みまたは利用できないページまたはアカウント",
+      "postScope": {
+        "any": "すべての投稿",
+        "selected": "特定の投稿",
+        "publishedFromPosts": "投稿から公開した投稿のみ"
+      }
     },
     "actions": {
       "addTag": "タグを追加",
@@ -6162,8 +6463,7 @@
         "uploaded": "準備完了",
         "failed": "失敗"
       }
-    },
-    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
+    }
   },
   "contactScan": {
     "menu": {
@@ -6302,8 +6602,7 @@
     }
   },
   "triggers": {
-    "title": "トリガー",
-    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
+    "title": "トリガー"
   },
   "users": {
     "title": "ユーザー"
@@ -6392,13 +6691,11 @@
     "friday": "金曜日",
     "saturday": "土曜日",
     "sunday": "日曜日",
-    "afterText": "後",
-    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
+    "afterText": "後"
   },
   "tools": {
     "title": "ツール",
-    "beta": "Beta",
-    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
+    "beta": "Beta"
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -6877,7 +7174,8 @@
       "ignoreCommentReplies": "コメントへの返信には応答しない",
       "ignoreCommentRepliesDescription": "トップレベルのコメントではなく、他のコメントへの返信には自動化を適用しません。",
       "trackUserTags": "ユーザーが他のユーザーをタグ付けしたかを記録する",
-      "trackUserTagsDescription": "各コメントでタグ付けされたアカウント数を数え、すべてのコメントを通じてコンタクトの累計に加算します。タグ付けされたすべてのアカウントには'{{total_tagged}}'を、ページにメッセージを送ったこともコンタクトになったこともないアカウントには'{{total_new_tagged}}'を使用します。"
+      "trackUserTagsDescription": "各コメントでタグ付けされたアカウント数を数え、すべてのコメントを通じてコンタクトの累計に加算します。タグ付けされたすべてのアカウントには'{{total_tagged}}'を、ページにメッセージを送ったこともコンタクトになったこともないアカウントには'{{total_new_tagged}}'を使用します。",
+      "likeUserCommentUnavailable": "Instagramでは利用できません。このオプションはスキップされます。オフにすると削除されます。"
     },
     "hideComments": {
       "all": "すべてのコメントを非表示",
@@ -7232,7 +7530,7 @@
     "tabs": {
       "label": "ホームのセクション",
       "backToTemplates": "テンプレート一覧に戻る",
-      "templates": "テンプレート"
+      "templates": "バイラルテンプレート"
     }
   },
   "notFound": {
@@ -7389,6 +7687,7 @@
       "resourcesTitle": "インストールされたリソース",
       "noResources": "まだ何も作成されていません。",
       "deletedResource": "削除されたリソース",
+      "wholeCategory": "{count, plural, one {#件} other {#件}}",
       "viewOnly": "閲覧のみ",
       "created": "作成",
       "reused": "再利用",
@@ -7423,8 +7722,17 @@
       "allowEdit": "インストール後の編集を許可",
       "allowDelete": "インストール後の削除を許可",
       "publisherName": "公開者名",
-      "youtubeVideoId": "YouTube動画ID",
-      "youtubeVideoIdDescription": "動画URLに含まれる11文字のID（例: youtube.com/watch?v=xxxxxxxxxxx の \"xxxxxxxxxxx\"）",
+      "video": "カバー動画",
+      "videoDescription": "YouTube、Vimeo、Streamable、Cloudinary の動画リンク、またはそのプラットフォームの埋め込みコードを貼り付けてください。動画がない場合は空欄のままにします。",
+      "videoEmpty": "下に動画のリンクを貼り付けると、ここにプレビューが表示されます。",
+      "videoOrientationNote": "動画の向き（横長か縦長）は保存時に判定されます。",
+      "videoPreviewTitle": "動画のプレビュー",
+      "videoErrors": {
+        "tooLong": "動画のリンクまたは埋め込みコードが長すぎます",
+        "invalidUrl": "有効な https の動画リンクまたは埋め込みコードを入力してください",
+        "unsupportedProvider": "対応しているのは YouTube、Vimeo、Streamable、Cloudinary の動画のみです",
+        "invalidVideoId": "このリンクには有効な動画が含まれていません"
+      },
       "testLink": "テストリンク",
       "imageUrl": "カバー画像",
       "installBehavior": "インストール時の動作",
@@ -7443,7 +7751,12 @@
           "placeCategories": "場所カテゴリ"
         }
       },
-      "viewOnlyCopyIncluded": "選択した項目（またはそれが必要とする項目）は閲覧専用テンプレートからインストールされたため、新しいテンプレートで共有できません。"
+      "viewOnlyCopyIncluded": "選択した項目（またはそれが必要とする項目）は閲覧専用テンプレートからインストールされたため、新しいテンプレートで共有できません。",
+      "miniAppPublishedExcluded": {
+        "title": "除外されたミニアプリ",
+        "hint": "これらのフローは WhatsApp に公開されているミニアプリを使用しています。共有できないため、テンプレートから除外され、インストール時にその参照は削除されます。",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "フロー",
@@ -7465,11 +7778,25 @@
       "aiFiles": "AIナレッジファイル",
       "questionnaires": "アンケート",
       "couponTopics": "クーポントピック",
-      "pipelines": "パイプライン"
+      "pipelines": "パイプライン",
+      "magicLinks": "マジックリンク",
+      "polls": "投票",
+      "dynamicImages": "ダイナミック画像",
+      "placeLocations": "ロケーション",
+      "miniApps": "ミニアプリ",
+      "minigames": "ミニゲーム",
+      "leaderboards": "リーダーボード",
+      "openHours": "営業時間",
+      "vendors": "ベンダー",
+      "discountCodes": "割引コード",
+      "storeSettings": "ストア設定",
+      "storyAutomations": "Instagramストーリーオートメーション",
+      "inboundWebhooks": "受信Webhook"
     },
     "locked": {
       "flowBanner": "このフローは閲覧専用のテンプレートからインストールされました。表示はできますが編集はできません。",
       "badge": "閲覧専用",
+      "tagEditorBanner": "これは閲覧専用テンプレートからインストールされました。変更できるのは色だけです。",
       "editorBanner": "これは閲覧専用のテンプレートからインストールされました。表示はできますが編集はできません。",
       "badgeHint": "閲覧専用テンプレートからインストールされました"
     },
@@ -7542,6 +7869,7 @@
       "flowNotPublished": "Flow は下書きとしてインストールされ、公開されていません。",
       "flowSkippedRequiredReference": "必要な参照を解決できなかったため、Flow はスキップされました。",
       "folder": "参照された項目がこのワークスペースに見つからなかったため、リンクを削除しました。",
+      "inboundWebhookLimitReached": "この受信Webhookはスキップされました。ワークスペースの受信Webhook数が上限に達しています。",
       "inboxBindingRequired": "このチャネルの受信トレイを選択してください。それまでこの項目は無効のままです。",
       "integration": "参照された項目がこのワークスペースに見つからなかったため、リンクを削除しました。",
       "localModifiedOverwritten": "ローカルで編集された項目が上書きされました。バックアップが保存されており、復元できます。",
@@ -7562,7 +7890,25 @@
       "tag": "参照された項目がこのワークスペースに見つからなかったため、リンクを削除しました。",
       "unlisted": "項目を完全には取り込めませんでした: {code}",
       "workspaceMember": "このワークスペースにいないメンバーに割り当てられています。",
-      "workspaceUnavailable": "このワークスペースは利用できなくなったため、この項目はスキップされました。"
+      "workspaceUnavailable": "このワークスペースは利用できなくなったため、この項目はスキップされました。",
+      "scheduleExpired": "この項目の日付はすでに過ぎています。使用する前に新しい日付を設定してください。",
+      "linkNotRemapped": "テンプレートに含まれていないツールへのリンクはそのままにしました。",
+      "dynamicImage": "背景をコピーできなかったため、このダイナミック画像をスキップしました。",
+      "dynamicImageFieldNotBound": "この画像をキャッシュするカスタムフィールドを選択してください。元のフィールドはすでにワークスペースにありました。",
+      "dynamicImageRerenderFailed": "コピーしたリンクで背景を再生成できなかったため、このダイナミック画像はオフになりました。もう一度オンにすると再試行されます。",
+      "pollImage": "画像をコピーできませんでした。",
+      "leaderboardInvalid": "このリーダーボードの設定をインストールできなかったため、スキップしました。",
+      "placeLocationInvalid": "この場所は名前が空のため、スキップされました。",
+      "minigame": "このリーダーボードのスコア元のミニゲームがテンプレートに含まれていないため、スキップしました。",
+      "minigameImage": "画像をコピーできませんでした。",
+      "leaderboardImage": "画像をコピーできませんでした。",
+      "leaderboardHostMissing": "このリーダーボードには専用のチャネル（またはミニゲーム）が必要ですが、今回のインストールでは用意されなかったためスキップしました。",
+      "externalStoreSkipped": "このワークスペースは連携済みのストア（ShopifyまたはWooCommerce）で販売しているため、商品、ベンダー、割引コード、営業時間、ストア設定はインストールされませんでした。",
+      "discountCodeSkipped": "この割引コードはスキップされました。対象の商品やカテゴリがテンプレートに含まれていないか、設定が拒否されました。",
+      "storeSettingsKept": "このワークスペースにはすでにストア設定があったため、そのまま保持しました。",
+      "vendorImage": "画像をコピーできませんでした。",
+      "storeSettingsCurrencyKept": "このワークスペースには別の通貨の商品があるため、テンプレートの通貨ではなく現在の通貨を維持しました。",
+      "storySelectionRequired": "ストーリーを選択し直してください。元のストーリーを引き継げませんでした。"
     },
     "tabs": {
       "mine": "マイテンプレート",
@@ -7789,7 +8135,6 @@
   "templatesPublicPage": {
     "invalidTitle": "このリンクはご利用いただけません。",
     "invalidDescription": "このテンプレート共有リンクは無効、無効化済み、または期限切れです。",
-    "byPublisher": "{publisherName}による",
     "videoTitle": "テンプレートのプレビュー動画",
     "preview": "プレビュー",
     "aboutTemplate": "このテンプレートについて",
@@ -8147,6 +8492,32 @@
   "contactAdReferrals": {
     "title": "広告の履歴",
     "empty": "このコンタクトの広告クリックはまだ記録されていません。"
+  },
+  "contactTouchpoints": {
+    "title": "参加経路",
+    "empty": "この連絡先の参加履歴はまだありません。",
+    "kinds": {
+      "postComment": "投稿へのコメント",
+      "form": "フォーム"
+    },
+    "details": {
+      "played": "{count, plural, one {#回プレイ} other {#回プレイ}}",
+      "lastPrize": "直近の賞品: {prize}",
+      "score": "スコア: {score}",
+      "completed": "完了",
+      "inProgress": "進行中",
+      "submissions": "{count, plural, one {#件の送信} other {#件の送信}}",
+      "pollChoice": "{name}に投票",
+      "leads": "{count, plural, one {#件のリード} other {#件のリード}}",
+      "requests": "{count, plural, one {#件のリクエスト} other {#件のリクエスト}}",
+      "replies": "{count, plural, one {#件の返信} other {#件の返信}}",
+      "visits": "{count, plural, one {#回の訪問} other {#回の訪問}}",
+      "clicks": "{count, plural, one {#回のクリック} other {#回のクリック}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "このコンタクトにはまだ一斉配信が送信されていません。",
+    "searchPlaceholder": "名前またはIDで検索"
   },
   "adsReferralStats": {
     "title": "広告別のコンタクト",
@@ -8952,6 +9323,57 @@
         "datasetFailed": "Meta はこの接続でのデータセットの作成を許可しませんでした。要求されたすべての権限を付与してから、もう一度お試しください。",
         "sessionExpired": "接続に時間がかかりすぎたか、別のタブで開始されました。もう一度お試しください。",
         "failed": "Conversions API を接続できませんでした。もう一度お試しください。"
+      }
+    },
+    "manualSignal": {
+      "title": "Dataset CAPIシグナルを送信",
+      "openLabel": "Dataset CAPIシグナルを送信",
+      "settingsLabel": "Conversions APIの設定を開く",
+      "signalLabel": "シグナル *",
+      "valueLabel": "注文金額（Value）*",
+      "orderIdLabel": "注文ID（Order ID）",
+      "identifierLabel": "メールまたは電話番号",
+      "currencyLabel": "通貨",
+      "testMode": "テストモードがオンです。イベントは広告ではなく、イベントマネージャ → テストイベントに送られます。",
+      "loadFailed": "Conversions APIの状態を読み込めませんでした。",
+      "sendFailed": "シグナルを送信できませんでした。もう一度お試しください。",
+      "openAdsTab": "広告設定を開く",
+      "openErrorLog": "エラーログを開く",
+      "support": {
+        "unsupportedChannel": "この会話のチャネルはMeta Conversions APIのシグナルに対応していません。",
+        "unsupportedLogin": "このInstagramアカウントはInstagram Business Loginで接続されています。シグナルを送信するにはFacebook経由で接続してください。"
+      },
+      "connection": {
+        "notConnected": "このチャネルではConversions APIが接続されていません。シグナルを送信するには広告タブで接続してください。",
+        "reconnect": "Conversions APIの権限の期限が切れました。シグナルを送信するには広告タブで再接続してください。"
+      },
+      "result": {
+        "sending": "このシグナルはまだ送信中です。",
+        "sent": "シグナルをMetaに送信しました。",
+        "failed": "シグナルはMetaに届きませんでした。",
+        "unconfirmed": "Metaはシグナルを確認しませんでした。",
+        "alreadyRequested": "このシグナルはすでにリクエストされています。"
+      },
+      "failureReason": {
+        "notConnected": "チャネルのConversions APIが接続されていません。",
+        "noClickId": "この連絡先にはClick-to-WhatsApp広告のクリックがありません。",
+        "outcomeUnknown": "配信が中断され、Metaに届いている可能性があります。再送信する前にイベントマネージャを確認してください。",
+        "expired": "シグナルは7日以内に配信されず、破棄されました。",
+        "deliveryFailed": "Metaがシグナルを拒否したか、接続できませんでした。"
+      },
+      "errors": {
+        "signalNotManual": "このシグナルは手動で送信できません。",
+        "channelUnsupported": "このチャネルはMeta Conversions APIのシグナルに対応していません。",
+        "notConnected": "このチャネルではConversions APIが接続されていません。",
+        "reconnectRequired": "このチャネルではConversions APIの再接続が必要です。",
+        "clickIdMissing": "WhatsAppのシグナルにはClick-to-WhatsApp広告のクリックが必要ですが、この連絡先にはありません。",
+        "valueInvalid": "19.99のような正の注文金額を入力してください。",
+        "currencyInvalid": "有効な通貨を選択してください。",
+        "orderIdInvalid": "注文IDは1〜200文字で入力してください。",
+        "identifierRequired": "メールアドレスまたは電話番号を入力してください。",
+        "emailInvalid": "メールアドレスが無効です。",
+        "phoneInvalid": "電話番号がこのワークスペースの国で無効です。",
+        "idempotencyKeyConflict": "このリクエストはすでに別のシグナルに使用されています。項目を変更してもう一度お試しください。"
       }
     }
   },
@@ -9875,8 +10297,9 @@
       "handedOver": "{previousOwner}がこの会話をあなたに戻しました",
       "selfHandling": "この会話の対応を開始しました",
       "takenOver": "この会話を引き継ぎました",
+      "botTookOver": "ボットがこのチャットを引き継ぎました",
       "released": "会話を解放しました",
-      "passed": "会話をエスカレーションパートナーに渡しました",
+      "passed": "会話を別のアプリに引き継ぎました",
       "serviceRejected": "メッセージを送信できませんでした：{owner}がこの会話に対応中です"
     },
     "context": {
@@ -10393,8 +10816,7 @@
       "finish": "終了する",
       "resetPoints": "ポイントをリセット",
       "triggerRewards": "報酬を送信",
-      "viewParticipants": "参加者を表示",
-      "copyLink": "公開リンクをコピー"
+      "viewParticipants": "参加者を表示"
     },
     "confirm": {
       "publishTitle": "このリーダーボードを公開しますか？",
@@ -11669,7 +12091,17 @@
       "error": "ボードを読み込めませんでした",
       "processing": "このステージを処理中…",
       "moveFailed": "カードを移動できませんでした",
+      "reorderNeedsManualSort": "並べ替えを「手動の順序」に切り替えると、ステージ内でカードを並べ替えられます。",
+      "dragHandle": "ドラッグしてカードを移動",
+      "dragInstructions": "カードを持ち上げるには、ドラッグハンドルでスペースキーまたはEnterキーを押します。矢印キーで移動し、スペースキーまたはEnterキーで置き、Escapeキーでキャンセルします。",
+      "announce": {
+        "pickedUp": "{name} を持ち上げました。",
+        "over": "{name} は {stage} の上にあります。",
+        "dropped": "{name} を {stage} に置きました。",
+        "cancelled": "移動をキャンセルしました。{name} は元の位置に戻りました。"
+      },
       "sortOptions": {
+        "manualAsc": "手動の順序",
         "createdAtDesc": "作成日 (新しい順)",
         "createdAtAsc": "作成日 (古い順)",
         "updatedAtDesc": "更新日 (新しい順)",
@@ -11992,41 +12424,138 @@
     "noWorkspaces": "管理者であるワークスペースがないため、このアプリケーションを承認できません。"
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
+    "title": "MCPコネクタ",
     "streamableUrl": "Streamable HTTP URL",
-    "sseUrl": "Legacy SSE URL",
+    "sseUrl": "従来のSSE URL",
     "guide": {
-      "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "title": "MCPクライアントを接続",
+      "subtitle": "使っているアプリを選び、3つのステップに沿って設定します。",
+      "ownerOnly": "MCPアクセスを承認できるのは、ワークスペースのオーナーとsuperAdminのみです。ワークスペースは承認画面で選択します。",
+      "otherClients": "その他のMCP対応クライアントも利用できます",
+      "otherIntro": "その他のMCP対応クライアントでは、以下のエンドポイントと設定を使用してください。",
+      "opensInNewTab": "（新しいタブで開きます）",
+      "actions": {
+        "addConnector": "コネクタを追加",
+        "startChatting": "チャットを始める"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "コネクタのURLをコピー",
+            "body": "次のステップでこのURLをClaudeに貼り付けます。"
+          },
+          "step2": {
+            "title": "Claude → Customize → Connectors → Add custom connector を開く",
+            "body": "下のボタンでClaudeのコネクタ一覧が開きます。Add custom connectorをクリックし、名前を付けてURLを貼り付けてください。Claudeのデスクトップアプリとモバイルアプリにも表示されます。"
+          },
+          "step3": {
+            "title": "Connectをクリックしてアクセスを承認",
+            "body": "サインインしてワークスペースを選び、承認します。あとはチャットからClaudeに連絡先・フロー・一斉配信の作業を頼めます。"
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "コネクタのURLをコピー",
+            "body": "次のステップでこのURLをChatGPTに貼り付けます。"
+          },
+          "step2": {
+            "title": "ChatGPT → Settings → Apps & Connectors → Create を開く",
+            "body": "下のボタンでChatGPTの設定が開きます。Createが見当たらない場合は、Advanced settingsでDeveloper modeをオンにしてください。コネクタに名前を付け、URLを貼り付けてOAuthを選びます。"
+          },
+          "step3": {
+            "title": "接続してアクセスを承認",
+            "body": "サインインしてワークスペースを選び、承認します。その後、新しいチャットでコネクタをオンにして使います。"
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "インストールコマンドをコピー",
+            "body": "ターミナルで実行します。"
+          },
+          "step2": {
+            "title": "Claude Codeからサインイン",
+            "body": "Claude Codeを起動して /mcp と入力し、サーバーを選んでAuthenticateを選択します。ブラウザが開きます。"
+          },
+          "step3": {
+            "title": "アクセスを承認",
+            "body": "ワークスペースを選んで承認します。これでClaude Codeからワークスペースのツールを使えます。"
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "設定をコピー",
+            "body": "次のステップでCursorに貼り付けます。"
+          },
+          "step2": {
+            "title": "Cursor Settings → MCP → Add new MCP server を開く",
+            "body": "設定をmcp.jsonに貼り付けて保存します。サーバーの横にLoginボタンが表示されます。"
+          },
+          "step3": {
+            "title": "アクセスを承認",
+            "body": "Loginをクリックし、ワークスペースを選んで承認します。Cursorのエージェントにツールが表示されます。"
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "プラグインをインストール",
+            "body": "ターミナルでこのコマンドを実行します。"
+          },
+          "step2": {
+            "title": "サインイン",
+            "body": "このコマンドを実行します。ブラウザが開きます。"
+          },
+          "step3": {
+            "title": "アクセスを承認",
+            "body": "ワークスペースを選んで承認します。これでOpenClawからワークスペースのツールを使えます。"
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "設定をコピー",
+            "body": "次のステップでHermesの設定に追加します。"
+          },
+          "step2": {
+            "title": "~/.hermes/config.yaml に追加",
+            "body": "~/.hermes/config.yaml の mcp_servers の下に貼り付けて保存します。その後、Hermesでこのコマンドを実行します。"
+          },
+          "step3": {
+            "title": "アクセスを承認",
+            "body": "Hermesがブラウザを開きます。サインインしてワークスペースを選び、承認します。これでHermesからワークスペースのツールを使えます。"
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
-      "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdio": "stdioフォールバック",
+      "stdioHint": "このフォールバックにはワークスペーストークンを使用してください。",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "その他のクライアント"
     },
     "grants": {
-      "title": "Authorized applications",
-      "description": "Grants belong to your account and apply to every workspace you administer; revoking disconnects the client everywhere.",
-      "empty": "OAuth grants appear here after you connect an MCP client.",
-      "client": "Client",
-      "scopes": "Scopes",
-      "firstAuthorizedAt": "First authorized",
-      "lastRefreshedAt": "Last refreshed",
-      "activeUntil": "Active until",
-      "noActiveToken": "No active token",
-      "revoke": "Revoke",
-      "revokeConfirmTitle": "Revoke application access?",
-      "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
-      "revokedSuccess": "Application access revoked.",
-      "notFound": "OAuth grant no longer exists"
+      "title": "承認済みアプリケーション",
+      "description": "許可はアカウントに紐づき、管理しているすべてのワークスペースに適用されます。取り消すと、すべての場所でクライアントが切断されます。",
+      "empty": "MCPクライアントを接続すると、OAuthの許可がここに表示されます。",
+      "client": "クライアント",
+      "scopes": "スコープ",
+      "firstAuthorizedAt": "初回承認日時",
+      "lastRefreshedAt": "最終更新日時",
+      "activeUntil": "有効期限",
+      "noActiveToken": "有効なトークンなし",
+      "revoke": "取り消す",
+      "revokeConfirmTitle": "アプリケーションのアクセスを取り消しますか？",
+      "revokeConfirmDescription": "{clientName}のアクセスを取り消しますか？すべての場所でクライアントが切断されます。",
+      "revokedSuccess": "アプリケーションのアクセスを取り消しました。",
+      "notFound": "このOAuth許可は存在しません"
+    },
+    "unavailableOnDomain": {
+      "title": "このドメインでは利用できません",
+      "body": "Claude や ChatGPT などの AI アシスタントとの接続は、このドメインではまだ利用できません。既存の認可は下に表示されており、引き続き取り消すことができます。"
     }
   },
   "connectionStatus": {
@@ -12055,17 +12584,21 @@
     "add": "追加",
     "addCategory": "カテゴリを追加",
     "renameCategory": "名前を変更",
-    "editCategories": "カテゴリを編集",
+    "editListing": "掲載を編集",
     "templateId": "テンプレートID",
     "template": "テンプレート",
     "categories": "カテゴリ",
     "categoriesPlaceholder": "カテゴリなし",
     "close": "閉じる",
     "removeChip": "{name}を外す",
+    "moreSelected": "他 {count} 件",
     "categoriesHint": "任意です。カテゴリがない場合、テンプレートは「すべて」にのみ表示されます。",
+    "languages": "言語",
+    "allLanguages": "すべての言語",
+    "languagesHint": "任意。空のままにすると、すべての言語でテンプレートが表示されます。",
     "noCategoriesYet": "カテゴリはまだありません。",
     "added": "テンプレートをストアに追加しました",
-    "updated": "カテゴリを更新しました",
+    "updated": "掲載を更新しました",
     "removed": "テンプレートをストアから削除しました",
     "removeError": "テンプレートを削除できませんでした",
     "removeTitle": "{name}を削除しますか？",
@@ -12107,16 +12640,18 @@
       "categoryLimit": "ストアのカテゴリは最大{categoryLimit}個です。"
     },
     "store": {
-      "subtitle": "ワンクリックでインストールできる既製のテンプレート。",
       "pageTitle": "{tenantName} – テンプレートストア",
       "empty": "ストアにはまだテンプレートがありません。",
       "search": "テンプレートを検索",
-      "all": "すべて",
-      "categories": "ストアのカテゴリ",
-      "noResults": "検索に一致するテンプレートはありません。",
-      "clearSearch": "検索をクリア",
-      "by": "作成者：{publisherName}",
-      "loadFailed": "テンプレートを読み込めませんでした。しばらくしてからもう一度お試しください。"
+      "noResults": "フィルターに一致するテンプレートがありません。",
+      "clearSearch": "フィルターをクリア",
+      "loadFailed": "テンプレートを読み込めませんでした。しばらくしてからもう一度お試しください。",
+      "languageValue": "言語：{language}",
+      "allLanguages": "すべての言語",
+      "otherLanguages": "その他の言語",
+      "allChannels": "すべてのチャネル",
+      "channel": "チャネル",
+      "uncategorized": "その他"
     },
     "picker": {
       "placeholder": "テンプレートを選択",
@@ -12125,12 +12660,29 @@
       "error": "テンプレートを読み込めませんでした。",
       "retry": "再試行",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "カテゴリを設定",
+      "setLanguages": "言語を設定",
+      "categoriesHint": "選択したテンプレート（{count}）のカテゴリを置き換えます。空にするとすべてのカテゴリが外れます。",
+      "languagesHint": "選択したテンプレート（{count}）の言語を置き換えます。空にするとすべての言語で表示されます。",
+      "updated": "選択したテンプレートを更新しました",
+      "removeTitle": "選択したテンプレートを削除しますか？",
+      "removeDescription": "選択数：{count}。ストアから消えます。テンプレート自体とそのインストールには影響しません。",
+      "removed": "選択したテンプレートをストアから削除しました",
+      "setChannels": "チャネルを設定",
+      "channelsHint": "選択したテンプレート（{count}）のチャネルを置き換えます。空にするとすべてのチャネルになります。"
+    },
+    "channels": "チャネル",
+    "channelsHint": "任意。すべてのチャネルで動作するテンプレートの場合は空のままにしてください。ストアにアイコンとして表示され、訪問者はチャネルで絞り込めます。"
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "削除されるワークスペース",
+    "moreWorkspaces": "ほか {count} 件",
     "noWorkspaces": "所有しているワークスペースはありません。",
     "warningGracePeriod": "削除は24時間の猶予期間後に開始されます。",
     "warningIrreversible": "この操作は元に戻せません。",
@@ -12139,7 +12691,6 @@
     "confirmationLabel": "確認",
     "confirmationHint": "確認するには <code>DELETE</code> と入力してください。",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "キャンセル",
     "backToSignIn": "サインインに戻る",
@@ -12158,6 +12709,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -12178,6 +12730,110 @@
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
   },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "カスタムフィールドの値 {count} 件をスキップしました（型の不一致または無効な値）",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
   "deleteAccountPage": {
     "title": "ChatbotX アカウントの削除",
     "intro": "次のいずれかの方法で、アカウントとそのデータを削除できます。",
@@ -12193,5 +12849,2087 @@
     "sharedWorkspace": "所有するワークスペースに他のメンバーがいる場合、そのワークスペースはメンバーからも削除されます。",
     "retainedTitle": "保持するデータ",
     "retained": "他の人が所有するワークスペースに書いたメモは、名前を削除した状態で残ります。削除が行われたことの記録は保持されます。請求および領収書の記録は、法律で求められる期間保持される場合があります。"
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "この連絡先がやり取りしているページ",
+    "lastMessage": "最後のメッセージ",
+    "morePages": "他 {count} 件"
+  },
+  "conversationParticipants": {
+    "joined": "{names} が会話に参加しました",
+    "joinedShort": "{count, plural, one {{names} が参加} other {{names} が参加}}",
+    "replied": "{name} が返信しました {time}",
+    "showMore": "さらに表示",
+    "label": "この会話で返信した人",
+    "unnamedMember": "メンバー",
+    "loadMoreFailed": "メンバーをこれ以上読み込めませんでした",
+    "lastMessageBy": "{name} の最後のメッセージ",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "色",
+    "choose": "色を選択",
+    "none": "なし",
+    "noneHint": "色のないタグは、受信トレイの入力欄の上に表示されません。",
+    "presetLabel": "色 {color} を選択",
+    "previewLabel": "テーマカラーのプレビュー",
+    "previewPlaceholder": "タグ名"
+  },
+  "composerTags": {
+    "title": "タグ",
+    "searchLabel": "タグを検索",
+    "searchPlaceholder": "タグを検索",
+    "expand": "すべて表示",
+    "collapse": "表示を減らす",
+    "loadMore": "さらに読み込む",
+    "loadError": "タグを読み込めませんでした。",
+    "noMatch": "検索に一致するタグはありません。",
+    "addFailed": "タグ「{name}」を追加できませんでした。",
+    "removeFailed": "タグ「{name}」を削除できませんでした。",
+    "refreshFailed": "タグを更新できませんでした。再読み込みして最新の状態を確認してください。",
+    "disabledNoContact": "この会話にはタグを付けるコンタクトがありません。",
+    "disabledBlocked": "このコンタクトはブロックされているため、タグを変更できません。",
+    "disabledNoAccess": "このコンタクトのタグを変更する権限がありません。"
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {他 # 件のタグ} other {他 # 件のタグ}}"
+  },
+  "posts": {
+    "title": "投稿",
+    "searchPlaceholder": "テキスト、リンク、投稿IDで検索",
+    "dateFrom": "開始日",
+    "dateTo": "終了日",
+    "export": {
+      "title": "この期間の投稿のコメントをエクスポート(最大{count}件)",
+      "needsRange": "コメントをエクスポートするには開始日と終了日を選択してください。",
+      "nothing": "この期間にこのフィルターに一致する投稿はありません。",
+      "failed": "エクスポートに失敗しました。もう一度お試しください。",
+      "done": "{count, plural, one {#件の投稿のコメントをエクスポートしました。} other {#件の投稿のコメントをエクスポートしました。}}",
+      "doneLimited": "最新の{count}件の投稿のコメントをエクスポートしました。ほかにも一致する投稿があります。期間を絞って残りをエクスポートしてください。",
+      "truncated": "行数の上限でエクスポートが途中で切れました。期間またはフィルターを絞って残りをエクスポートしてください。",
+      "quotaExceeded": "このアカウントのメッセージ上限に達したため、ダウンロードは行われませんでした。プランをアップグレードするか、次の請求期間までお待ちください。",
+      "blocked": "このワークスペースのプランまたはトライアルは期限切れです。",
+      "menu": "エクスポート",
+      "rowsTitle": "投稿の一覧をエクスポート(1投稿につき1行)",
+      "rowsDone": "投稿の一覧をエクスポートしました。",
+      "rowsTruncated": "投稿数の上限で一覧が途中までになりました。フィルターを絞って残りをエクスポートしてください。",
+      "sourceStored": "保存済みデータ",
+      "sourceChannel": "チャネルから読み込む",
+      "columns": {
+        "commentId": "コメントID",
+        "createdAt": "作成日時",
+        "firstCommentAt": "最初のコメント日時",
+        "post": "投稿",
+        "customer": "送信者名",
+        "senderId": "送信者ID",
+        "hidden": "非表示",
+        "text": "メッセージ",
+        "email": "メールアドレス",
+        "tags": "タグ",
+        "hasPhone": "電話番号あり",
+        "phone": "電話番号",
+        "conversationLink": "ライブチャットのリンク",
+        "assignee": "担当管理者"
+      },
+      "dialog": {
+        "description": "読み取り元とファイルの内容を選択してください。",
+        "source": "データソース",
+        "columns": "列",
+        "columnsPlaceholder": "列を選択",
+        "dedupe": "重複を削除",
+        "dedupePhonesHint": "電話番号ごとに1行。",
+        "dedupeEmailsHint": "メールアドレスごとに1行。",
+        "tags": "タグ",
+        "tagsHint": "選択したすべてのタグを持つ連絡先のコメントのみを残します。",
+        "tagsMax": "タグは最大{max}個まで選択できます。",
+        "tagsLoading": "タグを読み込み中...",
+        "noTags": "このワークスペースにはまだタグがありません。",
+        "submit": "CSVをダウンロード"
+      }
+    },
+    "showAllPosts": "コメントのない投稿も表示",
+    "noCaption": "テキストなし",
+    "untitledPost": "{network} {type} · {id}",
+    "liveNow": "ライブ配信中",
+    "empty": "条件に一致する投稿はありません。",
+    "loadMore": "さらに読み込む",
+    "columns": {
+      "content": "投稿",
+      "topic": "トピック",
+      "author": "作成者",
+      "pages": "ページ",
+      "status": "ステータス"
+    },
+    "contentType": {
+      "text": "テキスト",
+      "photo": "写真",
+      "video": "動画",
+      "reel": "リール",
+      "carousel": "カルーセル",
+      "story": "ストーリーズ",
+      "live": "ライブ",
+      "link": "リンク",
+      "audio": "音声",
+      "other": "その他"
+    },
+    "filters": {
+      "channel": "チャネル",
+      "allChannels": "すべてのチャネル",
+      "inbox": "ページ / アカウント",
+      "allInboxes": "すべてのページとアカウント",
+      "postType": "投稿の種類",
+      "commentSettings": "コメント設定",
+      "hidden": "非表示のコメント",
+      "notHidden": "非表示でないコメント",
+      "phoneHidden": "電話番号付きで非表示のコメント",
+      "phoneNotHidden": "電話番号付きで非表示でないコメント",
+      "skipped": "スキップしたコメント",
+      "notSkipped": "スキップしていないコメント",
+      "sort": "並べ替え",
+      "topics": "トピック",
+      "title": "フィルター",
+      "engagement": "エンゲージメント",
+      "topicSearch": "トピックを検索",
+      "author": "作成者",
+      "allAuthors": "すべての作成者"
+    },
+    "postType": {
+      "all": "すべて",
+      "photo": "写真",
+      "video": "動画",
+      "post": "投稿",
+      "pastLive": "終了したライブ",
+      "liveNow": "ライブ配信中"
+    },
+    "sort": {
+      "newest": "新しい順",
+      "mostComments": "コメントが多い順",
+      "fewestComments": "コメントが少ない順",
+      "mostPhones": "電話番号が多い順",
+      "fewestPhones": "電話番号が少ない順",
+      "mostEngagement": "エンゲージメントが多い順",
+      "leastEngagement": "エンゲージメントが少ない順",
+      "mostShares": "シェアが多い順",
+      "fewestShares": "シェアが少ない順"
+    },
+    "settings": {
+      "hideComments": "すべてのコメントを非表示",
+      "hidePhoneComments": "電話番号付きのコメントを非表示",
+      "skipComments": "コメントをスキップ（既読にする）",
+      "unavailable": "このチャネルは投稿ごとのコメント設定にまだ対応していません。"
+    },
+    "sync": {
+      "refresh": "投稿を更新",
+      "started": "投稿を同期しています。新しい投稿はまもなく表示されます。",
+      "alreadyRunning": "同期はすでに実行中か、直前に完了しました。",
+      "failedCount": "{count, plural, one {#件のページを同期できませんでした} other {#件のページを同期できませんでした}}",
+      "reconnect": "チャネルを再接続",
+      "reconnectWithPermission": "再接続して投稿へのアクセスを許可してください",
+      "retry": "再試行"
+    },
+    "topics": {
+      "edit": "トピックを編集",
+      "newPlaceholder": "新しいトピック名",
+      "empty": "トピックはまだありません。名前を入力して作成してください。"
+    },
+    "emptyHint": "別の条件を試すか、「コメントのない投稿も表示」をオンにしてください。",
+    "actions": {
+      "viewComments": "コメントを見る",
+      "viewOriginal": "元の投稿を見る",
+      "refreshPost": "チャネルから更新",
+      "refreshRemoved": "この投稿はチャンネル上に存在しなくなったため、非表示にしました。",
+      "refreshUnavailable": "チャンネルから投稿を読み取れませんでした。しばらくしてからもう一度お試しください。",
+      "refreshRateLimited": "チャンネルからリクエストの間隔を空けるよう求められました。数分後にもう一度お試しください。",
+      "refreshCooldown": "この投稿はたった今更新されました。1分後にもう一度お試しください。",
+      "downloadPhones": "電話番号をダウンロード",
+      "downloadComments": "コメントをダウンロード",
+      "viewDetails": "詳細を見る",
+      "download": "ダウンロード",
+      "downloadEmails": "メールアドレスをダウンロード"
+    },
+    "merge": {
+      "title": "投稿を統合",
+      "selectAll": "すべて選択",
+      "selected": "{count}/{max}件を選択中",
+      "confirm": "投稿を統合"
+    },
+    "comments": {
+      "title": "この投稿のすべてのコメント",
+      "mergedTitle": "{count}件の投稿から統合したコメント",
+      "searchPlaceholder": "コメントを検索",
+      "phoneOnly": "電話番号あり",
+      "empty": "表示するコメントがありません。",
+      "loadOlder": "古いコメントを読み込む",
+      "like": "コメントにいいね",
+      "delete": "コメントを削除",
+      "confirmDelete": "もう一度クリックで削除",
+      "hidden": "非表示",
+      "unknownAuthor": "不明な顧客",
+      "repliesTo": "{name} への返信"
+    },
+    "state": {
+      "noChannelTitle": "接続済みのチャネルがありません",
+      "noChannelHint": "Messenger、Instagram、Threads、TikTok のチャネルを接続すると、投稿がここに表示されます。",
+      "connectChannel": "チャネルを接続",
+      "neverSyncedTitle": "投稿はまだ読み込まれていません",
+      "neverSyncedHint": "接続済みチャネルの投稿を読み込みます。バックグラウンドで実行され、数分かかる場合があります。",
+      "loadPosts": "投稿を読み込む"
+    },
+    "counts": {
+      "comments": "コメント",
+      "reactions": "リアクション",
+      "shares": "シェア",
+      "phones": "電話番号付きコメント",
+      "unknown": "未報告"
+    },
+    "tabs": {
+      "posts": "投稿",
+      "calendar": "カレンダー",
+      "connect": "接続",
+      "feeds": "フィード",
+      "analytics": "分析"
+    },
+    "calendar": {
+      "views": {
+        "month": "月",
+        "week": "週",
+        "day": "日",
+        "list": "リスト"
+      },
+      "viewLabel": "カレンダー表示",
+      "previous": "前の期間",
+      "next": "次の期間",
+      "today": "今日",
+      "network": "ネットワーク",
+      "destination": "ページまたはプロフィール",
+      "allNetworks": "すべてのネットワーク",
+      "allDestinations": "すべてのページとプロフィール",
+      "noText": "（テキストなし）",
+      "noDate": "日付なし",
+      "noDateEmpty": "日付のない下書きはここに表示されます。投稿をここにドロップすると下書きに戻ります。",
+      "newPostOn": "{date}に新しい投稿",
+      "more": "他 {count} 件",
+      "emptyDay": "この日の投稿はありません。",
+      "emptyHint": "この期間に予定されているものはありません。",
+      "loading": "読み込み中…",
+      "loadError": "カレンダーを読み込めませんでした。",
+      "retry": "再試行",
+      "readOnly": "このワークスペースは読み取り専用のため、投稿の移動や作成はできません。",
+      "truncated": "この期間の投稿の一部のみ表示しています。期間を絞るか、ネットワークまたはアカウントで絞り込んでください。",
+      "openPost": "投稿を開く",
+      "moveToDrafts": "下書きに戻す",
+      "reschedule": "日時を変更",
+      "schedule": "予約する",
+      "rescheduleLabel": "公開日時",
+      "scheduleLabel": "予約日時",
+      "pickTime": "日付と時刻を選択",
+      "status": {
+        "draft": "下書き"
+      },
+      "errors": {
+        "past": "現在から15分以上先の時刻を選んでください。",
+        "cannotUnschedule": "予約済みの投稿のみ下書きに戻せます。"
+      },
+      "list": {
+        "filterLabel": "ステータスで絞り込む",
+        "filterCount": "{label}、{count, plural, one {#件の投稿} other {#件の投稿}}",
+        "filters": {
+          "all": "すべて",
+          "drafts": "下書き",
+          "scheduled": "予約済み",
+          "published": "公開済み",
+          "needsAttention": "要対応"
+        },
+        "empty": {
+          "all": "投稿はありません",
+          "drafts": "下書きの投稿はありません",
+          "scheduled": "予約済みの投稿はありません",
+          "published": "公開済みの投稿はありません",
+          "needsAttention": "対応が必要なものはありません"
+        },
+        "loadMore": "さらに読み込む"
+      },
+      "freeSlots": {
+        "label": "空き投稿時間",
+        "compose": "{time} に新規投稿",
+        "truncated": "これ以外の空き時間は表示されていません"
+      }
+    },
+    "connect": {
+      "title": "接続",
+      "connectNetwork": "{network}を連携",
+      "reconnect": "再接続",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "1つのページを再接続すると、同じFacebookログインのすべてのページが更新されます。",
+      "comingSoon": "まだ利用できません",
+      "noneConnected": "{network} アカウントはまだ接続されていません。",
+      "tiktokInboxHint": "アカウントのコメントとメッセージを接続します。投稿用アカウントは別に管理します。",
+      "addPublishingAccount": "投稿用アカウントを追加",
+      "connectedAlready": "{count, plural, one {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。} other {#件のアカウントが接続済みです。クリックして別のアカウントを追加できます。}}",
+      "truncated": "最初の{count}ページを表示しています。",
+      "tiktokTitle": "TikTok投稿用アカウント",
+      "pageCount": "{count, plural, one {#ページ} other {#ページ}}",
+      "verify": "確認",
+      "verified": "アカウントを確認しました。",
+      "syncDestinations": "ページを同期",
+      "destinationsSynced": "ページとプロフィールを更新しました。",
+      "disconnect": "接続解除",
+      "confirmDisconnect": "もう一度クリックで接続解除",
+      "disconnected": "アカウントの接続を解除しました。",
+      "missingScopes": "不足している権限: {scopes}。再接続して付与してください。",
+      "lastVerified": "{date} に確認",
+      "status": {
+        "connected": "接続済み",
+        "needsReauth": "再接続が必要",
+        "disconnected": "接続解除済み"
+      },
+      "reason": {
+        "tokenRejected": "プラットフォームが保存済みのログインを拒否しました。アカウントを再接続してください。",
+        "tokenExpired": "保存済みのログインの有効期限が切れました。アカウントを再接続してください。",
+        "refreshRejected": "プラットフォームがログインの更新を拒否しました。アカウントを再接続してください。",
+        "permissionNotGranted": "一部の権限が不足しています。アカウントを再接続して付与してください。"
+      },
+      "emptyTitle": "接続済みのチャネルはまだありません",
+      "emptyAction": "チャネルへ移動",
+      "schedule": {
+        "open": "投稿時間",
+        "title": "{name} の投稿時間",
+        "description": "キューに追加した投稿には、このリストの次の空き時間が割り当てられます。",
+        "timezone": "タイムゾーン: {timezone}",
+        "maxTimes": "1日あたり最大 {count} 件",
+        "dayOn": "{day}に投稿",
+        "noTimes": "時間なし",
+        "addTime": "時間を追加",
+        "timeLabel": "{day}の新しい時間",
+        "removeTime": "{time} を削除",
+        "copyTo": "他の曜日にコピー",
+        "copyApply": "コピー",
+        "save": "保存",
+        "saved": "投稿時間を保存しました。",
+        "reflowMoved": "{count, plural, one {キュー内の # 件の投稿を新しい時間に移動しました。} other {キュー内の # 件の投稿を新しい時間に移動しました。}}",
+        "reflowDetached": "{count, plural, one {キュー内の # 件の投稿に投稿時間がなくなりました。時間は保持されますがキューから外れます（カスタム時間になります）。} other {キュー内の # 件の投稿に投稿時間がなくなりました。時間は保持されますがキューから外れます（カスタム時間になります）。}}"
+      }
+    },
+    "detail": {
+      "title": "投稿の詳細",
+      "caption": "本文",
+      "metrics": "エンゲージメント",
+      "metricsUnavailable": "— と表示された数値は、チャンネルからまだ報告されていません。",
+      "views": "表示回数",
+      "settings": "コメント設定",
+      "settingsHint": "この設定は、この投稿の新しいコメントに適用されます。既存のコメントは変更されません。",
+      "skipCommentsHint": "新しいコメントをすべて既読にします。自動化は引き続き実行されます。",
+      "hideCommentsHint": "この投稿の新しいコメントをすべて非表示にします。",
+      "hidePhoneCommentsHint": "電話番号を含む新しいコメントを非表示にします。",
+      "topics": "トピック",
+      "info": "情報",
+      "postId": "投稿ID",
+      "channel": "チャネル",
+      "contentType": "種類",
+      "author": "作成者",
+      "publishedAt": "投稿日",
+      "metricsUpdated": "数値の更新",
+      "never": "未計測",
+      "ownerPage": "ページ",
+      "ownerAccount": "アカウント"
+    },
+    "feeds": {
+      "title": "フィードからの自動投稿",
+      "description": "RSS または Atom フィードの新しい項目を投稿に変換します。最初のチェックでは、フィードにすでにある項目を記録するだけです。",
+      "add": "フィードを追加",
+      "empty": "フィードはまだありません。追加すると、新しい記事が自動的に投稿になります。",
+      "status": {
+        "active": "有効",
+        "paused": "一時停止中",
+        "error": "一時停止中 – フィードエラー"
+      },
+      "mode": {
+        "draft": "下書きとして保存",
+        "queue": "自動でキューに追加"
+      },
+      "lastChecked": "最終チェック: {time}",
+      "neverChecked": "未チェック",
+      "firstCheckPending": "最初のチェックでは、フィードにすでにある項目を記録するだけで、投稿は作成されません。",
+      "every": "{minutes} 分ごと",
+      "destinations": "{count, plural, one {# 件の投稿先} other {# 件の投稿先}}",
+      "actions": {
+        "checkNow": "今すぐチェック",
+        "pause": "一時停止",
+        "resume": "再開",
+        "edit": "編集",
+        "delete": "削除",
+        "items": "項目",
+        "sendTest": "テスト送信"
+      },
+      "toast": {
+        "checkStarted": "チェックを開始しました",
+        "paused": "フィードを一時停止しました",
+        "resumed": "フィードを再開しました",
+        "deleted": "フィードを削除しました",
+        "saved": "フィードを保存しました",
+        "testDraftCreated": "テスト用の下書きを作成しました",
+        "openDraft": "下書きを開く",
+        "testUsedTemplate": "AI が文章を作成できなかったため、テキストテンプレートを使用しました。"
+      },
+      "deleteConfirm": "このフィードと項目の履歴を削除しますか？作成済みの投稿は残ります。",
+      "error": {
+        "blocked": "このフィードのアドレスは許可されていません。",
+        "timeout": "フィードの応答に時間がかかりすぎました。",
+        "tooLarge": "フィードのサイズが 2 MB を超えています。",
+        "badStatus": "フィードがエラーを返しました。",
+        "badContentType": "このアドレスは RSS または Atom フィードではありません。",
+        "unreachable": "フィードに接続できませんでした。",
+        "tooManyRedirects": "フィードのリダイレクトが多すぎます。",
+        "invalidFeed": "フィードを読み取れませんでした。",
+        "internal": "フィードのチェック中に問題が発生しました。",
+        "postRefused": "投稿を作成できませんでした（例：空いている投稿時間がない、ワークスペースがブロックされているなど）。次回のチェックで再試行します。"
+      },
+      "apiError": {
+        "feedUrlTaken": "このフィードはすでに追加されています。",
+        "feedCheckCooldown": "フィードの手動チェックは 5 分に 1 回までです。",
+        "feedPreviewRateLimited": "プレビューの回数が多すぎます。しばらくしてからもう一度お試しください。",
+        "feedNotParseable": "このアドレスは RSS または Atom フィードではありません。サイトのアドレスに /feed または /rss を付けてみてください。",
+        "feedUnreachable": "このアドレスにアクセスできませんでした。確認してもう一度お試しください。",
+        "feedTestRateLimited": "テスト投稿が多すぎます。しばらくしてからもう一度お試しください。",
+        "feedHasNoItems": "このフィードにはまだ項目がありません。",
+        "feedFetchRateLimited": "フィードのアドレス確認が多すぎます。しばらくしてからもう一度お試しください。",
+        "feedCheckInProgress": "このフィードの確認はすでに待機中または実行中です。"
+      },
+      "form": {
+        "createTitle": "フィードを追加",
+        "editTitle": "フィードを編集",
+        "name": "名前",
+        "url": "フィードのアドレス",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "プレビュー",
+        "previewEmpty": "このフィードには項目がありません。",
+        "destinations": "投稿先",
+        "noDestinations": "先にソーシャルアカウントを接続してください。",
+        "interval": "チェック間隔",
+        "dailyCap": "1 日の最大投稿数",
+        "mode": "新しい項目の扱い",
+        "modeDraftHelp": "新しい項目はそれぞれ下書きになり、確認してから投稿できます。",
+        "modeQueueHelp": "新しい項目は投稿先の投稿スケジュールに従ってキューに追加され、確認なしで公開されます。",
+        "template": "投稿テキスト",
+        "templateHelp": "使用できる変数: {variables}",
+        "save": "保存",
+        "cancel": "キャンセル",
+        "didYouMean": "{url} のことですか?",
+        "useSuggestion": "使用",
+        "aiWrite": "各投稿を AI で作成する",
+        "aiWriteHelp": "AI が項目のタイトル、概要、リンクから文章を作成します。できない場合は下のテキストテンプレートを使用します。",
+        "aiInstructions": "AI への追加指示(任意)",
+        "aiInstructionsHelp": "例: 親しみやすいトーン、店名を入れる。300 文字まで。",
+        "postLatestOnFirstCheck": "最初のチェックで最新の項目を投稿する",
+        "postLatestOnFirstCheckHelp": "オフの場合、最初のチェックではフィードにすでにある項目を記録するだけです。",
+        "contentTitle": "投稿の内容",
+        "templateInsert": "フィールドを挿入",
+        "templateVariables": "項目のフィールド",
+        "templateFeedFields": "このフィードで見つかったフィールド",
+        "templatePresets": "テンプレートから始める",
+        "presetTitleLink": "タイトルとリンク",
+        "presetSummaryHashtags": "タイトル、要約、リンク、ハッシュタグ",
+        "presetProduct": "商品：タイトル、価格、リンク",
+        "templateLegacy": "このフィードは古い {token} 記法を使用しており、変換するまで従来どおり投稿されます。",
+        "templateConvert": "新しい構文に変換",
+        "templateHint": "メニューからフィールドを挿入するか、{example} のように入力します。使えるフィルター：{filters}。",
+        "templateProblem": "{line} 行目、{column} 列目：{message}",
+        "previewTitle": "プレビュー",
+        "previewSample": "サンプル項目",
+        "previewHint": "フィードのアドレスをプレビューすると、投稿の見た目を確認できます。",
+        "previewCharacters": "{network}：{count} 文字",
+        "previewDropped": "この投稿から除外された投稿先：{count}",
+        "previewFiltered": "除外：{reason}",
+        "previewSkipped": "この項目はスキップされます。",
+        "previewNoPicture": "画像なし",
+        "mediaTitle": "画像",
+        "mediaMode": "画像の取得元",
+        "mediaModeAuto": "フィードから（自動）",
+        "mediaModeField": "フィールドまたはアドレスから",
+        "mediaModeNone": "画像なし",
+        "mediaField": "フィールドまたはアドレス",
+        "mediaFieldHelp": "画像のアドレスを返すテンプレート。例：{example}。",
+        "mediaLibrary": "予備の画像",
+        "mediaLibraryHelp": "メディアライブラリから。項目に専用の画像がない場合に使われます。",
+        "mediaLibraryAdd": "画像を追加",
+        "mediaRemove": "削除",
+        "postAs": "投稿の形式",
+        "postAsPhoto": "画像付き投稿",
+        "postAsLink": "リンク",
+        "postAsText": "テキストのみ",
+        "postAsHelpLink": "リンク：FacebookとThreadsで記事の画像付きのプレビューカードを表示します。",
+        "postAsHelpPhoto": "画像投稿：項目の画像がテキストと一緒に投稿されます。",
+        "postAsHelpText": "テキストのみ：文章とアドレスだけで、画像は付きません。",
+        "postAsTextFacebookWarning": "Facebookは、テキスト内のリンクにはリンクプレビューカード(画像)を作成しません。記事の画像付きカードを表示するには「リンク」を選んでください。",
+        "noImageFallback": "項目に画像がない場合",
+        "fallbackLink": "リンクを共有",
+        "fallbackText": "テキストのみ",
+        "fallbackSkip": "項目をスキップ",
+        "filtersTitle": "フィルター",
+        "filterInclude": "いずれかを含む",
+        "filterExclude": "いずれも含まない",
+        "filterCategories": "カテゴリーがいずれか",
+        "filterTermsHelp": "単語を入力して Enter を押してください。大文字小文字とアクセントは区別されません。",
+        "filterRequireImage": "画像のある項目のみ",
+        "filterMaxAge": "次より新しい項目のみ（時間）",
+        "networkTexts": "ネットワークごとに異なるテキスト",
+        "networkTextsHelp": "ネットワークごとに個別のテキストを書けます。テキストのないネットワークは共通テキストを使います。ネットワークが受け付けないテキストはスキップされ、短縮されることはありません。AIが書く投稿は1つの共通テキストを使います。",
+        "networkTabShared": "共通",
+        "networkTextUsesShared": "このネットワークは共通テキストを使います。",
+        "networkTextClear": "共通テキストを使う",
+        "networkTextAria": "{network}用のテキスト",
+        "fetchArticleImage": "記事ページで画像を探す",
+        "fetchArticleImageHelp": "アイテムに画像がない場合、その記事ページを1回読み込んでメイン画像（og:image）を取得します。投稿されるアイテムのみが対象で、読み込めないページが投稿を妨げることはありません。",
+        "previewArticlePicture": "記事ページを読み込みます"
+      },
+      "items": {
+        "title": "{name} の項目",
+        "empty": "チェック済みの項目はまだありません。",
+        "loadMore": "さらに読み込む",
+        "openPost": "投稿を開く",
+        "reasons": {
+          "existing": "追加時点ですでにフィードにありました",
+          "undated": "公開日がありません",
+          "tooOld": "古すぎます",
+          "perRunLimit": "1回のチェックあたりの上限を超えています",
+          "noDestination": "投稿先が選択されていません",
+          "emptyText": "投稿のテキストが空です",
+          "textTooLong": "投稿のテキストが長すぎます",
+          "invalid": "投稿が拒否されました",
+          "other": "このアイテムは使用できませんでした",
+          "aiFallback": "テンプレートから作成(AI が作成できませんでした)",
+          "excludedKeyword": "除外ワードを含む",
+          "missingKeyword": "必須ワードをひとつも含まない",
+          "category": "選択したカテゴリーに含まれない",
+          "noImage": "画像なし",
+          "tooOldForFilter": "年齢フィルターより古い",
+          "undatedForFilter": "年齢フィルターを確認する日付がない",
+          "imageFailed": "画像を使用できませんでした",
+          "noImageFallback": "画像なしで投稿されました",
+          "droppedTargets": "一部の投稿先が除外されました",
+          "templateError": "テンプレートを処理できませんでした",
+          "noDestinationAccepts": "この投稿に対応できる投稿先がありません",
+          "issueTextRequired": "投稿にテキストがありません",
+          "issueTextTooLong": "テキストがネットワークの上限を超えています",
+          "issueLinkNotSupported": "このネットワークはリンクを受け付けません",
+          "issueLinkRequired": "このネットワークにはリンクが必要です",
+          "issueTooManyLinks": "ネットワークが許可する数よりリンクが多すぎます",
+          "issueContentType": "このネットワークはこの種類の投稿を公開しません",
+          "issueMedia": "画像がネットワークの規則を満たしていません",
+          "issueOptions": "ネットワークの設定が無効です",
+          "issueParts": "このネットワークは続きのパートを受け付けません",
+          "issueDestination": "投稿先が現在公開できません",
+          "alreadyPosted": "この項目の投稿はすでに存在します"
+        },
+        "createPost": "投稿を作成",
+        "picture": "画像：{source}",
+        "dropped": "除外：{count}",
+        "imageSources": {
+          "enclosure": "添付画像",
+          "mediaContent": "メディアコンテンツ",
+          "mediaThumbnail": "サムネイル",
+          "itunesImage": "ポッドキャストのカバー",
+          "contentImage": "本文内の画像",
+          "jsonFeed": "JSON Feed の画像",
+          "field": "フィールドまたはアドレス",
+          "library": "メディアライブラリ",
+          "article": "記事ページ（og:image）"
+        },
+        "imageErrors": {
+          "unreachable": "画像をダウンロードできませんでした。",
+          "blocked": "画像のアドレスは許可されていません。",
+          "tooBig": "画像が大きすぎます。",
+          "notImage": "ファイルは使用できる画像ではありません。",
+          "storage": "画像を保存できませんでした。",
+          "articleUnreachable": "記事ページを読み込めませんでした。",
+          "articleNoImage": "記事ページに画像の指定がありません。"
+        }
+      },
+      "outcome": {
+        "created": "投稿を作成",
+        "skippedOld": "スキップ: すでに存在、または古すぎる",
+        "skippedInvalid": "スキップ: 拒否されました",
+        "skippedFiltered": "スキップ：除外されました",
+        "skippedNoImage": "スキップ：画像なし"
+      },
+      "deleteConfirmTitle": "「{name}」を削除しますか？",
+      "sendTestConfirm": {
+        "title": "テスト投稿を送信しますか？",
+        "description": "このフィードの最新アイテムから、フィードが作成するのと同じ方法で下書きが作成されます。公開はされません。下書きを開いて確認できます。"
+      },
+      "bulkDelete": {
+        "selectAll": "すべて選択",
+        "selectFeed": "{name} を選択",
+        "deleteSelected": "選択項目を削除 ({count})",
+        "confirmTitle": "{count, plural, one {# 件のフィードを削除しますか？} other {# 件のフィードを削除しますか？}}",
+        "confirmDescription": "選択したフィードとそのアイテム履歴が削除されます。すでに作成された投稿は残ります。",
+        "success": "{count, plural, one {# 件のフィードを削除しました} other {# 件のフィードを削除しました}}"
+      },
+      "columns": {
+        "name": "フィード",
+        "status": "ステータス",
+        "mode": "モード",
+        "schedule": "確認間隔",
+        "destinations": "投稿先",
+        "lastChecked": "最終確認"
+      },
+      "filters": {
+        "search": "フィードを検索",
+        "searchPlaceholder": "名前またはフィードのアドレスで検索",
+        "status": "ステータスで絞り込む",
+        "mode": "モードで絞り込む",
+        "destination": "投稿先で絞り込む",
+        "allStatuses": "すべてのステータス",
+        "allModes": "すべてのモード",
+        "allDestinations": "すべての投稿先",
+        "destinationsSelected": "{count, plural, one {# 件の投稿先} other {# 件の投稿先}}",
+        "noDestinations": "絞り込める投稿先がまだありません。",
+        "clear": "フィルターをクリア",
+        "noMatch": "これらの条件に一致するフィードはありません。"
+      },
+      "destinationsDialog": {
+        "title": "{name} の投稿先",
+        "removed": "削除された投稿先",
+        "close": "閉じる",
+        "edit": "投稿先を編集"
+      },
+      "lastRun": {
+        "noNew": "ソースに新しい項目はありません",
+        "skippedOnly": "新しい項目はスキップされました（古すぎる、またはフィルターで除外）",
+        "stale": "ソースが古いコピーを返しました。まもなく再確認します",
+        "notModified": "前回の確認以降、ソースに変更はありません",
+        "created": "{count, plural, one {投稿を#件作成} other {投稿を#件作成}}",
+        "refused": "{count, plural, one {ネットワークに拒否された項目: #件} other {ネットワークに拒否された項目: #件}}",
+        "waiting": "{count, plural, one {次回の確認を待つ新しい項目: #件} other {次回の確認を待つ新しい項目: #件}}",
+        "dailyCap": "1日の上限に達しました（24時間あたり{cap}件） — {count, plural, one {待機中の新しい項目: #件} other {待機中の新しい項目: #件}}",
+        "dailyCapUntil": "1日の上限に達しました（24時間あたり{cap}件） — {count, plural, one {待機中の新しい項目: #件} other {待機中の新しい項目: #件}}. 次に空く時刻: {until}"
+      }
+    },
+    "show": {
+      "label": "表示",
+      "channels": "チャンネル上"
+    },
+    "composed": {
+      "deleted": "投稿を削除しました。",
+      "deleteTitle": "この投稿を削除しますか？",
+      "deleteDescription": "下書きは完全に削除されます。予約済みの投稿はキャンセルされ、公開されません。"
+    },
+    "analytics": {
+      "title": "投稿の分析",
+      "filters": {
+        "title": "分析フィルター",
+        "allContentTypes": "すべてのコンテンツタイプ",
+        "allTopics": "すべてのトピック"
+      },
+      "metrics": {
+        "comments": "コメント",
+        "reactions": "リアクション",
+        "shares": "シェア",
+        "engagement": "エンゲージメント",
+        "views": "視聴回数"
+      },
+      "metricsLower": {
+        "comments": "コメント",
+        "reactions": "リアクション",
+        "shares": "シェア",
+        "engagement": "エンゲージメント",
+        "views": "視聴回数"
+      },
+      "kpi": {
+        "title": "主な指標",
+        "notReported": "報告なし",
+        "notReportedHint": "このチャネルはこの数値を報告しません。",
+        "vsPrevious": "前の期間との比較",
+        "noComparison": "比較データはありません",
+        "previous": "前の期間: {value}",
+        "postsPublished": "{count, plural, one {この期間の公開投稿: #件} other {この期間の公開投稿: #件}}"
+      },
+      "chart": {
+        "title": "1日あたりの増加",
+        "description": "{metricLower}の1日あたりの増加",
+        "groupBy": "グラフをグループ化",
+        "group": {
+          "none": "合計",
+          "channel": "チャネル別",
+          "inbox": "ページ・アカウント別"
+        },
+        "other": "その他",
+        "viewTable": "表で表示",
+        "hideTable": "表を隠す",
+        "day": "日付",
+        "summary": "{from}から{to}までの1日あたりの{metric}の増加: 合計{total}。",
+        "empty": "増加は記録されていません",
+        "emptyHint": "この期間に変化がなかったか、追跡がまだ始まっていません。"
+      },
+      "breakdown": {
+        "title": "内訳",
+        "description": "チャネル・ページ別の{metric}の増加",
+        "by": {
+          "channel": "チャネル",
+          "inbox": "ページとアカウント"
+        },
+        "empty": "このフィルターに該当するデータはありません"
+      },
+      "topPosts": {
+        "title": "トップ投稿",
+        "description": "{metricLower}順",
+        "rankBy": "並べ替え基準",
+        "rank_gained": "増加が多い順",
+        "rank_total": "合計が多い順",
+        "rank": "#",
+        "post": "投稿",
+        "channel": "チャネル",
+        "gained": "増加",
+        "total": "合計",
+        "published": "公開日",
+        "open": "投稿を開く",
+        "noCaption": "キャプションなし",
+        "empty": "ランキング対象の投稿がありません",
+        "emptyHint": "投稿の数値が追跡されると、ここに表示されます。"
+      },
+      "bestTimes": {
+        "title": "投稿に最適な時間帯",
+        "description": "同じページの通常の投稿と比較（タイムゾーン: {timezone}）。",
+        "caption": "曜日・時間帯別のエンゲージメントスコア",
+        "cell": "{when}: スコア {score}、{posts, plural, one {#件の投稿} other {#件の投稿}}",
+        "cellEmpty": "{when}: 投稿なし",
+        "legendLow": "低",
+        "legendHigh": "高",
+        "legendTop": "ベストな時間帯",
+        "scoreHint": "スコア1.0は同じページの標準的な投稿に相当します。",
+        "topHeading": "最も強い時間帯",
+        "slotDetail": "スコア {score} · {posts, plural, one {#件の投稿} other {#件の投稿}}",
+        "insufficientTitle": "データがまだ足りません",
+        "insufficientHint": "最適な時間帯の算出には、90日前から3日前の間に公開された投稿が{min}件以上必要です。現在: {count}件。",
+        "capped": "直近の投稿のサンプルのみを使用しています。"
+      },
+      "coverage": {
+        "noneTitle": "まだ履歴がありません",
+        "partialTitle": "履歴はまだ蓄積中です",
+        "fullTitle": "投稿の一部のみが計測されています",
+        "since": "増加数は追跡を開始した{date}から集計されます。それ以前の動きは含まれません。",
+        "sinceUnknown": "増加数は追跡を開始した時点から集計されます。それ以前の動きは含まれません。",
+        "withHistory": "最近の{posts}件の投稿のうち{withHistory}件に増加の履歴があります。",
+        "truncated": "一度に計測できる数より投稿が多いため、直近のものを表示しています。"
+      },
+      "states": {
+        "error": "このセクションを読み込めませんでした。",
+        "retry": "再試行",
+        "noChannelHint": "Messenger、Instagram、Threads、TikTokのチャネルを接続すると、投稿の成果を確認できます。"
+      },
+      "perPost": {
+        "title": "パフォーマンス",
+        "description": "チャネルが報告する数値の1日ごとの変化（当社の日次スナップショットに基づく）。",
+        "metric": "指標",
+        "notReported": "このチャネルは報告していません。",
+        "empty": "まだ増加は記録されていません",
+        "since": "{date}から追跡中です。変化は次回の日次スナップショット後に表示されます。",
+        "notTracked": "この投稿はまだ追跡されていません。",
+        "summary": "1日あたりの{metric}の増加: 合計{total}。",
+        "totalNow": "この期間の増加 · 合計{total}"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "まだ公開されていません。",
+          "notLinked": "まだチャンネルの投稿と紐付いていません。紐付くと数値が表示されます。",
+          "networkNotSupported": "このネットワークは投稿の数値を報告しません。",
+          "removed": "チャンネルから削除されました。"
+        }
+      }
+    },
+    "channelExport": {
+      "started": "チャネルからコメントを読み込んでいます。しばらくかかる場合があります。",
+      "progress": "チャネルから読み込み中… 現在 {count} 行。",
+      "progressEstimate": "チャネルから読み込み中… 現在 {count} 行（コメントは全体で約 {expected} 件）。",
+      "ready": "ファイルの準備ができました。",
+      "download": "ダウンロード",
+      "truncated": "エクスポートが安全上の上限で停止したため、ファイルは不完全です。残りを取得するには、投稿の数を減らしてエクスポートしてください。",
+      "forbidden": "電話番号とメールアドレスをダウンロードする権限がありません。",
+      "startFailed": "エクスポートを開始できませんでした。もう一度お試しください。",
+      "inProgress": "エクスポートを開始しています。しばらくしてからもう一度お試しください。",
+      "failure": {
+        "channelDisconnected": "チャネルの接続が切れています。再接続してからもう一度お試しください。",
+        "postNotFound": "投稿がチャネル上に存在しなくなりました。",
+        "notSupported": "このチャネルのコメントはチャネルから読み込めません。",
+        "rateLimited": "チャネルから速度を落とすよう求められました。数分後にもう一度お試しください。",
+        "failed": "エクスポートに失敗しました。もう一度お試しください。"
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "このネットワークはまだ接続できません。",
+      "appNotConfigured": "このネットワークのプラットフォームアプリは、ワークスペースに設定されていません。"
+    },
+    "connectResult": {
+      "success": "アカウントを接続しました。",
+      "cancelled": "接続がキャンセルされました。",
+      "notFound": "接続を完了できませんでした。",
+      "sessionExpired": "接続セッションの有効期限が切れました。もう一度接続してください。",
+      "permissionNotGranted": "次の権限が許可されなかったため、アカウントを接続できませんでした: {permissions}。",
+      "accountUnsupported": "このアカウントの種類では投稿できません。プロフェッショナルアカウントを使用してください。",
+      "notSupported": "このネットワークはまだ接続できません。",
+      "failed": "アカウントを接続できませんでした。もう一度お試しください。"
+    }
+  },
+  "composer": {
+    "publishTo": "公開先",
+    "reconnect": "再接続",
+    "noDestinations": "投稿できる接続済みのページまたはプロフィールはまだありません。",
+    "sharedContent": "共通コンテンツ",
+    "text": "投稿テキスト",
+    "textPlaceholder": "投稿を書く",
+    "link": "リンク",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "https:// で始まる完全なリンクを入力してください",
+    "removeMedia": "ファイルを削除",
+    "addMedia": "写真または動画を追加",
+    "removeDestination": "公開先を削除",
+    "customise": "このチャネル用にカスタマイズ",
+    "usesSharedContent": "共通コンテンツを使用",
+    "channelText": "このチャネル用のテキスト",
+    "channelTextPlaceholder": "空欄の場合は共通テキストを使用します",
+    "contentType": "コンテンツの種類",
+    "previewEmpty": "公開先を選ぶとプレビューが表示されます。",
+    "noText": "テキストなし",
+    "justNow": "たった今",
+    "linkInCaption": "リンクはキャプションの末尾に追加されます。",
+    "previewMediaAlt": "添付ファイル {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "スライド {current} / {total}",
+    "previewPrevious": "前のスライド",
+    "previewNext": "次のスライド",
+    "publishNow": "今すぐ公開",
+    "newPost": "新規投稿",
+    "draftSaved": "下書きを保存しました",
+    "noTargets": "まず公開先を1つ以上選択してください。",
+    "preview": "プレビュー",
+    "previewError": "プレビューを更新できませんでした。",
+    "issueCount": "修正が必要な問題: {count}",
+    "saveDraft": "下書きを保存",
+    "retry": "再試行",
+    "noAccountsTitle": "接続済みのアカウントがありません",
+    "noAccountsHint": "投稿を作成するには、「連携」タブでアカウントを連携してください。",
+    "goToAccounts": "連携へ移動",
+    "notEditable": "この投稿は編集できなくなりました。",
+    "options": {
+      "shareToFeed": "フィードにも共有",
+      "title": "タイトル",
+      "thumbOffsetMs": "カバーフレーム（ミリ秒）",
+      "privacyLevel": "この動画を視聴できる人",
+      "allowComment": "コメント",
+      "allowDuet": "デュエット",
+      "allowStitch": "スティッチ",
+      "commercialContent": "商用コンテンツを開示",
+      "brandOrganic": "自分のブランド",
+      "brandContent": "ブランドコンテンツ",
+      "isAigc": "AI生成コンテンツとしてラベル付け",
+      "coverTimestampMs": "カバーフレーム（ミリ秒）"
+    },
+    "contentTypes": {
+      "text": "テキスト",
+      "link": "リンク",
+      "image": "画像",
+      "video": "動画",
+      "reel": "リール",
+      "carousel": "カルーセル",
+      "story": "ストーリーズ"
+    },
+    "issues": {
+      "accountDisconnected": "このアカウントは接続解除されています。",
+      "accountNeedsReauth": "このアカウントは再接続が必要です。",
+      "inboxDisconnected": "このチャネルの接続が解除されています。",
+      "inboxNeedsReconnect": "このチャネルの接続の有効期限が切れました。再接続してください。",
+      "publishPermissionMissing": "このチャネルには投稿の権限が付与されていません。投稿を許可するには再接続してください。",
+      "contentTypeDisabled": "このコンテンツ種類はまだ利用できません。",
+      "contentTypeNotSupported": "このネットワークはこのコンテンツ種類に対応していません。",
+      "destinationInactive": "この公開先は無効です。",
+      "destinationNotFound": "この公開先が見つかりません。",
+      "linkNotSupported": "このコンテンツ種類にはリンクを付けられません。",
+      "linkRequired": "リンクが必要です。",
+      "mediaFormatNotSupported": "対応していないファイル形式があります。",
+      "mediaKindNotAllowed": "ここでは使えないファイル種類があります。",
+      "mediaTooFew": "ファイルを追加してください。",
+      "mediaTooLarge": "大きすぎるファイルがあります。",
+      "mediaTooLong": "長すぎる動画があります。",
+      "mediaTooMany": "ファイルが多すぎます。",
+      "mediaTooShort": "短すぎる動画があります。",
+      "optionsInvalid": "設定が正しくありません。",
+      "textRequired": "テキストが必要です。",
+      "textTooLong": "テキストが長すぎます。",
+      "partsNotSupported": "このネットワークはスレッドのパートを投稿できません。",
+      "firstCommentNotSupported": "このネットワークは最初のコメントを投稿できません。",
+      "tooManyParts": "パートの数がネットワークの上限を超えています。",
+      "partTextRequired": "このパートにはテキストが必要です。",
+      "partTextTooLong": "このパートはネットワークの上限より長くなっています。",
+      "tooManyLinks": "このテキストには、Threadsが許可する数(5件以下)を超えるリンクが含まれています。"
+    },
+    "publishStarted": "公開を開始しました",
+    "publishRefused": "この内容では投稿を公開できません。表示された問題を修正してください。",
+    "targetsStatus": "公開先",
+    "viewPost": "投稿を表示",
+    "retryTarget": "再試行",
+    "markPublished": "公開済みにする",
+    "retryReviewTitle": "すでに公開されている可能性のある投稿を再試行しますか？",
+    "retryReviewDescription": "この投稿はすでに公開されている可能性があります。再試行すると2回公開されるおそれがあります。先にページを確認してください。",
+    "retryReviewConfirm": "それでも再試行",
+    "status": {
+      "pending": "待機中",
+      "publishing": "公開中",
+      "processing": "処理中",
+      "published": "公開済み",
+      "failed": "失敗",
+      "cancelled": "キャンセル済み",
+      "needsReview": "要確認"
+    },
+    "schedule": "予約する",
+    "scheduleAt": "公開日時",
+    "pickTime": "日付と時刻を選択",
+    "scheduleTooSoon": "現在から2分以上先の時刻を選んでください。",
+    "scheduled": "投稿を予約しました。",
+    "repeatLabel": "繰り返し",
+    "repeatHint": "繰り返し投稿はテンプレートとして保存され、それ自体は公開されません。実行のたびにコピーが予約されます。",
+    "repeatInvalid": "保存するには繰り返し設定を完了してください。",
+    "repeatStateActive": "繰り返し中",
+    "repeatStatePaused": "一時停止中",
+    "repeatStateEnded": "シリーズ終了",
+    "repeatNextRun": "次回の実行：{date}",
+    "repeatPause": "一時停止",
+    "repeatResume": "再開",
+    "repeatEnd": "シリーズを終了",
+    "repeatUpdated": "繰り返しシリーズを更新しました",
+    "repeatScheduleOff": "予約と公開はテンプレートではなく、各コピーに適用されます。",
+    "moveMediaEarlier": "前へ移動",
+    "moveMediaLater": "後ろへ移動",
+    "removeFromAllChannels": "すべてのチャンネルから削除",
+    "removeTarget": "削除",
+    "removeTargetTitle": "この投稿を {destination} から削除しますか？",
+    "removeTargetDescription": "公開済みの投稿を {network} 上の {destination} から削除します。他の投稿先には残ります。この操作は元に戻せません。",
+    "removeTargetConfirm": "削除",
+    "removing": "削除中…",
+    "removeFromChannelsTitle": "この投稿をネットワークから削除しますか？",
+    "removeFromChannelsDescription": "公開済みの投稿は、対応しているすべてのネットワークから削除されます。削除機能のないネットワークでは投稿が残ります。この操作は元に戻せません。",
+    "removeFromChannelsConfirm": "削除",
+    "removeCancel": "キャンセル",
+    "removeRequested": "{count, plural, one {#件の投稿先で削除を開始しました。} other {#件の投稿先で削除を開始しました。}}",
+    "removeUnsupported": "{count, plural, one {#件の投稿先はネットワークのAPIでは削除できません。アプリで削除してください。} other {#件の投稿先はネットワークのAPIでは削除できません。アプリで削除してください。}}",
+    "removedFromChannel": "ネットワークから削除済み",
+    "removalPermissionMissing": "投稿の削除を許可するには、このアカウントを再接続してください。",
+    "removalQueueFailed": "削除をキューに追加できませんでした。もう一度お試しください。",
+    "postMessageQuotaExceeded": "このアカウントのメッセージ上限に達したため、この投稿は公開されませんでした。プランをアップグレードするか、次の請求期間をお待ちのうえ、再試行してください。",
+    "tiktokLoading": "TikTokアカウントの設定を読み込み中…",
+    "tiktokUnavailable": "TikTokアカウントの設定を読み込めませんでした。もう一度お試しください。",
+    "tiktokCreator": "TikTokアカウント {nickname} に投稿",
+    "tiktokCannotPost": "このTikTokアカウントは現在投稿できません。しばらくしてからもう一度お試しください。",
+    "tiktokPrivacyPlaceholder": "視聴できる人を選択",
+    "tiktokInteractions": "他のユーザーに許可する操作",
+    "tiktokInteractionDisabled": "このアカウントのTikTok設定でオフになっています",
+    "tiktokYourBrand": "自分のブランド",
+    "tiktokBrandedContent": "ブランドコンテンツ",
+    "tiktokLabelPromotional": "動画には「プロモーションコンテンツ」のラベルが付きます。",
+    "tiktokLabelPaid": "動画には「有償パートナーシップ」のラベルが付きます。",
+    "tiktokCommercialRequired": "コンテンツが自分自身、第三者、またはその両方を宣伝するかどうかを指定してください。",
+    "tiktokBrandedNotPrivate": "ブランドコンテンツの公開範囲は非公開にできません。",
+    "tiktokConsentMusic": "投稿すると、TikTokの<music>音楽の使用に関する確認</music>に同意したことになります。",
+    "tiktokConsentBranded": "投稿すると、TikTokの<branded>ブランドコンテンツポリシー</branded>と<music>音楽の使用に関する確認</music>に同意したことになります。",
+    "tiktokMaxDuration": "このアカウントが投稿できる最長の動画は{seconds}秒です。",
+    "tiktokProcessingNote": "公開後、動画の処理とプロフィールへの表示に数分かかることがあります。",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "全員",
+      "MUTUAL_FOLLOW_FRIENDS": "友達",
+      "FOLLOWER_OF_CREATOR": "フォロワー",
+      "SELF_ONLY": "自分のみ"
+    },
+    "partsTitle": "スレッドのパート",
+    "partsHint": "各パートは、メイン投稿の直後に、前のパートへの返信として投稿されます。",
+    "partLabel": "パート {number}",
+    "partPlaceholder": "次のパートを書く",
+    "partMoveUp": "パートを上へ移動",
+    "partMoveDown": "パートを下へ移動",
+    "partRemove": "パートを削除",
+    "partsAdd": "パートを追加",
+    "partsRemaining": "{count, plural, one {あと # パート追加できます} other {あと # パート追加できます}}",
+    "firstCommentTitle": "最初のコメント",
+    "firstCommentPlaceholder": "投稿の直後にコメントとして投稿されます",
+    "aiAssist": "AI で書く",
+    "aiPrivacy": "入力したテキストは、下で選択した AI プロバイダーに送信されます。挿入するまで、何も保存・公開されません。",
+    "aiIntegration": "AI 連携",
+    "aiNoIntegration": "AI 連携がまだ接続されていません。",
+    "aiConnectIntegration": "AI 連携を接続する",
+    "aiMode": "AI に何をさせますか？",
+    "aiModes": {
+      "write": "新しい投稿を書く",
+      "rewrite": "書き直す",
+      "shorten": "短くする",
+      "expand": "長くする",
+      "tone": "トーンを変える",
+      "fit": "投稿先の文字数制限に合わせる",
+      "hashtags": "ハッシュタグを提案"
+    },
+    "aiTone": "トーン",
+    "aiTones": {
+      "friendly": "フレンドリー",
+      "professional": "プロフェッショナル",
+      "casual": "カジュアル",
+      "playful": "遊び心のある",
+      "formal": "フォーマル",
+      "persuasive": "説得力のある",
+      "inspiring": "感動的"
+    },
+    "aiBrief": "投稿の内容は何ですか？",
+    "aiBriefPlaceholder": "例：週末セールのお知らせ、20% オフ",
+    "aiUsesPostText": "上の投稿テキストを使用します。",
+    "aiNeedsPostText": "先に投稿テキストを書いてください。",
+    "aiFitNeedsDestination": "先に投稿先を選択してください。",
+    "aiGenerate": "生成",
+    "aiGenerating": "作成中…",
+    "aiSuggestion": "提案",
+    "aiCutToLimit": "{limit, plural, one {# 文字} other {# 文字}}の制限に合わせて切り詰めました。",
+    "aiInsert": "末尾に挿入",
+    "aiReplace": "投稿テキストを置き換え",
+    "aiHashtags": "ハッシュタグ",
+    "aiEmoji": "絵文字",
+    "aiCallToAction": "行動喚起",
+    "aiCallToActionText": "行動喚起の文言（任意）",
+    "aiCallToActionPlaceholder": "例：今日のうちにテーブルを予約",
+    "aiVariants": "案の数",
+    "aiPerNetwork": "チャンネルごとに作成",
+    "aiPerNetworkHint": "各ネットワークのスタイルで1つずつ作成します。",
+    "aiOption": "案 {number}",
+    "aiApplyTo": "{network}に適用",
+    "aiApplyToEach": "各チャンネルに適用",
+    "aiHashtagPick": "ハッシュタグをクリックすると投稿に追加されます。",
+    "aiErrors": {
+      "modelNotChosen": "AI で文章を作成するには、AI 連携とモデルを選択してください。",
+      "needsReconfiguration": "選択した AI 連携が見つからないか、無効になっているか、正しくありません。",
+      "rateLimited": "AI へのリクエストが多すぎます。しばらくしてからもう一度お試しください。",
+      "timeout": "AI モデルが時間内に応答しませんでした。もう一度お試しください。",
+      "provider": "AI プロバイダーがテキストを作成できませんでした。もう一度お試しください。",
+      "inProgress": "AI リクエストがすでに実行中です。",
+      "blocked": "このワークスペースのプランまたはトライアルは期限切れです。",
+      "generic": "テキストを作成できませんでした。もう一度お試しください。"
+    },
+    "snippets": "スニペット",
+    "snippetsKinds": {
+      "signature": "署名",
+      "hashtags": "ハッシュタグ",
+      "text": "テキスト"
+    },
+    "snippetsLoadFailed": "スニペットを読み込めませんでした。",
+    "snippetsEmpty": "スニペットはまだありません。",
+    "snippetsSignature": "署名",
+    "snippetsSignatureHint": "投稿を作成するときに、テキストの末尾に一度だけ追加されます。独自のテキストを持つ投稿先には追加されません。",
+    "snippetsSignatureChosen": "署名：{name}",
+    "snippetsManage": "スニペットを管理",
+    "snippetsName": "名前",
+    "snippetsKind": "種類",
+    "snippetsContent": "テキスト",
+    "snippetsAdd": "スニペットを追加",
+    "snippetsSaved": "スニペットを保存しました。",
+    "snippetsDeleted": "スニペットを削除しました。",
+    "snippetsNameTaken": "この名前のスニペットはすでに存在します。",
+    "targetSets": "ページグループ",
+    "targetSetsLoadFailed": "グループを読み込めませんでした。",
+    "targetSetsEmpty": "保存されたグループはまだありません。",
+    "targetSetsName": "グループ名",
+    "targetSetsNamePlaceholder": "グループ名を入力…",
+    "targetSetsSave": "保存",
+    "targetSetsNeedsSelection": "ページを選択するとグループとして保存できます。",
+    "targetSetsSaved": "グループを保存しました。",
+    "targetSetsDeleted": "グループを削除しました。",
+    "targetSetsNameTaken": "この名前のグループは既にあります。",
+    "targetSetsApplied": "「{name}」のページを選択しました。",
+    "targetSetsSkipped": "{count, plural, one {対応が必要なため # 件のページをスキップしました。} other {対応が必要なため # 件のページをスキップしました。}}",
+    "destinationState": {
+      "ready": "投稿できます",
+      "inboxDisconnected": "接続が解除されています",
+      "needsReconnect": "接続の有効期限が切れました",
+      "permissionMissing": "投稿の権限が付与されていません"
+    },
+    "destinationPause": {
+      "until": "{time} まで一時停止中",
+      "reason": {
+        "limitReached": "このアカウントの投稿がネットワークにより制限されました。投稿は待機し、停止の終了後に公開されます。",
+        "accountRestricted": "このアカウントがネットワークにより制限されました。投稿は待機し、停止の終了後に公開されます。",
+        "spamRisk": "ネットワークがこのアカウントの動きをスパムの恐れありと判断しました。投稿は待機し、停止の終了後に公開されます。"
+      }
+    },
+    "viaFacebook": "Facebook経由",
+    "openProfile": "{network}で{name}を開く",
+    "someNeedAttention": "再接続するまで、投稿できないページまたはプロフィールがあります。",
+    "viewPosts": "表示",
+    "queue": {
+      "modeLabel": "投稿のタイミング",
+      "atTime": "時間を指定",
+      "next": "キューに追加",
+      "top": "最初に投稿",
+      "nextHint": "各ページの次の空き時間に投稿されます。",
+      "topHint": "最も近い時間に投稿され、キュー内の投稿は1枠ずつ後ろにずれます。",
+      "noDestination": "ページを選ぶと投稿時間が表示されます。",
+      "noSchedule": "{names} には投稿時間が設定されていません。",
+      "setUpSlots": "投稿時間を設定"
+    },
+    "targetOwnTime": "このチャンネル専用の日時",
+    "targetTimeInvalid": "現在から2分後〜1年後の間で日時を選択してください。",
+    "targetMediaOwn": "このチャンネル用の別のファイル",
+    "targetMediaNone": "ファイルなし：このチャンネルはファイルなしで投稿します。",
+    "occurrencesUpcoming": "今後の実行",
+    "occurrencesNoUpcoming": "今後の実行はありません。",
+    "occurrenceSkip": "スキップ",
+    "occurrenceRestore": "復元",
+    "occurrenceSkipped": "実行をスキップしました。",
+    "occurrenceRestored": "実行を復元しました。",
+    "occurrencesHistory": "過去の実行を表示",
+    "occurrencesHideHistory": "過去の実行を非表示",
+    "occurrencesLoadFailed": "実行を読み込めませんでした。",
+    "occurrencesNoHistory": "まだ実行はありません。",
+    "occurrencesLoadMore": "さらに読み込む",
+    "occurrenceOpen": "投稿を開く",
+    "targetSetsUpdated": "グループを更新しました。",
+    "targetSetsMembers": "このグループのページ",
+    "targetSetsNeedsMember": "ページを1つ以上残してください。",
+    "occurrenceOutcomes": {
+      "created": "予約済み",
+      "excluded": "スキップ済み",
+      "missed": "未実行",
+      "skipped": "作成なし"
+    }
+  },
+  "postCommentVariables": {
+    "group": "投稿へのコメント",
+    "postLink": "投稿のリンク",
+    "postText": "投稿のテキスト",
+    "postPublishedAt": "投稿の公開日時",
+    "postPageName": "投稿のページ名",
+    "postId": "投稿ID",
+    "commentText": "コメントのテキスト",
+    "commentId": "コメントID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI エージェント",
+    "adminOnly": "この設定を変更できるのはワークスペースのスーパー管理者のみです。",
+    "done": "完了",
+    "checkAgain": "再確認",
+    "note": "オンにすると、新しい会話にまず Meta AI が対応します。チームは Inbox からどの会話でも引き継げます。課金とルーティングは <manager>WhatsApp Manager</manager> で管理します。",
+    "status": {
+      "off": "オフ",
+      "turnOff": "オフにする",
+      "onTestNumbers": "オン · テスト番号のみ",
+      "onEveryone": "オン · すべての人",
+      "essentials": "基本項目：{done} / {total} 完了"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Meta AI にお客様対応を任せましょう",
+        "description": "Meta の AI が、ビジネス情報、よくある質問、指示をもとに、この WhatsApp 番号で返信します。お客様に表示される前に、ここで試すことができます。チームは Inbox からいつでも引き継げます。",
+        "action": "設定する"
+      },
+      "preparing": {
+        "title": "Meta がエージェントを準備しています…",
+        "description": "通常は 1 分以内に完了します。"
+      },
+      "termsRequired": {
+        "title": "Meta AI に関する Meta の利用規約に同意してください",
+        "description": "Meta では、ビジネスオーナーが WhatsApp Manager → アカウントツール → Meta Business Agent で一度だけ利用規約に同意する必要があります。完了したらここに戻ってください。",
+        "open": "WhatsApp Manager を開く"
+      },
+      "unavailable": {
+        "title": "この番号では Meta AI を利用できません",
+        "reason": "Meta からのメッセージ：「{reason}」",
+        "noReason": "現在、Meta はこの番号向けに Meta AI を提供していません。設定に問題はありません。後でもう一度確認してください。",
+        "technicalDetails": "技術的な詳細"
+      },
+      "noAccess": {
+        "title": "この番号の Meta AI に接続できません",
+        "description": "WhatsApp の接続に必要な権限が不足しています。番号を再接続して解決してください。",
+        "action": "WhatsApp を再接続"
+      },
+      "notSupported": {
+        "title": "このチャネルでは Meta AI を利用できません",
+        "description": "現在、Meta AI エージェントは WhatsApp 番号でのみ利用できます。"
+      },
+      "loadFailed": {
+        "title": "Meta AI エージェントを読み込めませんでした",
+        "description": "Meta から応答がありません。しばらくしてからもう一度お試しください。"
+      },
+      "missingEssentials": "AI が適切に答えられるよう、以下の基本情報を追加してください。テストチャットはすぐにお試しいただけます。",
+      "offReady": "試す準備ができました。テストチャットでいくつか質問してみましょう。",
+      "offTried": "次に、実際の WhatsApp で試せるようにご自身の電話番号を追加しましょう。",
+      "offWithTesters": "{count, plural, one {# 件のテスト番号を追加済み} other {# 件のテスト番号を追加済み}}。オンにすると、AI はそれらの番号にだけ返信します。",
+      "onTestNoTesters": "オンですが、テスト番号がまだありません — 誰にも AI の返信は届きません。",
+      "onTest": "{count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}に返信中です。それ以外の人には AI は返信しません。",
+      "onTestMember": "{count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}に返信中です。",
+      "onEveryone": "すべての人に返信中です。テストメッセージを送って、返信が届くか確認しましょう。チームは Inbox から引き継げます。",
+      "instructionsInReview": "Meta が指示を審査中です。その間にテストチャットをお試しいただけます。",
+      "onTestUnknownCount": "テスト用の番号に応答しています。AI はそれ以外の相手には返信しません。",
+      "preparingStale": {
+        "title": "Meta で準備中です",
+        "description": "Meta の処理にいつもより時間がかかっています。1 分後にもう一度確認してください。"
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "ビジネス情報",
+        "empty": "ビジネスの内容と事業内容をエージェントに伝えてください",
+        "summary": "{count, plural, one {# 項目入力済み} other {# 項目入力済み}}"
+      },
+      "faqs": {
+        "title": "よくある質問",
+        "empty": "お客様からよく寄せられる質問を追加してください",
+        "summary": "{count, plural, one {# 件の質問} other {# 件の質問}}"
+      },
+      "instructions": {
+        "title": "指示",
+        "empty": "特定の状況でのエージェントの振る舞いを指示してください",
+        "total": "{count, plural, one {# 件の指示} other {# 件の指示}}",
+        "active": "{count} 件が有効",
+        "inReview": "{count} 件が審査中",
+        "blocked": "{count} 件がブロック済み",
+        "inReviewHelp": "Meta が審査中です。時間がかかることがあります。その間にテストチャットをお試しください。",
+        "blockedHelp": "Meta によってブロックされました。内容を編集し、電話番号や ID などの個人情報を削除してください。"
+      },
+      "storeConnection": {
+        "title": "ストア連携"
+      }
+    },
+    "testChat": {
+      "title": "エージェントを試す",
+      "description": "無料です。お客様には送信されません。",
+      "newChat": "新しいチャット",
+      "newChatConfirm": {
+        "title": "新しいチャットを始めますか？",
+        "description": "この会話は消去されます。",
+        "confirm": "新しいチャットを開始"
+      },
+      "inputLabel": "お客様としてメッセージを入力",
+      "placeholder": "お客様のように質問してみましょう…",
+      "starterHours": "営業時間を教えてください。",
+      "starterReturns": "商品は返品できますか？",
+      "handoverMissing": "直前の質問については、情報が不足しているため、エージェントはチームに引き継ぎます。",
+      "handoverOther": "直前の質問については、エージェントはチームに引き継ぎます。",
+      "addBusinessInfo": "ビジネス情報に追加",
+      "steps": {
+        "title": "AI がこのように答えた理由",
+        "model": "返信を考えました",
+        "tool": "{toolName} を使用しました",
+        "toolWithStatus": "{toolName} を使用しました — {status}",
+        "statusSuccess": "成功",
+        "statusError": "失敗",
+        "statusTimeout": "タイムアウト",
+        "seconds": "{seconds} 秒",
+        "totalSeconds": "合計 {seconds} 秒",
+        "technicalDetails": "技術的な詳細",
+        "rawToolName": "Meta 上のツール名",
+        "toolInput": "アクションの入力",
+        "toolOutput": "アクションの出力",
+        "modelOutput": "モデル出力のプレビュー",
+        "turnId": "ターン {turnId}",
+        "truncated": "長すぎるため、一部のテキストを省略しました。",
+        "unavailable": "この返信の詳細は利用できません。",
+        "seeAll": "このチャットのすべてのステップを見る",
+        "checkAgain": "再確認",
+        "loadMore": "さらに読み込む"
+      },
+      "components": {
+        "previewLabel": "プレビュー — クリックできません",
+        "technicalDetails": "技術的な詳細",
+        "catalog": "カタログ",
+        "image": "画像",
+        "video": "動画",
+        "document": "ドキュメント",
+        "flow": "WhatsApp のフォームを開く",
+        "unsupported": "プレビューは利用できません",
+        "product": "商品",
+        "productCount": "{count, plural, one {# 件の商品} other {# 件の商品}}",
+        "technical": {
+          "id": "コンポーネント ID",
+          "host": "リンクのホスト",
+          "imageHost": "画像のホスト",
+          "flowId": "Flow ID",
+          "productIds": "商品 ID",
+          "originalType": "Meta が送信したタイプ"
+        }
+      },
+      "noReplyReasons": {
+        "title": "AI は返信しませんでした。",
+        "handedOver": "この会話をチームに引き継いだため、返信を停止しました。",
+        "generic": "このメッセージには回答しないと判断しました。",
+        "startNewChat": "新しいチャットを開始してもう一度テスト"
+      },
+      "addFaqHint": "解決するには、この質問に対応する FAQ または指示を追加してください。"
+    },
+    "businessInfo": {
+      "title": "ビジネス情報",
+      "description": "新入社員に説明するつもりで記入してください。該当しない項目は空欄のままで構いません。",
+      "fields": {
+        "description": "ビジネスについて",
+        "openingHours": "営業時間",
+        "email": "連絡先メールアドレス",
+        "address": "住所",
+        "paymentMethods": "お支払い方法",
+        "deliveryAndShipping": "配送について",
+        "returnPolicy": "返品・返金について",
+        "howToOrder": "ご注文方法"
+      }
+    },
+    "faqs": {
+      "title": "よくある質問",
+      "description": "お客様からよく寄せられる質問と、返答してほしい回答を登録します。",
+      "add": "質問を追加",
+      "question": "質問",
+      "answer": "回答",
+      "empty": "質問はまだありません。",
+      "savedNote": "Meta に即時保存されます · {count, plural, one {# 件の質問} other {# 件の質問}}",
+      "contentRejected": "Meta がこの回答を受け付けませんでした。個人の電話番号などの個人情報を削除してから、もう一度保存してください。",
+      "editQuestion": "質問を編集",
+      "deleteQuestion": "質問を削除"
+    },
+    "instructions": {
+      "title": "指示",
+      "description": "特定の状況でのエージェントの振る舞いを指示します。Meta が各指示を審査してから使用します。",
+      "add": "指示を追加",
+      "name": "名前",
+      "whenToUse": "適用する条件",
+      "body": "エージェントにしてほしいこと",
+      "personalDataHint": "個人情報（電話番号、ID など）は含めないでください。個人情報を含む指示は Meta によりブロックされます。",
+      "empty": "指示はまだありません。",
+      "when": "条件：{text}",
+      "status": {
+        "active": "有効",
+        "inReview": "審査中",
+        "blocked": "ブロック済み"
+      }
+    },
+    "storeConnection": {
+      "title": "ストアを連携",
+      "description": "連携すると、Meta AI は「〜はありますか？」「〜はいくらですか？」「今営業していますか？」といった質問に最新のデータで回答できます。",
+      "canRead": "Meta AI が読み取れる情報",
+      "readProducts": "販売中の商品：名前、価格、在庫、写真、ショップへのリンク",
+      "readStore": "店舗の営業時間、住所、支払い・配送オプション",
+      "cannotSee": "Meta AI が見られない情報",
+      "cannotSeeItems": "注文、連絡先、会話、その他ワークスペース内のすべての情報",
+      "disconnectNote": "いつでも連携を解除できます。解除するとアクセスは直ちに停止します。",
+      "confirm": "ストアを連携",
+      "tryAgain": "再試行",
+      "failed": "Meta が接続を完了できませんでした。情報は共有されていません。",
+      "disconnectTitle": "ストアの連携を解除しますか？",
+      "disconnectDescription": "Meta AI は商品や営業時間を参照できなくなります。アクセスは直ちに停止します。",
+      "errors": {
+        "invalidAppUrl": "ワークスペースのアドレスにインターネットからアクセスできないため、Meta が接続できません。",
+        "nameTaken": "この番号の Meta には、同じ名前の別の接続がすでに存在します。",
+        "providerRejected": "Meta が接続を受け付けませんでした。情報は共有されていません。",
+        "providerUnavailable": "Meta から応答がありません。情報は共有されていません。しばらくしてからもう一度お試しください。",
+        "toolSetupFailed": "Meta がストア参照の設定を完了できませんでした。情報は共有されていません。",
+        "smokeTestFailed": "接続は作成されましたが、テスト参照に失敗しました。情報は共有されていません。"
+      }
+    },
+    "enable": {
+      "visible": "Meta AI の会話を Inbox で確認できます。",
+      "notVisible": "担当者の対応が必要になるまで、Meta AI の会話は Inbox に表示されません。",
+      "turnOnVisibility": "Business Suite で表示をオンにする",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → 対象のアカウント → Conversation routing",
+      "payment": "Meta は全員向けの AI のオンを拒否しました。これは通常、Meta Business Agent アカウントに支払い方法がないことを意味します。支払い方法を追加し（請求と支払い → アカウント → Meta Business Agent アカウント）、会話ルーティングを確認してください。",
+      "addBilling": "Meta Billing で追加",
+      "routing": "この番号で最初に応答する担当として Meta Business Agent を選択してください。",
+      "review": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
+      "openBusinessSuite": "Business Suite を開く",
+      "afterFixing": "Meta で修正したら、もう一度「{action}」を押してください。"
+    },
+    "disable": {
+      "title": "Meta AI をオフにしますか？",
+      "description": "Meta AI は直ちに返信を停止します。対応中だった会話は、お客様が次にメッセージを送った時点でボットに戻ります。後で再度オンにした場合、対応するのは新しい会話のみです。",
+      "newCustomers": "新規のお客様は自動的にボットの対応に戻ります。フロー、キーワード、AI エージェントが再開します。",
+      "confirm": "オフにする"
+    },
+    "errors": {
+      "termsRequired": "まず WhatsApp Manager で Meta AI に関する Meta の利用規約に同意してください。",
+      "noAccess": "Meta がこの番号への接続を拒否しました。WhatsApp を再接続してからもう一度お試しください。",
+      "notSetUp": "まずこの番号の Meta AI エージェントを設定してください。",
+      "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+      "unavailable": "Meta から応答がありません。しばらくしてからもう一度お試しください。",
+      "busy": "別の変更を処理中です。しばらくしてからもう一度お試しください。",
+      "contentRejected": "Meta がこの内容を受け付けませんでした。個人の電話番号などの個人情報を削除してから、もう一度保存してください。",
+      "outcomeUnknown": "Meta ではこの変更が保存された可能性がありますが、確認できませんでした。再読み込みして確認してから、もう一度お試しください。",
+      "businessInfoReset": "フィールドを削除する際にMetaがビジネス情報を消去し、残りを保存し直せませんでした。もう一度入力してください。",
+      "conflict": "Meta 側で同時に変更されました。もう一度お試しください。",
+      "paymentRequired": "Meta は全員向けの AI のオンを拒否しました。これは通常、Meta Business Agent アカウントに支払い方法がないことを意味します。支払い方法を追加し（請求と支払い → アカウント → Meta Business Agent アカウント）、会話ルーティングを確認してください。",
+      "routingSetupRequired": "Meta で、この番号で最初に応答する担当として Meta Business Agent を選択してください。",
+      "reviewRequired": "Meta がこのエージェントをまだ審査中です。審査完了後にもう一度お試しください。",
+      "storeEmpty": "まずストアに商品を 1 つ以上追加してください。",
+      "budgetChanged": "上限が別の場所で変更されました。再読み込みしてもう一度お試しください。",
+      "budgetInvalid": "これらの上限は無効です。各行を確認してください。",
+      "connectorManaged": "この接続は ChatbotX が管理しているため、ここでは変更できません。",
+      "fileChanged": "アップロード後にファイルが変更されました。もう一度アップロードしてください。",
+      "fileTooLarge": "ファイルが 100 MB を超えています。",
+      "fileTypeUnsupported": "Meta はこの種類のファイルを受け付けません。",
+      "nameTaken": "この名前の接続またはアクションはすでに存在します。",
+      "testNumbersFull": "テストリストがいっぱいです。番号を削除してから追加してください。",
+      "tooManyUploads": "未完了のアップロードが多すぎます。どれか 1 つが終わるまでお待ちください。",
+      "unexpectedResponse": "Meta の応答を読み取れませんでした。しばらくしてからもう一度お試しください。",
+      "uploadNotFound": "このアップロードは存在しなくなりました。ファイルをもう一度アップロードしてください。",
+      "workspaceDeletionStarted": "このワークスペースは削除中です。"
+    },
+    "optional": "任意",
+    "adminOnlyNote": "変更できるのは管理者のみです",
+    "actions": {
+      "addBusinessInfo": "ビジネス情報を追加",
+      "addFaqs": "よくある質問を追加",
+      "addInstructions": "指示を追加",
+      "tryTestChat": "テストチャットで試す",
+      "addPhoneAsTestNumber": "ご自身の電話をテスト番号として追加",
+      "turnOnForTestNumbers": "テスト番号向けにオンにする",
+      "addTestNumber": "テスト番号を追加",
+      "messageFromTestPhone": "テスト用の電話からビジネスにメッセージを送る",
+      "answerEveryone": "すべての人に返信する",
+      "editInstructions": "指示を編集"
+    },
+    "setup": {
+      "change": "変更",
+      "toggleSection": "このセクションを表示 / 非表示",
+      "unavailable": "現在は確認できません",
+      "pills": {
+        "done": "完了",
+        "toDo": "未対応",
+        "none": "なし",
+        "unknown": "不明",
+        "connected": "接続済み",
+        "connecting": "接続中…",
+        "disconnecting": "切断中…",
+        "failed": "失敗",
+        "notConnected": "未接続",
+        "reading": "読み取り中…",
+        "stillReading": "まだ読み取り中",
+        "ready": "準備完了",
+        "problem": "問題あり",
+        "needsAttention": "要確認",
+        "off": "オフ",
+        "testOnly": "テストのみ",
+        "everyone": "すべての人",
+        "flagged": "{count} 件要確認",
+        "default": "デフォルト",
+        "customised": "カスタム",
+        "inReview": "審査中",
+        "blocked": "ブロック済み"
+      },
+      "knows": {
+        "title": "1 · AI が知っていること",
+        "description": "AI は、ここに追加した内容だけをもとに回答します。"
+      },
+      "canDo": {
+        "title": "2 · AI にできること",
+        "description": "お客様のために情報を調べられるようにします。"
+      },
+      "answers": {
+        "title": "3 · AI が返信する相手",
+        "description": "まずご自身の電話から始めて、その後すべての人に広げましょう。"
+      },
+      "files": {
+        "title": "ファイル",
+        "added": "{count} 件追加済み",
+        "summary": "{count, plural, one {# 件のファイルを追加済み} other {# 件のファイルを追加済み}}",
+        "empty": "AI が読める価格表、ガイド、ポリシー"
+      },
+      "websites": {
+        "title": "ウェブサイト",
+        "summary": "{count, plural, one {# 件のサイト} other {# 件のサイト}}",
+        "readingNote": "読み取りには数分かかることがあります",
+        "stillReadingNote": "1時間以上 — サイトが公開されているか確認してください",
+        "failedNote": "{count} 件は読み取れませんでした",
+        "empty": "AI にウェブサイトを読み取らせる"
+      },
+      "store": {
+        "title": "ChatbotX ストア",
+        "connected": "商品、在庫、営業時間 · 注文と連絡先は非公開のままです",
+        "connecting": "接続中…",
+        "disconnecting": "切断中…",
+        "failed": "前回の接続に失敗しました",
+        "notConnected": "AI に商品や営業時間を調べさせる",
+        "stale": "Meta での接続がまだ完了していません。1 分後にもう一度確認してください。"
+      },
+      "connections": {
+        "title": "独自の API を接続（開発者向け）",
+        "empty": "AI が注文状況や予約など、お客様のシステムを呼び出せるようにします",
+        "summary": "{count, plural, one {# 件の接続} other {# 件の接続}}",
+        "problems": "{count} 件が要確認"
+      },
+      "audience": {
+        "title": "返信先",
+        "everyone": "すべての人",
+        "testNumbers": "テスト番号のみ（{count}）",
+        "testNumbersUnknown": "テスト番号のみ",
+        "offWithTesters": "オンにするとテスト番号のみ（{count}）",
+        "offNobody": "誰にも返信しません — AI はオフです"
+      },
+      "noReply": {
+        "title": "返信が見られない会話",
+        "autoTaken": "過去 7 日間にボットが {count, plural, one {# 件の会話} other {# 件の会話}}を引き継ぎました",
+        "flagged": "{count, plural, one {# 件の会話} other {# 件の会話}}に担当者が必要です（ボットが引き戻せませんでした）",
+        "pending": "{count, plural, one {# 人のお客様} other {# 人のお客様}}が返信を待っています（5 分未満）",
+        "allClear": "テストリスト外のお客様全員に返信がありました",
+        "allClearEveryone": "返信を待っているお客様はいません",
+        "monitoringUnavailable": "テストリスト外のお客様に返信が届いたかどうか確認できません。ChatbotX が会話を引き継ぎ直し、内容を見られる必要があります。Meta の会話ルーティングを確認してください。",
+        "idle": "AI がテスト番号のみに応答している間だけ確認されます",
+        "openInbox": "Inbox で開く",
+        "openRouting": "ルーティング設定を開く"
+      },
+      "behaviour": {
+        "title": "引き継ぎとフォローアップ",
+        "letsGo": "AI はチャットをチームに引き継いだ後、対応から外れます",
+        "keepsChat": "AI はチャットをチームに引き継いだ後も会話を保持します",
+        "followUpOn": "返信のないお客様にフォローアップします",
+        "followUpOff": "フォローアップなし",
+        "phrases": "{count, plural, one {# 件の避けるフレーズ} other {# 件の避けるフレーズ}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI の利用上限",
+        "description": "ビジネスポートフォリオ内のすべての番号に適用されます。",
+        "noLimit": "上限なし · {portfolio} ポートフォリオ全体に適用",
+        "limits": "{count, plural, one {# 件の上限} other {# 件の上限}} · {portfolio} ポートフォリオ全体に適用",
+        "unknown": "この番号のビジネスポートフォリオが見つかりませんでした",
+        "loadFailed": "使用上限を読み込めませんでした。",
+        "noLimitUnnamed": "上限なし · ビジネスアカウント全体に適用されます",
+        "limitsUnnamed": "{count, plural, one {# 件の上限} other {# 件の上限}} · ビジネスアカウント全体に適用されます"
+      }
+    },
+    "goLive": {
+      "title": "安全に公開する",
+      "description": "まずはご自身のスマートフォンで AI を試してください。「すべての人に返信する」を選ぶまで、他のお客様には AI の返信は届きません。ボットが約 5 分後に対応する場合があります。",
+      "back": "戻る",
+      "next": {
+        "next": "次へ",
+        "doneNext": "完了、次へ",
+        "itWorks": "動作しました、次へ",
+        "turnOn": "テスト番号向けにオンにする",
+        "checkRouting": "ルーティングを確認",
+        "tryAgain": "もう一度試す",
+        "answerEveryone": "すべての人に返信する",
+        "finish": "完了"
+      },
+      "steps": {
+        "testChat": {
+          "title": "テストチャットで試す",
+          "body": "お客様がよく聞くことを質問してみましょう。誰にも送信されません。"
+        },
+        "testNumbers": {
+          "title": "テスト番号を追加",
+          "body": "ご自身の WhatsApp 番号を追加します（最大 20 人）。最初は、これらの番号にだけ AI が返信します。"
+        },
+        "routing": {
+          "title": "ルーティングを確認",
+          "body": "オンにするとテスト用の番号でも実際に変更が反映されます。この番号のチャットに最初に応答するのは ChatbotX ではなくなります。"
+        },
+        "turnOn": {
+          "title": "テスト番号向けにオンにする",
+          "body": "テスト番号のみ AI をオンにし、変更内容を Meta に確認します。"
+        },
+        "testPhone": {
+          "title": "テスト用の電話からメッセージを送る",
+          "body": "テスト用の電話から、{phoneNumber} に新しいチャットを開始します。\nAI が返信することを確認してから、Inbox で会話を引き継ぎましょう。"
+        },
+        "everyone": {
+          "title": "すべての人に返信する",
+          "body": "AI はすべての新しい会話に返信します。チームは引き続き Inbox から引き継げます。"
+        },
+        "confirmReply": {
+          "title": "実際の返信を確認",
+          "body": "テスト番号ではない電話から 1 件メッセージを送り、AI が返信することを確認します。"
+        }
+      },
+      "testNumbers": {
+        "count": "現在 {count, plural, one {# 件のテスト番号} other {# 件のテスト番号}}"
+      },
+      "routing": {
+        "heading": "オンにする前に · この番号の現在のルーティング",
+        "answers": "ChatbotX が現在担当しているもの：",
+        "noRoles": "ChatbotX はこの番号のチャットを担当するよう設定されていません。",
+        "escalationHeld": "ChatbotX は会話を自動で引き戻せます。",
+        "escalationMissing": "この番号では、ChatbotX は会話を自動で引き戻せません。",
+        "fix": "Business Suite で修正"
+      },
+      "missing": {
+        "escalation": "ChatbotX が AI から会話を引き継ぎ直せない",
+        "monitoring": "返信の監視を利用できません",
+        "testList": "テストリストを読み取れませんでした"
+      },
+      "warning": {
+        "wontReply": "テスト番号のみがオンの間、テストリスト外のお客様には返信されません（{reasons}）。別のテスト用番号をお使いください。",
+        "mayNotReply": "テスト番号のみがオンの間、テストリスト外のお客様には返信されない場合があります（{reasons}）。別のテスト用番号をお使いください。",
+        "mayWait": "テストリスト外のお客様は、ボットが応答するまで約 5 分待つ場合があります。"
+      },
+      "verify": {
+        "heading": "オンにした後 · 変更内容",
+        "checking": "Meta に確認中…",
+        "failed": "ルーティングを確認できませんでした — もう一度お試しください。",
+        "lost": "ChatbotX は次の権限を失いました：",
+        "held": "ChatbotX は引き続き次の権限を持っています：",
+        "heldNone": "ChatbotX はこの番号のルーティング権限を持っていません。",
+        "failedWhy": "Meta の応答が遅い場合や、この番号の会話ルーティングがまだ設定されていない場合に起こることがあります。もう一度お試しいただくか、Meta の設定をご確認ください。"
+      },
+      "everyone": {
+        "locked": "ステップ 4 でルーティングが確認されるまでロックされています。",
+        "payment": "お客様に AI の返信が届くのは、Meta Business Agent の支払い方法を追加した後だけです — メッセージ用の支払い方法では不十分です。WhatsApp Manager：課金と支払い → アカウント → Meta Business Agent アカウント。",
+        "openBilling": "課金を開く"
+      }
+    },
+    "audience": {
+      "title": "AI が返信する相手",
+      "description": "新規または動きのない会話のみ。チームは Inbox からどの会話でも引き継げます。",
+      "answer": "返信先",
+      "testNumbersOnly": "テスト番号のみ",
+      "testNumbersOnlyHint": "AI が返信するのはテスト番号のみで、これがオンの間、他のお客様には AI の返信が届きません。支払い方法は不要です。",
+      "everyone": "すべての人",
+      "everyoneHint": "WhatsApp Manager で Meta Business Agent の支払い方法が必要です。ないと、お客様に AI の返信は届きません。",
+      "testNumbers": "テスト番号",
+      "count": "{count} / {max}",
+      "remove": "{phone} を削除",
+      "addNumber": "WhatsApp 番号を追加",
+      "addNumberHint": "国番号を含めてください。形式は自動で整えます。",
+      "full": "リストがいっぱいです。番号を削除してから追加してください。",
+      "alreadyPresent": "{phone} はすでにテスト番号です。",
+      "noPhoneNumber": "電話番号のないお客様",
+      "everyoneLocked": "AI がオンの間にすべての人へ応答するには、まずルーティングを確認してください。"
+    },
+    "behaviour": {
+      "title": "引き継ぎとフォローアップ",
+      "description": "AI が会話を引き継ぐ方法、フォローアップの方法、絶対に言わないことを設定します。",
+      "letGo": "引き継いだ後は対応から外れる",
+      "letGoHint": "AI がチャットをチームに引き継いだ後は、対応から外れます。",
+      "letGoOffWarning": "AI は引き継いだ後もチャットを保持します。受信トレイで担当者が「引き継ぐ」を使う必要があります。",
+      "handoffMessage": "引き継ぎメッセージ",
+      "handoffMessageHint": "AI が会話を引き継ぐときにお客様に表示される内容です。",
+      "handoffMessageOffNote": "これがオフの間、Meta は引き継ぎメッセージを保持しません。",
+      "handoffModes": {
+        "default": "Meta のデフォルトメッセージ",
+        "aiWritten": "会話ごとに AI が作成する",
+        "custom": "独自のメッセージ"
+      },
+      "customMessage": "あなたの引き継ぎメッセージ",
+      "customMessageRequired": "お客様に表示するメッセージを入力してください。",
+      "followUp": "フォローアップ",
+      "followUpHint": "お客様からの返信が止まったら、選んだ時間の後に AI がフォローアップします。",
+      "followUpDelay": "フォローアップまでの待ち時間",
+      "pickDelay": "時間を選択",
+      "followUpDelayRequired": "フォローアップまでの待ち時間を選択してください。",
+      "delays": {
+        "5m": "5 分後",
+        "15m": "15 分後",
+        "30m": "30 分後",
+        "1h": "1 時間後",
+        "2h": "2 時間後",
+        "8h": "8 時間後",
+        "24h": "24 時間後"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# 時間} other {# 時間}}",
+        "minutes": "{count, plural, one {# 分} other {# 分}}",
+        "seconds": "{count, plural, one {# 秒} other {# 秒}}"
+      },
+      "currentInterval": "現在は {interval} に設定されています。変更するには時間を選択してください。",
+      "followUpMessage": "フォローアップメッセージ（任意）",
+      "followUpMessagePlaceholder": "空欄にすると、AI が文面を考えます。",
+      "followUpOffWarning": "フォローアップをオフにすると、Meta 側の時間とメッセージが消去されます — 次回は再設定が必要です。",
+      "phrases": "避けるフレーズ",
+      "phrasesHint": "返信にこれらのフレーズがそのまま含まれている場合、AI はその返信を送信しません。",
+      "addPhrase": "フレーズを追加",
+      "removePhrase": "「{phrase}」を削除",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "usageLimits": {
+      "title": "AI の利用上限",
+      "description": "一定期間に AI が使える量を設定します。",
+      "portfolioNote": "この番号だけでなく、{name} ビジネスポートフォリオ内のすべての番号に適用されます。",
+      "portfolioNoteUnnamed": "この番号だけでなく、このビジネスポートフォリオ内のすべての番号に適用されます。",
+      "limitReached": "上限に達すると、AI は現在の返信を終えた後、通知なく返信を停止し、期間がリセットされるまでチャットをチームに引き継ぎます。この状態になっても Meta から警告は届きません。",
+      "noLimit": "上限なし — AI は制限なく返信できます。",
+      "portfolioUnknown": "この番号のビジネスポートフォリオが見つからないため、上限を表示できません。",
+      "units": {
+        "aiReplies": "チャットごとの AI 返信数",
+        "tokens": "AI の使用量（ビジネスアカウント全体）"
+      },
+      "hints": {
+        "aiReplies": "チャットごとに集計：お客様 1 人のチャットで、直近 {days, plural, one {1 日間} other {# 日間}}に AI が返信できるのは最大 {limit, number} 件です。",
+        "tokens": "ビジネスアカウント全体で集計されます。任意の{days, plural, one {1 日} other {# 日}}の期間内に、AI の使用量は最大 {limit, number} です。"
+      },
+      "window": "{days, plural, one {# 日間} other {# 日間}}",
+      "count": "集計対象",
+      "limit": "上限",
+      "every": "期間",
+      "remove": "上限 {number} を削除",
+      "period": "キャンペーン期間に限定（任意）",
+      "periodHint": "開始日と終了日。期間は上記の期間より長くできません。日付は WhatsApp アカウントのタイムゾーンを使用します。",
+      "startDate": "開始日",
+      "endDate": "終了日",
+      "add": "上限を追加",
+      "save": "上限を保存",
+      "changedElsewhere": "上限が別の場所（WhatsApp Manager など）で変更されました。保存する前に再読み込みしてください。",
+      "reload": "再読み込み",
+      "changedWhileSaving": "保存中に上限が変更されました — 内容を確認してください。",
+      "issues": {
+        "limitInvalid": "上限は 1 以上にしてください。",
+        "periodIncomplete": "開始日と終了日の両方を入力するか、両方とも空欄にしてください。",
+        "periodOrder": "終了日が開始日より前です。",
+        "periodTooLong": "期間は上記の期間より長くできません。",
+        "duplicate": "同じ対象・同じ期間・同じ区間を集計する上限がすでにあります。"
+      },
+      "summary": "{days, plural, one {1 日} other {# 日}}あたり {limit, number}"
+    },
+    "websites": {
+      "title": "ウェブサイト",
+      "description": "AI はこれらのページを読み取り、最新の状態に保ちます。読み取りには数分かかることがあります。",
+      "address": "ウェブサイトのアドレス",
+      "crawlLabel": "読み取るページ",
+      "wholeSite": "サイト全体",
+      "onlyThesePages": "これらのページのみ",
+      "pageAddresses": "ページのアドレス",
+      "onePerLine": "1 行に 1 つのアドレスを入力してください。",
+      "skipTitle": "一部のページを除外（任意）",
+      "onlyAddressContains": "アドレスに次を含むページのみ読み取る…",
+      "skipAddressContains": "アドレスに次を含むページを除外する…",
+      "onlySubdomains": "これらのサブドメインのみ読み取る",
+      "skipSubdomains": "これらのサブドメインを除外する",
+      "skipHint": "1 行に 1 つ入力します（例：/blog、/admin）。アドレスにそれを含むページが対象になります。",
+      "rules": "インターネット上で公開されている https アドレスのみ。",
+      "savingRestarts": "保存すると、読み取りが最初からやり直されます。",
+      "add": "ウェブサイトを追加",
+      "editWebsite": "ウェブサイトを編集",
+      "removeWebsite": "ウェブサイトを削除",
+      "readAgo": "{time}に読み取り",
+      "status": {
+        "waitingToStart": "開始待ち",
+        "reading": "読み取り中… 数分かかることがあります",
+        "stillReading": "1時間経ってもまだ読み取り中 — サイトが公開されているか確認してください",
+        "ready": "準備完了 — {count, plural, one {# ページ} other {# ページ}}",
+        "readyNoData": "読み取りましたが、使える内容が見つかりませんでした — ページにテキストがあるか確認してください",
+        "failed": "このサイトを読み取れませんでした。アドレスがブラウザで開けることを確認してから、「再試行」を押してください。",
+        "unknown": "まだ判断できません — 後でもう一度確認してください"
+      },
+      "errors": {
+        "addressInvalid": "ウェブサイトのアドレスではありません。確認してもう一度お試しください。",
+        "addressNotHttps": "読み取れるのは https アドレスのみです。http:// を https:// に変更してください。",
+        "addressCredentials": "アドレスからユーザー名とパスワードを削除してください。",
+        "pagesRequired": "ページのアドレスを 1 つ以上追加してください。"
+      },
+      "technicalDetails": "技術的な詳細"
+    },
+    "files": {
+      "title": "ファイル",
+      "description": "AI が読める価格表、ガイド、ポリシー。PDF、Word、画像に対応し、1 件あたり最大 {size} MB です。",
+      "dropZone": "ここにファイルをドロップするか、ファイルを選択してください",
+      "uploading": "アップロード中 · {percent}%",
+      "added": "追加済み",
+      "addedOutside": "ChatbotX の外で追加済み",
+      "sending": "Meta に送信中…",
+      "sendingStale": "Meta に送信中… まだ処理中です — 後で確認してください",
+      "notSure": "Meta に届いたか確認できません。もう一度試す前に確認してください。",
+      "checkStatus": "状態を確認",
+      "uploadAgain": "再アップロード",
+      "secondCopyWarning": "コピーが重複する可能性があります",
+      "removeFile": "ファイルを削除",
+      "dismiss": "閉じる",
+      "footerNote": "「追加済み」は、Meta がファイルを受け取ったことを意味します。Meta は読み取りの完了を通知しないため、テストチャットで質問して確かめてください。",
+      "errors": {
+        "unknown": "このファイルを追加できませんでした。もう一度アップロードしてください。",
+        "unsupportedType": "追加できるのは PDF、Word、画像ファイルのみです。別のファイルを選択してください。",
+        "tooLarge": "このファイルは {size} MB を超えています。より小さいファイルを選択してください。",
+        "uploadFailed": "ファイルのアップロードが完了しませんでした。接続を確認してもう一度お試しください。",
+        "targetUnavailable": "このファイルを送信しようとした際、Meta が利用できませんでした。数分後にもう一度アップロードしてください。",
+        "retriesExhausted": "このファイルを Meta に何度か送信しましたが、成功しませんでした。後でもう一度アップロードしてください。",
+        "fileChanged": "アップロード中にファイルが変更されました。編集を終えてから、もう一度アップロードしてください。",
+        "expired": "アップロードに時間がかかりすぎて期限切れになりました。ファイルをもう一度アップロードしてください。",
+        "objectMissing": "ファイルのアップロードが完了しませんでした。もう一度アップロードしてください。",
+        "sizeMismatch": "届いたファイルのサイズが想定と異なりました。もう一度アップロードしてください。",
+        "fileTooLarge": "このファイルは {size} MB を超えています。より小さいファイルを使用してください。",
+        "contentRejected": "Meta がこのファイルを受け付けませんでした。種類と名前が一致しているか確認し（PDF は .pdf で終わる必要があります）、もう一度アップロードしてください。",
+        "accessDenied": "Meta が ChatbotX によるこの番号へのファイル追加を許可しませんでした。WhatsApp を再接続してから、もう一度アップロードしてください。",
+        "notReady": "この番号はまだファイルを受け付ける準備ができていません。AI エージェントの設定を完了してから、もう一度アップロードしてください。"
+      },
+      "tryAgain": "再試行"
+    },
+    "connections": {
+      "title": "独自の API を接続",
+      "description": "開発者向け：AI が注文状況や予約など、お客様のシステムを呼び出せるようにします。",
+      "new": "新しい接続",
+      "close": "閉じる",
+      "errors": "エラー",
+      "refresh": "アクションを更新",
+      "replaceKey": "キーを置き換える",
+      "checkAgain": "再確認",
+      "managed": "ChatbotX が管理",
+      "managedHint": "ここでは読み取り専用です。「ChatbotX ストア」で変更してください。",
+      "expiredHint": "再接続するには、API キーを置き換えてください。",
+      "oauthSet": "OAuth 認証情報が設定されています。「接続済み」はログインが機能する証明ではないため、テストを実行してください。",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP サーバー",
+      "mcpReading": "MCP サーバー · アクションを読み取り中…",
+      "mcpReady": "MCP サーバー · {count, plural, one {# 件のアクションが見つかりました} other {# 件のアクションが見つかりました}}",
+      "lastRefreshed": "最終更新 {when}",
+      "mcpRefreshFailed": "アクションを更新できませんでした。",
+      "mcpRefreshFailedKept": "更新できませんでした — 以前の {count, plural, one {# 件のアクション} other {# 件のアクション}}を引き続き使用しています。",
+      "status": {
+        "active": "接続済み",
+        "pendingOauth": "サインイン待ち",
+        "expired": "キーの期限切れ",
+        "error": "エラー"
+      },
+      "auth": {
+        "none": "サインインなし",
+        "apiKey": "API キー",
+        "oauth": "OAuth",
+        "other": "その他のサインイン"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "新しい接続",
+      "titleEdit": "接続を編集",
+      "name": "名前",
+      "nameHint": "英数字と _ のみ",
+      "type": "種類",
+      "typeHint": "HTTP API：各アクションを自分で記述します。MCP サーバー：アクションは自動で検出されます。",
+      "typeLocked": "作成後は変更できません",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP サーバー"
+      },
+      "description": "何をするか（AI が読み取ります）",
+      "baseUrl": "ベース URL",
+      "baseUrlHint": "インターネット上で公開されている https のみ",
+      "managed": "この接続は ChatbotX が管理しています。「ChatbotX ストア」で変更してください。",
+      "close": "閉じる",
+      "delete": "接続を削除",
+      "deleteTitle": "{name} を削除しますか？",
+      "deleteDescription": "AI はこの API の呼び出しを停止し、そのアクションも削除されます。この操作は元に戻せません。",
+      "issues": {
+        "nameInvalid": "名前には英数字と、先頭・末尾以外の単一のアンダースコアを使用してください。",
+        "descriptionRequired": "この接続が何をするか入力してください。",
+        "baseUrlNotHttps": "ベース URL は https:// で始まる必要があります。",
+        "injectionIncomplete": "お客様のサインイン用のフィールド名を入力してください。"
+      },
+      "signIn": {
+        "title": "サインイン",
+        "apiKey": "API キー · {keys}",
+        "oauth": "OAuth クライアント認証情報",
+        "oauthSet": "OAuth 認証情報が設定されています",
+        "none": "サインインなし",
+        "other": "その他の種類のサインイン",
+        "replace": "認証情報を置き換える…",
+        "saveCredentials": "認証情報を保存"
+      },
+      "credentials": {
+        "kind": "サインインの種類",
+        "kinds": {
+          "apiKey": "API キー",
+          "oauth": "OAuth クライアント認証情報",
+          "none": "なし"
+        },
+        "locations": {
+          "header": "ヘッダー",
+          "query": "クエリ",
+          "body": "ボディ"
+        },
+        "contentTypes": {
+          "form": "フォーム",
+          "json": "JSON"
+        },
+        "sendIn": "送信先",
+        "keyName": "名前",
+        "prefix": "プレフィックス",
+        "keyValue": "値",
+        "newValue": "新しい値",
+        "addKey": "キーを追加",
+        "removeKey": "キー {position} を削除",
+        "tokenUrl": "トークン URL",
+        "clientId": "クライアント ID",
+        "clientSecret": "クライアントシークレット",
+        "scopes": "スコープ（スペース区切り）",
+        "contentType": "トークンリクエストの形式",
+        "replaceWarning": "この接続のすべてのキーが置き換えられます。ここに記載しないキーは削除されます。",
+        "replaceOauthWarning": "保存済みのクライアント ID とシークレットが置き換えられます。",
+        "issues": {
+          "keyIncomplete": "すべてのキーに名前と値が必要です。",
+          "keyHidden": "実際のキーを入力してください。非表示の値は送信できません。",
+          "oauthIncomplete": "トークン URL、クライアント ID、クライアントシークレットを入力してください。",
+          "tokenUrlNotHttps": "トークン URL は https:// で始まる必要があります。"
+        }
+      },
+      "advanced": {
+        "title": "詳細設定",
+        "requiresCertificate": "このサービスにはクライアント証明書が必要です",
+        "certificateSummary": "クライアント証明書：{subject} · 有効期限 {expires}",
+        "addCertificate": "証明書を追加…",
+        "replaceCertificate": "証明書を置き換える…",
+        "saveCertificate": "証明書を保存",
+        "certificateInvalid": "証明書とキーを、-----BEGIN で始まる PEM テキストとして貼り付けてください。",
+        "clientCertificate": "クライアント証明書",
+        "clientKey": "秘密鍵",
+        "caCertificate": "認証局（任意）",
+        "loadFile": "{name} をファイルから読み込む",
+        "userAuth": "お客様のサインインを API に渡す",
+        "injectionLocation": "サインインの渡し先",
+        "injectionField": "フィールド名",
+        "injectionPrefix": "プレフィックス",
+        "injectionLocations": {
+          "body": "ボディ",
+          "headers": "ヘッダー",
+          "path": "パス",
+          "query": "クエリ"
+        }
+      },
+      "tools": {
+        "title": "アクション",
+        "add": "アクションを追加",
+        "edit": "{name} を編集",
+        "remove": "{name} を削除",
+        "removeTitle": "アクション {name} を削除しますか？",
+        "removeDescription": "AI はこのアクションを使えなくなります。"
+      }
+    },
+    "toolEditor": {
+      "titleNew": "新しいアクション",
+      "titleEdit": "アクション：{name}",
+      "subtitle": "接続 {name} · AI は説明をもとに、使うタイミングを判断します",
+      "name": "名前",
+      "description": "使うタイミング",
+      "method": "メソッド",
+      "path": "パス",
+      "addPlaceholder": "{name} を入力として追加",
+      "inputs": "入力",
+      "addInput": "入力を追加",
+      "inputName": "入力名",
+      "inputWhere": "{name} の送信先",
+      "inputType": "{name} の型",
+      "removeInput": "入力 {name} を削除",
+      "required": "必須",
+      "requiredOf": "{name} は必須です",
+      "requiresUserAuth": "お客様のサインインが必要",
+      "advanced": "詳細（API で設定）",
+      "responseShaping": "レスポンスの整形：{count, plural, one {# ステップ} other {# ステップ}} · ここでは読み取り専用で、保存しても保持されます。",
+      "signInAction": "お客様のサインイン手順 · ここでは読み取り専用で、保存しても保持されます。",
+      "save": "アクションを保存",
+      "types": {
+        "string": "テキスト",
+        "integer": "整数",
+        "number": "数値",
+        "boolean": "はい / いいえ"
+      },
+      "where": {
+        "path": "パス",
+        "query": "クエリ",
+        "header": "ヘッダー"
+      },
+      "source": {
+        "label": "{name} の値の取得元",
+        "agent": "AI がお客様に尋ねる",
+        "fixed": "固定値",
+        "conversation": "会話から：{field}",
+        "fixedValue": "{name} の固定値"
+      },
+      "conversationFields": {
+        "customerPhone": "お客様の電話番号",
+        "customerPhoneNational": "お客様の電話番号（国内形式）",
+        "customerIdentityHash": "お客様 ID（ハッシュ化）",
+        "currentStatusId": "現在のチャットのステータス",
+        "customerBsuid": "お客様の WhatsApp ユーザー ID",
+        "customerMessage": "お客様のメッセージ",
+        "whatsappConversationId": "WhatsApp のチャット ID",
+        "whatsappMessageId": "WhatsApp のメッセージ ID",
+        "instagramUserId": "Instagram のお客様 ID",
+        "instagramConversationId": "Instagram のチャット ID",
+        "requestId": "リクエスト ID"
+      },
+      "body": {
+        "title": "ボディ",
+        "hint": "入れ子のグループやリストを含む JSON フィールドです。グループとリストには固定値を設定できません。",
+        "addField": "フィールドを追加",
+        "fieldName": "フィールド名",
+        "unnamed": "フィールド",
+        "object": "フィールドのグループ",
+        "array": "リスト",
+        "listItems": "リストの各項目",
+        "typeOf": "{name} の型",
+        "descriptionOf": "{name} の内容",
+        "descriptionPlaceholder": "内容（AI が読み取ります）",
+        "requiredOf": "{name} は必須です",
+        "removeField": "フィールド {name} を削除"
+      },
+      "issues": {
+        "nameRequired": "アクションに名前を付けてください。",
+        "descriptionRequired": "アクションを使うタイミングを入力してください。",
+        "pathMustStartWithSlash": "パスは / で始まる必要があります。",
+        "placeholderWithoutInput": "パスに波かっこで囲まれた {name} がありますが、その名前の入力がありません。",
+        "inputWithoutPlaceholder": "パス入力 {name} がパスにありません。波かっこで囲んで {name} と書いてください。",
+        "inputNameRequired": "すべての入力に名前が必要です。",
+        "inputNameDuplicate": "{name} という名前の入力が 2 つあります。",
+        "fixedValueInvalid": "{name} の固定値が型と一致しません。"
+      },
+      "test": {
+        "title": "このアクションをテスト",
+        "run": "テストを実行",
+        "sample": "サンプル — 実際のチャットでは会話から取得されます（{field}）",
+        "fixed": "アクションで固定",
+        "booleanPlaceholder": "true または false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "未保存の変更があります。テストは保存済みのアクションで実行されます。",
+        "missing": "テストする前に {name} を入力してください。",
+        "notInteger": "{name} は整数にしてください。",
+        "notNumber": "{name} は数値にしてください。",
+        "notBoolean": "{name} は true または false にしてください。",
+        "notJson": "{name} は有効な JSON にしてください。",
+        "answered": "API の応答：{status}",
+        "answeredNoStatus": "API が応答しました",
+        "failed": "API が失敗しました：{message}",
+        "unknown": "結果を確認できませんでした — 再試行はしていません。もう一度実行する前に API を確認してください。",
+        "truncated": "応答は途中で省略されました。",
+        "sensitive": "結果にはお客様のデータが含まれる場合があります。結果は保存されません。"
+      }
+    },
+    "logs": {
+      "title": "ログ · {name}",
+      "description": "実際の会話で AI が API に対して行った呼び出しです。",
+      "summary": "概要",
+      "events": "イベント",
+      "range": "期間",
+      "ranges": {
+        "day": "過去 24 時間",
+        "week": "過去 7 日間"
+      },
+      "calls": "呼び出し",
+      "succeeded": "成功",
+      "slowest": "遅い方から 5%",
+      "seconds": "{value} 秒",
+      "times": "{count, plural, one {# 回} other {# 回}}",
+      "unknownFailure": "不明なエラー",
+      "empty": "この期間の呼び出しはありません。",
+      "truncated": "メッセージは途中で省略されました。",
+      "lagNote": "最近の呼び出しやテスト実行は、まだここに表示されない場合があります。テストの結果は、アクションの編集画面で確認してください。"
+    },
+    "confirmRemove": {
+      "title": "「{name}」を削除しますか？",
+      "description": "AI からすぐに削除され、元に戻せません。",
+      "confirm": "削除"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "短縮リンク",
+    "fullLink": "完全なリンク",
+    "copyShortLink": "短縮リンクをコピー",
+    "copyFullLink": "完全なリンクをコピー",
+    "hint": "短縮リンクはテキストメッセージに適しています。完全なリンクにはトークン自体が含まれます。Messenger テンプレートのボタンなど、URL の末尾にトークンが必要な場所で使用してください。"
   }
 }

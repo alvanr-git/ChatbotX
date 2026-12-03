@@ -125,6 +125,8 @@ export type IntegrationZaloModel =
   typeof schema.integrationZaloModel.$inferSelect
 export type IntegrationLineModel =
   typeof schema.integrationLineModel.$inferSelect
+export type IntegrationZaloPersonalModel =
+  typeof schema.integrationZaloPersonalModel.$inferSelect
 export type IntegrationTelegramModel =
   typeof schema.integrationTelegramModel.$inferSelect
 export type IntegrationTiktokModel =
@@ -228,6 +230,9 @@ export type TriggerExecutionModel =
   typeof schema.triggerExecutionModel.$inferSelect
 export type WebhookExecutionModel =
   typeof schema.webhookExecutionModel.$inferSelect
+export type ExternalAgentConnectorModel =
+  typeof schema.externalAgentConnectorModel.$inferSelect
+export type TemporaryFileModel = typeof schema.temporaryFileModel.$inferSelect
 export type ExternalWebhookModel =
   typeof schema.externalWebhookModel.$inferSelect
 export type ContactInboxModel = typeof schema.contactInboxModel.$inferSelect
@@ -236,9 +241,45 @@ export type ContactActivityModel =
 export type ContactKeywordMessageModel =
   typeof schema.contactKeywordMessageModel.$inferSelect
 export type ContactStateModel = typeof schema.contactStateModel.$inferSelect
+export type ContactInfoCaptureModel =
+  typeof schema.contactInfoCaptureModel.$inferSelect
 export type ContactInboxPostModel =
   typeof schema.contactInboxPostModel.$inferSelect
 export type ChannelPostModel = typeof schema.channelPostModel.$inferSelect
+export type PostTopicModel = typeof schema.postTopicModel.$inferSelect
+export type ChannelPostSyncModel =
+  typeof schema.channelPostSyncModel.$inferSelect
+export type SocialPostModel = typeof schema.socialPostModel.$inferSelect
+export type SocialPostTargetModel =
+  typeof schema.socialPostTargetModel.$inferSelect
+export type SocialPostMediaModel =
+  typeof schema.socialPostMediaModel.$inferSelect
+export type SocialPostTargetMediaModel =
+  typeof schema.socialPostTargetMediaModel.$inferSelect
+export type SocialPostTargetPartModel =
+  typeof schema.socialPostTargetPartModel.$inferSelect
+export type SocialPostRecurrenceModel =
+  typeof schema.socialPostRecurrenceModel.$inferSelect
+export type SocialPostRecurrenceOccurrenceModel =
+  typeof schema.socialPostRecurrenceOccurrenceModel.$inferSelect
+export type SocialPostFeedModel = typeof schema.socialPostFeedModel.$inferSelect
+export type SocialPostFeedDestinationModel =
+  typeof schema.socialPostFeedDestinationModel.$inferSelect
+export type SocialPostFeedItemModel =
+  typeof schema.socialPostFeedItemModel.$inferSelect
+export type SocialPostSnippetModel =
+  typeof schema.socialPostSnippetModel.$inferSelect
+export type SocialPostTargetSetModel =
+  typeof schema.socialPostTargetSetModel.$inferSelect
+export type SocialPostTargetSetDestinationModel =
+  typeof schema.socialPostTargetSetDestinationModel.$inferSelect
+export type SocialAccountModel = typeof schema.socialAccountModel.$inferSelect
+export type PublishDestinationModel =
+  typeof schema.publishDestinationModel.$inferSelect
+export type PublishDestinationScheduleModel =
+  typeof schema.publishDestinationScheduleModel.$inferSelect
+export type SocialAccountDestinationModel =
+  typeof schema.socialAccountDestinationModel.$inferSelect
 export type ContactInboxOperationalModel = Omit<
   ContactInboxModel,
   "sourceIdentityHistory"
@@ -267,6 +308,7 @@ export type LeaderboardScoreEventModel =
   typeof schema.leaderboardScoreEventModel.$inferSelect
 export type LeaderboardAuditLogModel =
   typeof schema.leaderboardAuditLogModel.$inferSelect
+export type ShortLinkModel = typeof schema.shortLinkModel.$inferSelect
 export type MagicLinkModel = typeof schema.magicLinkModel.$inferSelect
 export type IntegrationInstagramModel =
   typeof schema.integrationInstagramModel.$inferSelect
@@ -276,8 +318,17 @@ export type WhatsappMessageTemplateModel =
   typeof schema.whatsappMessageTemplateModel.$inferSelect
 export type AiHandoverBulkRunModel =
   typeof schema.aiHandoverBulkRunModel.$inferSelect
+export type ContactSyncRunModel = typeof schema.contactSyncRunModel.$inferSelect
+export type ContactSyncRunItemModel =
+  typeof schema.contactSyncRunItemModel.$inferSelect
+export type ContactSyncMappingModel =
+  typeof schema.contactSyncMappingModel.$inferSelect
 export type AiHandoverSettingsModel =
   typeof schema.aiHandoverSettingsModel.$inferSelect
+export type InboxTranslationSettingsModel =
+  typeof schema.inboxTranslationSettingsModel.$inferSelect
+export type MessageTranslationModel =
+  typeof schema.messageTranslationModel.$inferSelect
 export type MessengerMessageTemplateModel =
   typeof schema.messengerMessageTemplateModel.$inferSelect
 export type WhatsappFlowModel = typeof schema.whatsappFlowModel.$inferSelect
@@ -307,6 +358,7 @@ export type InboxWithIntegrations = InboxModel & {
   integrationWhatsapp?: IntegrationWhatsappModel | null
   integrationZalo?: IntegrationZaloModel | null
   integrationLine?: IntegrationLineModel | null
+  integrationZaloPersonal?: IntegrationZaloPersonalModel | null
   integrationSmtp?: IntegrationSmtpModel | null
   integrationTiktok?: IntegrationTiktokModel | null
 }
@@ -400,3 +452,4 @@ export type TemplateStoreListingModel =
   typeof schema.templateStoreListingModel.$inferSelect
 export type TemplateStoreListingCategoryModel =
   typeof schema.templateStoreListingCategoryModel.$inferSelect
+export type CacheVersionModel = typeof schema.cacheVersionModel.$inferSelect

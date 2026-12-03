@@ -31,8 +31,10 @@ deliver:
 - No referral on either: neither channel can carry a `ref` into a chat, so
   their public page hides the share button.
 - No golden-hour bonus or specific-post scope: both need tracked posts
-  (`ChannelPost` with a publish time), which only Messenger and Instagram
-  store (`LEADERBOARD_POST_TRACKING_PLATFORMS`).
+  (`ChannelPost` with a publish time). Leaderboard post-scoped rules stay
+  Messenger and Instagram only (`LEADERBOARD_POST_TRACKING_PLATFORMS`): Threads
+  and TikTok posts are now tracked for the Posts menu, triggers and the contact
+  filter, but not yet for leaderboard rules.
 
 ## Lifecycle
 
@@ -130,7 +132,13 @@ the friend is new to that leaderboard. The ref is unsigned: the credit path
 checks workspace ownership, self-referral, bans and the daily cap. A welcome
 flow (auto-created on create when referral is on) greets the friend with
 `{{referral_name}}` and a button to the page; the page identifies a viewer
-only through the signed `{{leaderboard_view_token}}`.
+only through a signed view token.
+
+## Short personal link (`/lb/<code>`)
+
+The link the builder copies, the welcome flow sends and `leaderboards.getViewLink`
+returns is `<short>/lb/{{leaderboard_code:<leaderboardId>}}`; it redirects to
+this page with a freshly signed view token. See `docs/short-links.md`.
 
 ## Webhook trust for scoring sources
 

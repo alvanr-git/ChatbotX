@@ -24,6 +24,8 @@ type TemplateWorkerProcessor = (job: {
 const workerState = vi.hoisted(() => ({
   defaultQueueAdd: vi.fn(),
   checkMetaCatalogSync: vi.fn(),
+  exportChannelPostComments: vi.fn(),
+  failBlockedChannelPostExport: vi.fn(),
   handleBulkTagContacts: vi.fn(),
   isBlockedWorkspace: vi.fn(),
   importMetaCatalogProducts: vi.fn(),
@@ -33,6 +35,8 @@ const workerState = vi.hoisted(() => ({
   processor: undefined as DefaultWorkerProcessor | undefined,
   templateProcessor: undefined as TemplateWorkerProcessor | undefined,
   templateConcurrency: undefined as number | undefined,
+  exportProcessor: undefined as TemplateWorkerProcessor | undefined,
+  exportConcurrency: undefined as number | undefined,
   installTemplate: vi.fn(),
   failBlockedTemplateInstall: vi.fn(),
   syncTemplateInstallation: vi.fn(),
@@ -42,6 +46,9 @@ const workerState = vi.hoisted(() => ({
   fanOutTemplateUpdate: vi.fn(),
   resolveWorkspaceId: vi.fn(),
   retryRealtimeMemberRevoke: vi.fn(),
+  cleanupExternalAgentConnector: vi.fn(),
+  refreshMetaRoutingRoles: vi.fn(),
+  clearMetaInferredOwnerLabels: vi.fn(),
   sendAppointmentReminder: vi.fn(),
   submitMetaCatalogSync: vi.fn(),
   syncWelcomeMessageFlows: vi.fn(),
@@ -67,6 +74,12 @@ vi.mock("bullmq", () => {
         workerState.templateProcessor =
           processor as unknown as TemplateWorkerProcessor
         workerState.templateConcurrency = options.concurrency
+        return
+      }
+      if (queueName === "channelPostExport") {
+        workerState.exportProcessor =
+          processor as unknown as TemplateWorkerProcessor
+        workerState.exportConcurrency = options.concurrency
         return
       }
       workerState.processor = processor
@@ -106,6 +119,9 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
       deleteWelcomeMessageFlows: "deleteWelcomeMessageFlows",
       retryRealtimeMemberRevoke: "retryRealtimeMemberRevoke",
       processPipelineStageBulk: "processPipelineStageBulk",
+      externalAgentConnectorCleanup: "externalAgentConnectorCleanup",
+      metaRoutingRefresh: "metaRoutingRefresh",
+      metaClearInferredOwnerLabels: "metaClearInferredOwnerLabels",
     },
     defaultQueue: {
       add: (...args: unknown[]) => workerState.defaultQueueAdd(...args),
@@ -115,6 +131,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => {
     getQueueConnection: () => ({}),
     queueNames: {
       enum: {
+        channelPostExport: "channelPostExport",
         default: "default",
         template: "template",
       },
@@ -148,6 +165,11 @@ vi.mock("../src/lib/logger", () => ({
 vi.mock("../src/default/handlers/bulk-tag-contacts", () => ({
   handleBulkTagContacts: (...args: unknown[]) =>
     workerState.handleBulkTagContacts(...args),
+}))
+
+vi.mock("../src/default/handlers/export-channel-post-comments", () => ({
+  exportChannelPostComments: workerState.exportChannelPostComments,
+  failBlockedChannelPostExport: workerState.failBlockedChannelPostExport,
 }))
 
 vi.mock("../src/default/handlers/export-contacts", () => ({
@@ -196,6 +218,13 @@ vi.mock("../src/default/handlers/sync-tag", () => ({
 
 vi.mock("../src/default/handlers/retry-realtime-member-revoke", () => ({
   retryRealtimeMemberRevoke: workerState.retryRealtimeMemberRevoke,
+}))
+vi.mock("../src/default/handlers/external-agent-connector-cleanup", () => ({
+  cleanupExternalAgentConnector: workerState.cleanupExternalAgentConnector,
+}))
+vi.mock("../src/default/handlers/meta-business-agent-routing", () => ({
+  refreshMetaRoutingRoles: workerState.refreshMetaRoutingRoles,
+  clearMetaInferredOwnerLabels: workerState.clearMetaInferredOwnerLabels,
 }))
 vi.mock("../src/default/handlers/welcome-message-flows", () => ({
   syncWelcomeMessageFlows: workerState.syncWelcomeMessageFlows,
@@ -284,6 +313,9 @@ beforeEach(() => {
   workerState.loggerWarn.mockReset()
   workerState.resolveWorkspaceId.mockReset()
   workerState.retryRealtimeMemberRevoke.mockReset()
+  workerState.cleanupExternalAgentConnector.mockReset()
+  workerState.refreshMetaRoutingRoles.mockReset()
+  workerState.clearMetaInferredOwnerLabels.mockReset()
   workerState.sendAppointmentReminder.mockReset()
   workerState.submitMetaCatalogSync.mockReset()
   workerState.syncWelcomeMessageFlows.mockReset()
@@ -380,6 +412,60 @@ describe("default worker", () => {
     expect(workerState.retryRealtimeMemberRevoke).toHaveBeenCalledWith(
       jobData.data,
     )
+  })
+
+  test("routes the external agent connector cleanup to its handler (which resolves the workspace itself)", async () => {
+    const jobData: DefaultJobData = {
+      type: "externalAgentConnectorCleanup",
+      data: { connectorId: "connector-1", attemptRevision: 2 },
+    }
+
+    await processDefaultJob(jobData)
+
+    expect(workerState.cleanupExternalAgentConnector).toHaveBeenCalledWith(
+      jobData.data,
+    )
+  })
+
+  describe("Meta Business Agent routing jobs", () => {
+    const routingRefresh: DefaultJobData = {
+      type: "metaRoutingRefresh",
+      data: { workspaceId: "workspace-1", inboxId: "inbox-1" },
+    }
+    const labelClear: DefaultJobData = {
+      type: "metaClearInferredOwnerLabels",
+      data: { workspaceId: "workspace-1", inboxId: "inbox-1" },
+    }
+
+    test.each([
+      ["the routing refresh", routingRefresh, "refreshMetaRoutingRoles"],
+      ["the inferred-label clear", labelClear, "clearMetaInferredOwnerLabels"],
+    ] as const)("routes %s to its handler with the job's data", async (_label, job, handler) => {
+      await processDefaultJob(job)
+
+      expect(workerState[handler]).toHaveBeenCalledExactlyOnceWith(job.data)
+    })
+
+    test.each([
+      ["the routing refresh", routingRefresh, "refreshMetaRoutingRoles"],
+      ["the inferred-label clear", labelClear, "clearMetaInferredOwnerLabels"],
+    ] as const)("%s is a bare return for a blocked workspace: no call, no retry", async (_label, job, handler) => {
+      workerState.isBlockedWorkspace.mockResolvedValue(true)
+
+      await expect(processDefaultJob(job)).resolves.toBeUndefined()
+
+      expect(workerState[handler]).not.toHaveBeenCalled()
+    })
+
+    test("a failed refresh rethrows so BullMQ retries it", async () => {
+      workerState.refreshMetaRoutingRoles.mockRejectedValue(
+        new Error("meta down"),
+      )
+
+      await expect(processDefaultJob(routingRefresh)).rejects.toThrow(
+        "meta down",
+      )
+    })
   })
 
   test("skips member revocations for blocked workspaces", async () => {
@@ -516,6 +602,105 @@ describe("pipeline stage bulk jobs", () => {
     expect(workerState.processPipelineStageBulk).not.toHaveBeenCalled()
     expect(workerState.releasePipelineStageBulkClaim).toHaveBeenCalledWith(
       job.data,
+    )
+  })
+})
+
+describe("channel post comment export", () => {
+  const processExportJob = async (data: unknown): Promise<void> => {
+    if (!workerState.exportProcessor) {
+      throw new Error("Export worker processor was not captured")
+    }
+    await workerState.exportProcessor({ data } as never)
+  }
+
+  const job = {
+    type: "exportChannelPostComments" as const,
+    data: {
+      canViewEmailAndPhone: true,
+      fileId: "file-1",
+      kind: "comments",
+      outputPath: "workspaces/workspace-1/exports/channel-posts/c.csv",
+      postIds: ["p1"],
+      workspaceId: "workspace-1",
+    },
+  }
+
+  test("runs on its own queue with a small bounded concurrency, not on the default worker", () => {
+    expect(workerState.exportProcessor).toBeDefined()
+    expect(workerState.exportConcurrency).toBe(10)
+  })
+
+  test("the default worker no longer takes the job", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(false)
+
+    await processDefaultJob(job as unknown as DefaultJobData)
+
+    expect(workerState.exportChannelPostComments).not.toHaveBeenCalled()
+  })
+
+  test("runs the export for an active owner", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(false)
+
+    await processExportJob(job)
+
+    expect(workerState.exportChannelPostComments).toHaveBeenCalledWith(job.data)
+    expect(workerState.failBlockedChannelPostExport).not.toHaveBeenCalled()
+  })
+
+  test("the with-options action runs the same handler with its options and header row", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(false)
+    const withOptions = {
+      type: "exportChannelPostCommentsWithOptions" as const,
+      data: {
+        ...job.data,
+        headerRow: ["Post"],
+        options: { columns: ["post"], dedupe: "kindDefault" },
+      },
+    }
+
+    await processExportJob(withOptions)
+
+    expect(workerState.exportChannelPostComments).toHaveBeenCalledWith(
+      withOptions.data,
+    )
+  })
+
+  test("a blocked owner skips the with-options job too and settles its file", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(true)
+    const data = {
+      ...job.data,
+      headerRow: ["Post"],
+      options: { columns: ["post"], dedupe: "kindDefault" },
+    }
+
+    await processExportJob({
+      type: "exportChannelPostCommentsWithOptions",
+      data,
+    })
+
+    expect(workerState.exportChannelPostComments).not.toHaveBeenCalled()
+    expect(workerState.failBlockedChannelPostExport).toHaveBeenCalledWith(data)
+  })
+
+  test("a blocked owner skips the job, settles the file and runs nothing", async () => {
+    workerState.isBlockedWorkspace.mockResolvedValue(true)
+
+    await processExportJob(job)
+
+    expect(workerState.exportChannelPostComments).not.toHaveBeenCalled()
+    expect(workerState.failBlockedChannelPostExport).toHaveBeenCalledWith(
+      job.data,
+    )
+    expect(workerState.loggerWarn).toHaveBeenCalledTimes(1)
+    expect(workerState.loggerWarn).toHaveBeenCalledWith(
+      {
+        fileId: job.data.fileId,
+        reason: "failed",
+        stage: "blockedOwner",
+        workspaceId: job.data.workspaceId,
+      },
+      "channelPostExport: the owner is blocked, failing the export",
     )
   })
 })

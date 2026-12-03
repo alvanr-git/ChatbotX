@@ -21,6 +21,7 @@ export const channelTypes = z.enum([
   "messenger",
   "whatsapp",
   "zalo",
+  "zaloPersonal",
   "smtp",
   "telegram",
   "instagram",
@@ -175,6 +176,14 @@ export const CHANNEL_CAPABILITIES: Record<ChannelType, ChannelCapability> = {
     order: 7,
     callable: false,
   },
+  // A personal Zalo account connected by QR scan; sits right after Zalo OA.
+  zaloPersonal: {
+    creatable: true,
+    manageable: true,
+    requiresCredential: false,
+    order: 8.5,
+    callable: false,
+  },
   webchat: {
     creatable: true,
     manageable: true,
@@ -249,7 +258,14 @@ export const CALL_CAPABLE_CHANNELS: ChannelType[] = channelTypes.options
  * this list can never drift, and `@chatbotx.io/business` needs the same list
  * without adding a database dependency.
  */
-export const coexistChannels = z.enum(["whatsapp", "messenger", "instagram"])
+export const coexistChannels = z.enum([
+  "whatsapp",
+  "messenger",
+  "instagram",
+  // Not Meta coexistence: a personal Zalo account's old 1:1 chats, pulled by
+  // the account's listener (docs/zalo-personal.md, "Old message sync").
+  "zaloPersonal",
+])
 
 export type CoexistChannel = z.infer<typeof coexistChannels>
 
@@ -291,6 +307,128 @@ export const isContactScanChannel = (
 ): channel is ContactScanChannel =>
   channel != null &&
   (CONTACT_SCAN_CHANNELS as readonly string[]).includes(channel)
+
+/**
+ * Channels whose own posts the Posts menu lists. Subset of `channelTypes`:
+ * Instagram covers both its login flavours, which collapse to one channel.
+ */
+export const postManagementChannels = z.enum([
+  "messenger",
+  "instagram",
+  "threads",
+  "tiktok",
+])
+
+export type PostManagementChannel = z.infer<typeof postManagementChannels>
+
+export const POST_MANAGEMENT_CHANNELS = postManagementChannels.options
+
+export const isPostManagementChannel = (
+  channel: string | null | undefined,
+): channel is PostManagementChannel =>
+  channel != null &&
+  (POST_MANAGEMENT_CHANNELS as readonly string[]).includes(channel)
+
+/**
+ * Where a channel's comment count comes from. `platform`: the channel's API
+ * reports it (listing, single read, batch read) and the stored count is
+ * whatever the last read said. `webhook`: the API does not report it, so
+ * ChatbotX counts each new stored comment itself and a platform read never
+ * touches the count.
+ */
+export const commentCountSources = z.enum(["platform", "webhook"])
+export type CommentCountSource = z.infer<typeof commentCountSources>
+
+/** What a channel's post listing reports, so the UI and the sync never guess. */
+export type PostChannelCapability = {
+  /**
+   * The listing can name the individual who created a post. Only Facebook
+   * does (`admin_creator`, when the Page has several admins); on the other
+   * channels a post belongs to the connected account itself.
+   */
+  author: boolean
+  /**
+   * The channel's `post.listComments` handler reads every comment of a post from
+   * the platform, so "Read from channel" downloads are offered.
+   */
+  commentExport: boolean
+  /** A comment of this channel can be deleted on the channel from the comments window. */
+  commentDelete: boolean
+  /** A comment of this channel can be liked on the channel from the comments window. */
+  commentLike: boolean
+  /** Per-post comment settings (hide, skip) are enforced for this channel's comments. */
+  commentSettings: boolean
+  /** Where the post's comment count comes from (see {@link commentCountSources}). */
+  commentCountSource: CommentCountSource
+  /**
+   * The comments total this channel reports changed definition (it now counts
+   * replies), so the first read of a post measured before the change is a
+   * baseline, never a gain. False for a channel whose definition did not change.
+   */
+  commentTotalRebaseline: boolean
+  /** The listing tells live broadcasts apart (`liveStatus`). */
+  live: boolean
+  /** The channel's `post.getPostsMetrics` handler reads the counts of several posts at once. */
+  metricsBatchRead: boolean
+}
+
+export const POST_CHANNEL_CAPABILITIES: Record<
+  PostManagementChannel,
+  PostChannelCapability
+> = {
+  messenger: {
+    author: true,
+    commentCountSource: "platform",
+    commentExport: true,
+    commentDelete: true,
+    commentLike: true,
+    commentSettings: true,
+    commentTotalRebaseline: true,
+    live: true,
+    metricsBatchRead: true,
+  },
+  // Live stays false for Instagram: only the Facebook-Login connection can
+  // list (`live_media`) and end a broadcast; the Instagram-Login connection has
+  // no end signal, so a channel-wide flag would promise a lifecycle half of the
+  // accounts cannot complete. The Facebook-Login rows still carry `liveStatus`
+  // in the public API.
+  instagram: {
+    author: false,
+    commentCountSource: "platform",
+    commentExport: true,
+    commentDelete: true,
+    commentLike: false,
+    commentSettings: true,
+    commentTotalRebaseline: false,
+    live: false,
+    metricsBatchRead: true,
+  },
+  // Threads reports counts only through Insights, one call per post (a
+  // permission we do not request), so its comment count is counted at the
+  // webhook.
+  threads: {
+    author: false,
+    commentCountSource: "webhook",
+    commentExport: true,
+    commentDelete: false,
+    commentLike: false,
+    commentSettings: true,
+    commentTotalRebaseline: false,
+    live: false,
+    metricsBatchRead: false,
+  },
+  tiktok: {
+    author: false,
+    commentCountSource: "platform",
+    commentExport: true,
+    commentDelete: true,
+    commentLike: true,
+    commentSettings: true,
+    commentTotalRebaseline: false,
+    live: false,
+    metricsBatchRead: true,
+  },
+}
 
 /**
  * Channels that support conversation routing (thread control: another app
@@ -365,6 +503,38 @@ export const parseAiHandoverChannel = (
 ): AiHandoverChannel | null =>
   channel != null && (AI_HANDOVER_CHANNELS as string[]).includes(channel)
     ? (channel as AiHandoverChannel)
+    : null
+
+/**
+ * The rules of the Meta Business Agent (Meta's AI answering for the business on
+ * a channel) that differ per channel, as plain data: shared code looks a channel
+ * up here and never branches on its name. A channel joins by adding an entry and
+ * an adapter in `packages/business/src/meta-business-agent/adapters`.
+ */
+export type MetaBusinessAgentChannelPolicy = {
+  /** Whether the agent can read the store catalog through an issued connector. */
+  supportsStoreConnection: boolean
+}
+
+export const META_BUSINESS_AGENT_CHANNEL_POLICIES = {
+  whatsapp: { supportsStoreConnection: true },
+} as const satisfies Record<string, MetaBusinessAgentChannelPolicy>
+
+/** Channels Meta's AI can answer on: the keys of the policies. */
+export type MetaBusinessAgentChannel =
+  keyof typeof META_BUSINESS_AGENT_CHANNEL_POLICIES
+
+export const META_BUSINESS_AGENT_CHANNELS = Object.keys(
+  META_BUSINESS_AGENT_CHANNEL_POLICIES,
+) as MetaBusinessAgentChannel[]
+
+/** The Meta Business Agent channel for an integration type, or `null` when it has none. */
+export const parseMetaBusinessAgentChannel = (
+  channel: string | null | undefined,
+): MetaBusinessAgentChannel | null =>
+  channel != null &&
+  (META_BUSINESS_AGENT_CHANNELS as string[]).includes(channel)
+    ? (channel as MetaBusinessAgentChannel)
     : null
 
 /**

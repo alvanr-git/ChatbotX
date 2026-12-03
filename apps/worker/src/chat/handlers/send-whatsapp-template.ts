@@ -5,7 +5,14 @@ import {
   messageStatusBranchService,
   queueMessageCreatedEvent,
 } from "@chatbotx.io/business"
-import { SENT_FROM_INBOX_KEY } from "@chatbotx.io/database/partials"
+import {
+  MessageTemplateUnavailableError,
+  parseSendError,
+} from "@chatbotx.io/business/errors"
+import {
+  SENT_FROM_INBOX_KEY,
+  sentByUserAttributes,
+} from "@chatbotx.io/database/partials"
 import type { messageModel } from "@chatbotx.io/database/schema"
 import type {
   ContactInboxModel,
@@ -27,12 +34,11 @@ import {
   ChannelError,
   ChannelErrorCategory,
   type MessageTemplateEntity,
-  parseSdkError,
   shouldAddressBySourceUserId,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { resolveStackFrames } from "@chatbotx.io/utils/error-log"
-import type { SendFrom } from "@chatbotx.io/utils/send-from"
+import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import { contactVariableService } from "@chatbotx.io/variables"
 import type {
   BotResponseTrackingContext,
@@ -255,7 +261,7 @@ export async function processWhatsappTemplate(
         { templateId: template.id, inboxId: contactInbox.inboxId },
         "Template validation failed - not approved or not found",
       )
-      throw new Error(`Template validation failed: ${template.id}`)
+      throw new MessageTemplateUnavailableError(template.id)
     }
 
     assertTemplateAllowedForContactInbox({
@@ -321,6 +327,10 @@ export async function processWhatsappTemplate(
       payload: {} as MessageTemplateEntity["payload"],
       metadata,
       ...(sendFrom && { [SENT_FROM_INBOX_KEY]: sendFrom === "inbox" }),
+      ...sentByUserAttributes(
+        humanSender?.adminId ??
+          (isManualSend(sendFrom) ? sentByUserId : undefined),
+      ),
     }
 
     if (flowButtonTemplates.length > 0) {
@@ -477,7 +487,7 @@ export async function processWhatsappTemplate(
       message: { ...newMessage, sourceId: providerMessageId || null },
     }
   } catch (error) {
-    const errorData = await parseSdkError(error)
+    const errorData = await parseSendError(error)
 
     logger.error(
       {
@@ -571,13 +581,11 @@ export async function sendWhatsappTemplateMessage(
     )
 
     if (!validated) {
-      const error = new Error(
-        `WhatsApp template not found or not approved: ${templateId}`,
-      )
+      const error = new MessageTemplateUnavailableError(templateId)
       await emit(messageEventTypeSchema.enum["message:failed"], {
         ...eventLogData,
         action: { messageId: "", flowId: "" },
-        errorData: await parseSdkError(error),
+        errorData: await parseSendError(error),
         errorStack: resolveStackFrames(error),
         occurredAt: new Date(),
         willRetry: willSendRetry({

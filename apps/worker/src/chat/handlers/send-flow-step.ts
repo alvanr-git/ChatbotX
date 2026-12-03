@@ -6,9 +6,11 @@ import {
 } from "@chatbotx.io/analytics"
 import {
   appointmentCalendarService,
+  channelPostShareService,
   contactInboxService,
   conversationService,
   messageService,
+  type PreparedChannelPostShare,
   type PreparedProductMessage,
   productMessageService,
   publishGuestRealtimeEvent,
@@ -18,6 +20,7 @@ import {
   resolveTenantSettings,
 } from "@chatbotx.io/business"
 import { logProviderErrorForChannel } from "@chatbotx.io/business/error-log"
+import { parseSendError } from "@chatbotx.io/business/errors"
 import { wrapOpenLinkUrl } from "@chatbotx.io/business/open-link"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
 import {
@@ -25,6 +28,7 @@ import {
   messageTypes,
   SENT_FROM_INBOX_KEY,
   senderTypes,
+  sentByUserAttributes,
 } from "@chatbotx.io/database/partials"
 import type { MessageWithAttachments } from "@chatbotx.io/database/repositories"
 import type { messageModel } from "@chatbotx.io/database/schema"
@@ -37,7 +41,6 @@ import type {
 import { signAppointmentWebviewToken } from "@chatbotx.io/encryption"
 import { emit } from "@chatbotx.io/event-bus"
 import { uploadFileFromUrl } from "@chatbotx.io/filesystem"
-import type { MetadataPayload } from "@chatbotx.io/flow-config"
 import {
   appendCodeToMagicLink,
   type ButtonStepProps,
@@ -49,8 +52,11 @@ import {
   isBulkOutboundMetadata,
   isNativeButtonType,
   isProactiveOutboundMetadata,
+  type MetadataPayload,
   messageEventTypeSchema,
+  postCommentRefFromMetadata,
   type SendCardStepSchema,
+  type SendChannelPostStepSchema,
   sendsAsNativeCopyButton,
   stepSupport,
   stepTypes,
@@ -61,7 +67,6 @@ import {
   IntegrationException,
   type MessageButtonTemplate,
   type MessageCardTemplate,
-  parseSdkError,
   type SendFlowStepData,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
@@ -80,11 +85,16 @@ import {
 } from "../../lib/comment-automation-anchor"
 import { logger } from "../../lib/logger"
 import { resolveCallPhoneButtons } from "../utils/call-phone-buttons"
+import {
+  clampButtonLabelsToChannel,
+  clampQuickReplyLabelsToChannel,
+} from "../utils/clamp-button-labels"
 import { clampCardButtonsToChannel } from "../utils/clamp-card-buttons"
 import { warnUncopyableCopyTextButtons } from "../utils/copy-text-buttons"
 import { resolveMiniAppLinks } from "../utils/mini-app-buttons"
 import { mapStepButtons } from "../utils/step-buttons"
 import { resolveStoredStepContent } from "../utils/stored-step-content"
+import { stripUnsupportedMediaFields } from "../utils/strip-unsupported-media-fields"
 import {
   isDeliveredDirectMessage,
   markConversationReadAfterDelivery,
@@ -494,6 +504,66 @@ async function resolveProductMessageForStep(props: {
   return prepared
 }
 
+/** A resolved post, and the step a channel is handed for it. */
+type ChannelPostDelivery = {
+  prepared: PreparedChannelPostShare
+  deliveryStep: SendFlowStepData
+}
+
+/**
+ * The step a channel is handed for a resolved post, by share mode. The authored
+ * step id stays, so analytics still counts the original `sendChannelPost` step.
+ * A `textLink` channel gets an ordinary text step (buttons are required by the
+ * schema, so the empty list is explicit) and needs no code of its own.
+ */
+const buildChannelPostDeliveryStep = (
+  step: SendChannelPostStepSchema,
+  content: PreparedChannelPostShare["content"],
+): SendFlowStepData => {
+  switch (content.mode) {
+    case "nativeMedia":
+      return { ...step, externalPostId: content.externalPostId }
+    case "textLink":
+      return {
+        id: step.id,
+        ...(step.nodeId ? { nodeId: step.nodeId } : {}),
+        stepType: stepTypes.enum.sendText,
+        text: content.text,
+        buttons: [],
+      }
+    default:
+      return content satisfies never
+  }
+}
+
+/**
+ * A `sendChannelPost` step stores a post id; the post and what is sent for it
+ * are resolved here, once, before any Message row exists, so a post that cannot
+ * be sent (removed, another inbox's, no link) leaves no phantom message behind.
+ * Throws `ChannelPostShareRefusedError`, which the caller's terminal catch
+ * records once, in the Error Log, like an unresolvable product message.
+ */
+async function resolveChannelPostForStep(props: {
+  step: SendFlowStepData
+  conversation: Pick<ConversationModel, "workspaceId">
+  contactInbox: Pick<ContactInboxModel, "channel" | "inboxId">
+}): Promise<ChannelPostDelivery | undefined> {
+  const { step, conversation, contactInbox } = props
+  if (step.stepType !== stepTypes.enum.sendChannelPost) {
+    return
+  }
+  const prepared = await channelPostShareService.prepareOutgoing({
+    workspaceId: conversation.workspaceId,
+    inboxId: contactInbox.inboxId,
+    channel: contactInbox.channel,
+    channelPostId: step.channelPostId,
+  })
+  return {
+    prepared,
+    deliveryStep: buildChannelPostDeliveryStep(step, prepared.content),
+  }
+}
+
 export async function sendFlowStep({
   conversationId,
   contactInboxId,
@@ -689,11 +759,11 @@ export async function sendFlowStep({
   // whole. Cut card buttons here, once, to that channel's policy limit. Text
   // and media step buttons are left to each integration, which already
   // handles the overflow (see `clampCardButtonsToChannel`).
-  const clamped = clampCardButtonsToChannel(
+  const cardClamped = clampCardButtonsToChannel(
     step as SendFlowStepData,
     targetContactInbox.channel,
   )
-  if (clamped.dropped.length > 0) {
+  if (cardClamped.dropped.length > 0) {
     logger.warn(
       {
         conversationId,
@@ -702,11 +772,47 @@ export async function sendFlowStep({
         stepId: step.id,
         stepType: step.stepType,
         channel: targetContactInbox.channel,
-        dropped: clamped.dropped,
+        dropped: cardClamped.dropped,
       },
       "Dropping card buttons over the resolved channel's card button limit",
     )
   }
+
+  // Same reason for labels: a 64-character Telegram label reaching a channel
+  // that takes 20 (Messenger rejects the whole message) is cut to that
+  // channel's `limits.buttonLabel`, on the step's buttons and its quick replies.
+  const clamped = clampButtonLabelsToChannel(
+    cardClamped.step,
+    targetContactInbox.channel,
+  )
+  const labelSafeQuickReplies = clampQuickReplyLabelsToChannel(
+    quickReplies,
+    targetContactInbox.channel,
+  )
+  if (clamped.clamped > 0 || labelSafeQuickReplies.clamped > 0) {
+    logger.warn(
+      {
+        conversationId,
+        flowId,
+        flowVersionId,
+        stepId: step.id,
+        stepType: step.stepType,
+        channel: targetContactInbox.channel,
+        buttonLabels: clamped.clamped,
+        quickReplyLabels: labelSafeQuickReplies.clamped,
+      },
+      "Cutting button labels over the resolved channel's label limit",
+    )
+  }
+
+  // A caption or note the resolved channel cannot carry is dropped for the
+  // same reason (see `stripUnsupportedMediaFields`).
+  const sendableStep = stripUnsupportedMediaFields(
+    clamped.step,
+    targetContactInbox.channel,
+  )
+
+  const postCommentRef = postCommentRefFromMetadata(metadata)
 
   // Spintax is on here because only channelDeliverableStepTypes reach this
   // point — every string leaf is copy an author wrote for a contact to read.
@@ -714,12 +820,15 @@ export async function sendFlowStep({
   // through their own handlers and deliberately leave it off.
   const authoredStep = await resolveContactVariablesDeep(
     conversation.contactId,
-    clamped.step as typeof step,
+    sendableStep as typeof step,
     {
       contactInbox: targetContactInbox,
       conversation,
       ...(appointmentId ? { appointmentId } : {}),
       ...(sentByUserId ? { sentByUserId } : {}),
+      // A flow a post-comment trigger started renders {{post.*}} and
+      // {{comment.*}} for that one comment; any other run renders them empty.
+      ...(postCommentRef ? { postComment: postCommentRef } : {}),
     },
     { spintax: true },
   )
@@ -759,13 +868,21 @@ export async function sendFlowStep({
     return
   }
 
-  const storedContent = resolveStoredStepContent(
-    resolvedStep as SendFlowStepData,
-  )
-
   let message: MessageModel | MessageWithAttachments | undefined
 
   try {
+    // Before the stored content, so the row stores the real text and post card.
+    const channelPostDelivery = await resolveChannelPostForStep({
+      step: resolvedStep as SendFlowStepData,
+      conversation,
+      contactInbox: targetContactInbox,
+    })
+    const deliveryStep: SendFlowStepData =
+      channelPostDelivery?.deliveryStep ?? (resolvedStep as SendFlowStepData)
+    const storedContent = resolveStoredStepContent(
+      deliveryStep,
+      channelPostDelivery?.prepared,
+    )
     const preparedProductMessage = await resolveProductMessageForStep({
       step: resolvedStep as SendFlowStepData,
       conversation,
@@ -783,7 +900,7 @@ export async function sendFlowStep({
       workspaceId: conversation.workspaceId,
       flowId,
       channel: targetContactInbox.channel,
-      step: resolvedStep as SendFlowStepData,
+      step: deliveryStep,
     })
     warnUncopyableCopyTextButtons({
       workspaceId: conversation.workspaceId,
@@ -807,7 +924,7 @@ export async function sendFlowStep({
       metadata,
       appUrl,
       step: stepWithCallButtons,
-      quickReplies,
+      quickReplies: labelSafeQuickReplies.quickReplies,
     })
     const stepWithSignedBookingLinks = await signBookingLinksInStep({
       workspaceId: conversation.workspaceId,
@@ -864,6 +981,7 @@ export async function sendFlowStep({
         flowId,
         flowVersionId,
         ...(sendFrom === "inbox" ? { [SENT_FROM_INBOX_KEY]: true } : {}),
+        ...(isManualSend(sendFrom) ? sentByUserAttributes(sentByUserId) : {}),
       }
 
     // The caller's own quick replies (their payloads are not flow buttons) go
@@ -1189,7 +1307,7 @@ export async function sendFlowStep({
       })
     }
   } catch (error) {
-    const parsedError = await parseSdkError(error)
+    const parsedError = await parseSendError(error)
 
     logger.error(
       error,
@@ -1273,6 +1391,7 @@ export const sendChatMessage = async (
     trackingContext,
     metadata,
     isBulkBroadcast,
+    flowOrigin,
   } = props
   const isBulkOutbound = isBulkOutboundMetadata(metadata, isBulkBroadcast)
 
@@ -1340,6 +1459,9 @@ export const sendChatMessage = async (
       text: messageText,
       contentAttributes: {
         metadata,
+        ...(flowOrigin
+          ? { flowId: flowOrigin.flowId, stepId: flowOrigin.stepId }
+          : {}),
         ...(quickReplies && quickReplies.length > 0
           ? {
               type: "template" as const,

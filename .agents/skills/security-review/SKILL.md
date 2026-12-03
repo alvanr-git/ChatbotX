@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Use before committing changes to auth, workspace scoping, channel webhooks, AI tools/MCP, permission settings, or anything handling untrusted channel content in ChatbotX. A repo-specific security checklist covering tenant isolation, prompt injection via channel content, the Bash permission allowlist, and secret handling. Read before security-sensitive work; pair with the global security-reviewer agent for deep dives.
+description: Use before committing changes to auth, workspace scoping, channel webhooks, AI tools/MCP, permission settings, file uploads and storage keys (presigned URLs, object paths, file names sent to other systems), or anything handling untrusted channel content in ChatbotX. A repo-specific security checklist covering tenant isolation, prompt injection via channel content, the Bash permission allowlist, and secret handling. Read before security-sensitive work; pair with the global security-reviewer agent for deep dives.
 ---
 
 # Security Review (ChatbotX)
@@ -51,6 +51,21 @@ Invariants: `hasWorkspacePermission` treats missing jsonb keys as **denied** (fa
 - If a real credential is found in any file (even gitignored), **rotate it out-of-band** and remove it — being un-committed is not the same as being safe when it's live in agent context.
 - MCP server: restrict CORS origins; accept tokens via `Authorization` header, never URL query params (they get logged).
 
+## 6. File uploads and storage keys (path traversal, PR #1851)
+
+A storage key reaches S3 inside a URL, and the WHATWG URL parser collapses `..` segments, also when spelled `%2e%2e`, `%2E.` or `.%2e`. A key built from client text can therefore sign or read a different object (another workspace's) than the one that was validated.
+
+- **Derive keys on the server; never from client text.** Build `<feature prefix>/<workspaceId>/<owner id>/<createId()>` from authorized ids only. The user's file name goes to a DB column, never into the key. A new upload feature does not add a prefix to `/api/presigned-upload`; it issues its own presigned URL for its server-derived key (see `coupons/lib/create-public-import-upload.ts`, the Meta Business Agent knowledge files).
+- **When a client path is unavoidable** (the generic presigned route), validate it with `isSafeStoragePath` from `@chatbotx.io/filesystem` in BOTH the request schema and the handler, and check it stays under the caller's own workspace prefix. It rejects `%`, `\`, and empty, `.` or `..` segments (so a leading `/` too).
+- **Never hand-build an object URL** (`${endpoint}/${bucket}/${key}`). Presigned and public URLs go through the uploader, which encodes every segment with `encodeStorageKey`; S3 SDK calls take the key as `Key`.
+- **A file name sent to another system** (a provider's `file_name`, a `Content-Disposition`, an email attachment) is rebuilt from an allowlist: a stem of `[A-Za-z0-9_-]` plus an extension from the feature's allowed list. Never forward the raw name.
+- **Trust storage, not the client:** read size (and type, when it matters) with `headObject`, pin the ETag before processing, and bound the size while streaming.
+- **Tests:** `..`, `%2e%2e`, `%2E.`, `.%2e`, `\`, a leading `/` and an empty segment are refused; spaces and unicode names still work.
+
 ## Stop condition
 
 Produce a findings list (`file:line | risk | severity | fix`) ranked by severity. If a CRITICAL (secret-in-grant, wildcard exec, cross-tenant access, auth bypass) is found, state it first and recommend blocking the commit until fixed. If nothing security-relevant changed, say `SECURITY: not applicable to this diff` and stop — do not invent risks.
+
+## 5. Data that travels with a template
+
+A template snapshot is copied into other workspaces (and shared by link). Never ship credentials, tokens, signing secrets, AI Router connections, payment setup, per-contact data, or the source workspace's ids/URLs: collectors select an explicit column list, install mints new tokens and installs anything that sends messages or accepts public data switched off. Check text and JSON fields (HTTP step headers, mini-app definitions, URLs) for secrets, and that links are rewritten only through `RESOURCE_LINK_PATTERNS`. See `template-integration` section 1a.

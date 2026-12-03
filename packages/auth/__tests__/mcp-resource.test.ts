@@ -1,3 +1,4 @@
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { APIError } from "better-auth/api"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
@@ -20,7 +21,17 @@ vi.mock("@better-auth/oauth-provider", () => ({
 vi.mock("../src/keys", () => ({
   env: { BETTER_AUTH_SECRET: "test-secret" },
   getMcpResourceUrl: () => "https://app.example.com/mcp",
+  getMcpResourceUrlForOrigin: (origin: string) => `${origin}/mcp`,
+  getMcpProfileResourceUrls: () => [
+    "https://app.example.com/mcp/openai",
+    "https://app.example.com/mcp/claude",
+  ],
 }))
+
+const { resolveTenantByDomain } = vi.hoisted(() => ({
+  resolveTenantByDomain: vi.fn(),
+}))
+vi.mock("../src/tenant-context", () => ({ resolveTenantByDomain }))
 
 vi.mock("../src/logger", () => ({ logger: { error: vi.fn() } }))
 
@@ -44,18 +55,66 @@ describe("verifyMcpAccessToken", () => {
   })
 
   test("returns the subject and verifies against the MCP audience, origin issuer and JWKS", async () => {
-    verifyBearerToken.mockResolvedValue({ client_id: "client-1", sub: "42" })
+    verifyBearerToken.mockResolvedValue({
+      aud: "https://app.example.com/mcp",
+      client_id: "client-1",
+      sub: "42",
+    })
 
     await expect(verifyMcpAccessToken(auth, "a.b.c")).resolves.toEqual({
+      audience: "https://app.example.com/mcp",
       clientId: "client-1",
+      issuer: "https://app.example.com",
+      tenantId: ROOT_TENANT_ID,
       userId: "42",
     })
     expect(verifyBearerToken).toHaveBeenCalledWith("a.b.c", {
       jwksUrl: "https://app.example.com/api/auth/jwks",
       verifyOptions: {
-        audience: "https://app.example.com/mcp",
+        audience: [
+          "https://app.example.com/mcp",
+          "https://app.example.com/mcp/openai",
+          "https://app.example.com/mcp/claude",
+        ],
         issuer: "https://app.example.com",
       },
+    })
+  })
+
+  test("accepts the Claude connector audience and reports it", async () => {
+    verifyBearerToken.mockResolvedValue({
+      aud: "https://app.example.com/mcp/claude",
+      client_id: "client-1",
+      sub: "42",
+    })
+
+    await expect(verifyMcpAccessToken(auth, "a.b.c")).resolves.toMatchObject({
+      audience: "https://app.example.com/mcp/claude",
+    })
+  })
+
+  test("returns null when the token carries more than one MCP audience", async () => {
+    verifyBearerToken.mockResolvedValue({
+      aud: [
+        "https://app.example.com/mcp",
+        "https://app.example.com/mcp/openai",
+      ],
+      client_id: "client-1",
+      sub: "42",
+    })
+
+    await expect(verifyMcpAccessToken(auth, "a.b.c")).resolves.toBeNull()
+  })
+
+  test("accepts an audience array holding one MCP audience plus an unrelated one", async () => {
+    verifyBearerToken.mockResolvedValue({
+      aud: ["https://other.example.com", "https://app.example.com/mcp/openai"],
+      client_id: "client-1",
+      sub: "42",
+    })
+
+    await expect(verifyMcpAccessToken(auth, "a.b.c")).resolves.toMatchObject({
+      audience: "https://app.example.com/mcp/openai",
     })
   })
 
@@ -102,6 +161,71 @@ describe("verifyMcpAccessToken", () => {
 
     verifyBearerToken.mockResolvedValueOnce({ client_id: "client-1" })
     await expect(verifyMcpAccessToken(auth, "a.b.c")).resolves.toBeNull()
+  })
+})
+
+const unsignedJwt = (iss: string) =>
+  `${btoa(JSON.stringify({ alg: "none" }))}.${btoa(JSON.stringify({ iss }))}.sig`
+
+describe("verifyMcpAccessToken on a white-label domain", () => {
+  const issuer = "https://chat.reseller.test"
+
+  beforeEach(() => {
+    verifyBearerToken.mockReset()
+    resolveTenantByDomain.mockReset()
+  })
+
+  test("verifies against the domain's own issuer and /mcp audience and returns the tenant", async () => {
+    resolveTenantByDomain.mockResolvedValue("tenant-1")
+    verifyBearerToken.mockResolvedValue({
+      aud: `${issuer}/mcp`,
+      client_id: "client-1",
+      sub: "7",
+    })
+
+    await expect(
+      verifyMcpAccessToken(auth, unsignedJwt(issuer)),
+    ).resolves.toEqual({
+      audience: `${issuer}/mcp`,
+      clientId: "client-1",
+      issuer,
+      tenantId: "tenant-1",
+      userId: "7",
+    })
+    expect(resolveTenantByDomain).toHaveBeenCalledWith("chat.reseller.test")
+    expect(verifyBearerToken).toHaveBeenCalledWith(expect.any(String), {
+      jwksUrl: "https://app.example.com/api/auth/jwks",
+      verifyOptions: { audience: [`${issuer}/mcp`], issuer },
+    })
+  })
+
+  test("rejects a domain that is not an active tenant domain without verifying", async () => {
+    resolveTenantByDomain.mockResolvedValue(ROOT_TENANT_ID)
+
+    await expect(
+      verifyMcpAccessToken(auth, unsignedJwt(issuer)),
+    ).resolves.toBeNull()
+    expect(verifyBearerToken).not.toHaveBeenCalled()
+  })
+
+  test("rejects a token whose audience does not match its issuer", async () => {
+    resolveTenantByDomain.mockResolvedValue("tenant-1")
+    verifyBearerToken.mockResolvedValue({
+      aud: "https://app.example.com/mcp",
+      client_id: "client-1",
+      sub: "7",
+    })
+
+    await expect(
+      verifyMcpAccessToken(auth, unsignedJwt(issuer)),
+    ).resolves.toBeNull()
+  })
+
+  test("rejects an issuer that is not a bare origin", async () => {
+    await expect(
+      verifyMcpAccessToken(auth, unsignedJwt(`${issuer}/path`)),
+    ).resolves.toBeNull()
+    expect(verifyBearerToken).not.toHaveBeenCalled()
   })
 })
 

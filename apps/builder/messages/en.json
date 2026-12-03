@@ -2,6 +2,7 @@
   "actions": {
     "scrollToBottom": "Scroll to bottom",
     "copy": "Copy",
+    "copyId": "Copy ID",
     "copyUrl": "Copy URL",
     "chatWidget": "Chat Widget",
     "actions": "Actions",
@@ -164,6 +165,94 @@
   },
   "errors": {
     "superAdminRequired": "You need to be a workspace super admin to do this."
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "Conversation translation",
+      "description": "Translate customers' messages for your team, and your replies for your customers, inside the Inbox.",
+      "saved": "Translation settings saved",
+      "readOnly": "Only workspace admins can change these settings.",
+      "languageHint": "Also the language customers' messages are translated into when conversation translation is on.",
+      "alert": {
+        "needsReconfiguration": "Reconfiguration needed: the AI integration was removed or turned off.",
+        "noIntegration": "Connect an AI integration first to use translation.",
+        "connect": "Connect AI"
+      },
+      "enabled": {
+        "label": "Translate conversations",
+        "description": "Customer messages are translated only when someone opens the conversation. Chat text is sent to the AI provider you choose and billed to your AI key."
+      },
+      "integration": {
+        "label": "AI integration",
+        "description": "Only connected AI providers are listed."
+      },
+      "test": {
+        "label": "Test connection",
+        "button": "Test",
+        "result": "Done in {seconds} s: \"{sample}\" → \"{translated}\"",
+        "slow": "This model is slow: outgoing messages may not be translated in time and will then not be sent.",
+        "failed": "The test failed."
+      }
+    },
+    "message": {
+      "translating": "Translating…",
+      "stillWaiting": "Still waiting for the translation",
+      "requestAgain": "Request again",
+      "failed": "Could not translate",
+      "translatedFrom": "Translated from {language}. Show original",
+      "translatedFromNoLanguage": "Translated. Show original",
+      "sentIn": "Sent in {language}. Show what was sent",
+      "sentInNoLanguage": "Sent translated. Show what was sent",
+      "hideOriginal": "Hide original",
+      "hideSent": "Hide what was sent",
+      "translatedLabelNoLanguage": "Translated",
+      "sentLabelNoLanguage": "Sent translated"
+    },
+    "badge": {
+      "tooltip": "Customer language: {language}"
+    },
+    "panel": {
+      "title": "Translation settings",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "translateConversation": "Translate this conversation",
+      "translateConversationHint": "Automatically translate messages",
+      "botActiveHint": "The bot is handling this conversation, so translation is off. Turn it on to translate it.",
+      "botPausedHint": "You took this conversation over from the bot, so translation stays off. Turn it on to translate it.",
+      "displayOptions": "Display options",
+      "showOriginals": "Show original text",
+      "previewBeforeSending": "Preview translation before sending"
+    },
+    "composer": {
+      "hintUnknown": "Language not detected · Send as written",
+      "hintDetecting": "Detecting the customer's language…",
+      "chip": {
+        "aria": "Translation language",
+        "target": "→ {language}",
+        "sameLanguage": "Same language as workspace",
+        "unknown": "Language unknown",
+        "hasFiles": "Messages with files are not translated",
+        "off": "Translation off"
+      },
+      "popover": {
+        "customerLanguage": "Customer language",
+        "chooseLanguage": "Choose a language"
+      },
+      "preview": {
+        "title": "Customer preview · {language}",
+        "translating": "Translating…",
+        "needsRetranslate": "Needs translating again",
+        "retranslate": "Translate again",
+        "failed": "Could not translate — it will be tried again when you send",
+        "done": "Done",
+        "ready": "Ready to send"
+      }
+    },
+    "send": {
+      "translating": "Translating…",
+      "failed": "Translation failed",
+      "turnedOff": "Translation unavailable. Translation has been turned off for this conversation."
+    }
   },
   "states": {
     "success": "Success",
@@ -499,8 +588,10 @@
       "close": "Close",
       "options": "Available options",
       "remove": "Remove",
-      "filterHint": "Filters only count events recorded after filtering was added: older events have no inbox, and older bot and conversation events have no channel either. All always counts everything.",
       "tooManyInboxes": "Pick at most {max} inboxes, or tick All."
+    },
+    "sections": {
+      "posts": "Posts"
     }
   },
   "flowAnalytics": {
@@ -608,6 +699,10 @@
       "seen": "Seen",
       "clicked": "Clicked",
       "failed": "Failed",
+      "leftPhone": "Left phone number",
+      "leftEmail": "Left email address",
+      "leftPhoneShort": "Left phone",
+      "leftEmailShort": "Left email",
       "noContacts": "No contacts found",
       "pageInfo": "Page {page} of {pageCount}",
       "selectedAll": "All selected",
@@ -692,7 +787,8 @@
       "template": "Template",
       "integration": "Integration",
       "schedule": "Repeat schedule",
-      "runOf": "Run of <link>{name}</link>"
+      "runOf": "Run of <link>{name}</link>",
+      "linkNotFound": "This broadcast no longer exists."
     },
     "filters": {
       "all": "All"
@@ -836,7 +932,9 @@
         "undo": "Undo",
         "error": "This run can no longer be changed"
       }
-    }
+    },
+    "restrictedFilterNote": "This audience uses conditions you do not have permission to view, so you cannot save or send it. Ask a workspace admin to change it.",
+    "receiversUnavailable": "Count unavailable"
   },
   "commentAutomation": {
     "stats": {
@@ -1155,7 +1253,6 @@
     },
     "fieldGroups": {
       "opportunity": "Opportunity",
-      "instagram": "Instagram",
       "analytics": "Analytics",
       "facebookInstagramComment": "Facebook/Instagram Comment",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -1232,6 +1329,31 @@
         "has": "Has",
         "hasNo": "Has no"
       }
+    },
+    "moreValues": "+{count} more",
+    "valueExample": "e.g. {example}",
+    "textList": {
+      "label": "List of IDs",
+      "placeholder": "Paste IDs, one per line or separated by commas",
+      "placeholderLines": "Paste IDs, one per line",
+      "count": "{count, plural, one {# ID} other {# IDs}}",
+      "duplicates": "{count, plural, one {# duplicate removed} other {# duplicates removed}}",
+      "invalid": "{count, plural, one {# invalid} other {# invalid}}",
+      "invalidValues": "Not valid: {values}",
+      "overLimit": "Too many IDs. The limit is {max} per condition; remove {extra} to save.",
+      "clearAll": "Clear all"
+    },
+    "identifier": {
+      "negativeHint": "Contacts without a {field} also match."
+    },
+    "exactMatch": {
+      "invalid": "Not a valid {field}.",
+      "variablesNotAllowed": "Variables can only be used in a flow Condition step.",
+      "tooLong": "Too long. The limit is {max} characters."
+    },
+    "restricted": {
+      "value": "Hidden",
+      "label": "You do not have permission to view or change this condition."
     }
   },
   "channels": {
@@ -1426,6 +1548,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personal"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Bot Token",
@@ -1505,7 +1630,10 @@
       "label": "Notification Type",
       "notifyAdmin": "Notify Admin",
       "newMessageToHuman": "New Message to Human",
-      "newOrder": "New Order"
+      "newOrder": "New Order",
+      "postFailed": "Post Failed",
+      "postNeedsReview": "Post Needs Review",
+      "publishConnection": "Publishing Connection Needs Attention"
     },
     "notificationChannel": {
       "label": "Notification Channel",
@@ -1799,10 +1927,10 @@
       "label": "Contact ID"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (Page-Scoped ID)",
+      "igsid": "IGSID (Instagram-Scoped ID)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (Business-Scoped User ID)",
       "zaloUserId": "Zalo User ID",
       "lineUserId": "LINE User ID",
       "telegramChatId": "Telegram Chat ID",
@@ -1811,6 +1939,20 @@
       "webchatGuestId": "Webchat Guest ID",
       "externalId": "External ID",
       "channelId": "Channel ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Follows business",
+      "followerCount": "Followers",
+      "yes": "Yes",
+      "no": "No",
+      "messagingWindow": {
+        "label": "Messaging window",
+        "open": "Open • {time}",
+        "humanAgentOpen": "Human agent window • {time}",
+        "closed": "Closed",
+        "tooltip": "Replies are allowed for 24 hours after the customer's last message.",
+        "tooltipHumanAgent": "Replies are allowed for 24 hours after the customer's last message. After that, a human agent can still reply for up to 7 days."
+      }
     },
     "flow": {
       "label": "Flow"
@@ -2946,7 +3088,8 @@
       "pipelines": "Pipelines",
       "places": "Places",
       "templates": "Templates",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "Posts"
     },
     "adReferral": {
       "label": "Ads",
@@ -3079,7 +3222,11 @@
         "skip": "Not found",
         "error": "Failed"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "TikTok publishing"
+    },
+    "beta": "Beta"
   },
   "metaConversions": {
     "flowStep": {
@@ -3277,6 +3424,57 @@
         "datasetFailed": "Meta did not allow creating a dataset with this connection. Make sure you grant every requested permission and try again.",
         "sessionExpired": "The connection took too long or was started in another tab. Please try again.",
         "failed": "Could not connect the Conversions API. Please try again."
+      }
+    },
+    "manualSignal": {
+      "title": "Send Dataset CAPI signal",
+      "openLabel": "Send Dataset CAPI signal",
+      "settingsLabel": "Open Conversions API settings",
+      "signalLabel": "Signal *",
+      "valueLabel": "Order value (Value) *",
+      "orderIdLabel": "Order ID",
+      "identifierLabel": "Email or phone",
+      "currencyLabel": "Currency",
+      "testMode": "Test mode is on: events go to Events Manager → Test events, not to your ads.",
+      "loadFailed": "Could not load the Conversions API state.",
+      "sendFailed": "The signal could not be sent. Try again.",
+      "openAdsTab": "Open Ads settings",
+      "openErrorLog": "Open Error Log",
+      "support": {
+        "unsupportedChannel": "This conversation's channel does not support Meta Conversions API signals.",
+        "unsupportedLogin": "This Instagram account was connected with Instagram Business Login. Connect it via Facebook to send signals."
+      },
+      "connection": {
+        "notConnected": "Conversions API is not connected for this channel. Connect it in the Ads tab to send signals.",
+        "reconnect": "Conversions API permissions have expired. Reconnect it in the Ads tab to send signals."
+      },
+      "result": {
+        "sending": "This signal is still being sent.",
+        "sent": "Signal sent to Meta.",
+        "failed": "The signal did not reach Meta.",
+        "unconfirmed": "Meta did not confirm the signal.",
+        "alreadyRequested": "This signal was already requested."
+      },
+      "failureReason": {
+        "notConnected": "The channel's Conversions API is not connected.",
+        "noClickId": "This contact has no click-to-WhatsApp ad click.",
+        "outcomeUnknown": "Delivery was interrupted and may have reached Meta. Check Events Manager before sending again.",
+        "expired": "The signal was not delivered within 7 days and was dropped.",
+        "deliveryFailed": "Meta rejected the signal or could not be reached."
+      },
+      "errors": {
+        "signalNotManual": "This signal cannot be sent manually.",
+        "channelUnsupported": "This channel does not support Meta Conversions API signals.",
+        "notConnected": "Conversions API is not connected for this channel.",
+        "reconnectRequired": "Conversions API must be reconnected for this channel.",
+        "clickIdMissing": "WhatsApp signals need a click-to-WhatsApp ad click, which this contact does not have.",
+        "valueInvalid": "Enter a positive order value such as 19.99.",
+        "currencyInvalid": "Choose a valid currency.",
+        "orderIdInvalid": "The order ID must be 1 to 200 characters.",
+        "identifierRequired": "Enter an email or a phone number.",
+        "emailInvalid": "The email address is not valid.",
+        "phoneInvalid": "The phone number is not valid for this workspace's country.",
+        "idempotencyKeyConflict": "This request was already used for a different signal. Change a field and try again."
       }
     }
   },
@@ -3901,7 +4099,11 @@
       "moreOptions": "More options",
       "findPlacesNearMe": "Find places near me",
       "callPhoneNumber": "Call Phone Number",
-      "copyText": "Copy Text"
+      "copyText": "Copy Text",
+      "sendChannelPost": "Send a post",
+      "zaloPersonal": "Zalo Personal",
+      "zaloPersonalFindUser": "Find/Add Zalo user",
+      "zaloPersonalFriendRequest": "Send Zalo friend request"
     },
     "externalRequest": {
       "errors": {
@@ -4026,7 +4228,15 @@
     "dataWasSaved": "Data was saved",
     "media": {
       "stepUnsupportedOnChannel": "This channel can't send this media type — the step is skipped there. Remove it, or switch the node to a channel that supports it.",
-      "buttonsSkippedOnChannel": "This channel can't send buttons with a media message — they are skipped there. Put them on a following text step instead."
+      "buttonsSkippedOnChannel": "This channel can't send buttons with a media message — they are skipped there. Put them on a following text step instead.",
+      "captionLabel": "Caption",
+      "sendAsVoiceNote": "Send as voice message",
+      "sendAsVideoNote": "Send as round video message",
+      "voiceNoteHint": "Use an OGG (Opus), MP3 or M4A file.",
+      "videoNoteHint": "Use a square MP4 of up to 1 minute.",
+      "videoNoteCaptionHint": "A round video message has no caption, so the caption is sent as a separate message right after it.",
+      "voiceNote": "Voice message",
+      "videoNote": "Round video message"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Edit Button",
@@ -4242,6 +4452,32 @@
       "limitHint": "Up to {max} characters after variables are filled in.",
       "fallbackHint": "On channels that cannot copy text, the contact receives this text as a reply instead.",
       "viewerTitle": "Copies this text"
+    },
+    "sendChannelPost": {
+      "title": "Send a post",
+      "description": "Pick one of your posts to send to the customer.",
+      "inbox": "Inbox",
+      "inboxPlaceholder": "Select an inbox",
+      "noInboxes": "Connect an Instagram or Messenger inbox to send posts.",
+      "search": "Search posts",
+      "empty": "No posts found for this inbox yet.",
+      "loadError": "Couldn't load the posts.",
+      "retry": "Try again",
+      "loadMore": "Load more",
+      "select": "Select a post",
+      "unavailable": "This post is no longer available.",
+      "noCaption": "No caption",
+      "openPost": "Open post",
+      "sendFailed": "Couldn't send the post.",
+      "reasons": {
+        "typeNotShareable": "This kind of post can't be sent here",
+        "linkUnavailable": "This post has no link to send",
+        "linkTooLong": "The link is too long to send",
+        "shareUnsupported": "This channel can't send posts",
+        "postNotFound": "This post no longer exists",
+        "inboxMismatch": "This post belongs to another inbox"
+      },
+      "noMatch": "No posts match your search."
     }
   },
   "folders": {
@@ -4655,13 +4891,13 @@
       },
       "channelFilter": {
         "label": "Channel",
-        "allAccounts": "All accounts",
         "allChannels": "All channels"
       },
       "retarget": "Retarget",
       "thoseWhoPurchased": "Those who purchased",
       "thoseWhoStartedConversation": "Those who started a conversation",
       "sendWhatsappBroadcast": "Send WhatsApp broadcast",
+      "singleInboxActionsHint": "Export and retargeting cover one inbox at a time. Select a single inbox to use them.",
       "retargetOnChannel": "Retarget on {channel}",
       "from": "From",
       "to": "To",
@@ -5111,7 +5347,7 @@
     "tabs": {
       "label": "Home sections",
       "backToTemplates": "Back to templates",
-      "templates": "Templates"
+      "templates": "Viral templates"
     }
   },
   "notFound": {
@@ -5161,10 +5397,13 @@
     "changeHideState": "Change hide state",
     "commentHidden": "This comment was hidden",
     "commentMediaUnavailable": "This comment contains a GIF, sticker or image that can't be displayed",
+    "unsupportedContent": "This message (such as a GIF or voice message) can't be shown here. Open the app to view it.",
+    "unsupportedContentPreview": "Sent an unsupported message",
     "messageDeleted": "The message has been deleted.",
     "sendFailed": "Failed to send",
     "repliedToStory": "Replied to your story",
     "sentAttachments": "Sent {count, plural, one {1 attachment} other {# attachments}}",
+    "sentPost": "Sent a post",
     "deleteComment": "Delete comment",
     "deleteCommentConfirmation": "Are you sure you want to delete this comment? Its replies will also be deleted, both in your inbox and on Facebook. This action cannot be undone.",
     "deleteMessageSuccess": "Message deleted",
@@ -5354,7 +5593,11 @@
       "continue": "Keep sending",
       "discard": "Discard queued messages",
       "dismiss": "Dismiss"
-    }
+    },
+    "sendChannelPostPostRequired": "Pick a post to send.",
+    "mediaCaptionUnsupported": "This channel can't send a caption with media. Remove the caption, or point this node at a channel that supports captions.",
+    "mediaCaptionTooLongForChannel": "The caption is longer than this channel allows. Shorten it.",
+    "mediaNoteUnsupported": "This channel can't send voice or round video messages. Turn off the note option."
   },
   "instagram": {
     "description": "This integration lets you create Instagram bots.",
@@ -5397,7 +5640,8 @@
       "windowExpired": "The 24-hour sync window has expired. Please disconnect and reconnect this number to sync again.",
       "notEligible": "This number is not eligible for historical sync.",
       "triggerFailed": "Could not start the sync. Please try again later.",
-      "unknown": "Could not enable sync. Please try again later."
+      "unknown": "Could not enable sync. Please try again later.",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -5601,6 +5845,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5738,7 +5987,8 @@
     "invalidApiKey": "Invalid API key",
     "maxMustBeGreaterThanMin": "{maxField} must be greater than or equal to {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "A selected post does not exist in this workspace or does not belong to the chosen inbox. Re-select the posts and save again."
     },
     "inboundWebhook": {
       "inboxRequired": "Choose an inbox.",
@@ -5978,7 +6228,8 @@
       "usefulLinks": "Useful Links",
       "conversionsApi": "Ads Optimization",
       "settings": "Settings",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "AI Agent (Meta)"
     },
     "accountHealths": {
       "title": "Manage your WhatsApp account",
@@ -6389,6 +6640,104 @@
     },
     "refreshPermissions": "Refresh permissions"
   },
+  "zaloPersonal": {
+    "connected": "Zalo account connected",
+    "renewed": "Zalo login renewed",
+    "reconnected": "Zalo account reconnected",
+    "reconnect": "Reconnect",
+    "scanAgain": "Scan QR again",
+    "statusLabel": "Status",
+    "status": {
+      "connected": "Connected",
+      "needsReauth": "Needs reconnecting",
+      "paused": "Paused",
+      "disconnected": "Disconnected"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo no longer accepts this login (logged out or expired). Scan a new QR code.",
+      "sessionReplaced": "Zalo Web was opened elsewhere, so messages stopped. Reconnect to resume (this signs that Zalo Web out)."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again."
+    },
+    "qr": {
+      "title": "Connect a Zalo personal account",
+      "description": "Scan the QR code with the Zalo app on your phone.",
+      "imageAlt": "Zalo login QR code",
+      "expiresIn": "The code expires in {seconds}s",
+      "step1": "Open the Zalo app on your phone",
+      "step2": "Go to Settings and tap the QR scanner",
+      "step3": "Scan this code and confirm the login",
+      "noteParallel": "One account can stay signed in here, in the Zalo mobile app and in Zalo for desktop at the same time.",
+      "noteZaloWeb": "While connected, do not open Zalo in a web browser (Zalo Web).",
+      "noteOtherBrowser": "Opening Zalo Web in another browser disconnects the account here.",
+      "noteReconnect": "If the account disconnects or replies stop arriving, scan a new QR code to reconnect.",
+      "noteRisk": "This is an unofficial connection. Sending a lot of messages or messaging strangers can get the account restricted by Zalo.",
+      "newCode": "Create a new QR code",
+      "expired": "The QR code expired. Create a new one.",
+      "declined": "The login was declined on the phone.",
+      "cancelled": "The login was cancelled.",
+      "preparing": "Preparing the QR code…",
+      "scanned": "Scanned. Confirm the login on your phone.",
+      "scannedBy": "Scanned by {name}. Confirm the login on the phone.",
+      "errors": {
+        "channelDuplicated": "This Zalo account is already connected to another workspace.",
+        "channelLimitReached": "Your plan has no room for another channel.",
+        "qrNotReady": "The QR code could not be prepared. Please try again in a few minutes.",
+        "unknown": "The Zalo account could not be connected. Please try again."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Look up a phone number on Zalo with a personal Zalo account.",
+      "account": "Zalo account",
+      "accountCurrent": "This conversation's account",
+      "phoneNumberHint": "A number or a variable such as '{{phone_number}}'.",
+      "ifFound": "If a user is found",
+      "addFriend": "Send a friend request",
+      "friendMessage": "Friend request message",
+      "createContact": "Create as a contact",
+      "saveUserId": "Save the Zalo user id to",
+      "saveName": "Save the Zalo name to",
+      "saveAvatar": "Save the avatar to",
+      "findUserBranches": "Success: a Zalo user uses this number. Error: none does, or Zalo refused the lookup.",
+      "friendRequestDescription": "Send a friend request from this conversation's Zalo personal account.",
+      "otherUser": "Another customer",
+      "zaloUserId": "Zalo user id",
+      "zaloUserIdHint": "A Zalo user id or a variable holding one."
+    },
+    "historySync": {
+      "open": "Old messages",
+      "title": "Sync old messages",
+      "description": "Import this account's 1:1 Zalo chats into the inbox, with the contacts and the original times.",
+      "noteWindow": "Goes back up to 90 days. Group chats are skipped. How far back Zalo answers is up to Zalo.",
+      "noteNoAutomation": "Old messages never start flows, keyword rules, AI replies or notifications, and messages already in the inbox are not duplicated.",
+      "noteListener": "Needs the phone with this Zalo account: you confirm the sync in the Zalo app. It starts within a minute while the account is connected.",
+      "aiReads": "Let the AI read the old messages",
+      "start": "Start sync",
+      "startAgain": "Sync again",
+      "stop": "Stop sync",
+      "close": "Close",
+      "started": "Old message sync started",
+      "stopped": "Old message sync stopped",
+      "counts": "{contacts} contacts and {messages} messages imported",
+      "status": {
+        "waiting": "Waiting for the account to connect",
+        "confirmOnPhone": "Open the Zalo app on the phone and tap “Sync now”",
+        "running": "Syncing, please keep the Zalo app open",
+        "succeeded": "Done",
+        "partial": "Done, some chats failed",
+        "failed": "Failed"
+      },
+      "phoneError": {
+        "rejected": "You cancelled the sync.",
+        "busy": "The phone is busy with another sync or backup. Try again later.",
+        "lowStorage": "The phone is low on storage.",
+        "loggedOut": "Zalo is logged out on the phone.",
+        "timeout": "The phone did not answer in time. Open the Zalo app and try again.",
+        "transfer": "The phone could not send the messages. Try again."
+      }
+    }
+  },
   "telegram": {
     "description": "This integration lets you create Telegram bots.",
     "title": "Telegram"
@@ -6798,7 +7147,16 @@
       "anyPipeline": "Any pipeline",
       "anyStage": "Any stage",
       "unavailablePipeline": "Deleted or unavailable pipeline",
-      "unavailableStage": "Deleted or unavailable stage"
+      "unavailableStage": "Deleted or unavailable stage",
+      "contactCommentedOnPost": "Contact Commented On A Post",
+      "contactFirstCommentedOnPost": "Contact Commented On A Post For The First Time",
+      "anyInbox": "Any page or account",
+      "unavailableInbox": "Deleted or unavailable page or account",
+      "postScope": {
+        "any": "Any post",
+        "selected": "Specific posts",
+        "publishedFromPosts": "Only posts published from Posts"
+      }
     },
     "actions": {
       "addTag": "Add Tag",
@@ -7634,7 +7992,8 @@
       "ignoreCommentReplies": "Don't reply to replies to comments",
       "ignoreCommentRepliesDescription": "Skip automation for comments that are replies to other comments, not top-level comments.",
       "trackUserTags": "Track if a user tags other users",
-      "trackUserTagsDescription": "Counts the accounts tagged in each comment and adds them to the contact's running totals across all comments. Use '{{total_tagged}}' for every tagged account and '{{total_new_tagged}}' for accounts that have never messaged your page or been a contact."
+      "trackUserTagsDescription": "Counts the accounts tagged in each comment and adds them to the contact's running totals across all comments. Use '{{total_tagged}}' for every tagged account and '{{total_new_tagged}}' for accounts that have never messaged your page or been a contact.",
+      "likeUserCommentUnavailable": "Not available on Instagram. This option is skipped; turn it off to remove it."
     },
     "hideComments": {
       "all": "Hide all comments",
@@ -8267,6 +8626,7 @@
       "resourcesTitle": "Installed resources",
       "noResources": "Nothing was created yet.",
       "deletedResource": "Deleted resource",
+      "wholeCategory": "{count, plural, one {# item} other {# items}}",
       "viewOnly": "View only",
       "created": "Created",
       "reused": "Reused",
@@ -8301,8 +8661,17 @@
       "allowEdit": "Allow editing after install",
       "allowDelete": "Allow deleting after install",
       "publisherName": "Publisher name",
-      "youtubeVideoId": "YouTube video ID",
-      "youtubeVideoIdDescription": "The 11-character ID from the video's URL, e.g. the \"xxxxxxxxxxx\" in youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Cover video",
+      "videoDescription": "Paste a link to a YouTube, Vimeo, Streamable or Cloudinary video, or the embed code from that platform. Leave empty for no video.",
+      "videoEmpty": "Paste a video link below to preview it here.",
+      "videoOrientationNote": "The video's orientation (landscape or portrait) is detected when you save.",
+      "videoPreviewTitle": "Video preview",
+      "videoErrors": {
+        "tooLong": "The video link or embed code is too long",
+        "invalidUrl": "Enter a valid https video link or embed code",
+        "unsupportedProvider": "Only YouTube, Vimeo, Streamable and Cloudinary videos are supported",
+        "invalidVideoId": "The video link does not contain a valid video"
+      },
       "testLink": "Test link",
       "imageUrl": "Cover image",
       "installBehavior": "Install behavior",
@@ -8321,7 +8690,12 @@
           "placeCategories": "Place categories"
         }
       },
-      "viewOnlyCopyIncluded": "Something you selected (or something it needs) was installed from a view-only template, so it can't be shared in a new template."
+      "viewOnlyCopyIncluded": "Something you selected (or something it needs) was installed from a view-only template, so it can't be shared in a new template.",
+      "miniAppPublishedExcluded": {
+        "title": "Mini App left out",
+        "hint": "These flows use a Mini App that is published to WhatsApp. It can't be shared, so the template leaves it out and installing removes that reference.",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "Flows",
@@ -8343,11 +8717,25 @@
       "aiFiles": "AI knowledge files",
       "questionnaires": "Questionnaires",
       "couponTopics": "Coupon topics",
-      "pipelines": "Pipelines"
+      "pipelines": "Pipelines",
+      "magicLinks": "Magic links",
+      "polls": "Polls",
+      "dynamicImages": "Dynamic images",
+      "placeLocations": "Place locations",
+      "miniApps": "Mini Apps",
+      "minigames": "Minigames",
+      "leaderboards": "Leaderboards",
+      "openHours": "Opening hours",
+      "vendors": "Vendors",
+      "discountCodes": "Discount codes",
+      "storeSettings": "Store settings",
+      "storyAutomations": "Instagram Story Automation",
+      "inboundWebhooks": "Inbound webhook"
     },
     "locked": {
       "flowBanner": "This flow was installed from a view-only template. You can look at it but not edit it.",
       "badge": "View only",
+      "tagEditorBanner": "This was installed from a view-only template. Only the color can be changed.",
       "editorBanner": "This was installed from a view-only template. You can look at it but not edit it.",
       "badgeHint": "Installed from a view-only template"
     },
@@ -8420,6 +8808,7 @@
       "flowNotPublished": "The flow was installed as a draft and is not published.",
       "flowSkippedRequiredReference": "The flow was skipped because a required reference could not be resolved.",
       "folder": "A referenced item was not found in this workspace, so the link was dropped.",
+      "inboundWebhookLimitReached": "This inbound webhook was skipped: the workspace already has the maximum number of inbound webhooks.",
       "inboxBindingRequired": "Pick an inbox for this channel; until then the item stays inactive.",
       "integration": "A referenced item was not found in this workspace, so the link was dropped.",
       "localModifiedOverwritten": "A locally edited item was overwritten. A backup was saved and can be restored.",
@@ -8440,7 +8829,25 @@
       "tag": "A referenced item was not found in this workspace, so the link was dropped.",
       "unlisted": "Item not fully brought over: {code}",
       "workspaceMember": "Assigned to a member who is not in this workspace.",
-      "workspaceUnavailable": "This workspace is no longer available, so the item was skipped."
+      "workspaceUnavailable": "This workspace is no longer available, so the item was skipped.",
+      "scheduleExpired": "The dates of this item have already passed; set new ones before using it.",
+      "linkNotRemapped": "A link to a tool that was not part of the template was left unchanged.",
+      "dynamicImage": "This dynamic image was skipped because its background could not be copied.",
+      "dynamicImageFieldNotBound": "Choose a custom field for this image to cache on; the original one was already in your workspace.",
+      "dynamicImageRerenderFailed": "This dynamic image was switched off because its background could not be re-rendered with your copied links. Turn it on to try again.",
+      "pollImage": "An image could not be copied.",
+      "leaderboardInvalid": "This leaderboard's configuration could not be installed, so it was skipped.",
+      "placeLocationInvalid": "This place was skipped because its name is empty.",
+      "minigame": "The minigame this leaderboard is scored from is not part of the template, so it was skipped.",
+      "minigameImage": "An image could not be copied.",
+      "leaderboardImage": "An image could not be copied.",
+      "leaderboardHostMissing": "The leaderboard needs a channel (or minigame) of its own that this install did not provide, so it was skipped.",
+      "externalStoreSkipped": "This workspace sells from a connected store (Shopify or WooCommerce), so the products, vendors, discount codes, opening hours and store settings were not installed.",
+      "discountCodeSkipped": "This discount code was skipped: the products or category it applies to are not part of the template, or its settings were refused.",
+      "storeSettingsKept": "This workspace already had store settings, so they were kept as they are.",
+      "vendorImage": "An image could not be copied.",
+      "storeSettingsCurrencyKept": "The workspace has products in another currency, so its currency was kept instead of the template's.",
+      "storySelectionRequired": "Select the stories again: the original stories could not be carried over."
     },
     "tabs": {
       "mine": "My templates",
@@ -8683,7 +9090,6 @@
   "templatesPublicPage": {
     "invalidTitle": "This link is no longer available.",
     "invalidDescription": "This template share link is invalid, disabled, or has expired.",
-    "byPublisher": "By {publisherName}",
     "videoTitle": "Template preview video",
     "preview": "Preview",
     "aboutTemplate": "About this template",
@@ -9142,6 +9548,32 @@
   "contactAdReferrals": {
     "title": "Ads history",
     "empty": "No ad clicks recorded for this contact yet."
+  },
+  "contactTouchpoints": {
+    "title": "Opted In through",
+    "empty": "No opt-ins recorded for this contact yet.",
+    "kinds": {
+      "postComment": "Post comment",
+      "form": "Form"
+    },
+    "details": {
+      "played": "{count, plural, one {# play} other {# plays}}",
+      "lastPrize": "Last prize: {prize}",
+      "score": "Score: {score}",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "submissions": "{count, plural, one {# submission} other {# submissions}}",
+      "pollChoice": "Voted for {name}",
+      "leads": "{count, plural, one {# lead} other {# leads}}",
+      "requests": "{count, plural, one {# request} other {# requests}}",
+      "replies": "{count, plural, one {# reply} other {# replies}}",
+      "visits": "{count, plural, one {# visit} other {# visits}}",
+      "clicks": "{count, plural, one {# click} other {# clicks}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "No broadcasts have been sent to this contact yet.",
+    "searchPlaceholder": "Search by name or ID"
   },
   "adsReferralStats": {
     "title": "Contacts by ad",
@@ -9891,8 +10323,9 @@
       "handedOver": "{previousOwner} handed this conversation back to you",
       "selfHandling": "You are now handling this conversation",
       "takenOver": "You took over this conversation",
+      "botTookOver": "The bot took over this chat",
       "released": "Conversation released",
-      "passed": "Conversation passed to the escalation partner",
+      "passed": "Conversation passed to another app",
       "serviceRejected": "Message not sent: {owner} is handling this conversation"
     },
     "context": {
@@ -10409,8 +10842,7 @@
       "finish": "Finish",
       "resetPoints": "Reset points",
       "triggerRewards": "Trigger rewards",
-      "viewParticipants": "View participants",
-      "copyLink": "Copy public link"
+      "viewParticipants": "View participants"
     },
     "confirm": {
       "publishTitle": "Publish this leaderboard?",
@@ -11685,7 +12117,17 @@
       "error": "Could not load the board",
       "processing": "Processing this stage…",
       "moveFailed": "Could not move the card",
+      "reorderNeedsManualSort": "Switch the sort to Manual order to rearrange cards within a stage.",
+      "dragHandle": "Drag to move card",
+      "dragInstructions": "To pick up a card, press Space or Enter on its drag handle. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.",
+      "announce": {
+        "pickedUp": "Picked up {name}.",
+        "over": "{name} is over {stage}.",
+        "dropped": "{name} dropped in {stage}.",
+        "cancelled": "Move cancelled. {name} is back where it was."
+      },
       "sortOptions": {
+        "manualAsc": "Manual order",
         "createdAtDesc": "Date created (New to Old)",
         "createdAtAsc": "Date created (Old to New)",
         "updatedAtDesc": "Update date (New to Old)",
@@ -12008,25 +12450,118 @@
     "noWorkspaces": "You are not an admin of any workspace, so you cannot authorize this application."
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
+    "title": "MCP connector",
     "streamableUrl": "Streamable HTTP URL",
     "sseUrl": "Legacy SSE URL",
     "guide": {
       "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "subtitle": "Pick the app you use and follow the three steps.",
+      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access. You choose the workspace on the approval screen.",
+      "otherClients": "Any other MCP-compatible client works too",
+      "otherIntro": "Use these endpoints and configurations with any other MCP-compatible client.",
+      "opensInNewTab": "(opens in a new tab)",
+      "actions": {
+        "addConnector": "Add connector",
+        "startChatting": "Start chatting"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "Copy the connector URL",
+            "body": "You'll paste this URL into Claude in the next step."
+          },
+          "step2": {
+            "title": "Go to Claude → Customize → Connectors → Add custom connector",
+            "body": "The button below opens your connectors in Claude. Click Add custom connector, give it a name and paste the URL. It also shows up in the Claude desktop and mobile apps."
+          },
+          "step3": {
+            "title": "Click Connect and approve access",
+            "body": "Sign in, choose your workspace and approve. Then ask Claude to work with your contacts, flows and broadcasts right from the chat."
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "Copy the connector URL",
+            "body": "You'll paste this URL into ChatGPT in the next step."
+          },
+          "step2": {
+            "title": "Go to ChatGPT → Settings → Apps & Connectors → Create",
+            "body": "The button below opens ChatGPT settings. If you don't see Create, turn on Developer mode under Advanced settings. Name the connector, paste the URL and choose OAuth."
+          },
+          "step3": {
+            "title": "Connect and approve access",
+            "body": "Sign in, choose your workspace and approve. Then turn the connector on in a new chat to use it."
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "Copy the install command",
+            "body": "Run it in your terminal."
+          },
+          "step2": {
+            "title": "Sign in from Claude Code",
+            "body": "Start Claude Code, type /mcp, select the server and choose Authenticate. A browser window opens."
+          },
+          "step3": {
+            "title": "Approve access",
+            "body": "Choose your workspace and approve. Claude Code can now use your workspace tools."
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "Copy the configuration",
+            "body": "You'll paste it into Cursor in the next step."
+          },
+          "step2": {
+            "title": "Open Cursor Settings → MCP → Add new MCP server",
+            "body": "Paste the configuration into mcp.json and save. Cursor shows a Login button next to the server."
+          },
+          "step3": {
+            "title": "Approve access",
+            "body": "Click Login, choose your workspace and approve. The tools appear in Cursor's agent."
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "Install the plugin",
+            "body": "Run this command in your terminal."
+          },
+          "step2": {
+            "title": "Sign in",
+            "body": "Run this command. A browser window opens."
+          },
+          "step3": {
+            "title": "Approve access",
+            "body": "Choose your workspace and approve. OpenClaw can now use your workspace tools."
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "Copy the configuration",
+            "body": "You'll add it to your Hermes config in the next step."
+          },
+          "step2": {
+            "title": "Add it to ~/.hermes/config.yaml",
+            "body": "Paste it under mcp_servers in ~/.hermes/config.yaml and save. Then run this command in Hermes."
+          },
+          "step3": {
+            "title": "Approve access",
+            "body": "Hermes opens a browser window. Sign in, choose your workspace and approve. Hermes can now use your workspace tools."
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
       "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdioHint": "Use a workspace token for this fallback.",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "Other clients"
     },
     "grants": {
       "title": "Authorized applications",
@@ -12043,6 +12578,10 @@
       "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
       "revokedSuccess": "Application access revoked.",
       "notFound": "OAuth grant no longer exists"
+    },
+    "unavailableOnDomain": {
+      "title": "Not available on this domain",
+      "body": "Connecting AI assistants such as Claude or ChatGPT is not available on this domain yet. Existing authorizations are listed below and can still be revoked."
     }
   },
   "connectionStatus": {
@@ -12071,17 +12610,21 @@
     "add": "Add",
     "addCategory": "Add category",
     "renameCategory": "Rename",
-    "editCategories": "Edit categories",
+    "editListing": "Edit listing",
     "templateId": "Template ID",
     "template": "Template",
     "categories": "Categories",
     "categoriesPlaceholder": "No category",
     "close": "Close",
     "removeChip": "Remove {name}",
+    "moreSelected": "+ {count} more",
     "categoriesHint": "Optional. Without a category the template only shows under “All”.",
+    "languages": "Languages",
+    "allLanguages": "All languages",
+    "languagesHint": "Optional. Leave empty to show the template in every language.",
     "noCategoriesYet": "No categories yet.",
     "added": "Template added to the store",
-    "updated": "Categories updated",
+    "updated": "Listing updated",
     "removed": "Template removed from the store",
     "removeError": "Could not remove the template",
     "removeTitle": "Remove {name}?",
@@ -12123,16 +12666,18 @@
       "categoryLimit": "A store can have at most {categoryLimit} categories."
     },
     "store": {
-      "subtitle": "Ready-made templates you can install in one click.",
       "pageTitle": "{tenantName} – Template store",
       "empty": "No templates in the store yet.",
       "search": "Search templates",
-      "all": "All",
-      "categories": "Store categories",
-      "noResults": "No templates match your search.",
-      "clearSearch": "Clear search",
-      "by": "By {publisherName}",
-      "loadFailed": "Couldn't load the templates. Please try again later."
+      "noResults": "No templates match your filters.",
+      "clearSearch": "Clear filters",
+      "loadFailed": "Couldn't load the templates. Please try again later.",
+      "languageValue": "Language: {language}",
+      "allLanguages": "All languages",
+      "otherLanguages": "Other languages",
+      "allChannels": "All channels",
+      "channel": "Channel",
+      "uncategorized": "Other"
     },
     "picker": {
       "placeholder": "Select a template",
@@ -12141,12 +12686,29 @@
       "error": "Could not load templates.",
       "retry": "Retry",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "Set categories",
+      "setLanguages": "Set languages",
+      "categoriesHint": "Replaces the categories of the selected templates ({count}). Leave empty to remove every category.",
+      "languagesHint": "Replaces the languages of the selected templates ({count}). Leave empty to show them in every language.",
+      "updated": "Selected templates updated",
+      "removeTitle": "Remove the selected templates?",
+      "removeDescription": "Selected: {count}. They disappear from the store; the templates themselves and their installs are not affected.",
+      "removed": "Selected templates removed from the store",
+      "setChannels": "Set channels",
+      "channelsHint": "Replaces the channels of the selected templates ({count}). Leave empty for every channel."
+    },
+    "channels": "Channels",
+    "channelsHint": "Optional. Leave empty if the template works on every channel. Shown as icons in the store, where visitors can filter by channel."
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Workspaces that will be deleted",
+    "moreWorkspaces": "And {count} more",
     "noWorkspaces": "You do not own any workspaces.",
     "warningGracePeriod": "Deletion starts after a 24-hour grace period.",
     "warningIrreversible": "This action cannot be recovered.",
@@ -12155,7 +12717,6 @@
     "confirmationLabel": "Confirmation",
     "confirmationHint": "Type <code>DELETE</code> to confirm.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Cancel",
     "backToSignIn": "Back to sign in",
@@ -12174,6 +12735,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account and every sub-account of your reseller with all of their data, including {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} in total.",
       "openSettings": "Delete account"
     }
   },
@@ -12193,5 +12755,2191 @@
       "webhookRejected": "LINE rejected the webhook URL. Please try again later or contact support.",
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
+  },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "{count} custom-field values skipped (invalid)",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "Pages this contact talks to",
+    "lastMessage": "Last message",
+    "morePages": "+{count} more"
+  },
+  "conversationParticipants": {
+    "joined": "{names} joined the conversation",
+    "joinedShort": "{count, plural, one {{names} joined} other {{names} joined}}",
+    "replied": "{name} replied {time}",
+    "showMore": "Show more",
+    "label": "Who replied in this conversation",
+    "unnamedMember": "Member",
+    "loadMoreFailed": "Couldn't load more members",
+    "lastMessageBy": "Last message by {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Color",
+    "choose": "Choose a color",
+    "none": "None",
+    "noneHint": "Tags without a color aren't shown above the Inbox composer.",
+    "presetLabel": "Choose color {color}",
+    "previewLabel": "Theme color preview",
+    "previewPlaceholder": "Tag name"
+  },
+  "composerTags": {
+    "title": "Tags",
+    "searchLabel": "Search tags",
+    "searchPlaceholder": "Search tags",
+    "expand": "Show all",
+    "collapse": "Show less",
+    "loadMore": "Load more",
+    "loadError": "Could not load tags.",
+    "noMatch": "No tags match your search.",
+    "addFailed": "Could not add the tag \"{name}\".",
+    "removeFailed": "Could not remove the tag \"{name}\".",
+    "refreshFailed": "Could not refresh the tags. Reload to see the latest.",
+    "disabledNoContact": "This conversation has no contact to tag.",
+    "disabledBlocked": "This contact is blocked, so its tags cannot be changed.",
+    "disabledNoAccess": "You do not have access to change this contact's tags."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {# more tag} other {# more tags}}"
+  },
+  "posts": {
+    "title": "Posts",
+    "searchPlaceholder": "Search by text, link or post ID",
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "export": {
+      "title": "Export comments of the posts in this date range (up to {count} posts)",
+      "needsRange": "Pick a start and an end date to export comments.",
+      "nothing": "No posts match these filters in this date range.",
+      "failed": "The export failed. Try again.",
+      "done": "{count, plural, one {Exported the comments of # post.} other {Exported the comments of # posts.}}",
+      "doneLimited": "Exported the comments of the newest {count} posts. More posts match; narrow the dates to export the rest.",
+      "truncated": "The export was cut short at the row limit. Narrow the dates or filters to export the rest.",
+      "quotaExceeded": "The message quota of this account is used up, so the download was not made. Upgrade the plan or wait for the next billing period.",
+      "blocked": "The plan or trial of this workspace has expired.",
+      "menu": "Export",
+      "rowsTitle": "Export the list of posts (one row per post)",
+      "rowsDone": "Exported the list of posts.",
+      "rowsTruncated": "The list was cut short at the post limit. Narrow the filters to export the rest.",
+      "sourceStored": "Stored data",
+      "sourceChannel": "Read from channel",
+      "columns": {
+        "commentId": "Comment ID",
+        "createdAt": "Created at",
+        "firstCommentAt": "First comment at",
+        "post": "Post",
+        "customer": "Sender name",
+        "senderId": "Sender ID",
+        "hidden": "Is hidden",
+        "text": "Message",
+        "email": "Email",
+        "tags": "Tags",
+        "hasPhone": "Has phone number",
+        "phone": "Phone number",
+        "conversationLink": "Livechat link",
+        "assignee": "Assigned admin"
+      },
+      "dialog": {
+        "description": "Choose where to read from and what the file holds.",
+        "source": "Data source",
+        "columns": "Columns",
+        "columnsPlaceholder": "Select columns",
+        "dedupe": "Remove duplicates",
+        "dedupePhonesHint": "One row per phone number.",
+        "dedupeEmailsHint": "One row per email address.",
+        "tags": "Tags",
+        "tagsHint": "Keeps only comments of contacts that have all the selected tags.",
+        "tagsMax": "Pick up to {max} tags.",
+        "tagsLoading": "Loading tags...",
+        "noTags": "This workspace has no tags yet.",
+        "submit": "Download CSV"
+      }
+    },
+    "showAllPosts": "Show posts without comments too",
+    "noCaption": "No caption",
+    "untitledPost": "{network} {type} · {id}",
+    "liveNow": "Live now",
+    "empty": "No posts match these filters.",
+    "loadMore": "Load more",
+    "columns": {
+      "content": "Post",
+      "topic": "Topic",
+      "author": "Author",
+      "pages": "Pages",
+      "status": "Status"
+    },
+    "contentType": {
+      "text": "Text",
+      "photo": "Photo",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Carousel",
+      "story": "Story",
+      "live": "Live",
+      "link": "Link",
+      "audio": "Audio",
+      "other": "Other"
+    },
+    "filters": {
+      "channel": "Channel",
+      "allChannels": "All channels",
+      "inbox": "Page / account",
+      "allInboxes": "All pages and accounts",
+      "postType": "Post type",
+      "commentSettings": "Comment settings",
+      "hidden": "Comments hidden",
+      "notHidden": "Comments not hidden",
+      "phoneHidden": "Phone comments hidden",
+      "phoneNotHidden": "Phone comments not hidden",
+      "skipped": "Comments skipped",
+      "notSkipped": "Comments not skipped",
+      "sort": "Sort",
+      "topics": "Topics",
+      "title": "Filters",
+      "engagement": "Engagement",
+      "topicSearch": "Search topics",
+      "author": "Author",
+      "allAuthors": "All authors"
+    },
+    "postType": {
+      "all": "All",
+      "photo": "Photo",
+      "video": "Video",
+      "post": "Post",
+      "pastLive": "Past live",
+      "liveNow": "Live now"
+    },
+    "sort": {
+      "newest": "Newest",
+      "mostComments": "Most comments",
+      "fewestComments": "Fewest comments",
+      "mostPhones": "Most phone numbers",
+      "fewestPhones": "Fewest phone numbers",
+      "mostEngagement": "Most engagement",
+      "leastEngagement": "Least engagement",
+      "mostShares": "Most shares",
+      "fewestShares": "Fewest shares"
+    },
+    "settings": {
+      "hideComments": "Hide all comments",
+      "hidePhoneComments": "Hide comments with a phone number",
+      "skipComments": "Skip comments (mark as read)",
+      "unavailable": "This channel does not support per-post comment settings yet."
+    },
+    "sync": {
+      "refresh": "Refresh posts",
+      "started": "Syncing posts. New posts appear shortly.",
+      "alreadyRunning": "A sync is already running or ran a moment ago.",
+      "failedCount": "{count, plural, one {# page could not sync} other {# pages could not sync}}",
+      "reconnect": "Reconnect the channel",
+      "reconnectWithPermission": "Reconnect and allow post access",
+      "retry": "Try again"
+    },
+    "topics": {
+      "edit": "Edit topics",
+      "newPlaceholder": "New topic name",
+      "empty": "No topics yet. Type a name to create one."
+    },
+    "emptyHint": "Try another filter, or turn on “Show posts without comments too”.",
+    "actions": {
+      "viewComments": "View comments",
+      "viewOriginal": "View original post",
+      "refreshPost": "Refresh from channel",
+      "refreshRemoved": "This post no longer exists on the channel, so it was hidden.",
+      "refreshUnavailable": "Could not read the post from the channel. Try again later.",
+      "refreshRateLimited": "The channel asked to slow down. Try again in a few minutes.",
+      "refreshCooldown": "This post was just refreshed. Try again in a minute.",
+      "downloadPhones": "Download phone numbers",
+      "downloadComments": "Download comments",
+      "viewDetails": "View details",
+      "download": "Download",
+      "downloadEmails": "Download emails"
+    },
+    "merge": {
+      "title": "Merge posts",
+      "selectAll": "Select all",
+      "selected": "{count} of {max} selected",
+      "confirm": "Merge posts"
+    },
+    "comments": {
+      "title": "All comments on this post",
+      "mergedTitle": "Merged comments from {count} posts",
+      "searchPlaceholder": "Search comments",
+      "phoneOnly": "With phone number",
+      "empty": "No comments to show.",
+      "loadOlder": "Load older comments",
+      "like": "Like comment",
+      "delete": "Delete comment",
+      "confirmDelete": "Click again to delete",
+      "hidden": "Hidden",
+      "unknownAuthor": "Unknown customer",
+      "repliesTo": "Replies to {name}"
+    },
+    "state": {
+      "noChannelTitle": "No channel connected",
+      "noChannelHint": "Connect a Messenger, Instagram, Threads or TikTok channel to see its posts here.",
+      "connectChannel": "Connect a channel",
+      "neverSyncedTitle": "Posts not loaded yet",
+      "neverSyncedHint": "Load the posts of your connected channels. It runs in the background and may take a few minutes.",
+      "loadPosts": "Load posts"
+    },
+    "counts": {
+      "comments": "Comments",
+      "reactions": "Reactions",
+      "shares": "Shares",
+      "phones": "Comments with a phone number",
+      "unknown": "Not reported"
+    },
+    "tabs": {
+      "posts": "Posts",
+      "calendar": "Calendar",
+      "connect": "Connect",
+      "feeds": "Feeds",
+      "analytics": "Analytics"
+    },
+    "calendar": {
+      "views": {
+        "month": "Month",
+        "week": "Week",
+        "day": "Day",
+        "list": "List"
+      },
+      "viewLabel": "Calendar view",
+      "previous": "Previous period",
+      "next": "Next period",
+      "today": "Today",
+      "network": "Network",
+      "destination": "Page or profile",
+      "allNetworks": "All networks",
+      "allDestinations": "All pages and profiles",
+      "noText": "(No text)",
+      "noDate": "No date",
+      "noDateEmpty": "Drafts without a date appear here. Drop a post here to move it back to drafts.",
+      "newPostOn": "New post on {date}",
+      "more": "+{count} more",
+      "emptyDay": "No posts on this day.",
+      "emptyHint": "Nothing is scheduled in this period.",
+      "loading": "Loading…",
+      "loadError": "The calendar could not be loaded.",
+      "retry": "Try again",
+      "readOnly": "This workspace is read-only, so posts cannot be moved or created.",
+      "truncated": "Only part of the posts in this period is shown. Narrow the period or filter by network or account.",
+      "openPost": "Open post",
+      "moveToDrafts": "Move to drafts",
+      "reschedule": "Reschedule",
+      "schedule": "Schedule",
+      "rescheduleLabel": "Publish time",
+      "scheduleLabel": "Schedule for",
+      "pickTime": "Pick a date and time",
+      "status": {
+        "draft": "Draft"
+      },
+      "errors": {
+        "past": "Pick a time at least 15 minutes from now.",
+        "cannotUnschedule": "Only a scheduled post can be moved back to drafts."
+      },
+      "list": {
+        "filterLabel": "Filter by status",
+        "filterCount": "{label}, {count, plural, one {# post} other {# posts}}",
+        "filters": {
+          "all": "All",
+          "drafts": "Drafts",
+          "scheduled": "Scheduled",
+          "published": "Published",
+          "needsAttention": "Needs attention"
+        },
+        "empty": {
+          "all": "No posts",
+          "drafts": "No draft posts",
+          "scheduled": "No scheduled posts",
+          "published": "No published posts",
+          "needsAttention": "Nothing needs attention"
+        },
+        "loadMore": "Load more"
+      },
+      "freeSlots": {
+        "label": "Free posting times",
+        "compose": "New post at {time}",
+        "truncated": "More free times are not shown"
+      }
+    },
+    "connect": {
+      "title": "Connect",
+      "connectNetwork": "Connect {network}",
+      "reconnect": "Reconnect",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "Reconnecting one Page updates every Page of the same Facebook login.",
+      "comingSoon": "Not available yet",
+      "noneConnected": "No {network} account connected yet.",
+      "tiktokInboxHint": "Connects the account's comments and messages. Publishing accounts are managed separately.",
+      "addPublishingAccount": "Add publishing account",
+      "connectedAlready": "{count, plural, one {# account connected. Click to add another.} other {# accounts connected. Click to add another.}}",
+      "truncated": "Showing the first {count} pages.",
+      "tiktokTitle": "TikTok publishing accounts",
+      "pageCount": "{count, plural, one {# page} other {# pages}}",
+      "verify": "Verify",
+      "verified": "Account verified.",
+      "syncDestinations": "Sync pages",
+      "destinationsSynced": "Pages and profiles updated.",
+      "disconnect": "Disconnect",
+      "confirmDisconnect": "Click again to disconnect",
+      "disconnected": "Account disconnected.",
+      "missingScopes": "Missing permissions: {scopes}. Reconnect to grant them.",
+      "lastVerified": "Verified {date}",
+      "status": {
+        "connected": "Connected",
+        "needsReauth": "Needs reconnect",
+        "disconnected": "Disconnected"
+      },
+      "reason": {
+        "tokenRejected": "The platform rejected the saved login. Reconnect the account.",
+        "tokenExpired": "The saved login expired. Reconnect the account.",
+        "refreshRejected": "The platform refused to renew the login. Reconnect the account.",
+        "permissionNotGranted": "Some permissions are missing. Reconnect the account to grant them."
+      },
+      "emptyTitle": "No channels connected yet",
+      "emptyAction": "Go to channels",
+      "schedule": {
+        "open": "Posting times",
+        "title": "Posting times for {name}",
+        "description": "A post added to the queue takes the next free time listed here.",
+        "timezone": "Time zone: {timezone}",
+        "maxTimes": "Up to {count} times a day",
+        "dayOn": "Post on {day}",
+        "noTimes": "No times",
+        "addTime": "Add time",
+        "timeLabel": "New time on {day}",
+        "removeTime": "Remove {time}",
+        "copyTo": "Copy to other days",
+        "copyApply": "Copy",
+        "save": "Save",
+        "saved": "Posting times saved.",
+        "reflowMoved": "{count, plural, one {# queued post moved to a new time.} other {# queued posts moved to new times.}}",
+        "reflowDetached": "{count, plural, one {# queued post has no posting time left. It keeps its time but is no longer queued (now custom).} other {# queued posts have no posting time left. They keep their times but are no longer queued (now custom).}}"
+      }
+    },
+    "detail": {
+      "title": "Post details",
+      "caption": "Caption",
+      "metrics": "Engagement",
+      "metricsUnavailable": "A number shown as — hasn't been reported by the channel yet.",
+      "views": "Views",
+      "settings": "Comment settings",
+      "settingsHint": "These settings apply to new comments on this post. Comments already on the post are not changed.",
+      "skipCommentsHint": "Mark every new comment as read. Automations still run.",
+      "hideCommentsHint": "Hide every new comment on the post.",
+      "hidePhoneCommentsHint": "Hide new comments that contain a phone number.",
+      "topics": "Topics",
+      "info": "Information",
+      "postId": "Post ID",
+      "channel": "Channel",
+      "contentType": "Type",
+      "author": "Author",
+      "publishedAt": "Published",
+      "metricsUpdated": "Metrics updated",
+      "never": "Not measured yet",
+      "ownerPage": "Page",
+      "ownerAccount": "Account"
+    },
+    "feeds": {
+      "title": "Feed auto-posting",
+      "description": "Turn new items from an RSS or Atom feed into posts. The first check only records what the feed already has.",
+      "add": "Add feed",
+      "empty": "No feeds yet. Add one to turn new articles into posts automatically.",
+      "status": {
+        "active": "Active",
+        "paused": "Paused",
+        "error": "Paused – feed error"
+      },
+      "mode": {
+        "draft": "Save as draft",
+        "queue": "Queue automatically"
+      },
+      "lastChecked": "Last checked {time}",
+      "neverChecked": "Not checked yet",
+      "firstCheckPending": "The first check only records what the feed already has; no post is made from it.",
+      "every": "Every {minutes} min",
+      "destinations": "{count, plural, one {# destination} other {# destinations}}",
+      "actions": {
+        "checkNow": "Check now",
+        "pause": "Pause",
+        "resume": "Resume",
+        "edit": "Edit",
+        "delete": "Delete",
+        "items": "Items",
+        "sendTest": "Send test"
+      },
+      "toast": {
+        "checkStarted": "Check started",
+        "paused": "Feed paused",
+        "resumed": "Feed resumed",
+        "deleted": "Feed deleted",
+        "saved": "Feed saved",
+        "testDraftCreated": "Test draft created",
+        "openDraft": "Open draft",
+        "testUsedTemplate": "The AI could not write it, so the text template was used."
+      },
+      "deleteConfirm": "Delete this feed and its item history? Posts already made stay.",
+      "error": {
+        "blocked": "The feed address is not allowed.",
+        "timeout": "The feed took too long to answer.",
+        "tooLarge": "The feed is larger than 2 MB.",
+        "badStatus": "The feed answered with an error.",
+        "badContentType": "The address is not an RSS or Atom feed.",
+        "unreachable": "The feed could not be reached.",
+        "tooManyRedirects": "The feed redirects too often.",
+        "invalidFeed": "The feed could not be read.",
+        "internal": "Something went wrong while checking the feed.",
+        "postRefused": "A post could not be made (for example no posting time is free, or the workspace is blocked). The next check tries again."
+      },
+      "apiError": {
+        "feedUrlTaken": "This feed is already added.",
+        "feedCheckCooldown": "A feed can be checked by hand once every 5 minutes.",
+        "feedPreviewRateLimited": "Too many previews. Try again later.",
+        "feedNotParseable": "This address is not an RSS or Atom feed. Try adding /feed or /rss to the website address.",
+        "feedUnreachable": "This address could not be reached. Check it and try again.",
+        "feedTestRateLimited": "Too many test posts. Try again later.",
+        "feedHasNoItems": "The feed has no items yet.",
+        "feedFetchRateLimited": "Too many feed address checks. Try again later.",
+        "feedCheckInProgress": "A check of this feed is already waiting or running."
+      },
+      "form": {
+        "createTitle": "Add feed",
+        "editTitle": "Edit feed",
+        "name": "Name",
+        "url": "Feed address",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "Preview",
+        "previewEmpty": "No items found in this feed.",
+        "destinations": "Post to",
+        "noDestinations": "Connect a social account first.",
+        "interval": "Check every",
+        "dailyCap": "Most posts per day",
+        "mode": "New items are",
+        "modeDraftHelp": "Each new item becomes a draft for you to review.",
+        "modeQueueHelp": "Each new item is queued on the destination's posting schedule and published without review.",
+        "template": "Post text",
+        "templateHelp": "Variables you can use: {variables}",
+        "save": "Save",
+        "cancel": "Cancel",
+        "didYouMean": "Did you mean {url}?",
+        "useSuggestion": "Use",
+        "aiWrite": "Write each post with AI",
+        "aiWriteHelp": "The AI writes the text from the item's title, summary and link. If it cannot, the text template below is used.",
+        "aiInstructions": "Extra instructions for the AI (optional)",
+        "aiInstructionsHelp": "For example: friendly tone, mention the shop name. Up to 300 characters.",
+        "postLatestOnFirstCheck": "Post the newest item on the first check",
+        "postLatestOnFirstCheckHelp": "Without this, the first check only records what the feed already has.",
+        "contentTitle": "Post content",
+        "templateInsert": "Insert field",
+        "templateVariables": "Item fields",
+        "templateFeedFields": "Fields found in this feed",
+        "templatePresets": "Start from a preset",
+        "presetTitleLink": "Title and link",
+        "presetSummaryHashtags": "Title, summary, link and hashtags",
+        "presetProduct": "Product: title, price and link",
+        "templateLegacy": "This feed uses the old {token} tokens and keeps posting as before until you convert it.",
+        "templateConvert": "Convert to the new syntax",
+        "templateHint": "Insert fields from the menu or type them, for example {example}. Filters you can use: {filters}.",
+        "templateProblem": "Line {line}, column {column}: {message}",
+        "previewTitle": "Preview",
+        "previewSample": "Sample item",
+        "previewHint": "Preview the feed address to see how a post will look.",
+        "previewCharacters": "{network}: {count} characters",
+        "previewDropped": "Destinations left out of this post: {count}",
+        "previewFiltered": "Filtered out: {reason}",
+        "previewSkipped": "This item would be skipped.",
+        "previewNoPicture": "No picture",
+        "mediaTitle": "Pictures",
+        "mediaMode": "Picture source",
+        "mediaModeAuto": "From the feed (automatic)",
+        "mediaModeField": "From a field or address",
+        "mediaModeNone": "No picture",
+        "mediaField": "Field or address",
+        "mediaFieldHelp": "A template that gives the picture address, for example {example}.",
+        "mediaLibrary": "Fallback pictures",
+        "mediaLibraryHelp": "From your Media Library; used when an item has no picture of its own.",
+        "mediaLibraryAdd": "Add pictures",
+        "mediaRemove": "Remove",
+        "postAs": "Post as",
+        "postAsPhoto": "Picture post",
+        "postAsLink": "Link",
+        "postAsText": "Text only",
+        "postAsHelpLink": "Link: a preview card with the article's picture on Facebook and Threads.",
+        "postAsHelpPhoto": "Picture post: the item's picture is posted with the text.",
+        "postAsHelpText": "Text only: the words and the address only, with no picture.",
+        "postAsTextFacebookWarning": "Facebook does not build a link preview card (picture) for a link inside the text. Choose Link to get the card with the article picture.",
+        "noImageFallback": "When an item has no picture",
+        "fallbackLink": "Share the link",
+        "fallbackText": "Text only",
+        "fallbackSkip": "Skip the item",
+        "filtersTitle": "Filters",
+        "filterInclude": "Contains one of",
+        "filterExclude": "Contains none of",
+        "filterCategories": "Category is one of",
+        "filterTermsHelp": "Type a word and press Enter. Capitals and accents are ignored.",
+        "filterRequireImage": "Only items with a picture",
+        "filterMaxAge": "Only items newer than (hours)",
+        "networkTexts": "Different text per network",
+        "networkTextsHelp": "Write a separate text for a network; networks without one use the shared text. A text a network refuses is skipped, never shortened. AI-written posts use one shared text.",
+        "networkTabShared": "Shared",
+        "networkTextUsesShared": "This network uses the shared text.",
+        "networkTextClear": "Use the shared text",
+        "networkTextAria": "Text for {network}",
+        "fetchArticleImage": "Look for a picture on the article page",
+        "fetchArticleImageHelp": "When an item has no picture, its article page is read once for its main image (og:image). Only for items that will be posted; a page that cannot be read never blocks the post.",
+        "previewArticlePicture": "Article page will be read"
+      },
+      "items": {
+        "title": "Items from {name}",
+        "empty": "No items checked yet.",
+        "loadMore": "Load more",
+        "openPost": "Open post",
+        "reasons": {
+          "existing": "Already in the feed when it was added",
+          "undated": "No publish date",
+          "tooOld": "Too old",
+          "perRunLimit": "Over the per-check limit",
+          "noDestination": "No destination selected",
+          "emptyText": "The post text is empty",
+          "textTooLong": "The post text is too long",
+          "invalid": "The post was refused",
+          "other": "The item could not be used",
+          "aiFallback": "Written from the template (the AI could not write it)",
+          "excludedKeyword": "Contains an excluded word",
+          "missingKeyword": "Contains none of the required words",
+          "category": "Not in the chosen categories",
+          "noImage": "No picture",
+          "tooOldForFilter": "Older than the age filter",
+          "undatedForFilter": "No date to check the age filter",
+          "imageFailed": "The picture could not be used",
+          "noImageFallback": "Posted without a picture",
+          "droppedTargets": "Some destinations were left out",
+          "templateError": "The template could not be rendered",
+          "noDestinationAccepts": "No destination can carry this post",
+          "issueTextRequired": "The post has no text",
+          "issueTextTooLong": "The text is too long for a network",
+          "issueLinkNotSupported": "A network does not accept a link",
+          "issueLinkRequired": "A network needs a link",
+          "issueTooManyLinks": "More links than a network allows",
+          "issueContentType": "A network does not publish this kind of post",
+          "issueMedia": "The picture does not meet a network's rules",
+          "issueOptions": "A network setting is not valid",
+          "issueParts": "A network does not accept follow-up parts",
+          "issueDestination": "A destination cannot publish right now",
+          "alreadyPosted": "A post for this item already exists"
+        },
+        "createPost": "Create post",
+        "picture": "Picture: {source}",
+        "dropped": "Left out: {count}",
+        "imageSources": {
+          "enclosure": "Image attachment",
+          "mediaContent": "Media content",
+          "mediaThumbnail": "Thumbnail",
+          "itunesImage": "Podcast cover",
+          "contentImage": "Image in the text",
+          "jsonFeed": "JSON Feed image",
+          "field": "Field or address",
+          "library": "Media Library",
+          "article": "Article page (og:image)"
+        },
+        "imageErrors": {
+          "unreachable": "The picture could not be downloaded.",
+          "blocked": "The picture address is not allowed.",
+          "tooBig": "The picture is too large.",
+          "notImage": "The file is not a usable picture.",
+          "storage": "The picture could not be stored.",
+          "articleUnreachable": "The article page could not be read.",
+          "articleNoImage": "The article page names no picture."
+        }
+      },
+      "outcome": {
+        "created": "Post made",
+        "skippedOld": "Skipped: already there or too old",
+        "skippedInvalid": "Skipped: refused",
+        "skippedFiltered": "Skipped: filtered out",
+        "skippedNoImage": "Skipped: no picture"
+      },
+      "deleteConfirmTitle": "Delete “{name}”?",
+      "sendTestConfirm": {
+        "title": "Send a test post?",
+        "description": "A draft is created from the newest item in this feed, the same way the feed would write it. Nothing is published; you can open the draft to review it."
+      },
+      "bulkDelete": {
+        "selectAll": "Select all",
+        "selectFeed": "Select {name}",
+        "deleteSelected": "Delete selected ({count})",
+        "confirmTitle": "{count, plural, one {Delete # feed?} other {Delete # feeds?}}",
+        "confirmDescription": "The selected feeds and their item history are deleted. Posts already made stay.",
+        "success": "{count, plural, one {# feed deleted} other {# feeds deleted}}"
+      },
+      "columns": {
+        "name": "Feed",
+        "status": "Status",
+        "mode": "Mode",
+        "schedule": "Check interval",
+        "destinations": "Destinations",
+        "lastChecked": "Last checked"
+      },
+      "filters": {
+        "search": "Search feeds",
+        "searchPlaceholder": "Search by name or feed address",
+        "status": "Filter by status",
+        "mode": "Filter by mode",
+        "destination": "Filter by destination",
+        "allStatuses": "All statuses",
+        "allModes": "All modes",
+        "allDestinations": "All destinations",
+        "destinationsSelected": "{count, plural, one {# destination} other {# destinations}}",
+        "noDestinations": "No destinations to filter by yet.",
+        "clear": "Clear filters",
+        "noMatch": "No feeds match these filters."
+      },
+      "destinationsDialog": {
+        "title": "Destinations of {name}",
+        "removed": "Removed destination",
+        "close": "Close",
+        "edit": "Edit destinations"
+      },
+      "lastRun": {
+        "noNew": "No new items in the feed",
+        "skippedOnly": "New items were skipped (too old or filtered out)",
+        "stale": "The source returned an older copy; checking again soon",
+        "notModified": "The source has not changed since the last check",
+        "created": "{count, plural, one {# post made} other {# posts made}}",
+        "refused": "{count, plural, one {# item refused by a network} other {# items refused by a network}}",
+        "waiting": "{count, plural, one {# new item waits for the next check} other {# new items wait for the next check}}",
+        "dailyCap": "Daily limit reached ({cap} per 24 h) — {count, plural, one {# new item waits} other {# new items wait}}",
+        "dailyCapUntil": "Daily limit reached ({cap} per 24 h) — {count, plural, one {# new item waits} other {# new items wait}}. Next place frees up: {until}"
+      }
+    },
+    "show": {
+      "label": "Show",
+      "channels": "On channels"
+    },
+    "composed": {
+      "deleted": "Post deleted.",
+      "deleteTitle": "Delete this post?",
+      "deleteDescription": "A draft is deleted for good. A scheduled post is cancelled and will not be published."
+    },
+    "analytics": {
+      "title": "Post analytics",
+      "filters": {
+        "title": "Analytics filters",
+        "allContentTypes": "All content types",
+        "allTopics": "All topics"
+      },
+      "metrics": {
+        "comments": "Comments",
+        "reactions": "Reactions",
+        "shares": "Shares",
+        "engagement": "Engagement",
+        "views": "Views"
+      },
+      "metricsLower": {
+        "comments": "comments",
+        "reactions": "reactions",
+        "shares": "shares",
+        "engagement": "engagement",
+        "views": "views"
+      },
+      "kpi": {
+        "title": "Key metrics",
+        "notReported": "Not reported",
+        "notReportedHint": "This channel does not report this count.",
+        "vsPrevious": "compared with the previous period",
+        "noComparison": "No comparison available",
+        "previous": "Previous period: {value}",
+        "postsPublished": "{count, plural, one {# post published in this period} other {# posts published in this period}}"
+      },
+      "chart": {
+        "title": "Growth per day",
+        "description": "Daily gain in {metricLower}",
+        "groupBy": "Group the chart",
+        "group": {
+          "none": "Total",
+          "channel": "By channel",
+          "inbox": "By page or account"
+        },
+        "other": "Other",
+        "viewTable": "View as table",
+        "hideTable": "Hide table",
+        "day": "Day",
+        "summary": "{metric} gained per day from {from} to {to}: {total} in total.",
+        "empty": "No growth recorded",
+        "emptyHint": "Nothing changed in this period, or tracking had not started yet."
+      },
+      "breakdown": {
+        "title": "Breakdown",
+        "description": "{metric} gained per channel or page",
+        "by": {
+          "channel": "Channels",
+          "inbox": "Pages and accounts"
+        },
+        "empty": "No data for these filters"
+      },
+      "topPosts": {
+        "title": "Top posts",
+        "description": "Ranked by {metricLower}",
+        "rankBy": "Rank by",
+        "rank_gained": "Most gained",
+        "rank_total": "Highest total",
+        "rank": "#",
+        "post": "Post",
+        "channel": "Channel",
+        "gained": "Gained",
+        "total": "Total",
+        "published": "Published",
+        "open": "Open post",
+        "noCaption": "No caption",
+        "empty": "No posts to rank",
+        "emptyHint": "Posts appear here once their counts have been tracked."
+      },
+      "bestTimes": {
+        "title": "Best times to post",
+        "description": "Posts compared with the usual post of the same page, in {timezone} time.",
+        "caption": "Engagement score by weekday and hour",
+        "cell": "{when}: score {score}, {posts, plural, one {# post} other {# posts}}",
+        "cellEmpty": "{when}: no posts",
+        "legendLow": "Lower",
+        "legendHigh": "Higher",
+        "legendTop": "Best slots",
+        "scoreHint": "A score of 1.0 is a typical post of the same page.",
+        "topHeading": "Strongest slots",
+        "slotDetail": "Score {score} · {posts, plural, one {# post} other {# posts}}",
+        "insufficientTitle": "Not enough data yet",
+        "insufficientHint": "Best times need at least {min} posts published between 90 and 3 days ago. Found {count}.",
+        "capped": "Only a sample of the most recent posts was used."
+      },
+      "coverage": {
+        "noneTitle": "No history yet",
+        "partialTitle": "History is still building",
+        "fullTitle": "Only part of your posts is measured",
+        "since": "Growth is counted from {date}, when tracking started. Earlier activity is not included.",
+        "sinceUnknown": "Growth is counted from when tracking started. Earlier activity is not included.",
+        "withHistory": "{withHistory} of {posts} recent posts have a growth history.",
+        "truncated": "There are more posts than can be measured at once; the most recent are shown."
+      },
+      "states": {
+        "error": "This section could not be loaded.",
+        "retry": "Try again",
+        "noChannelHint": "Connect a Messenger, Instagram, Threads or TikTok channel to see how its posts perform."
+      },
+      "perPost": {
+        "title": "Performance",
+        "description": "Daily change in the numbers the channel reports, from our own daily snapshots.",
+        "metric": "Metric",
+        "notReported": "Not reported by this channel.",
+        "empty": "No growth recorded yet",
+        "since": "Tracking since {date}. Changes appear after the next daily snapshot.",
+        "notTracked": "This post is not tracked yet.",
+        "summary": "{metric} gained per day: {total} in total.",
+        "totalNow": "gained in this period · {total} in total"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "Not published yet.",
+          "notLinked": "Not matched to a post of the channel yet. Numbers appear once it is.",
+          "networkNotSupported": "This network does not report post numbers.",
+          "removed": "Removed from the channel."
+        }
+      }
+    },
+    "channelExport": {
+      "started": "Reading comments from the channel. This can take a while.",
+      "progress": "Reading from the channel… {count} rows so far.",
+      "progressEstimate": "Reading from the channel… {count} rows so far (about {expected} comments in total).",
+      "ready": "The file is ready.",
+      "download": "Download",
+      "truncated": "The export stopped at a safety limit, so the file is incomplete. Export fewer posts to get the rest.",
+      "forbidden": "You do not have permission to download phone numbers and emails.",
+      "startFailed": "Could not start the export. Try again.",
+      "inProgress": "The export is starting, try again in a moment.",
+      "failure": {
+        "channelDisconnected": "The channel is disconnected. Reconnect it and try again.",
+        "postNotFound": "A post no longer exists on the channel.",
+        "notSupported": "The comments of this channel cannot be read from the channel.",
+        "rateLimited": "The channel asked to slow down. Try again in a few minutes.",
+        "failed": "The export failed. Try again."
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "This network cannot be connected yet.",
+      "appNotConfigured": "The platform app for this network is not set up for your workspace."
+    },
+    "connectResult": {
+      "success": "Account connected.",
+      "cancelled": "The connection was cancelled.",
+      "notFound": "The connection could not be completed.",
+      "sessionExpired": "The connection session expired. Try connecting again.",
+      "permissionNotGranted": "The account was not connected because these permissions were not granted: {permissions}.",
+      "accountUnsupported": "This account type cannot publish. Use a professional account.",
+      "notSupported": "This network cannot be connected yet.",
+      "failed": "The account could not be connected. Try again."
+    }
+  },
+  "composer": {
+    "publishTo": "Publish to",
+    "destinationState": {
+      "ready": "Ready to post",
+      "inboxDisconnected": "Disconnected",
+      "needsReconnect": "Connection expired",
+      "permissionMissing": "Publishing permission not granted"
+    },
+    "destinationPause": {
+      "until": "Paused until {time}",
+      "reason": {
+        "limitReached": "The network limited this account's publishing. Posts wait and go out after the pause.",
+        "accountRestricted": "The network restricted this account. Posts wait and go out after the pause.",
+        "spamRisk": "The network flagged this account's activity as a spam risk. Posts wait and go out after the pause."
+      }
+    },
+    "viaFacebook": "via Facebook",
+    "openProfile": "Open {name} on {network}",
+    "someNeedAttention": "Some pages or profiles cannot publish until you reconnect them.",
+    "reconnect": "Reconnect",
+    "noDestinations": "No connected pages or profiles can publish yet.",
+    "sharedContent": "Shared content",
+    "text": "Post text",
+    "textPlaceholder": "Write your post",
+    "link": "Link",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "Enter a full link starting with https://",
+    "removeMedia": "Remove file",
+    "addMedia": "Add photo or video",
+    "removeDestination": "Remove destination",
+    "customise": "Customise for this channel",
+    "usesSharedContent": "Uses the shared content",
+    "channelText": "Text for this channel",
+    "channelTextPlaceholder": "Leave empty to use the shared text",
+    "contentType": "Content type",
+    "previewEmpty": "Pick a destination to see a preview.",
+    "noText": "No text",
+    "justNow": "Just now",
+    "linkInCaption": "The link will be added to the end of the caption.",
+    "previewMediaAlt": "Attached file {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "Slide {current} of {total}",
+    "previewPrevious": "Previous slide",
+    "previewNext": "Next slide",
+    "publishNow": "Publish now",
+    "newPost": "New post",
+    "draftSaved": "Draft saved",
+    "noTargets": "Pick at least one destination to start.",
+    "preview": "Preview",
+    "previewError": "The preview could not be updated.",
+    "issueCount": "Issues to fix: {count}",
+    "saveDraft": "Save draft",
+    "retry": "Try again",
+    "noAccountsTitle": "No accounts connected",
+    "noAccountsHint": "Connect an account in the Connect tab to start composing posts.",
+    "goToAccounts": "Go to Connect",
+    "notEditable": "This post can no longer be edited.",
+    "options": {
+      "shareToFeed": "Also share to the feed",
+      "title": "Title",
+      "thumbOffsetMs": "Cover frame (milliseconds)",
+      "privacyLevel": "Who can view this video",
+      "allowComment": "Comment",
+      "allowDuet": "Duet",
+      "allowStitch": "Stitch",
+      "commercialContent": "Disclose commercial content",
+      "brandOrganic": "Your brand",
+      "brandContent": "Branded content",
+      "isAigc": "Label as AI-generated content",
+      "coverTimestampMs": "Cover frame (milliseconds)"
+    },
+    "contentTypes": {
+      "text": "Text",
+      "link": "Link",
+      "image": "Image",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Carousel",
+      "story": "Story"
+    },
+    "issues": {
+      "accountDisconnected": "This account was disconnected.",
+      "accountNeedsReauth": "This account must be reconnected.",
+      "inboxDisconnected": "This channel is disconnected.",
+      "inboxNeedsReconnect": "This channel's connection expired. Reconnect it.",
+      "publishPermissionMissing": "Publishing permission is not granted for this channel. Reconnect it to allow publishing.",
+      "contentTypeDisabled": "This content type is not available yet.",
+      "contentTypeNotSupported": "This network does not support this content type.",
+      "destinationInactive": "This destination is turned off.",
+      "destinationNotFound": "This destination was not found.",
+      "linkNotSupported": "This content type cannot carry a link.",
+      "linkRequired": "A link is required.",
+      "mediaFormatNotSupported": "A file format is not supported.",
+      "mediaKindNotAllowed": "A file type is not allowed here.",
+      "mediaTooFew": "Add more files.",
+      "mediaTooLarge": "A file is too large.",
+      "mediaTooLong": "A video is too long.",
+      "mediaTooMany": "Too many files.",
+      "mediaTooShort": "A video is too short.",
+      "optionsInvalid": "The settings are not valid.",
+      "textRequired": "Text is required.",
+      "textTooLong": "The text is too long.",
+      "partsNotSupported": "This network does not publish thread parts.",
+      "firstCommentNotSupported": "This network does not publish a first comment.",
+      "tooManyParts": "There are more parts than the network allows.",
+      "partTextRequired": "This part needs text.",
+      "partTextTooLong": "This part is longer than the network allows.",
+      "tooManyLinks": "This text has more links than Threads allows (5 or fewer)."
+    },
+    "publishStarted": "Publishing started",
+    "publishRefused": "The post cannot be published as composed. Fix the issues shown.",
+    "targetsStatus": "Destinations",
+    "viewPost": "View post",
+    "retryTarget": "Retry",
+    "markPublished": "Mark as published",
+    "retryReviewTitle": "Retry a post that may already be live?",
+    "retryReviewDescription": "This post may already be live. Retrying can publish it a second time. Check the page first.",
+    "retryReviewConfirm": "Retry anyway",
+    "status": {
+      "pending": "Waiting",
+      "publishing": "Publishing",
+      "processing": "Processing",
+      "published": "Published",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "needsReview": "Needs review"
+    },
+    "schedule": "Schedule",
+    "scheduleAt": "Publish at",
+    "pickTime": "Pick a date and time",
+    "scheduleTooSoon": "Pick a time at least 2 minutes from now.",
+    "scheduled": "Post scheduled.",
+    "repeatLabel": "Repeat",
+    "repeatHint": "A repeating post is saved as a template and is never published itself. A copy is scheduled at each run.",
+    "repeatInvalid": "Complete the repeat settings to save.",
+    "repeatStateActive": "Repeating",
+    "repeatStatePaused": "Paused",
+    "repeatStateEnded": "Series ended",
+    "repeatNextRun": "Next run: {date}",
+    "repeatPause": "Pause",
+    "repeatResume": "Resume",
+    "repeatEnd": "End series",
+    "repeatUpdated": "Repeat series updated",
+    "repeatScheduleOff": "Scheduling and publishing apply to each copy, not to the template.",
+    "moveMediaEarlier": "Move earlier",
+    "moveMediaLater": "Move later",
+    "removeFromAllChannels": "Remove from all channels",
+    "removeTarget": "Remove",
+    "removeTargetTitle": "Remove this post from {destination}?",
+    "removeTargetDescription": "The published post is taken down from {destination} on {network}. The other destinations keep it. This cannot be undone.",
+    "removeTargetConfirm": "Remove",
+    "removing": "Removing…",
+    "removeFromChannelsTitle": "Remove this post from the networks?",
+    "removeFromChannelsDescription": "The published post is taken down from every network that supports it. Networks without a delete function keep it. This cannot be undone.",
+    "removeFromChannelsConfirm": "Remove",
+    "removeCancel": "Cancel",
+    "removeRequested": "{count, plural, one {Removal started for # destination.} other {Removal started for # destinations.}}",
+    "removeUnsupported": "{count, plural, one {# destination cannot be removed through the network's API; remove it in the app.} other {# destinations cannot be removed through the networks' API; remove them in the apps.}}",
+    "removedFromChannel": "Removed from the network",
+    "removalPermissionMissing": "Reconnect this account to allow deleting posts.",
+    "removalQueueFailed": "The removal could not be queued. Try again.",
+    "postMessageQuotaExceeded": "The message quota of this account is used up, so this post was not published. Upgrade the plan or wait for the next billing period, then retry.",
+    "tiktokLoading": "Loading TikTok account settings…",
+    "tiktokUnavailable": "TikTok account settings could not be loaded. Try again.",
+    "tiktokCreator": "Posting to TikTok account {nickname}",
+    "tiktokCannotPost": "This TikTok account cannot post right now. Try again later.",
+    "tiktokPrivacyPlaceholder": "Select who can view",
+    "tiktokInteractions": "Allow other people to",
+    "tiktokInteractionDisabled": "Turned off in this account’s TikTok settings",
+    "tiktokYourBrand": "Your brand",
+    "tiktokBrandedContent": "Branded content",
+    "tiktokLabelPromotional": "Your video will be labeled “Promotional content”.",
+    "tiktokLabelPaid": "Your video will be labeled “Paid partnership”.",
+    "tiktokCommercialRequired": "You need to indicate if your content promotes yourself, a third party, or both.",
+    "tiktokBrandedNotPrivate": "Branded content visibility cannot be set to private.",
+    "tiktokConsentMusic": "By posting, you agree to TikTok’s <music>Music Usage Confirmation</music>.",
+    "tiktokConsentBranded": "By posting, you agree to TikTok’s <branded>Branded Content Policy</branded> and <music>Music Usage Confirmation</music>.",
+    "tiktokMaxDuration": "The longest video this account can post is {seconds} seconds.",
+    "tiktokProcessingNote": "After you publish, it may take a few minutes for the video to process and appear on the profile.",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Everyone",
+      "MUTUAL_FOLLOW_FRIENDS": "Friends",
+      "FOLLOWER_OF_CREATOR": "Followers",
+      "SELF_ONLY": "Only me"
+    },
+    "partsTitle": "Thread parts",
+    "partsHint": "Each part is posted as a reply to the one before it, right after the main post.",
+    "partLabel": "Part {number}",
+    "partPlaceholder": "Write the next part",
+    "partMoveUp": "Move part up",
+    "partMoveDown": "Move part down",
+    "partRemove": "Remove part",
+    "partsAdd": "Add part",
+    "partsRemaining": "{count, plural, one {# more part can be added} other {# more parts can be added}}",
+    "firstCommentTitle": "First comment",
+    "firstCommentPlaceholder": "Posted as a comment right after the post",
+    "aiAssist": "Write with AI",
+    "aiPrivacy": "The text you give is sent to the AI provider you choose below. Nothing is saved or published until you insert it.",
+    "aiIntegration": "AI integration",
+    "aiNoIntegration": "No AI integration is connected yet.",
+    "aiConnectIntegration": "Connect an AI integration",
+    "aiMode": "What should the AI do?",
+    "aiModes": {
+      "write": "Write a new post",
+      "rewrite": "Rewrite",
+      "shorten": "Shorten",
+      "expand": "Expand",
+      "tone": "Change the tone",
+      "fit": "Fit to the destination's limit",
+      "hashtags": "Suggest hashtags"
+    },
+    "aiTone": "Tone",
+    "aiTones": {
+      "friendly": "Friendly",
+      "professional": "Professional",
+      "casual": "Casual",
+      "playful": "Playful",
+      "formal": "Formal",
+      "persuasive": "Persuasive",
+      "inspiring": "Inspiring"
+    },
+    "aiBrief": "What is the post about?",
+    "aiBriefPlaceholder": "For example: announce our weekend sale, 20% off",
+    "aiUsesPostText": "Uses the post text above.",
+    "aiNeedsPostText": "Write the post text first.",
+    "aiFitNeedsDestination": "Choose a destination first.",
+    "aiGenerate": "Generate",
+    "aiGenerating": "Writing…",
+    "aiSuggestion": "Suggestion",
+    "aiCutToLimit": "Cut to the limit of {limit, plural, one {# character} other {# characters}}.",
+    "aiInsert": "Insert at the end",
+    "aiReplace": "Replace post text",
+    "aiHashtags": "Hashtags",
+    "aiEmoji": "Emoji",
+    "aiCallToAction": "Call to action",
+    "aiCallToActionText": "Call to action wording (optional)",
+    "aiCallToActionPlaceholder": "For example: Book your table today",
+    "aiVariants": "Options",
+    "aiPerNetwork": "Write per channel",
+    "aiPerNetworkHint": "One version in each network's style.",
+    "aiOption": "Option {number}",
+    "aiApplyTo": "Apply to {network}",
+    "aiApplyToEach": "Apply to each channel",
+    "aiHashtagPick": "Click a hashtag to add it to the post.",
+    "aiErrors": {
+      "modelNotChosen": "Choose an AI integration and model to write with AI.",
+      "needsReconfiguration": "The chosen AI integration is missing, disabled or invalid.",
+      "rateLimited": "Too many AI requests. Try again in a moment.",
+      "timeout": "The AI model did not answer in time. Try again.",
+      "provider": "The AI provider could not write the text. Try again.",
+      "inProgress": "An AI request is already running.",
+      "blocked": "The plan or trial of this workspace has expired.",
+      "generic": "Could not write the text. Try again."
+    },
+    "snippets": "Snippets",
+    "snippetsKinds": {
+      "signature": "Signature",
+      "hashtags": "Hashtags",
+      "text": "Text"
+    },
+    "snippetsLoadFailed": "Could not load snippets.",
+    "snippetsEmpty": "No snippets yet.",
+    "snippetsSignature": "Signature",
+    "snippetsSignatureHint": "Added once at the end of the text when you create the post. Destinations with their own text do not get it.",
+    "snippetsSignatureChosen": "Signature: {name}",
+    "snippetsManage": "Manage snippets",
+    "snippetsName": "Name",
+    "snippetsKind": "Kind",
+    "snippetsContent": "Text",
+    "snippetsAdd": "Add snippet",
+    "snippetsSaved": "Snippet saved.",
+    "snippetsDeleted": "Snippet deleted.",
+    "snippetsNameTaken": "A snippet with this name already exists.",
+    "targetSets": "Page groups",
+    "targetSetsLoadFailed": "Could not load groups.",
+    "targetSetsEmpty": "No saved groups yet.",
+    "targetSetsName": "Group name",
+    "targetSetsNamePlaceholder": "Name this group…",
+    "targetSetsSave": "Save",
+    "targetSetsNeedsSelection": "Select pages to save them as a group.",
+    "targetSetsSaved": "Group saved.",
+    "targetSetsDeleted": "Group deleted.",
+    "targetSetsNameTaken": "A group with this name already exists.",
+    "targetSetsApplied": "Selected the pages of “{name}”.",
+    "targetSetsSkipped": "{count, plural, one {# page was skipped because it needs attention.} other {# pages were skipped because they need attention.}}",
+    "viewPosts": "View",
+    "queue": {
+      "modeLabel": "When to post",
+      "atTime": "Pick a time",
+      "next": "Add to queue",
+      "top": "Post first",
+      "nextHint": "Posts at each page's next open time slot.",
+      "topHint": "Posts at the nearest time slot; queued posts move back one slot.",
+      "noDestination": "Select a page to see its posting times.",
+      "noSchedule": "{names} has no posting times set up.",
+      "setUpSlots": "Set up posting times"
+    },
+    "targetOwnTime": "Separate time for this channel",
+    "targetTimeInvalid": "Pick a time between 2 minutes and 1 year from now.",
+    "targetMediaOwn": "Different files for this channel",
+    "targetMediaNone": "No files: this channel publishes without files.",
+    "occurrencesUpcoming": "Upcoming runs",
+    "occurrencesNoUpcoming": "No upcoming runs.",
+    "occurrenceSkip": "Skip",
+    "occurrenceRestore": "Restore",
+    "occurrenceSkipped": "Run skipped.",
+    "occurrenceRestored": "Run restored.",
+    "occurrencesHistory": "Show past runs",
+    "occurrencesHideHistory": "Hide past runs",
+    "occurrencesLoadFailed": "Could not load the runs.",
+    "occurrencesNoHistory": "No runs yet.",
+    "occurrencesLoadMore": "Load more",
+    "occurrenceOpen": "Open post",
+    "targetSetsUpdated": "Group updated.",
+    "targetSetsMembers": "Pages in this group",
+    "targetSetsNeedsMember": "Keep at least one page.",
+    "occurrenceOutcomes": {
+      "created": "Scheduled",
+      "excluded": "Skipped",
+      "missed": "Missed",
+      "skipped": "Not made"
+    }
+  },
+  "postCommentVariables": {
+    "group": "Post comment",
+    "postLink": "Post link",
+    "postText": "Post text",
+    "postPublishedAt": "Post published at",
+    "postPageName": "Post page name",
+    "postId": "Post ID",
+    "commentText": "Comment text",
+    "commentId": "Comment ID"
+  },
+  "metaBusinessAgent": {
+    "title": "Meta AI agent",
+    "adminOnly": "Only workspace super admins can change this.",
+    "done": "Done",
+    "checkAgain": "Check again",
+    "note": "When on, Meta AI answers new conversations first. Your team can take over any conversation in Inbox. Billing and routing are managed in <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "off": "Off",
+      "turnOff": "Turn off",
+      "onTestNumbers": "On · test numbers only",
+      "onEveryone": "On · everyone",
+      "essentials": "Basics done: {done} of {total}"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Let Meta AI answer your customers",
+        "description": "Meta's AI replies on this WhatsApp number using your business info, FAQs and instructions. You can try it here before any customer sees it. Your team can still take over in Inbox.",
+        "action": "Set up"
+      },
+      "preparing": {
+        "title": "Meta is preparing your agent…",
+        "description": "This usually takes under a minute."
+      },
+      "termsRequired": {
+        "title": "Accept Meta's terms for Meta AI",
+        "description": "Meta requires the business owner to accept its terms once in WhatsApp Manager → Account tools → Meta Business Agent. Come back here when done.",
+        "open": "Open WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI isn't available for this number",
+        "reason": "Meta says: “{reason}”",
+        "noReason": "Meta doesn't offer Meta AI for this number right now. Nothing is wrong with your setup. Check again later.",
+        "technicalDetails": "Technical details"
+      },
+      "noAccess": {
+        "title": "Can't reach Meta AI for this number",
+        "description": "The WhatsApp connection is missing a permission. Reconnect the number to fix it.",
+        "action": "Reconnect WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI isn't available on this channel",
+        "description": "Meta AI agents are only supported on WhatsApp numbers for now."
+      },
+      "loadFailed": {
+        "title": "Couldn't load the Meta AI agent",
+        "description": "Meta didn't answer. Try again in a moment."
+      },
+      "missingEssentials": "Add the basics below so the AI can answer well. You can already try the test chat.",
+      "offReady": "Ready to try. Ask it a few questions in the test chat.",
+      "offTried": "Next, add your own phone so you can try it on real WhatsApp.",
+      "offWithTesters": "{count, plural, one {# test number added} other {# test numbers added}}. Turn on to let the AI answer only them.",
+      "onTestNoTesters": "On, but no test numbers yet — nobody gets AI replies.",
+      "onTest": "Answering your {count, plural, one {# test number} other {# test numbers}}. The AI doesn't reply to anyone else.",
+      "onTestMember": "Answering {count, plural, one {# test number} other {# test numbers}}.",
+      "onEveryone": "Answering everyone. Send a test message to confirm replies arrive. Your team can take over in Inbox.",
+      "instructionsInReview": "Meta is reviewing your instructions. You can try the test chat meanwhile.",
+      "onTestUnknownCount": "Answering your test numbers. The AI doesn't reply to anyone else.",
+      "preparingStale": {
+        "title": "Still preparing at Meta",
+        "description": "Meta is taking longer than usual. Check again in a minute."
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "Business info",
+        "empty": "Tell the agent what your business is and does",
+        "summary": "{count, plural, one {# field filled in} other {# fields filled in}}"
+      },
+      "faqs": {
+        "title": "FAQs",
+        "empty": "Add the questions customers ask most",
+        "summary": "{count, plural, one {# question} other {# questions}}"
+      },
+      "instructions": {
+        "title": "Instructions",
+        "empty": "Tell the agent how to behave in a situation",
+        "total": "{count, plural, one {# instruction} other {# instructions}}",
+        "active": "{count} active",
+        "inReview": "{count} in review",
+        "blocked": "{count} blocked",
+        "inReviewHelp": "Meta is reviewing it. This can take a while; try the test chat meanwhile.",
+        "blockedHelp": "Meta blocked it. Edit it and remove private details such as phone numbers or IDs."
+      },
+      "storeConnection": {
+        "title": "Store connection"
+      }
+    },
+    "testChat": {
+      "title": "Try your agent",
+      "description": "Free. Never sent to customers.",
+      "newChat": "New chat",
+      "newChatConfirm": {
+        "title": "Start a new chat?",
+        "description": "This conversation will be cleared.",
+        "confirm": "Start new chat"
+      },
+      "inputLabel": "Message as a customer",
+      "placeholder": "Ask like a customer would…",
+      "starterHours": "What are your opening hours?",
+      "starterReturns": "Can I return a product?",
+      "handoverMissing": "For the last question the agent would hand over to your team: it's missing information.",
+      "handoverOther": "For the last question the agent would hand over to your team.",
+      "addBusinessInfo": "Add it to Business info",
+      "steps": {
+        "title": "Why did the AI answer this way?",
+        "model": "Thought about the reply",
+        "tool": "Used {toolName}",
+        "toolWithStatus": "Used {toolName} — {status}",
+        "statusSuccess": "succeeded",
+        "statusError": "failed",
+        "statusTimeout": "timed out",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s total",
+        "technicalDetails": "Technical details",
+        "rawToolName": "Tool name from Meta",
+        "toolInput": "Tool input",
+        "toolOutput": "Tool output",
+        "modelOutput": "Model output preview",
+        "turnId": "turn {turnId}",
+        "truncated": "Some text was cut because it was too long.",
+        "unavailable": "Details aren't available for this reply.",
+        "seeAll": "See all steps in this chat",
+        "checkAgain": "Check again",
+        "loadMore": "Load more"
+      },
+      "components": {
+        "previewLabel": "Preview — not clickable",
+        "technicalDetails": "Technical details",
+        "catalog": "Catalog",
+        "image": "Image",
+        "video": "Video",
+        "document": "Document",
+        "flow": "Opens a WhatsApp form",
+        "unsupported": "Preview not available",
+        "product": "Product",
+        "productCount": "{count, plural, one {# product} other {# products}}",
+        "technical": {
+          "id": "Component id",
+          "host": "Link host",
+          "imageHost": "Image host",
+          "flowId": "Flow id",
+          "productIds": "Product ids",
+          "originalType": "Type sent by Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "The AI didn't reply.",
+        "handedOver": "It handed this chat to your team, so it stopped replying.",
+        "generic": "It chose not to answer this message.",
+        "startNewChat": "Start a new chat to test again"
+      },
+      "addFaqHint": "To fix this, add an FAQ or instruction that covers this question."
+    },
+    "businessInfo": {
+      "title": "Business info",
+      "description": "Write it the way you'd brief a new employee. Leave a field empty if it doesn't apply.",
+      "fields": {
+        "description": "About your business",
+        "openingHours": "Opening hours",
+        "email": "Contact email",
+        "address": "Address",
+        "paymentMethods": "Payment methods",
+        "deliveryAndShipping": "Delivery and shipping",
+        "returnPolicy": "Returns and refunds",
+        "howToOrder": "How to order"
+      }
+    },
+    "faqs": {
+      "title": "FAQs",
+      "description": "Questions customers ask often, with the answer you want given.",
+      "add": "Add question",
+      "question": "Question",
+      "answer": "Answer",
+      "empty": "No questions yet.",
+      "savedNote": "Saved to Meta right away · {count, plural, one {# question} other {# questions}}",
+      "contentRejected": "Meta didn't accept this answer. Remove personal details such as private phone numbers, then save again.",
+      "editQuestion": "Edit question",
+      "deleteQuestion": "Delete question"
+    },
+    "instructions": {
+      "title": "Instructions",
+      "description": "Tell the agent how to behave in a situation. Meta reviews each one before using it.",
+      "add": "Add instruction",
+      "name": "Name",
+      "whenToUse": "When should it apply?",
+      "body": "What should the agent do?",
+      "personalDataHint": "Avoid personal data (phone numbers, IDs). Meta blocks instructions that contain it.",
+      "empty": "No instructions yet.",
+      "when": "When: {text}",
+      "status": {
+        "active": "Active",
+        "inReview": "In review",
+        "blocked": "Blocked"
+      }
+    },
+    "storeConnection": {
+      "title": "Connect your store",
+      "description": "Meta AI can then answer “do you have…?”, “how much is…?” and “are you open now?” with live data.",
+      "canRead": "Meta AI can read",
+      "readProducts": "Products on sale: name, price, stock, photo, shop link",
+      "readStore": "Store hours, address, payment and delivery options",
+      "cannotSee": "Meta AI can't see",
+      "cannotSeeItems": "Orders, contacts, conversations or anything else in your workspace",
+      "disconnectNote": "You can disconnect at any time. Access stops immediately.",
+      "confirm": "Connect store",
+      "tryAgain": "Try again",
+      "failed": "Meta couldn't finish the connection. Nothing was shared.",
+      "disconnectTitle": "Disconnect your store?",
+      "disconnectDescription": "Meta AI can no longer look up your products or opening hours. Access stops immediately.",
+      "errors": {
+        "invalidAppUrl": "Your workspace address isn't reachable from the internet, so Meta can't connect to it.",
+        "nameTaken": "Another connection with the same name already exists in Meta for this number.",
+        "providerRejected": "Meta didn't accept the connection. Nothing was shared.",
+        "providerUnavailable": "Meta didn't answer. Nothing was shared. Try again in a moment.",
+        "toolSetupFailed": "Meta couldn't set up the store lookups. Nothing was shared.",
+        "smokeTestFailed": "The connection was created but the test lookup failed. Nothing was shared."
+      }
+    },
+    "enable": {
+      "visible": "You'll see Meta AI's conversations in Inbox.",
+      "notVisible": "You won't see Meta AI's conversations in Inbox until a person is needed.",
+      "turnOnVisibility": "Turn on visibility in Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → your account → Conversation routing",
+      "payment": "Meta refused to turn on the AI for everyone. This usually means the Meta Business Agent account has no payment method. Add one (Billing & payments → Accounts → Meta Business Agent accounts) and check conversation routing.",
+      "addBilling": "Add in Meta Billing",
+      "routing": "Choose Meta Business Agent to answer first on this number.",
+      "review": "Meta is still reviewing this agent. Try again once the review is done.",
+      "openBusinessSuite": "Open Business Suite",
+      "afterFixing": "After fixing it in Meta, press “{action}” again."
+    },
+    "disable": {
+      "title": "Turn off Meta AI?",
+      "description": "Meta AI stops replying right away. Conversations it was handling come back to your bot when the customer next writes. If you turn it on again later, it only answers new conversations.",
+      "newCustomers": "New customers go back to your bot automatically. Flows, keywords and your AI agent start again.",
+      "confirm": "Turn off"
+    },
+    "errors": {
+      "termsRequired": "Accept Meta's terms for Meta AI in WhatsApp Manager first.",
+      "noAccess": "Meta refused the connection to this number. Reconnect WhatsApp and try again.",
+      "notSetUp": "Set up the Meta AI agent for this number first.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "unavailable": "Meta didn't answer. Try again in a moment.",
+      "busy": "Another change is in progress. Try again in a moment.",
+      "contentRejected": "Meta didn't accept this content. Remove personal details such as private phone numbers, then save again.",
+      "outcomeUnknown": "Meta may have saved this change but it couldn't be confirmed. Reload and check before trying again.",
+      "businessInfoReset": "Meta cleared your business info while removing a field and couldn't save the rest back. Enter it again.",
+      "conflict": "Meta changed this at the same time. Try again.",
+      "paymentRequired": "Meta refused to turn on the AI for everyone. This usually means the Meta Business Agent account has no payment method. Add one (Billing & payments → Accounts → Meta Business Agent accounts) and check conversation routing.",
+      "routingSetupRequired": "Choose Meta Business Agent to answer first on this number in Meta.",
+      "reviewRequired": "Meta is still reviewing this agent. Try again once the review is done.",
+      "storeEmpty": "Add at least one product to your store first.",
+      "budgetChanged": "The limits changed elsewhere. Reload them and try again.",
+      "budgetInvalid": "These limits aren't valid. Check each row.",
+      "connectorManaged": "ChatbotX manages this connection, so it can't be changed here.",
+      "fileChanged": "The file changed after it was uploaded. Upload it again.",
+      "fileTooLarge": "The file is larger than 100 MB.",
+      "fileTypeUnsupported": "Meta doesn't accept this type of file.",
+      "nameTaken": "A connection or action with this name already exists.",
+      "testNumbersFull": "The test list is full. Remove a number to add another.",
+      "tooManyUploads": "Too many uploads are unfinished. Wait for one to finish.",
+      "unexpectedResponse": "Meta answered in a way we couldn't read. Try again in a moment.",
+      "uploadNotFound": "This upload no longer exists. Upload the file again.",
+      "workspaceDeletionStarted": "This workspace is being deleted."
+    },
+    "optional": "Optional",
+    "adminOnlyNote": "Only admins can change this",
+    "actions": {
+      "addBusinessInfo": "Add business info",
+      "addFaqs": "Add FAQs",
+      "addInstructions": "Add instructions",
+      "tryTestChat": "Try it in the test chat",
+      "addPhoneAsTestNumber": "Add your phone as a test number",
+      "turnOnForTestNumbers": "Turn on for test numbers",
+      "addTestNumber": "Add a test number",
+      "messageFromTestPhone": "Message your business from a test phone",
+      "answerEveryone": "Answer everyone",
+      "editInstructions": "Edit instructions"
+    },
+    "setup": {
+      "change": "Change",
+      "toggleSection": "Show or hide this section",
+      "unavailable": "Couldn't check this right now",
+      "pills": {
+        "done": "Done",
+        "toDo": "To do",
+        "none": "None",
+        "unknown": "Unknown",
+        "connected": "Connected",
+        "connecting": "Connecting…",
+        "disconnecting": "Disconnecting…",
+        "failed": "Failed",
+        "notConnected": "Not connected",
+        "reading": "Reading…",
+        "stillReading": "Still reading",
+        "ready": "Ready",
+        "problem": "Problem",
+        "needsAttention": "Needs attention",
+        "off": "Off",
+        "testOnly": "Test only",
+        "everyone": "Everyone",
+        "flagged": "{count} to check",
+        "default": "Default",
+        "customised": "Customised",
+        "inReview": "In review",
+        "blocked": "Blocked"
+      },
+      "knows": {
+        "title": "1 · What the AI knows",
+        "description": "It answers only from what you add here."
+      },
+      "canDo": {
+        "title": "2 · What the AI can do",
+        "description": "Let it look things up for customers."
+      },
+      "answers": {
+        "title": "3 · Who the AI answers",
+        "description": "Start with your own phone, then open it to everyone."
+      },
+      "files": {
+        "title": "Files",
+        "added": "{count} added",
+        "summary": "{count, plural, one {# file added} other {# files added}}",
+        "empty": "Price lists, guides and policies the AI can read"
+      },
+      "websites": {
+        "title": "Websites",
+        "summary": "{count, plural, one {# site} other {# sites}}",
+        "readingNote": "reading can take several minutes",
+        "stillReadingNote": "over 1 hour — check the site is public",
+        "failedNote": "{count} couldn't be read",
+        "empty": "Let the AI read your website"
+      },
+      "store": {
+        "title": "Your ChatbotX store",
+        "connected": "Products, stock and opening hours · orders and contacts stay private",
+        "connecting": "Connecting…",
+        "disconnecting": "Disconnecting…",
+        "failed": "The last connection attempt failed",
+        "notConnected": "Let the AI look up your products and opening hours",
+        "stale": "Still connecting at Meta. Check again in a minute."
+      },
+      "connections": {
+        "title": "Connect your own API (for developers)",
+        "empty": "Let the AI call your own systems, for example order status or bookings",
+        "summary": "{count, plural, one {# connection} other {# connections}}",
+        "problems": "{count} need attention"
+      },
+      "audience": {
+        "title": "Answers",
+        "everyone": "Everyone",
+        "testNumbers": "Test numbers only ({count})",
+        "testNumbersUnknown": "Test numbers only",
+        "offWithTesters": "Test numbers only ({count}) once turned on",
+        "offNobody": "Nobody — the AI is off"
+      },
+      "noReply": {
+        "title": "No reply seen",
+        "autoTaken": "Bot took over {count, plural, one {# chat} other {# chats}} in the last 7 days",
+        "flagged": "{count, plural, one {# chat needs} other {# chats need}} a person (the bot could not take over)",
+        "pending": "{count, plural, one {# customer is} other {# customers are}} waiting for a reply (under 5 minutes)",
+        "allClear": "Every customer outside the test list got a reply",
+        "allClearEveryone": "No customer is waiting for a reply",
+        "monitoringUnavailable": "We can't tell whether customers outside the test list got a reply. ChatbotX needs to be able to take chats back and see them: check Conversation routing in Meta.",
+        "idle": "Checked only while the AI answers test numbers only",
+        "openInbox": "Open in Inbox",
+        "openRouting": "Open routing settings"
+      },
+      "behaviour": {
+        "title": "Handover and follow-up",
+        "letsGo": "The AI steps aside after it hands the chat to your team",
+        "keepsChat": "The AI keeps the chat after it hands it to your team",
+        "followUpOn": "follows up silent customers",
+        "followUpOff": "no follow-up",
+        "phrases": "{count, plural, one {# phrase to avoid} other {# phrases to avoid}}"
+      },
+      "usageLimits": {
+        "title": "4 · AI usage limits",
+        "description": "Applies to every number in your business portfolio.",
+        "noLimit": "No limit · applies to the whole {portfolio} portfolio",
+        "limits": "{count, plural, one {# limit} other {# limits}} · applies to the whole {portfolio} portfolio",
+        "unknown": "We couldn't find this number's business portfolio",
+        "loadFailed": "We couldn't load your usage limits.",
+        "noLimitUnnamed": "No limit · applies to your whole business account",
+        "limitsUnnamed": "{count, plural, one {# limit} other {# limits}} · applies to your whole business account"
+      }
+    },
+    "goLive": {
+      "title": "Go live safely",
+      "description": "Try the AI on your own phone first. Until you choose “Answer everyone”, other customers get no AI reply; the bot may answer them about 5 minutes later.",
+      "back": "Back",
+      "next": {
+        "next": "Next",
+        "doneNext": "Done, next",
+        "itWorks": "It works, next",
+        "turnOn": "Turn on for test numbers",
+        "checkRouting": "Check routing",
+        "tryAgain": "Try again",
+        "answerEveryone": "Answer everyone",
+        "finish": "Finish"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Try it in the test chat",
+          "body": "Ask what customers usually ask. Nothing is sent to anyone."
+        },
+        "testNumbers": {
+          "title": "Add test numbers",
+          "body": "Add your own WhatsApp number (up to 20 people). Only these numbers get AI replies at first."
+        },
+        "routing": {
+          "title": "Check routing",
+          "body": "Turning on is a live change, even for test numbers: ChatbotX stops being the first to answer chats on this number."
+        },
+        "turnOn": {
+          "title": "Turn on for test numbers",
+          "body": "We turn the AI on for test numbers only, then check with Meta what changed."
+        },
+        "testPhone": {
+          "title": "Message from a test phone",
+          "body": "From a test phone, start a new chat with {phoneNumber}.\nCheck that the AI replies, then take the chat over in Inbox."
+        },
+        "everyone": {
+          "title": "Answer everyone",
+          "body": "The AI answers every new chat. Your team can still take over in Inbox."
+        },
+        "confirmReply": {
+          "title": "Confirm a real reply",
+          "body": "Send one message from a phone that is not a test number and check the AI replies."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# test number} other {# test numbers}} so far"
+      },
+      "routing": {
+        "heading": "Before you turn on · routing on this number now",
+        "answers": "ChatbotX currently handles:",
+        "noRoles": "ChatbotX isn't set up to handle any chats on this number.",
+        "escalationHeld": "ChatbotX can take chats back automatically.",
+        "escalationMissing": "ChatbotX can't take chats back automatically on this number.",
+        "fix": "Fix in Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX can't take chats back from the AI",
+        "monitoring": "reply monitoring is unavailable",
+        "testList": "the test list couldn't be read"
+      },
+      "warning": {
+        "wontReply": "Customers outside the test list won't get replies while test-only is on ({reasons}). Use a separate test number.",
+        "mayNotReply": "Customers outside the test list may not get replies while test-only is on ({reasons}). Use a separate test number.",
+        "mayWait": "Customers outside the test list may wait about 5 minutes before the bot answers."
+      },
+      "verify": {
+        "heading": "After turning on · what changed",
+        "checking": "Checking with Meta…",
+        "failed": "Couldn't confirm routing — try again.",
+        "lost": "ChatbotX no longer has these permissions:",
+        "held": "ChatbotX still has these permissions:",
+        "heldNone": "ChatbotX has no routing permissions on this number now.",
+        "failedWhy": "This can happen if Meta is slow, or if conversation routing isn't set up for this number yet. Try again, or check the settings in Meta."
+      },
+      "everyone": {
+        "locked": "Locked until routing is confirmed in step 4.",
+        "payment": "Customers only get AI replies once a payment method is added for Meta Business Agent — a messaging payment method is not enough. In WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Open billing"
+      }
+    },
+    "audience": {
+      "title": "Who the AI answers",
+      "description": "Only new or idle chats. Your team can take over any chat in Inbox.",
+      "answer": "Answer",
+      "testNumbersOnly": "Test numbers only",
+      "testNumbersOnlyHint": "Only your test numbers get AI replies; other customers get none while this is on. No payment method needed.",
+      "everyone": "Everyone",
+      "everyoneHint": "Needs a Meta Business Agent payment method in WhatsApp Manager, or customers won't get AI replies.",
+      "testNumbers": "Test numbers",
+      "count": "{count} of {max}",
+      "remove": "Remove {phone}",
+      "addNumber": "Add a WhatsApp number",
+      "addNumberHint": "Include the country code. We format it for you.",
+      "full": "The list is full. Remove a number to add another.",
+      "alreadyPresent": "{phone} is already a test number.",
+      "noPhoneNumber": "Customer without a phone number",
+      "everyoneLocked": "To answer everyone while the AI is on, check the routing first."
+    },
+    "behaviour": {
+      "title": "Handover and follow-up",
+      "description": "How the AI hands a chat over, follows up and what it never says.",
+      "letGo": "Step aside after handing over",
+      "letGoHint": "After it hands the chat to your team, the AI steps aside.",
+      "letGoOffWarning": "The AI keeps the chat after handing it over; a person must use Take over in Inbox.",
+      "handoffMessage": "Hand-over message",
+      "handoffMessageHint": "What the customer sees when the AI hands the chat over.",
+      "handoffMessageOffNote": "Meta keeps no handoff message while this is off.",
+      "handoffModes": {
+        "default": "Meta's default message",
+        "aiWritten": "Let the AI write it for each chat",
+        "custom": "Your own message"
+      },
+      "customMessage": "Your hand-over message",
+      "customMessageRequired": "Write the message the customer should see.",
+      "followUp": "Follow-up",
+      "followUpHint": "If a customer stops replying, the AI follows up after the time you pick.",
+      "followUpDelay": "Wait before following up",
+      "pickDelay": "Pick a time",
+      "followUpDelayRequired": "Pick how long to wait before following up.",
+      "delays": {
+        "5m": "After 5 minutes",
+        "15m": "After 15 minutes",
+        "30m": "After 30 minutes",
+        "1h": "After 1 hour",
+        "2h": "After 2 hours",
+        "8h": "After 8 hours",
+        "24h": "After 24 hours"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# hour} other {# hours}}",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "seconds": "{count, plural, one {# second} other {# seconds}}"
+      },
+      "currentInterval": "Currently set to {interval}. Pick a time to change it.",
+      "followUpMessage": "Follow-up message (optional)",
+      "followUpMessagePlaceholder": "Leave empty to let the AI word it.",
+      "followUpOffWarning": "Turning follow-up off clears its time and message at Meta — you'll set them again next time.",
+      "phrases": "Phrases to avoid",
+      "phrasesHint": "If a reply contains one of these exact phrases, the AI does not send that reply.",
+      "addPhrase": "Add a phrase",
+      "removePhrase": "Remove \"{phrase}\"",
+      "on": "On",
+      "off": "Off"
+    },
+    "usageLimits": {
+      "title": "AI usage limits",
+      "description": "Set how much the AI may use in a rolling period.",
+      "portfolioNote": "Applies to every number in the {name} business portfolio, not just this one.",
+      "portfolioNoteUnnamed": "Applies to every number in this business portfolio, not just this one.",
+      "limitReached": "When a limit is reached, the AI finishes its current reply, then silently stops replying and hands chats to your team until the period resets. Meta doesn't warn you when this happens.",
+      "noLimit": "No limit — the AI can answer without a cap.",
+      "portfolioUnknown": "We couldn't find this number's business portfolio, so limits can't be shown.",
+      "units": {
+        "aiReplies": "AI replies per chat",
+        "tokens": "AI usage (whole business account)"
+      },
+      "hints": {
+        "aiReplies": "Counted per chat: each customer chat can get at most {limit, number} AI replies in any rolling {days, plural, one {day} other {# days}}.",
+        "tokens": "Counted across your whole business account: at most {limit, number} units of AI usage in any rolling {days, plural, one {day} other {# days}}."
+      },
+      "window": "{days, plural, one {# day} other {# days}}",
+      "count": "What to count",
+      "limit": "Limit",
+      "every": "Every",
+      "remove": "Remove limit {number}",
+      "period": "Limit to a campaign period (optional)",
+      "periodHint": "Start and end dates; the period can't be longer than the window. Dates use the WhatsApp account's time zone.",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "add": "Add a limit",
+      "save": "Save limits",
+      "changedElsewhere": "Limits changed elsewhere (for example in WhatsApp Manager). Reload before saving.",
+      "reload": "Reload",
+      "changedWhileSaving": "Limits changed while saving — review them.",
+      "issues": {
+        "limitInvalid": "Limit must be 1 or more.",
+        "periodIncomplete": "Add both a start and an end date, or neither.",
+        "periodOrder": "The end date is before the start date.",
+        "periodTooLong": "The period can't be longer than the window.",
+        "duplicate": "Another limit already counts the same thing over the same window and period."
+      },
+      "summary": "{limit, number} per {days, plural, one {day} other {# days}}"
+    },
+    "websites": {
+      "title": "Websites",
+      "description": "The AI reads these pages and keeps them up to date. Reading can take several minutes.",
+      "address": "Website address",
+      "crawlLabel": "Which pages to read",
+      "wholeSite": "Whole site",
+      "onlyThesePages": "Only these pages",
+      "pageAddresses": "Page addresses",
+      "onePerLine": "One address per line.",
+      "skipTitle": "Skip some pages (optional)",
+      "onlyAddressContains": "Only read pages whose address contains…",
+      "skipAddressContains": "Skip pages whose address contains…",
+      "onlySubdomains": "Only read these subdomains",
+      "skipSubdomains": "Skip these subdomains",
+      "skipHint": "One per line, for example /blog or /admin. Pages whose address contains it are matched.",
+      "rules": "Only https addresses on the public internet.",
+      "savingRestarts": "Saving restarts reading.",
+      "add": "Add website",
+      "editWebsite": "Edit website",
+      "removeWebsite": "Remove website",
+      "readAgo": "read {time}",
+      "status": {
+        "waitingToStart": "Waiting to start",
+        "reading": "Reading… this can take several minutes",
+        "stillReading": "Still reading after 1 hour — check the site is public",
+        "ready": "Ready — {count, plural, one {# page} other {# pages}}",
+        "readyNoData": "Read, but nothing usable found — check the page has text",
+        "failed": "We couldn't read this site. Check that the address opens in a browser, then press Retry.",
+        "unknown": "We can't tell yet — check again later"
+      },
+      "errors": {
+        "addressInvalid": "This isn't a website address. Check it and try again.",
+        "addressNotHttps": "Only https addresses can be read. Change http:// to https://.",
+        "addressCredentials": "Remove the user name and password from the address.",
+        "pagesRequired": "Add at least one page address."
+      },
+      "technicalDetails": "Technical details"
+    },
+    "files": {
+      "title": "Files",
+      "description": "Price lists, guides and policies the AI can read. PDF, Word or images, up to {size} MB each.",
+      "dropZone": "Drop a file here or choose one",
+      "uploading": "Uploading · {percent}%",
+      "added": "Added",
+      "addedOutside": "Added outside ChatbotX",
+      "sending": "Sending to Meta…",
+      "sendingStale": "Sending to Meta… still processing — check later",
+      "notSure": "We're not sure this reached Meta. Check before trying again.",
+      "checkStatus": "Check status",
+      "uploadAgain": "Upload again",
+      "secondCopyWarning": "may add a second copy",
+      "removeFile": "Remove file",
+      "dismiss": "Dismiss",
+      "footerNote": "“Added” means Meta has the file. Meta doesn't report when it has finished reading it — try a question in the test chat.",
+      "errors": {
+        "unknown": "This file couldn't be added. Upload it again.",
+        "unsupportedType": "Only PDF, Word or image files can be added. Choose another file.",
+        "tooLarge": "This file is larger than {size} MB. Choose a smaller one.",
+        "uploadFailed": "The file didn't finish uploading. Check your connection and try again.",
+        "targetUnavailable": "Meta wasn't available when we tried to send this file. Upload it again in a few minutes.",
+        "retriesExhausted": "We tried several times to send this file to Meta and it didn't work. Upload it again later.",
+        "fileChanged": "The file changed while it was uploading. Finish editing it, then upload it again.",
+        "expired": "The upload took too long and expired. Upload the file again.",
+        "objectMissing": "The file didn't finish uploading. Upload it again.",
+        "sizeMismatch": "The file that arrived wasn't the size we expected. Upload it again.",
+        "fileTooLarge": "This file is larger than {size} MB. Use a smaller file.",
+        "contentRejected": "Meta didn't accept this file. Check that its type matches its name (a PDF should end in .pdf), then upload it again.",
+        "accessDenied": "Meta didn't let ChatbotX add files to this number. Reconnect WhatsApp, then upload again.",
+        "notReady": "This number isn't ready for files yet. Finish setting up the AI agent, then upload again."
+      },
+      "tryAgain": "Try again"
+    },
+    "connections": {
+      "title": "Connect your own API",
+      "description": "For developers: let the AI call your systems, e.g. order status or bookings.",
+      "new": "New connection",
+      "close": "Close",
+      "errors": "Errors",
+      "refresh": "Refresh actions",
+      "replaceKey": "Replace key",
+      "checkAgain": "Check again",
+      "managed": "Managed by ChatbotX",
+      "managedHint": "Read-only here. Change it under “Your ChatbotX store”.",
+      "expiredHint": "Replace the API key to reconnect.",
+      "oauthSet": "OAuth credentials set. “Connected” doesn't prove the login works, so run a test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "MCP server",
+      "mcpReading": "MCP server · reading actions…",
+      "mcpReady": "MCP server · {count, plural, one {# action found} other {# actions found}}",
+      "lastRefreshed": "last refreshed {when}",
+      "mcpRefreshFailed": "Couldn't refresh the actions.",
+      "mcpRefreshFailedKept": "Couldn't refresh — still using {count, plural, one {# earlier action} other {# earlier actions}}.",
+      "status": {
+        "active": "Connected",
+        "pendingOauth": "Waiting for sign-in",
+        "expired": "Key expired",
+        "error": "Error"
+      },
+      "auth": {
+        "none": "No sign-in",
+        "apiKey": "API key",
+        "oauth": "OAuth",
+        "other": "Other sign-in"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "New connection",
+      "titleEdit": "Edit connection",
+      "name": "Name",
+      "nameHint": "Letters, numbers and _ only",
+      "type": "Type",
+      "typeHint": "HTTP API: you describe each action. MCP server: the actions are found for you.",
+      "typeLocked": "Can't change after creating",
+      "protocols": {
+        "http": "HTTP API",
+        "mcp": "MCP server"
+      },
+      "description": "What it does (the AI reads this)",
+      "baseUrl": "Base URL",
+      "baseUrlHint": "https on the public internet only",
+      "managed": "This connection is managed by ChatbotX. Change it under “Your ChatbotX store”.",
+      "close": "Close",
+      "delete": "Delete connection",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "The AI stops calling this API and its actions are removed. This can't be undone.",
+      "issues": {
+        "nameInvalid": "Use letters, numbers and single underscores for the name, not at the start or end.",
+        "descriptionRequired": "Describe what the connection does.",
+        "baseUrlNotHttps": "The base URL must start with https://.",
+        "injectionIncomplete": "Enter the field name for the customer's sign-in."
+      },
+      "signIn": {
+        "title": "Sign-in",
+        "apiKey": "API key · {keys}",
+        "oauth": "OAuth client credentials",
+        "oauthSet": "OAuth credentials set",
+        "none": "No sign-in",
+        "other": "Another kind of sign-in",
+        "replace": "Replace credentials…",
+        "saveCredentials": "Save credentials"
+      },
+      "credentials": {
+        "kind": "Sign-in type",
+        "kinds": {
+          "apiKey": "API key",
+          "oauth": "OAuth client credentials",
+          "none": "None"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Form",
+          "json": "JSON"
+        },
+        "sendIn": "Send in",
+        "keyName": "Name",
+        "prefix": "Prefix",
+        "keyValue": "Value",
+        "newValue": "New value",
+        "addKey": "Add key",
+        "removeKey": "Remove key {position}",
+        "tokenUrl": "Token URL",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "scopes": "Scopes (separated by spaces)",
+        "contentType": "Token request format",
+        "replaceWarning": "This replaces all keys for this connection. Any key you don't list here is removed.",
+        "replaceOauthWarning": "This replaces the saved client ID and secret.",
+        "issues": {
+          "keyIncomplete": "Every key needs a name and a value.",
+          "keyHidden": "Enter the real key. Hidden values can't be sent.",
+          "oauthIncomplete": "Enter the token URL, client ID and client secret.",
+          "tokenUrlNotHttps": "The token URL must start with https://."
+        }
+      },
+      "advanced": {
+        "title": "Advanced",
+        "requiresCertificate": "The service needs a client certificate",
+        "certificateSummary": "Client certificate: {subject} · expires {expires}",
+        "addCertificate": "Add certificate…",
+        "replaceCertificate": "Replace certificate…",
+        "saveCertificate": "Save certificate",
+        "certificateInvalid": "Paste the certificate and key as PEM text, starting with -----BEGIN.",
+        "clientCertificate": "Client certificate",
+        "clientKey": "Private key",
+        "caCertificate": "Certificate authority (optional)",
+        "loadFile": "Load {name} from a file",
+        "userAuth": "Pass the customer's sign-in to your API",
+        "injectionLocation": "Where the sign-in goes",
+        "injectionField": "Field name",
+        "injectionPrefix": "Prefix",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Path",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Actions",
+        "add": "Add action",
+        "edit": "Edit {name}",
+        "remove": "Delete {name}",
+        "removeTitle": "Delete action {name}?",
+        "removeDescription": "The AI can no longer use this action."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "New action",
+      "titleEdit": "Action: {name}",
+      "subtitle": "Connection {name} · the AI decides when to use it from the description",
+      "name": "Name",
+      "description": "When to use it",
+      "method": "Method",
+      "path": "Path",
+      "addPlaceholder": "Add {name} as an input",
+      "inputs": "Inputs",
+      "addInput": "Add input",
+      "inputName": "Input name",
+      "inputWhere": "Where {name} goes",
+      "inputType": "Type of {name}",
+      "removeInput": "Remove input {name}",
+      "required": "Required",
+      "requiredOf": "{name} is required",
+      "requiresUserAuth": "Needs the customer to be signed in",
+      "advanced": "Advanced (set through the API)",
+      "responseShaping": "Response shaping: {count, plural, one {# step} other {# steps}} · read-only here, kept when you save.",
+      "signInAction": "Customer sign-in step · read-only here, kept when you save.",
+      "save": "Save action",
+      "types": {
+        "string": "Text",
+        "integer": "Whole number",
+        "number": "Number",
+        "boolean": "Yes / no"
+      },
+      "where": {
+        "path": "Path",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Value for {name} comes from",
+        "agent": "The AI asks the customer",
+        "fixed": "Fixed value",
+        "conversation": "From the conversation: {field}",
+        "fixedValue": "Fixed value for {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "customer phone",
+        "customerPhoneNational": "customer phone (national format)",
+        "customerIdentityHash": "customer ID (hashed)",
+        "currentStatusId": "current chat status",
+        "customerBsuid": "customer WhatsApp user ID",
+        "customerMessage": "customer's message",
+        "whatsappConversationId": "WhatsApp chat ID",
+        "whatsappMessageId": "WhatsApp message ID",
+        "instagramUserId": "Instagram customer ID",
+        "instagramConversationId": "Instagram chat ID",
+        "requestId": "request ID"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "JSON fields with nested groups and lists. Groups and lists can't have a fixed value.",
+        "addField": "Add field",
+        "fieldName": "Field name",
+        "unnamed": "field",
+        "object": "Group of fields",
+        "array": "List",
+        "listItems": "Each item in the list",
+        "typeOf": "Type of {name}",
+        "descriptionOf": "What {name} is",
+        "descriptionPlaceholder": "What it is (the AI reads this)",
+        "requiredOf": "{name} is required",
+        "removeField": "Remove field {name}"
+      },
+      "issues": {
+        "nameRequired": "Give the action a name.",
+        "descriptionRequired": "Say when to use the action.",
+        "pathMustStartWithSlash": "The path must start with /.",
+        "placeholderWithoutInput": "The path has {name} in braces but no input with that name.",
+        "inputWithoutPlaceholder": "The path input {name} is not in the path. Write it as {name} in braces.",
+        "inputNameRequired": "Every input needs a name.",
+        "inputNameDuplicate": "Two inputs are named {name}.",
+        "fixedValueInvalid": "The fixed value of {name} doesn't match its type."
+      },
+      "test": {
+        "title": "Test this action",
+        "run": "Run test",
+        "sample": "Sample — in real chats this comes from the conversation ({field})",
+        "fixed": "Fixed by the action",
+        "booleanPlaceholder": "true or false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "You have unsaved changes. The test runs the saved action.",
+        "missing": "Fill in {name} before testing.",
+        "notInteger": "{name} must be a whole number.",
+        "notNumber": "{name} must be a number.",
+        "notBoolean": "{name} must be true or false.",
+        "notJson": "{name} must be valid JSON.",
+        "answered": "Your API answered {status}",
+        "answeredNoStatus": "Your API answered",
+        "failed": "Your API failed: {message}",
+        "unknown": "We couldn't confirm the result — not retried. Check your API before running again.",
+        "truncated": "The answer was cut short.",
+        "sensitive": "Results can contain customer data. They are not saved."
+      }
+    },
+    "logs": {
+      "title": "Logs · {name}",
+      "description": "Calls the AI made to your API in real conversations.",
+      "summary": "Summary",
+      "events": "Events",
+      "range": "Time range",
+      "ranges": {
+        "day": "Last 24 hours",
+        "week": "Last 7 days"
+      },
+      "calls": "Calls",
+      "succeeded": "Succeeded",
+      "slowest": "Slowest 5%",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# time} other {# times}}",
+      "unknownFailure": "Unknown error",
+      "empty": "No calls in this period.",
+      "truncated": "The message was cut short.",
+      "lagNote": "Recent calls and test runs may not show here yet. For a test, see the result in the action editor."
+    },
+    "confirmRemove": {
+      "title": "Remove “{name}”?",
+      "description": "It's removed from the AI right away and can't be undone.",
+      "confirm": "Remove"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Short link",
+    "fullLink": "Full link",
+    "copyShortLink": "Copy short link",
+    "copyFullLink": "Copy full link",
+    "hint": "Short links fit text messages. The full link carries the token itself: use it where the token must end the URL, such as a Messenger template button."
   }
 }

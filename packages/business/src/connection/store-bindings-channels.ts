@@ -30,6 +30,7 @@ import {
   integrationWebchatModel,
   integrationWhatsappModel,
   integrationZaloModel,
+  integrationZaloPersonalModel,
 } from "@chatbotx.io/database/schema"
 import type {
   ConnectionStoreBinding,
@@ -345,6 +346,15 @@ export const buildConnectionStoreBindings = (
       }
     },
   }),
+  // Connected only by the QR scan (`integrationZaloPersonalService`); the
+  // account uid comes from the validated auth, never from client config.
+  zaloPersonal: makeChannelBinding({
+    table: integrationZaloPersonalModel,
+    tableName: "IntegrationZaloPersonal",
+    identityColumn: "zaloUserId",
+    onDisconnect: "keep_row",
+    duplicateConstraint: "IntegrationZaloPersonal_zaloUserId_key",
+  }),
   telegram: makeChannelBinding({
     table: integrationTelegramModel,
     tableName: "IntegrationTelegram",
@@ -370,6 +380,9 @@ export const buildConnectionStoreBindings = (
     identityColumn: "openId",
     onDisconnect: "keep_row",
     duplicateConstraint: "IntegrationTiktok_openId_key",
+    // A reconnect's `extraConfig` clears a stale refresh-cron error through
+    // `saveAuthByForeignKey`, as the threads binding does.
+    configColumns: ["tokenRefreshError"],
   }),
   webchat: makeChannelBinding({
     table: integrationWebchatModel,

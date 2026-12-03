@@ -1,3 +1,4 @@
+import { contactIdentifierFilterFields } from "@chatbotx.io/utils/contact-identifier"
 import z from "zod"
 
 export const contactSources = z.enum([
@@ -43,7 +44,12 @@ export const supportsProfileSnapshot = (
  * filter). The single source for every "can this channel track posts" gate;
  * adding a channel = add it here and implement the handler.
  */
-export const postTrackingChannels = ["messenger", "instagram"] as const
+export const postTrackingChannels = [
+  "messenger",
+  "instagram",
+  "threads",
+  "tiktok",
+] as const
 export type PostTrackingChannel = (typeof postTrackingChannels)[number]
 
 export const supportsPostTracking = (
@@ -244,6 +250,8 @@ export const contactInfoFilterValues = z.enum([
 export type ContactInfoFilterValue = z.infer<typeof contactInfoFilterValues>
 
 export const contactFilterFields = z.enum([
+  "contactId",
+  ...contactIdentifierFilterFields.options,
   "fullName",
   "country",
   "continent",

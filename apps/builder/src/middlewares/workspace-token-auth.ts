@@ -28,7 +28,12 @@ import {
   assertWorkspaceOwnerAccessForMethod,
   isReadOnlyTokenAllowedMethod,
 } from "@/lib/workspace/authorize-workspace-access"
-import { type BaseContext, base, type RequestApiToken } from "./context"
+import {
+  type BaseContext,
+  base,
+  type RequestApiToken,
+  type RequestOAuthPrincipal,
+} from "./context"
 
 const assertNotRateLimited = (
   workspaceId: string,
@@ -138,6 +143,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
       workspace: WorkspaceModel
       apiToken: RequestApiToken
       audit: { userId: string; source: string }
+      oauthPrincipal?: RequestOAuthPrincipal
     }
     if (workspaceTokenAuth) {
       resolved = {
@@ -193,6 +199,7 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         clientId: mcpAccessToken.clientId,
         userId: mcpAccessToken.userId,
         workspaceId: requestedWorkspaceId,
+        tenantId: mcpAccessToken.tenantId,
       })
 
       if (oauth.kind === "invalidToken") {
@@ -201,6 +208,12 @@ export const workspaceTokenAuthMidddleware = base.middleware(
       if (oauth.kind === "forbidden") {
         throw new ORPCError("FORBIDDEN", {
           message: "Account has no access to this workspace",
+        })
+      }
+      if (oauth.kind === "tenantMismatch") {
+        throw new ORPCError("FORBIDDEN", {
+          message:
+            "This MCP connection was authorized on a different domain than this workspace. Reconnect the MCP client on the workspace's own domain.",
         })
       }
       if (oauth.kind === "workspaceSelectionRequired") {
@@ -225,6 +238,12 @@ export const workspaceTokenAuthMidddleware = base.middleware(
         audit: {
           userId: oauth.principal.user.id,
           source: `mcp-oauth:${oauth.principal.clientId}`,
+        },
+        oauthPrincipal: {
+          audience: mcpAccessToken.audience,
+          clientId: mcpAccessToken.clientId,
+          issuer: mcpAccessToken.issuer,
+          subject: mcpAccessToken.userId,
         },
       }
     }
@@ -293,6 +312,9 @@ export const workspaceTokenAuthMidddleware = base.middleware(
             workspace,
             apiToken,
             apiCredentialId,
+            ...(resolved.oauthPrincipal && {
+              oauthPrincipal: resolved.oauthPrincipal,
+            }),
             ...(mobile && {
               user: mobile.user,
               member: mobile.member,
@@ -302,5 +324,21 @@ export const workspaceTokenAuthMidddleware = base.middleware(
           } satisfies Partial<BaseContext>,
         }),
     )
+  },
+)
+
+/**
+ * For data that can hold customer content or secrets (test-chat steps, connector
+ * logs, tool test-run output): a `read_only` token is refused even on a GET.
+ * Chain it after `workspaceTokenAuthMidddleware`, which sets `apiToken`.
+ */
+export const requireFullAccessToken = base.middleware(
+  async ({ context, next }) => {
+    if (context.apiToken?.permission !== "full") {
+      throw new ORPCError("FORBIDDEN", {
+        message: "This operation needs a full-access token",
+      })
+    }
+    return await next()
   },
 )

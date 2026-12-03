@@ -1,7 +1,10 @@
 import { createId } from "@chatbotx.io/utils"
+import type { Locale } from "@chatbotx.io/utils/ui-locale"
 import { alias } from "drizzle-orm/pg-core"
 import {
   and,
+  arrayContains,
+  arrayOverlaps,
   asc,
   count,
   type DatabaseClient,
@@ -21,6 +24,10 @@ import {
   sql,
 } from "../../client"
 import {
+  orderedTemplateChannels,
+  type TemplateChannel,
+} from "../../partials/template"
+import {
   TEMPLATE_STORE_MAX_LISTINGS,
   type TemplateStoreListingStatus,
 } from "../../partials/template-store"
@@ -32,6 +39,7 @@ import {
   workspaceModel,
 } from "../../schema"
 import { isBigintId, likeContains } from "../../utils"
+import { cacheVersionRepository } from "../cache-version"
 
 export type TemplateStoreCategoryRef = { id: string; name: string }
 
@@ -49,6 +57,10 @@ export type TemplateStoreAdminRow = {
   ownerWorkspaceId: string
   ownerWorkspaceName: string
   categories: TemplateStoreCategoryRef[]
+  /** UI locale codes; empty = every language. */
+  languages: Locale[]
+  /** Channels the template works on, in display order; empty = every channel. */
+  channels: TemplateChannel[]
 }
 
 export type TemplateStoreAdminQuery = {
@@ -70,6 +82,41 @@ export type TemplateStorePublishedRow = {
   shareToken: string
   /** Every category the template is in. */
   categoryIds: string[]
+  /** UI locale codes; empty = every language. */
+  languages: Locale[]
+  /** Channels the template supports, in display order; empty = every channel. */
+  channels: TemplateChannel[]
+}
+
+/** A visible-or-expired-but-shared row of the cached snapshot (expiry is applied on read). */
+export type TemplateStoreSnapshotRow = TemplateStorePublishedRow & {
+  /** Epoch microseconds of `shareExpiresAt` as a decimal string, or null when it never expires. */
+  shareExpiresAtMicros: string | null
+  /** `lower(name)` under the column's collation, exactly what `ILIKE` compares. */
+  searchName: string
+  /** `lower(publisherName)`, or null when there is no publisher. */
+  searchPublisherName: string | null
+}
+
+export type TemplateStoreSnapshotData = {
+  tenantId: string
+  /** The tenant's CacheVersion at the snapshot's read (decimal bigint string). */
+  version: string
+  /** Database `statement_timestamp()` of the snapshot's first statement (the instant its snapshot was taken), epoch microseconds. */
+  loadedAtMicros: string
+  /** At most `TEMPLATE_STORE_MAX_LISTINGS + 1` rows; one row more than the cap means the snapshot is incomplete. */
+  rows: TemplateStoreSnapshotRow[]
+  /** Every category of the tenant, in tab order. */
+  categories: TemplateStoreCategoryRef[]
+}
+
+/** Whether the database lets keyword search be reproduced outside SQL. */
+export type TemplateStoreKeywordCollationSupport = {
+  isUtf8: boolean
+  /** `Template.name` uses the database `default` collation, and it is deterministic. */
+  nameUsesDefaultDeterministicCollation: boolean
+  /** `Template.publisherName` uses the database `default` collation, and it is deterministic. */
+  publisherNameUsesDefaultDeterministicCollation: boolean
 }
 
 export type TemplateStoreCandidateRow = {
@@ -151,6 +198,29 @@ const publishedTemplateWhere = (tenantId: string) =>
     eq(templateStoreListingModel.tenantId, tenantId),
     STATUS_PREDICATES.published(),
   ) as SQL
+
+/** The columns of a published listing, shared by the live query and the snapshot. A function so no `sql` template is built at import time. */
+const publishedRowColumns = () => ({
+  listingId: templateStoreListingModel.id,
+  templateId: templateModel.id,
+  name: templateModel.name,
+  description: templateModel.description,
+  imageUrl: templateModel.imageUrl,
+  publisherName: templateModel.publisherName,
+  shareToken: templateModel.shareToken,
+  languages: templateStoreListingModel.languages,
+  channels: templateStoreListingModel.channels,
+  // The left join gives one NULL row to a listing with no category; it must read as [].
+  categoryIds: sql<
+    string[]
+  >`coalesce(array_agg(${templateStoreListingCategoryModel.categoryId}::text order by ${templateStoreListingCategoryModel.categoryId}) filter (where ${templateStoreListingCategoryModel.categoryId} is not null), '{}')`,
+})
+
+/** Newest first, ties by id. */
+const publishedRowsOrder = () => [
+  desc(templateStoreListingModel.createdAt),
+  asc(templateStoreListingModel.id),
+]
 
 export const templateStoreRepository = {
   /**
@@ -315,7 +385,13 @@ export const templateStoreRepository = {
 
   /** Inserts the listing; `undefined` when the template is already approved for this tenant. */
   async createListing(
-    input: { tenantId: string; templateId: string; createdBy: string | null },
+    input: {
+      tenantId: string
+      templateId: string
+      languages: Locale[]
+      channels: TemplateChannel[]
+      createdBy: string | null
+    },
     tx: DatabaseClient,
   ) {
     const [row] = await tx
@@ -331,40 +407,83 @@ export const templateStoreRepository = {
     return row
   },
 
-  async deleteListing(
-    input: { id: string; tenantId: string },
+  /** Replaces the languages of these listings of the tenant; returns how many were updated. */
+  async updateListingLanguages(
+    input: { tenantId: string; listingIds: string[]; languages: Locale[] },
     tx: DatabaseClient,
-  ) {
+  ): Promise<number> {
     const rows = await tx
-      .delete(templateStoreListingModel)
+      .update(templateStoreListingModel)
+      .set({ languages: input.languages })
       .where(
         and(
-          eq(templateStoreListingModel.id, input.id),
+          inArray(templateStoreListingModel.id, input.listingIds),
           eq(templateStoreListingModel.tenantId, input.tenantId),
         ),
       )
       .returning({ id: templateStoreListingModel.id })
-    return rows.length > 0
+    return rows.length
+  },
+
+  /** Replaces the channels of these listings of the tenant; returns how many were updated. */
+  async updateListingChannels(
+    input: {
+      tenantId: string
+      listingIds: string[]
+      channels: TemplateChannel[]
+    },
+    tx: DatabaseClient,
+  ): Promise<number> {
+    const rows = await tx
+      .update(templateStoreListingModel)
+      .set({ channels: input.channels })
+      .where(
+        and(
+          inArray(templateStoreListingModel.id, input.listingIds),
+          eq(templateStoreListingModel.tenantId, input.tenantId),
+        ),
+      )
+      .returning({ id: templateStoreListingModel.id })
+    return rows.length
+  },
+
+  /** Deletes these listings of the tenant; returns how many were deleted. */
+  async deleteListings(
+    input: { tenantId: string; ids: string[] },
+    tx: DatabaseClient,
+  ): Promise<number> {
+    const rows = await tx
+      .delete(templateStoreListingModel)
+      .where(
+        and(
+          inArray(templateStoreListingModel.id, input.ids),
+          eq(templateStoreListingModel.tenantId, input.tenantId),
+        ),
+      )
+      .returning({ id: templateStoreListingModel.id })
+    return rows.length
   },
 
   /**
-   * Replaces a listing's categories. Both the listing and every category must
-   * belong to `tenantId`, otherwise nothing is written.
+   * Replaces the categories of these listings with the same set. Every
+   * listing and every category must belong to `tenantId`, otherwise nothing
+   * is written. Bounded by the listing and category caps.
    */
   async replaceListingCategories(
-    input: { tenantId: string; listingId: string; categoryIds: string[] },
+    input: { tenantId: string; listingIds: string[]; categoryIds: string[] },
     tx: DatabaseClient,
   ): Promise<TemplateStoreReplaceCategoriesStatus> {
-    const [owned] = await tx
+    const listingIds = [...new Set(input.listingIds)]
+    const owned = await tx
       .select({ id: templateStoreListingModel.id })
       .from(templateStoreListingModel)
       .where(
         and(
-          eq(templateStoreListingModel.id, input.listingId),
+          inArray(templateStoreListingModel.id, listingIds),
           eq(templateStoreListingModel.tenantId, input.tenantId),
         ),
       )
-    if (!owned) {
+    if (owned.length !== listingIds.length) {
       return "listingUnavailable"
     }
     const validIds = await templateStoreRepository.findCategoryIds(
@@ -376,14 +495,15 @@ export const templateStoreRepository = {
     }
     await tx
       .delete(templateStoreListingCategoryModel)
-      .where(eq(templateStoreListingCategoryModel.listingId, input.listingId))
+      .where(inArray(templateStoreListingCategoryModel.listingId, listingIds))
     if (validIds.length > 0) {
-      await tx.insert(templateStoreListingCategoryModel).values(
-        validIds.map((categoryId) => ({
-          listingId: input.listingId,
-          categoryId,
-        })),
-      )
+      await tx
+        .insert(templateStoreListingCategoryModel)
+        .values(
+          listingIds.flatMap((listingId) =>
+            validIds.map((categoryId) => ({ listingId, categoryId })),
+          ),
+        )
     }
     return "updated"
   },
@@ -408,6 +528,8 @@ export const templateStoreRepository = {
           shareToken: templateModel.shareToken,
           shareEnabled: templateModel.shareEnabled,
           shareExpiresAt: templateModel.shareExpiresAt,
+          languages: templateStoreListingModel.languages,
+          channels: templateStoreListingModel.channels,
           templateDeletedAt: templateModel.deletedAt,
           templateTenantId: templateModel.tenantId,
           ownerWorkspaceId: workspaceModel.id,
@@ -497,13 +619,12 @@ export const templateStoreRepository = {
   },
 
   /**
-   * Whether a visitor of this tenant's store can open anything at all. Same
-   * eligibility rule as the catalog, but it stops at the first match: at worst
-   * (nothing visible) a scan of the tenant's listings, bounded by the
-   * per-tenant listing cap.
+   * Whether any store listing belongs to a template of this workspace (any
+   * status). Indexed: `Template_workspaceId_idx` finds the workspace's
+   * templates and `TemplateStoreListing_templateId_idx` their listings.
    */
-  async hasPublishedTemplates(
-    tenantId: string,
+  async hasListingsForWorkspace(
+    workspaceId: string,
     tx: DatabaseClient = db,
   ): Promise<boolean> {
     const [first] = await tx
@@ -513,7 +634,7 @@ export const templateStoreRepository = {
         templateModel,
         eq(templateModel.id, templateStoreListingModel.templateId),
       )
-      .where(publishedTemplateWhere(tenantId))
+      .where(eq(templateModel.workspaceId, workspaceId))
       .limit(1)
     return first !== undefined
   },
@@ -568,25 +689,21 @@ export const templateStoreRepository = {
    * per-tenant listing cap, so nothing approved is ever cut off.
    */
   async listPublishedTemplates(
-    input: { tenantId: string; categoryId?: string; keyword?: string },
+    input: {
+      tenantId: string
+      categoryId?: string
+      keyword?: string
+      /** Keeps templates tagged with this language and the untagged ones. */
+      language?: Locale
+      /** Keeps listings tagged with this channel and the untagged ones (they work on every channel). */
+      channel?: TemplateChannel
+    },
     tx: DatabaseClient = db,
   ): Promise<TemplateStorePublishedRow[]> {
     const filterLink = alias(templateStoreListingCategoryModel, "filter_link")
     const keyword = input.keyword?.trim()
     return await tx
-      .select({
-        listingId: templateStoreListingModel.id,
-        templateId: templateModel.id,
-        name: templateModel.name,
-        description: templateModel.description,
-        imageUrl: templateModel.imageUrl,
-        publisherName: templateModel.publisherName,
-        shareToken: templateModel.shareToken,
-        // The left join gives one NULL row to a listing with no category; it must read as [].
-        categoryIds: sql<
-          string[]
-        >`coalesce(array_agg(${templateStoreListingCategoryModel.categoryId}::text order by ${templateStoreListingCategoryModel.categoryId}) filter (where ${templateStoreListingCategoryModel.categoryId} is not null), '{}')`,
-      })
+      .select(publishedRowColumns())
       .from(templateStoreListingModel)
       .innerJoin(
         templateModel,
@@ -621,13 +738,142 @@ export const templateStoreRepository = {
                 ilike(templateModel.publisherName, likeContains(keyword)),
               )
             : undefined,
+          input.language
+            ? or(
+                sql`cardinality(${templateStoreListingModel.languages}) = 0`,
+                sql`${input.language} = ANY(${templateStoreListingModel.languages})`,
+              )
+            : undefined,
+          input.channel
+            ? or(
+                not(
+                  arrayOverlaps(templateStoreListingModel.channels, [
+                    ...orderedTemplateChannels,
+                  ]),
+                ),
+                arrayContains(templateStoreListingModel.channels, [
+                  input.channel,
+                ]),
+              )
+            : undefined,
         ),
       )
       .groupBy(templateStoreListingModel.id, templateModel.id)
-      .orderBy(
-        desc(templateStoreListingModel.createdAt),
-        asc(templateStoreListingModel.id),
-      )
+      .orderBy(...publishedRowsOrder())
       .limit(TEMPLATE_STORE_MAX_LISTINGS)
+  },
+
+  /**
+   * Everything the cached store needs for one tenant, read in one
+   * repeatable-read, read-only transaction so the version, the clock, the rows
+   * and the categories describe the same instant. Rows are the tenant's
+   * non-gone, share-enabled listings WITHOUT the expiry predicate (expiry is
+   * applied on read), newest first, capped at one row over the listing cap.
+   */
+  async readSnapshot(tenantId: string): Promise<TemplateStoreSnapshotData> {
+    return await db.transaction(
+      async (tx) => {
+        const { version, databaseNowMicros } =
+          await cacheVersionRepository.read(
+            { namespace: "template-store", scopeId: tenantId },
+            tx,
+          )
+        const rows = await tx
+          .select({
+            ...publishedRowColumns(),
+            shareExpiresAtMicros: sql<
+              string | null
+            >`case when ${templateModel.shareExpiresAt} = 'infinity' then null else floor(extract(epoch from ${templateModel.shareExpiresAt}) * 1000000)::bigint::text end`,
+            searchName: sql<string>`lower(${templateModel.name})`,
+            searchPublisherName: sql<
+              string | null
+            >`lower(${templateModel.publisherName})`,
+          })
+          .from(templateStoreListingModel)
+          .innerJoin(
+            templateModel,
+            eq(templateModel.id, templateStoreListingModel.templateId),
+          )
+          .leftJoin(
+            templateStoreListingCategoryModel,
+            eq(
+              templateStoreListingCategoryModel.listingId,
+              templateStoreListingModel.id,
+            ),
+          )
+          .where(
+            and(
+              eq(templateStoreListingModel.tenantId, tenantId),
+              not(templateGone()),
+              eq(templateModel.shareEnabled, true),
+              // The live predicate `shareExpiresAt < now()` is always true for
+              // '-infinity', so such a row is never visible; leaving it out is
+              // exactly equivalent (and its epoch is not a bigint).
+              or(
+                isNull(templateModel.shareExpiresAt),
+                sql`${templateModel.shareExpiresAt} > '-infinity'`,
+              ),
+            ),
+          )
+          .groupBy(templateStoreListingModel.id, templateModel.id)
+          .orderBy(...publishedRowsOrder())
+          .limit(TEMPLATE_STORE_MAX_LISTINGS + 1)
+        const categories = await tx
+          .select({
+            id: templateStoreCategoryModel.id,
+            name: templateStoreCategoryModel.name,
+          })
+          .from(templateStoreCategoryModel)
+          .where(eq(templateStoreCategoryModel.tenantId, tenantId))
+          .orderBy(
+            asc(templateStoreCategoryModel.rank),
+            asc(templateStoreCategoryModel.id),
+          )
+        return {
+          tenantId,
+          version,
+          loadedAtMicros: databaseNowMicros,
+          rows,
+          categories,
+        }
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    )
+  },
+
+  /**
+   * Whether keyword search over `lower(name)` / `lower(publisherName)` can
+   * reproduce `ILIKE` outside SQL: the database must be UTF-8 (otherwise ILIKE
+   * lowers byte-wise) and both columns must use the database `default`
+   * collation (the one `cacheVersionRepository.read` lowers the pattern with)
+   * and it must be deterministic (otherwise ILIKE raises). Constant for a
+   * database; callers memoise it.
+   */
+  async readKeywordCollationSupport(
+    tx: DatabaseClient = db,
+  ): Promise<TemplateStoreKeywordCollationSupport> {
+    const result = await tx.execute<TemplateStoreKeywordCollationSupport>(sql`
+      SELECT
+        pg_encoding_to_char(d."encoding") = 'UTF8' AS "isUtf8",
+        coalesce(nc."collname" = 'default' AND nc."collisdeterministic", false) AS "nameUsesDefaultDeterministicCollation",
+        coalesce(pc."collname" = 'default' AND pc."collisdeterministic", false) AS "publisherNameUsesDefaultDeterministicCollation"
+      FROM pg_database d
+      LEFT JOIN pg_attribute na
+        ON na."attrelid" = to_regclass('"Template"') AND na."attname" = 'name'
+      LEFT JOIN pg_collation nc ON nc."oid" = na."attcollation"
+      LEFT JOIN pg_attribute pa
+        ON pa."attrelid" = to_regclass('"Template"') AND pa."attname" = 'publisherName'
+      LEFT JOIN pg_collation pc ON pc."oid" = pa."attcollation"
+      WHERE d."datname" = current_database()
+    `)
+    const [row] = result.rows
+    if (!row) {
+      return {
+        isUtf8: false,
+        nameUsesDefaultDeterministicCollation: false,
+        publisherNameUsesDefaultDeterministicCollation: false,
+      }
+    }
+    return row
   },
 }

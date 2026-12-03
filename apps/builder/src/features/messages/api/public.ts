@@ -5,6 +5,7 @@ import {
 } from "@chatbotx.io/business"
 import { notFoundException } from "@chatbotx.io/business/errors"
 import {
+  CHANNEL_POST_SHARE_REFUSED_CODE,
   IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,
 } from "@chatbotx.io/database/partials"
@@ -27,14 +28,19 @@ import {
 } from "@/features/messages/schema/mutation"
 import { listMessagesResponse } from "@/features/messages/schema/query"
 import { messageResourceWithRelations } from "@/features/messages/schema/resource"
+import { withMessageTranslations } from "@/features/translation/lib/message-translations"
+import { sendOutgoing } from "@/features/translation/lib/send-outgoing"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
+  channelPostShareRefused,
   imagesNotSupportedOnChannel,
+  possibleErrorsOnClosedMessagingWindow,
   possibleErrorsOnCreatingResource,
   possibleErrorsOnDeletingResource,
   possibleErrorsOnFindingResource,
   possibleErrorsOnMutatingResource,
   possibleErrorsOnResendingMessage,
+  possibleErrorsOnTranslatedSend,
   productMessageUnresolvable,
 } from "@/lib/orpc/orpc-error-helper"
 import {
@@ -56,6 +62,11 @@ import {
 } from "../schema/public"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("inbox")
+
+const emailReplyParentNotFound = {
+  message: "The requested email reply parent was not found",
+  status: 404,
+}
 
 // Compile-time guard: `editMessagePublicResponse` is a hand-maintained mirror
 // of `editMessage`'s return shape (an inline object literal, not itself a
@@ -97,6 +108,7 @@ export const messagesPublicRouter = {
         text: input.text,
         inboxId: input.inboxId,
         requireRequestedInbox: true,
+        user: resolveSenderForCaller(context),
         messages: ENGLISH_CALL_PERMISSION_MESSAGES,
         sendFrom: "api",
       })
@@ -128,11 +140,14 @@ export const messagesPublicRouter = {
             field: "templateParams",
           })
         : request.templateData
+      const user = resolveSenderForCaller(context)
       await sendWhatsappTemplateToConversation({
         workspaceId: context.workspace.id,
         conversationId,
         request: { ...request, templateData },
-        sender: { initiatedBy: "api" },
+        sender: user
+          ? { initiatedBy: "user", adminId: user.id }
+          : { initiatedBy: "api" },
         sendFrom: "api",
       })
       return { queued: true as const }
@@ -146,7 +161,13 @@ export const messagesPublicRouter = {
       description:
         "Lists messages on the given conversation, newest-related pagination via `cursor`. Use `conversations.get` first if you only have a contact identifier.",
       tags: ["Messages"],
-      spec: mcpSpec({ visibility: "default" }),
+      spec: mcpSpec({
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+        readOnlyHint: true,
+        visibility: "default",
+      }),
     })
     .input(listConversationMessagesPublicRequest)
     .output(listMessagesResponse)
@@ -161,12 +182,15 @@ export const messagesPublicRouter = {
       await conversationService.findByOrFail({
         where: { id: input.conversationId, workspaceId },
       })
-      return await listMessages({
-        workspaceId,
-        conversationId: input.conversationId,
-        perPage: input.perPage,
-        cursor: input.cursor,
-      })
+      return await listMessages(
+        {
+          workspaceId,
+          conversationId: input.conversationId,
+          perPage: input.perPage,
+          cursor: input.cursor,
+        },
+        { includeTranslation: true },
+      )
     }),
 
   get: workspaceTokenAuthAPI
@@ -194,7 +218,11 @@ export const messagesPublicRouter = {
       if (message.conversationId !== input.conversationId) {
         throw notFoundException("Message not found")
       }
-      return message
+      const [withTranslation] = await withMessageTranslations(
+        context.workspace.id,
+        [message],
+      )
+      return withTranslation
     }),
 
   getFlowResponse: workspaceTokenAuthAPI
@@ -229,7 +257,7 @@ export const messagesPublicRouter = {
       path: "/v1/conversations/{conversationId}/messages",
       summary: "Send message on conversation",
       description:
-        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
+        "Use this to reply in an existing conversation by conversationId. Sends an outgoing text, media or catalog product message (`products`, on channels with product messages such as WhatsApp; ids from `products.listSendable`) or post (`channelPost`, on channels that can send posts: Instagram sends the post card, Messenger a text with the post's name and link; ids from `channelPostManagement.list` with `shareableOnly=true`, refused with `channelPostShareRefused`, 422, `data.reason`) on an existing conversation. To message a contact without first resolving their conversation id, use `contacts.sendMessage` instead. Images are refused with `imagesNotSupportedOnChannel` (422, `data.reason`/`data.max`) where the channel can't carry them: Threads, Instagram and TikTok comment replies, or more than one image on a Messenger comment reply. To send a saved reply, pass its `text` and its `images[].mediaLibraryFileId` as `mediaFileIds` (from `savedReplies.list`). A send past the channel's messaging window is refused up front with `messagingWindowClosed` (409): read `contactInboxes[].messagingWindow` from `conversations.get`/`conversations.list` first; on WhatsApp send a template with `messages.sendWhatsappTemplate` instead. Delivery is asynchronous: if the channel finally rejects the message (after any retries), it is removed from the conversation — reading it by id then returns 404 — and the error is written to the workspace Error Log (`errorLogs.list`). Only messages a member sends from the Inbox are kept with their error.",
       successStatus: 201,
       tags: ["Messages"],
     })
@@ -238,7 +266,11 @@ export const messagesPublicRouter = {
     .errors({
       ...possibleErrorsOnCreatingResource,
       [PRODUCT_MESSAGE_UNRESOLVABLE_CODE]: productMessageUnresolvable,
+      [CHANNEL_POST_SHARE_REFUSED_CODE]: channelPostShareRefused,
       [IMAGES_NOT_SUPPORTED_ON_CHANNEL_CODE]: imagesNotSupportedOnChannel,
+      EMAIL_REPLY_PARENT_NOT_FOUND: emailReplyParentNotFound,
+      ...possibleErrorsOnTranslatedSend,
+      ...possibleErrorsOnClosedMessagingWindow,
     })
     .handler(async ({ context, input }) => {
       const workspaceId = context.workspace.id
@@ -265,7 +297,8 @@ export const messagesPublicRouter = {
       // workspace token has no user and sends unattributed, as before.
       const user = resolveSenderForCaller(context)
 
-      return messageService.createOutgoing({
+      return sendOutgoing({
+        workspaceId,
         conversation,
         contactInbox,
         input,

@@ -1,4 +1,8 @@
 import { workspaceService } from "@chatbotx.io/business"
+import {
+  isShortLinkVariable,
+  resolveShortLinkVariable,
+} from "@chatbotx.io/business/short-link"
 import { db } from "@chatbotx.io/database/client"
 import {
   type SystemFieldType,
@@ -22,7 +26,16 @@ import {
   isPipelineVariable,
   resolvePipelineVariable,
 } from "./pipeline-variable"
-import type { ContactCustomFieldValue, ReplaceVariableProps } from "./schema"
+import {
+  createPostCommentLoader,
+  isPostCommentVariable,
+  resolvePostCommentVariable,
+} from "./post-comment-variable"
+import type {
+  ContactCustomFieldValue,
+  PostCommentVariableRef,
+  ReplaceVariableProps,
+} from "./schema"
 import {
   extractVariables,
   getContactTimezone,
@@ -111,13 +124,37 @@ const pipelineResolver: VariableResolver = {
     await resolvePipelineVariable(context, variable, timezone),
 }
 
+// Run-scoped: a post-comment trigger run (or a flow it started) carries the
+// comment; everywhere else these render empty, never a "latest post".
+const postCommentResolver: VariableResolver = {
+  matches: (variable) => isPostCommentVariable(variable),
+  resolve: async (variable, context, timezone) =>
+    await resolvePostCommentVariable(context, variable, timezone),
+}
+
+// `{{leaderboard_code:<id>}}` / `{{minigame_code:<id>}}` / `{{mini_app_code:<id>}}`:
+// the contact's short personal link code (`/lb/`, `/mg/`, `/ma/`), issued for
+// the channel the message goes out on.
+const shortLinkResolver: VariableResolver = {
+  matches: (variable) => isShortLinkVariable(variable),
+  resolve: async (variable, context) =>
+    await resolveShortLinkVariable({
+      variable,
+      workspaceId: context.contact.workspaceId,
+      contactId: context.contact.id,
+      contactInboxId: context.contactInbox?.id ?? null,
+    }),
+}
+
 const variableResolvers = [
   systemFieldResolver,
   rawCustomFieldResolver,
   botFieldResolver,
   customFieldResolver,
   pipelineResolver,
+  postCommentResolver,
   couponResolver,
+  shortLinkResolver,
 ] as const satisfies readonly VariableResolver[]
 
 type GetAllProps = {
@@ -127,6 +164,8 @@ type GetAllProps = {
   conversation?: ConversationModel | null
   appointmentId?: string
   sentByUserId?: string
+  /** The comment a post-comment trigger run is about, for `{{post.*}}` / `{{comment.*}}`. */
+  postComment?: PostCommentVariableRef
   workspace?: WorkspaceModel
 }
 
@@ -218,6 +257,14 @@ export const contactVariableService = {
       botFieldsMap,
       workspace,
       pipelineItems: createContactPipelineItemsLoader(contact),
+      ...(input.postComment
+        ? {
+            postComment: createPostCommentLoader(
+              contact.workspaceId,
+              input.postComment,
+            ),
+          }
+        : {}),
     }
   },
 

@@ -14,7 +14,7 @@ export const listConversationsRequest = z.object({
   assignedId: z.string().nullable().optional(),
   channel: z.union([channelTypes]).optional(),
   status: z.array(conversationStatuses).optional(),
-  keyword: z.string().optional(),
+  keyword: z.string().max(200).optional(),
   botEnabled: z.boolean().nullish(),
   source: z.string().optional(),
   tags: z.array(conversationStatuses).optional(),

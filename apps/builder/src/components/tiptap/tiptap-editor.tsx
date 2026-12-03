@@ -3,8 +3,8 @@
 import Mention from "@tiptap/extension-mention"
 import Placeholder from "@tiptap/extension-placeholder"
 import { EditorContent, useEditor } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
 import emojiSuggestion from "./extensions/emoij/suggestion"
+import { plainTextStarterKit } from "./extensions/plain-text-starter-kit"
 import {
   plainTextToParagraphHtmlWithVariableMentions,
   renderVariableMentionHTML,
@@ -36,6 +36,8 @@ type TiptapEditorProps = {
   channels?: ChannelType[]
   includeCouponVariables?: boolean
   includePipelineVariables?: boolean
+  /** Adds the `{{post.*}}` / `{{comment.*}}` group of a post-comment trigger run. */
+  includePostCommentVariables?: boolean
   includeRawCustomFieldVariables?: boolean
   includeBotFieldVariables?: boolean
   onChange?: (content: string) => void
@@ -53,6 +55,7 @@ export const TiptapEditor = ({
   channels,
   includeCouponVariables = false,
   includePipelineVariables = false,
+  includePostCommentVariables = false,
   includeRawCustomFieldVariables = false,
   includeBotFieldVariables = false,
   placeholder = "Type a message...",
@@ -67,6 +70,7 @@ export const TiptapEditor = ({
     channels,
     includeCouponVariables,
     includePipelineVariables,
+    includePostCommentVariables,
     includeRawCustomFieldVariables,
     includeBotFieldVariables,
   })
@@ -78,7 +82,9 @@ export const TiptapEditor = ({
 
   const tiptapEditor = useEditor({
     extensions: [
-      StarterKit,
+      // Saved as plain text: channel syntax such as WhatsApp `*bold*` must
+      // survive verbatim, not become a mark that `getText()` drops.
+      plainTextStarterKit,
       Mention.configure({
         renderHTML: renderVariableMentionHTML,
         renderText: renderVariableMentionText,

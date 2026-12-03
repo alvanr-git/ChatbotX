@@ -5,6 +5,10 @@ import {
   oauth2Auth,
   probeVerify,
 } from "@chatbotx.io/sdk"
+import {
+  isMetaMessageEchoOnlyWebhook,
+  META_ECHO_FLAG,
+} from "@chatbotx.io/utils/meta-webhook-echo"
 import { exchangeCodeForToken, fetchInstagramAccount } from "./apis/auth"
 import {
   refreshLongLivedToken,
@@ -12,13 +16,14 @@ import {
   unsubscribePageFromInstagramWebhook,
 } from "./apis/page"
 import { getPostDetails } from "./apis/post"
-import { INSTAGRAM_BUSINESS_SCOPES } from "./constants"
+import { INSTAGRAM_BUSINESS_SCOPES, INSTAGRAM_FORCE_REAUTH } from "./constants"
 import { InstagramAPIException } from "./exception"
 import { botHandlers } from "./handlers/bot"
 import { commentHandlers } from "./handlers/comment"
 import { contactHandlers } from "./handlers/contact"
 import { conversationHandlers } from "./handlers/conversation"
 import { messageHandlers } from "./handlers/message"
+import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
 import { isRevokedTokenError } from "./lib/error-mapper"
 import type {
@@ -46,12 +51,13 @@ const config: IntegrationDefinition<
         response_type: "code",
         state,
         scope: INSTAGRAM_BUSINESS_SCOPES.join(","),
+        force_reauth: INSTAGRAM_FORCE_REAUTH,
       })
       return `https://www.instagram.com/oauth/authorize?${params.toString()}`
     },
     exchangeCode: async ({ code, callbackUrl, credential }) => {
       const config = credential as InstagramConfig
-      const { accessToken } = await exchangeCodeForToken(
+      const { accessToken, grantedScopes } = await exchangeCodeForToken(
         config,
         code,
         callbackUrl,
@@ -72,6 +78,7 @@ const config: IntegrationDefinition<
           pageId: account.id,
           version: config.version,
           username: account.username,
+          grantedScopes,
         },
       ) satisfies InstagramAuthValue
     },
@@ -120,10 +127,15 @@ const config: IntegrationDefinition<
       conversation: conversationHandlers,
       contact: contactHandlers,
       bot: botHandlers,
+      post: postHandlers,
     },
   },
   actions: {
     getPostDetails,
+  },
+  webhookEcho: {
+    markers: [META_ECHO_FLAG],
+    isEchoOnly: isMetaMessageEchoOnlyWebhook,
   },
   handleRequest: async (props) => {
     const segments = new URL(props.req.url).pathname.split("/")

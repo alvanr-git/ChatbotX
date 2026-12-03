@@ -15,6 +15,7 @@ import {
   LightbulbIcon,
   type LucideIcon,
   MessageCircleMoreIcon,
+  NewspaperIcon,
   PhoneCallIcon,
   RadioIcon,
   SlidersHorizontalIcon,
@@ -48,6 +49,8 @@ type SidebarNavItem = {
   url: string
   icon: LucideIcon
   permission: WorkspacePermissionKey
+  /** A short tag after the title, e.g. "Beta" for a section still in progress. */
+  badge?: string
   /** Only present for items with an extra visibility rule beyond the
    * permission check below — computed once in the workspace layout via
    * `resolveWorkspaceRealtimeGates`. */
@@ -162,6 +165,13 @@ export function AppSidebar({
         url: `/space/${workspaceId}/webhooks`,
         icon: WebhookIcon,
         permission: "superAdmin",
+      },
+      {
+        title: t("posts.title"),
+        url: `/space/${workspaceId}/posts`,
+        icon: NewspaperIcon,
+        permission: PERMISSION_NAV.posts,
+        badge: t("fields.beta"),
       },
       {
         title: t("tools.title"),

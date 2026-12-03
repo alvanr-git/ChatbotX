@@ -7,6 +7,7 @@ import { DOMParser as ProseMirrorDOMParser } from "@tiptap/pm/model"
 import { EditorContent, Extension, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import emojiSuggestion from "./extensions/emoij/suggestion"
+import { plainTextStarterKit } from "./extensions/plain-text-starter-kit"
 import {
   plainTextToParagraphHtmlWithVariableMentions,
   renderVariableMentionHTML,
@@ -54,26 +55,6 @@ const NoLineBreaks = Extension.create({
 export const toSingleLine = (text: string): string =>
   text.replace(/\s*\r?\n\s*/g, " ")
 
-// Keeps only plain paragraphs, so typed Markdown (`**bold**`, `# title`,
-// `- item`, backticks) is saved exactly as typed instead of being turned
-// into marks or blocks that `getText()` then drops.
-export const plainTextStarterKit = StarterKit.configure({
-  blockquote: false,
-  bold: false,
-  bulletList: false,
-  code: false,
-  codeBlock: false,
-  heading: false,
-  horizontalRule: false,
-  italic: false,
-  link: false,
-  listItem: false,
-  listKeymap: false,
-  orderedList: false,
-  strike: false,
-  underline: false,
-})
-
 type PlainTextTiptapEditorProps = {
   botFieldsOnly?: boolean
   initValue?: string
@@ -82,6 +63,8 @@ type PlainTextTiptapEditorProps = {
   channels?: ChannelType[]
   includeCouponVariables?: boolean
   includePipelineVariables?: boolean
+  /** Adds the `{{post.*}}` / `{{comment.*}}` group of a post-comment trigger run. */
+  includePostCommentVariables?: boolean
   includeRawCustomFieldVariables?: boolean
   includeBotFieldVariables?: boolean
   onChange?: (content: string) => void
@@ -108,6 +91,7 @@ export const PlainTextTiptapEditor = ({
   channels,
   includeCouponVariables = false,
   includePipelineVariables = false,
+  includePostCommentVariables = false,
   includeRawCustomFieldVariables = false,
   includeBotFieldVariables = false,
   placeholder = "Type a message...",
@@ -127,6 +111,7 @@ export const PlainTextTiptapEditor = ({
     channels,
     includeCouponVariables,
     includePipelineVariables,
+    includePostCommentVariables,
     includeRawCustomFieldVariables,
     includeBotFieldVariables,
   })

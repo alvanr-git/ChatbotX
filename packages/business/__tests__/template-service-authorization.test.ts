@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   saveWithVersion: vi.fn(),
   softDelete: vi.fn(),
   rotateShareToken: vi.fn(),
+  bumpCacheVersion: vi.fn(),
   findMediaFileByPath: vi.fn(),
 }))
 
@@ -52,6 +53,7 @@ vi.mock("@chatbotx.io/database/schema", () => ({
   templateModel: {},
 }))
 vi.mock("@chatbotx.io/database/repositories", () => ({
+  cacheVersionRepository: { bump: mocks.bumpCacheVersion },
   templateInstallationRepository: {
     failUnclaimed: mocks.failUnclaimed,
     findByIdAndWorkspace: mocks.installationFindFirst,
@@ -119,6 +121,19 @@ vi.mock("@chatbotx.io/flow-config", () => ({
           questionnaires: list("questionnaires"),
           couponTopics: list("couponTopics"),
           pipelines: list("pipelines"),
+          magicLinks: list("magicLinks"),
+          polls: list("polls"),
+          dynamicImages: list("dynamicImages"),
+          placeLocations: list("placeLocations"),
+          openHours: list("openHours"),
+          vendors: list("vendors"),
+          discountCodes: list("discountCodes"),
+          storeSettings: list("storeSettings"),
+          storyAutomations: list("storyAutomations"),
+          inboundWebhooks: list("inboundWebhooks"),
+          miniApps: list("miniApps"),
+          minigames: list("minigames"),
+          leaderboards: list("leaderboards"),
         },
       },
     }
@@ -261,7 +276,11 @@ describe("templateService authorization and soft-delete guards", () => {
       payload: {},
       imageUrl: null,
     })
-    mocks.saveWithVersion.mockResolvedValue({ id: "tpl-1", version: 1 })
+    mocks.saveWithVersion.mockResolvedValue({
+      id: "tpl-1",
+      tenantId: "t-1",
+      version: 1,
+    })
 
     await templateService.createOrUpdate({
       ...(saveInput as object),
@@ -275,6 +294,7 @@ describe("templateService authorization and soft-delete guards", () => {
           imageUrl: "public/space/ws-1/media/cover.png",
         }),
       }),
+      expect.anything(),
     )
   })
 
@@ -285,7 +305,11 @@ describe("templateService authorization and soft-delete guards", () => {
       payload: {},
       imageUrl: "public/space/ws-1/templates/old.png",
     })
-    mocks.saveWithVersion.mockResolvedValue({ id: "tpl-1", version: 1 })
+    mocks.saveWithVersion.mockResolvedValue({
+      id: "tpl-1",
+      tenantId: "t-1",
+      version: 1,
+    })
 
     await templateService.createOrUpdate({
       ...(saveInput as object),
@@ -305,6 +329,7 @@ describe("templateService authorization and soft-delete guards", () => {
     mocks.templateFindFirst.mockResolvedValue({ id: "tpl-1", payload: {} })
     mocks.saveWithVersion.mockResolvedValue({
       id: "tpl-1",
+      tenantId: "t-1",
       workspaceId: "ws-1",
       version: 4,
     })
@@ -321,6 +346,11 @@ describe("templateService authorization and soft-delete guards", () => {
         workspaceId: "ws-1",
         snapshot: expect.objectContaining({ payloadHash: expect.any(String) }),
       }),
+      expect.anything(),
+    )
+    expect(mocks.bumpCacheVersion).toHaveBeenCalledWith(
+      { namespace: "template-store", scopeId: "t-1" },
+      expect.anything(),
     )
   })
 
@@ -332,6 +362,7 @@ describe("templateService authorization and soft-delete guards", () => {
     mocks.templateFindFirst.mockResolvedValue({ id: "tpl-1", payload: {} })
     mocks.saveWithVersion.mockResolvedValue({
       id: "tpl-1",
+      tenantId: "t-1",
       workspaceId: "ws-1",
       version: 1,
     })
@@ -343,6 +374,7 @@ describe("templateService authorization and soft-delete guards", () => {
 
     expect(mocks.saveWithVersion).toHaveBeenCalledWith(
       expect.objectContaining({ legacyPayloadHash: expect.any(String) }),
+      expect.anything(),
     )
   })
 
@@ -358,6 +390,7 @@ describe("templateService authorization and soft-delete guards", () => {
     })
     mocks.saveWithVersion.mockResolvedValue({
       id: "tpl-1",
+      tenantId: "t-1",
       workspaceId: "ws-1",
       version: 1,
     })
@@ -369,6 +402,7 @@ describe("templateService authorization and soft-delete guards", () => {
 
     expect(mocks.saveWithVersion).toHaveBeenCalledWith(
       expect.objectContaining({ legacyPayloadHash: expect.any(String) }),
+      expect.anything(),
     )
   })
 
@@ -384,6 +418,7 @@ describe("templateService authorization and soft-delete guards", () => {
     })
     mocks.saveWithVersion.mockResolvedValue({
       id: "tpl-1",
+      tenantId: "t-1",
       workspaceId: "ws-1",
       version: 4,
     })
@@ -409,6 +444,7 @@ describe("templateService authorization and soft-delete guards", () => {
     })
     mocks.saveWithVersion.mockResolvedValue({
       id: "tpl-1",
+      tenantId: "t-1",
       workspaceId: "ws-1",
       version: 4,
     })
@@ -420,7 +456,7 @@ describe("templateService authorization and soft-delete guards", () => {
   })
 
   test("softDelete cannot delete an already deleted template", async () => {
-    mocks.softDelete.mockResolvedValue(false)
+    mocks.softDelete.mockResolvedValue(undefined)
 
     await expect(
       templateService.softDelete({
@@ -483,7 +519,11 @@ describe("templateService authorization and soft-delete guards", () => {
   })
 
   test("rotateShareToken replaces the token of a live template", async () => {
-    mocks.rotateShareToken.mockResolvedValue({ id: "tpl-1", shareToken: "new" })
+    mocks.rotateShareToken.mockResolvedValue({
+      id: "tpl-1",
+      tenantId: "t-1",
+      shareToken: "new",
+    })
 
     await expect(
       templateService.rotateShareToken({
@@ -492,6 +532,38 @@ describe("templateService authorization and soft-delete guards", () => {
         actor: flowsActor,
       }),
     ).resolves.toMatchObject({ shareToken: "new" })
+    expect(mocks.bumpCacheVersion).toHaveBeenCalledWith(
+      { namespace: "template-store", scopeId: "t-1" },
+      expect.anything(),
+    )
+  })
+
+  test("rotateShareToken that finds no live template bumps nothing", async () => {
+    mocks.rotateShareToken.mockResolvedValue(undefined)
+
+    await expect(
+      templateService.rotateShareToken({
+        workspaceId: "ws-1",
+        templateId: "tpl-1",
+        actor: flowsActor,
+      }),
+    ).rejects.toMatchObject({ message: "Template not found" })
+    expect(mocks.bumpCacheVersion).not.toHaveBeenCalled()
+  })
+
+  test("softDelete bumps the deleted template's tenant in the same transaction", async () => {
+    mocks.softDelete.mockResolvedValue({ tenantId: "t-9" })
+
+    await templateService.softDelete({
+      workspaceId: "ws-1",
+      templateId: "tpl-1",
+      actor: flowsActor,
+    })
+
+    expect(mocks.bumpCacheVersion).toHaveBeenCalledWith(
+      { namespace: "template-store", scopeId: "t-9" },
+      expect.anything(),
+    )
   })
 
   test("an installation made through an API token skips the per-user permission re-check", async () => {
@@ -757,5 +829,40 @@ describe("templateService.markInstallationFailed", () => {
       id: "inst-1",
       errorCode: "workspaceOwnerBlocked",
     })
+  })
+
+  test("the public projection carries the reconciled video and a derived youtubeVideoId", async () => {
+    const row = {
+      shareEnabled: true,
+      shareExpiresAt: null,
+      name: "Shop",
+      categoryCounts: {},
+      youtubeVideoId: null,
+    }
+    mocks.templateFindFirst.mockResolvedValue({
+      ...row,
+      embeddedVideo: {
+        provider: "vimeo",
+        videoId: "76979871",
+        aspectRatio: 1.5,
+      },
+    })
+    const vimeo = await templateService.findPublicByShareToken("tok")
+    expect(vimeo?.video).toMatchObject({ provider: "vimeo", aspectRatio: 1.5 })
+    expect(vimeo?.youtubeVideoId).toBeNull()
+
+    mocks.templateFindFirst.mockResolvedValue({
+      ...row,
+      embeddedVideo: null,
+      youtubeVideoId: "dQw4w9WgXcQ",
+    })
+    const legacy = await templateService.findPublicByShareToken("tok")
+    expect(legacy?.video).toMatchObject({ provider: "youtube" })
+    expect(legacy?.youtubeVideoId).toBe("dQw4w9WgXcQ")
+
+    mocks.templateFindFirst.mockResolvedValue({ ...row, embeddedVideo: null })
+    expect(
+      (await templateService.findPublicByShareToken("tok"))?.video,
+    ).toBeNull()
   })
 })

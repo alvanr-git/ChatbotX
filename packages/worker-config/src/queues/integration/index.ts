@@ -21,6 +21,7 @@ import {
   type StepInputResolutionReason,
 } from "@chatbotx.io/flow-config"
 import type {
+  AiAgentIdentity,
   ChannelAudienceEventJobData,
   CommentAnchor,
   MessageInboundOrderEntity,
@@ -42,6 +43,7 @@ import type { ResolvedFlowFile } from "./flow-response-files"
 export * from "./ai-handover-bulk-job-ids"
 export * from "./coexist-job-ids"
 export * from "./contact-scan-job-ids"
+export * from "./contact-sync-job-ids"
 export * from "./flow-response-files"
 export * from "./smtp-job-ids"
 
@@ -52,6 +54,7 @@ export const IntegrationJobAction = {
   runRef: "runRef",
   incomingMessage: "incomingMessage",
   incomingMessageEcho: "incomingMessageEcho",
+  liveVideoStatusChange: "liveVideoStatusChange",
   incomingComment: "incomingComment",
   tiktokHighIntentComment: "tiktokHighIntentComment",
   deferredCommentPrivateReply: "deferredCommentPrivateReply",
@@ -117,7 +120,12 @@ export const IntegrationJobAction = {
   threadControlEvent: "threadControlEvent",
   threadControlAction: "threadControlAction",
   aiHandoverTakeBack: "aiHandoverTakeBack",
+  // Meta Business Agent: the 5 minute "no reply seen" watch of one thread.
+  metaReplyWatch: "metaReplyWatch",
+  metaReplyWatchReplay: "metaReplyWatchReplay",
   aiHandoverBulkToggle: "aiHandoverBulkToggle",
+  // One budgeted chunk of a contact sync from an external system.
+  contactSync: "contactSync",
   // Follow/unfollow, group join/leave, group messages and the bot's own group
   // membership — audience events that are not 1:1 messages (leaderboard scoring).
   channelAudienceEvent: "channelAudienceEvent",
@@ -144,6 +152,24 @@ export type IntegrationJobReceiveMessage = {
 export type IntegrationJobReceiveMessageEcho = {
   type: typeof IntegrationJobAction.incomingMessageEcho
   data: IntegrationJobReceiveMessage["data"]
+}
+
+/**
+ * A page's `live_videos` webhook: a broadcast changed state. Carries only the
+ * live video id and the status the webhook named; the worker re-reads the
+ * broadcast with the page token and records what that read says. Routed to the
+ * `low` queue (nobody waits on it); the job id names the video and status, so a
+ * redelivery adds nothing.
+ */
+export type IntegrationJobLiveVideoStatusChange = {
+  type: typeof IntegrationJobAction.liveVideoStatusChange
+  data: {
+    integrationType: string
+    integrationIdentifier: string
+    liveVideoId: string
+    /** The status the webhook reported; the read decides, this only keys the job. */
+    status: string
+  }
 }
 
 /**
@@ -253,6 +279,16 @@ export type IntegrationJobReceiveComment = {
      * runs on it. Absent on every webhook-driven comment.
      */
     replay?: { automationId: string }
+    /**
+     * TikTok only: this run looks again at a comment whose commenter lookup
+     * came back empty, so its automation was withheld. `retry` is one of the
+     * scheduled follow-ups (`attempt` counts from 1); `visibility` is TikTok's
+     * `set_to_public` for that comment. Either one stops early unless the
+     * comment is still marked as withheld. Absent on a first delivery.
+     */
+    tiktokIdentityRecheck?:
+      | { source: "retry"; attempt: number }
+      | { source: "visibility" }
   }
 }
 
@@ -1014,6 +1050,11 @@ export type IntegrationJobSendMetaCapiEvent = {
   data: {
     metaCapiEventId: string
     workspaceId: string
+    /**
+     * The send generation this job was enqueued for. Absent on jobs queued
+     * before generations existed; those read as generation 0.
+     */
+    attempt?: number
   }
 }
 
@@ -1129,6 +1170,13 @@ export type IntegrationJobProcessCommentAutomation = {
      * filters instead of asking the AI again.
      */
     moderationChecked?: boolean
+    /**
+     * The post's own settings already hide this comment, so the automation's
+     * hide rules must not run: they would hide it a second time and, with
+     * `showCommentsAfter`, later unhide a comment the post wants hidden. The
+     * automation still replies.
+     */
+    postHidesComment?: boolean
     /**
      * The run belongs to a missed-comment replay. Set on the payload the AI
      * moderation job carries, so it and the resumed run keep the replay's low
@@ -1444,6 +1492,19 @@ export type IntegrationJobAiHandoverBulkToggle = {
 }
 
 /**
+ * Runs one budgeted chunk of a contact sync run. Only `runId`/`workspaceId`
+ * travel: sources, options and cursors are read off the claimed run row, so a
+ * stale or forged job cannot steer the engine.
+ */
+export type IntegrationJobContactSync = {
+  type: typeof IntegrationJobAction.contactSync
+  data: {
+    runId: string
+    workspaceId: string
+  }
+}
+
+/**
  * One conversation-routing webhook item (handover, standby message or echo).
  * The channel decides what `payload` means; the worker only forwards it.
  * Same data shape as {@link IntegrationJobReceiveMessage}.
@@ -1484,31 +1545,134 @@ export type IntegrationJobThreadControlAction = {
  */
 export type IntegrationJobAiHandoverTakeBack = {
   type: typeof IntegrationJobAction.aiHandoverTakeBack
-  data: {
-    workspaceId: string
-    /** The Page whose AI hand-over settings decide whether the take-back applies. */
-    inboxId: string
+  data: AiHandoverTakeBackJobData
+}
+
+/** The take-back job's data, minus how the AI agent is recognised. */
+type AiHandoverTakeBackBaseData = {
+  workspaceId: string
+  /** The inbox whose AI settings decide whether the take-back applies. */
+  inboxId: string
+  integrationType: string
+  integrationIdentifier: string
+  contactInboxId: string
+  conversationId: string
+  /** The stored standby copy of the customer's message. */
+  messageId: string
+  /**
+   * `threadControlUpdatedAt` (ISO) of the thread when this was queued; the
+   * take only applies while it is still that version. `null` = it carried none.
+   */
+  threadControlUpdatedAt: string | null
+  /** The same message as a regular (owner) delivery, replayed after the take. */
+  ownerReplayPayload: unknown
+  /**
+   * How many times the AI agent's state was unreadable and this job was queued
+   * again to ask later; absent on a job that has not been deferred.
+   */
+  deferrals?: number
+  /**
+   * `threadControlUpdatedAt` (ISO) of the thread at which a deferred job
+   * confirmed the AI agent was off and replayed (or took, then replayed). A
+   * retry skips the re-check only while the thread is still at this version;
+   * absent on a job that has not confirmed yet.
+   */
+  confirmedThreadVersion?: string
+  /**
+   * When the customer's message arrived (ISO): the 24 h owner-evidence window of
+   * an automatic take ends here. Absent on a job queued before this field
+   * existed (judged against the time the job runs).
+   */
+  customerMessageAt?: string
+}
+
+export type AiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
+  /** How the channel names its AI agent, to recognise a thread taken from it. */
+  aiAgentIdentity: AiAgentIdentity
+  /**
+   * Written alongside an appId identity so a consumer from before this field
+   * existed (a rolling deploy) still replays a Messenger burst.
+   * TODO: remove one release after `aiAgentIdentity` ships.
+   */
+  aiAgentAppId?: string
+}
+
+/** A job queued before `aiAgentIdentity` existed: only Messenger sent it, by app id. */
+export type LegacyAiHandoverTakeBackData = AiHandoverTakeBackBaseData & {
+  aiAgentAppId: string
+}
+
+export type AiHandoverTakeBackJobData =
+  | AiHandoverTakeBackData
+  | LegacyAiHandoverTakeBackData
+
+/**
+ * The 5 minute "no reply seen" watch of one contact inbox (Meta Business Agent,
+ * test-only mode). One job per thread and watch generation
+ * (`mba-reply-watch-<contactInboxId>-<generation>`), added AFTER the watch was
+ * armed. The replay payload is not stored in the database: it rides in the job
+ * and is absent on a job the recovery sweep queued again.
+ */
+export type MetaReplyWatchJobData = {
+  workspaceId: string
+  inboxId: string
+  contactInboxId: string
+  /** The contact, to find the conversation the take is recorded in. */
+  contactId: string
+  /** The watch generation; the same number is in the job id. */
+  generation: number
+  /**
+   * The thread's reply watermark when this watch armed (ISO): `aiReplyWatchSince`
+   * before the arm overwrote it. A later-delivered EARLIER message of the burst
+   * is replayed only when it is after this time; `null` = nothing earlier was
+   * answered. Absent on a job the recovery sweep queued again (such a message is dropped).
+   */
+  previousReplyAt?: string | null
+  /** The first unanswered message, delivered as an owner delivery once the thread is taken. */
+  replay?: {
     integrationType: string
     integrationIdentifier: string
-    contactInboxId: string
-    conversationId: string
-    /** The stored standby copy of the customer's message. */
+    /** The stored standby copy: names the replayed delivery's job id. */
     messageId: string
-    /** The channel's AI-agent app id, to recognise a thread taken from it. */
-    aiAgentAppId: string
-    /**
-     * `threadControlUpdatedAt` (ISO) of the thread when this was queued; the
-     * take only applies while it is still that version. `null` = it carried none.
-     */
-    threadControlUpdatedAt: string | null
-    /** The same message as a regular (owner) delivery, replayed after the take. */
-    ownerReplayPayload: unknown
+    payload: unknown
   }
+}
+
+/**
+ * A later message of the burst a reply watch covers: replayed to the bot after
+ * the watch's take, so every message of the burst is answered (not only the
+ * first, which rides in the watch job). One job per stored message
+ * (`mba-reply-watch-replay-<messageId>`). It never takes anything: it replays
+ * only on the thread's own `testOnlyNoReply` take, and drops otherwise.
+ */
+export type MetaReplyWatchReplayJobData = {
+  workspaceId: string
+  inboxId: string
+  contactInboxId: string
+  /** The provider's time of the message (ISO): it must not predate the watch it belongs to. */
+  messageAt: string
+  replay: {
+    integrationType: string
+    integrationIdentifier: string
+    messageId: string
+    payload: unknown
+  }
+}
+
+export type IntegrationJobMetaReplyWatchReplay = {
+  type: typeof IntegrationJobAction.metaReplyWatchReplay
+  data: MetaReplyWatchReplayJobData
+}
+
+export type IntegrationJobMetaReplyWatch = {
+  type: typeof IntegrationJobAction.metaReplyWatch
+  data: MetaReplyWatchJobData
 }
 
 export type IntegrationJobData =
   | IntegrationJobReceiveMessage
   | IntegrationJobReceiveMessageEcho
+  | IntegrationJobLiveVideoStatusChange
   | IntegrationJobReceiveComment
   | IntegrationJobUpdateIncomingComment
   | IntegrationJobDeleteIncomingComment
@@ -1572,7 +1736,10 @@ export type IntegrationJobData =
   | IntegrationJobThreadControlEvent
   | IntegrationJobThreadControlAction
   | IntegrationJobAiHandoverTakeBack
+  | IntegrationJobMetaReplyWatch
+  | IntegrationJobMetaReplyWatchReplay
   | IntegrationJobAiHandoverBulkToggle
+  | IntegrationJobContactSync
   | IntegrationJobChannelAudienceEvent
 
 export const integrationQueue = isNoRedisEnv()
@@ -1628,6 +1795,14 @@ const jobOptionsByAction: Partial<
   // failed, typically because the database was briefly unavailable.
   [IntegrationJobAction.recordEmailTrackingTransition]:
     adsConversionRetryOptions,
+  // One read of the broadcast; a few spaced retries, then the periodic sync and
+  // the stale-live re-read settle the post.
+  [IntegrationJobAction.liveVideoStatusChange]: {
+    attempts: 3,
+    backoff: { type: "exponential", delay: 30_000 },
+    removeOnComplete: { age: 60 * 60 },
+    removeOnFail: { age: 24 * 60 * 60 },
+  },
   [IntegrationJobAction.whatsappCallNativeRecordingFetch]:
     NATIVE_CALL_CAPTURE_RETRY_OPTIONS,
   [IntegrationJobAction.whatsappCallNativeTranscriptFetch]:
@@ -1642,6 +1817,7 @@ export type LowRoutedIntegrationJob =
   | IntegrationJobMessageStatus
   | IntegrationJobContactMarkAsRead
   | IntegrationJobReceiveMessageEcho
+  | IntegrationJobLiveVideoStatusChange
 
 /**
  * Whether a job goes to the `low` queue. A new bookkeeping action joins with a
@@ -1656,6 +1832,7 @@ const isLowRoutedIntegrationJob = (
       return job.data.continuesFlow !== true
     case IntegrationJobAction.contactMarkAsRead:
     case IntegrationJobAction.incomingMessageEcho:
+    case IntegrationJobAction.liveVideoStatusChange:
       return true
     default:
       return false

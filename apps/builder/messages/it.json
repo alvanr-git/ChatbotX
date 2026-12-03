@@ -34,6 +34,9 @@
     "zalo": {
       "label": "Zalo OA"
     },
+    "zaloPersonal": {
+      "label": "Zalo Personale"
+    },
     "telegram": {
       "label": "Telegram",
       "botToken": "Token del bot",
@@ -113,7 +116,10 @@
       "label": "Tipo di notifica",
       "notifyAdmin": "Notifica amministratore",
       "newMessageToHuman": "Nuovo messaggio per un operatore",
-      "newOrder": "Nuovo ordine"
+      "newOrder": "Nuovo ordine",
+      "postFailed": "Post non riuscito",
+      "postNeedsReview": "Post da verificare",
+      "publishConnection": "La connessione di pubblicazione richiede attenzione"
     },
     "notificationChannel": {
       "label": "Canale di notifica",
@@ -398,10 +404,10 @@
       "label": "ID contatto"
     },
     "channelIdentity": {
-      "psid": "PSID",
-      "igsid": "IGSID",
+      "psid": "PSID (ID specifico della Pagina)",
+      "igsid": "IGSID (ID specifico di Instagram)",
       "whatsappId": "WhatsApp ID",
-      "bsuid": "BSUID",
+      "bsuid": "BSUID (ID utente specifico dell’azienda)",
       "zaloUserId": "ID utente Zalo",
       "telegramChatId": "ID chat Telegram",
       "tiktokUserId": "ID utente TikTok",
@@ -410,6 +416,20 @@
       "externalId": "ID esterno",
       "channelId": "ID canale",
       "lineUserId": "LINE User ID"
+    },
+    "channelProfile": {
+      "followsBusiness": "Segue l'attività",
+      "followerCount": "Follower",
+      "yes": "Sì",
+      "no": "No",
+      "messagingWindow": {
+        "label": "Finestra di messaggistica",
+        "open": "Aperta • {time}",
+        "humanAgentOpen": "Finestra operatore umano • {time}",
+        "closed": "Chiusa",
+        "tooltip": "Le risposte sono consentite per 24 ore dopo l'ultimo messaggio del cliente.",
+        "tooltipHumanAgent": "Le risposte sono consentite per 24 ore dopo l'ultimo messaggio del cliente. Dopo, un operatore umano può ancora rispondere fino a 7 giorni."
+      }
     },
     "flow": {
       "label": "Flusso"
@@ -1554,7 +1574,8 @@
       "pipelines": "Pipeline",
       "places": "Luoghi",
       "templates": "Modelli",
-      "polls": "Polls"
+      "polls": "Polls",
+      "posts": "Post"
     },
     "adReferral": {
       "label": "Ads",
@@ -1687,12 +1708,17 @@
         "skip": "Non trovato",
         "error": "Non riuscito"
       }
-    }
+    },
+    "tiktokPublishing": {
+      "label": "Pubblicazione su TikTok"
+    },
+    "beta": "Beta"
   },
   "actions": {
     "scrollToBottom": "Scorri in fondo",
     "retry": "Riprova",
     "copy": "Copia",
+    "copyId": "Copia ID",
     "copyUrl": "Copia URL",
     "chatWidget": "Widget chat",
     "actions": "Azioni",
@@ -1840,20 +1866,105 @@
     "clone": "Clona",
     "remove": "Rimuovi",
     "restore": "Ripristina",
-    "loadMore": "Load more",
+    "loadMore": "Carica altri",
     "saveAsDraft": "Save as draft",
     "schedule": "Schedule",
     "moveToDraft": "Move to draft",
     "stop": "Stop",
     "resume": "Resume",
     "viewRuns": "Vedi esecuzioni",
-    "editSchedule": "Modifica pianificazione",
-    "checkDmsAndComments": "Check for DMs & Comments",
-    "checkingDmsAndComments": "Checking for new DMs and comments...",
-    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
+    "editSchedule": "Modifica pianificazione"
   },
   "errors": {
     "superAdminRequired": "Devi essere super admin dello spazio di lavoro per farlo."
+  },
+  "inboxTranslation": {
+    "settings": {
+      "title": "Traduzione delle conversazioni",
+      "description": "Traduci i messaggi dei tuoi clienti per il tuo team e le tue risposte per i tuoi clienti, direttamente nella Inbox.",
+      "saved": "Impostazioni di traduzione salvate",
+      "readOnly": "Solo gli amministratori del workspace possono modificare queste impostazioni.",
+      "languageHint": "È anche la lingua in cui vengono tradotti i messaggi dei clienti quando la traduzione delle conversazioni è attiva.",
+      "alert": {
+        "needsReconfiguration": "Riconfigurazione necessaria: l'integrazione IA è stata rimossa o disattivata.",
+        "noIntegration": "Collega prima un'integrazione IA per usare la traduzione.",
+        "connect": "Collega IA"
+      },
+      "enabled": {
+        "label": "Traduci le conversazioni",
+        "description": "I messaggi dei clienti vengono tradotti solo quando qualcuno apre la conversazione. Il testo della chat viene inviato al provider IA che scegli e addebitato sulla tua chiave IA."
+      },
+      "integration": {
+        "label": "Integrazione IA",
+        "description": "Vengono mostrati solo i provider IA collegati."
+      },
+      "test": {
+        "label": "Testa la connessione",
+        "button": "Testa",
+        "result": "Fatto in {seconds} s: «{sample}» → «{translated}»",
+        "slow": "Questo modello è lento: i messaggi in uscita potrebbero non essere tradotti in tempo e in quel caso non verranno inviati.",
+        "failed": "Il test non è riuscito."
+      }
+    },
+    "message": {
+      "translating": "Traduzione in corso…",
+      "stillWaiting": "Ancora in attesa della traduzione",
+      "requestAgain": "Richiedi di nuovo",
+      "failed": "Impossibile tradurre",
+      "translatedFrom": "Tradotto da {language}. Mostra originale",
+      "translatedFromNoLanguage": "Tradotto. Mostra originale",
+      "sentIn": "Inviato in {language}. Mostra ciò che è stato inviato",
+      "sentInNoLanguage": "Inviato tradotto. Mostra ciò che è stato inviato",
+      "hideOriginal": "Nascondi originale",
+      "hideSent": "Nascondi ciò che è stato inviato",
+      "translatedLabelNoLanguage": "Tradotto",
+      "sentLabelNoLanguage": "Inviato tradotto"
+    },
+    "badge": {
+      "tooltip": "Lingua del cliente: {language}"
+    },
+    "panel": {
+      "title": "Impostazioni di traduzione",
+      "statusOn": "Attiva",
+      "statusOff": "Disattiva",
+      "translateConversation": "Traduci questa conversazione",
+      "translateConversationHint": "Traduci automaticamente i messaggi",
+      "botActiveHint": "Il bot sta gestendo questa conversazione, quindi la traduzione è disattivata. Attivala per tradurla.",
+      "botPausedHint": "Hai preso in carico questa conversazione al posto del bot, quindi la traduzione resta disattivata. Attivala per tradurla.",
+      "displayOptions": "Opzioni di visualizzazione",
+      "showOriginals": "Mostra testo originale",
+      "previewBeforeSending": "Anteprima della traduzione prima dell'invio"
+    },
+    "composer": {
+      "hintUnknown": "Lingua non rilevata · Invio così com'è",
+      "hintDetecting": "Rilevamento della lingua del cliente…",
+      "chip": {
+        "aria": "Lingua di traduzione",
+        "target": "→ {language}",
+        "sameLanguage": "Stessa lingua del workspace",
+        "unknown": "Lingua sconosciuta",
+        "hasFiles": "I messaggi con file non vengono tradotti",
+        "off": "Traduzione disattivata"
+      },
+      "popover": {
+        "customerLanguage": "Lingua del cliente",
+        "chooseLanguage": "Scegli una lingua"
+      },
+      "preview": {
+        "title": "Anteprima per il cliente · {language}",
+        "translating": "Traduzione in corso…",
+        "needsRetranslate": "Da tradurre di nuovo",
+        "retranslate": "Traduci di nuovo",
+        "failed": "Impossibile tradurre: verrà riprovato all'invio",
+        "done": "Fatto",
+        "ready": "Pronta per l'invio"
+      }
+    },
+    "send": {
+      "translating": "Traduzione in corso…",
+      "failed": "Traduzione non riuscita",
+      "turnedOff": "Traduzione non disponibile. La traduzione è stata disattivata per questa conversazione."
+    }
   },
   "states": {
     "success": "Successo",
@@ -2147,8 +2258,10 @@
       "close": "Chiudi",
       "options": "Opzioni disponibili",
       "remove": "Rimuovi",
-      "filterHint": "I filtri contano solo gli eventi registrati dopo l'aggiunta del filtraggio: gli eventi precedenti non hanno casella di posta, e quelli di bot e conversazioni precedenti non hanno nemmeno il canale. Tutti conta sempre tutto.",
       "tooManyInboxes": "Scegli al massimo {max} caselle di posta oppure seleziona Tutte."
+    },
+    "sections": {
+      "posts": "Post"
     }
   },
   "flowAnalytics": {
@@ -2255,6 +2368,10 @@
       "seen": "Visualizzato",
       "clicked": "Cliccato",
       "failed": "Non riuscito",
+      "leftPhone": "Numero di telefono lasciato",
+      "leftEmail": "Indirizzo e-mail lasciato",
+      "leftPhoneShort": "Telefono",
+      "leftEmailShort": "E-mail",
       "noContacts": "Nessun contatto trovato",
       "pageInfo": "Pagina {page} di {pageCount}",
       "selectedAll": "Tutti selezionati",
@@ -2339,7 +2456,8 @@
       "template": "Modello",
       "integration": "Integrazione",
       "schedule": "Pianificazione di ripetizione",
-      "runOf": "Esecuzione di <link>{name}</link>"
+      "runOf": "Esecuzione di <link>{name}</link>",
+      "linkNotFound": "Questo broadcast non esiste più."
     },
     "filters": {
       "all": "All"
@@ -2484,7 +2602,8 @@
         "error": "Questo invio non può più essere modificato"
       }
     },
-    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
+    "restrictedFilterNote": "Questo pubblico usa condizioni che non hai l'autorizzazione a visualizzare, quindi non puoi salvarlo o inviarlo. Chiedi a un amministratore dell'area di lavoro di modificarlo.",
+    "receiversUnavailable": "Conteggio non disponibile"
   },
   "commentAutomation": {
     "stats": {
@@ -2803,7 +2922,6 @@
     },
     "fieldGroups": {
       "opportunity": "Opportunità",
-      "instagram": "Instagram",
       "analytics": "Analisi",
       "facebookInstagramComment": "Commento Facebook/Instagram",
       "broadcastWhatsapp": "Broadcast (WhatsApp)",
@@ -2880,6 +2998,31 @@
         "has": "Ha",
         "hasNo": "Non ha"
       }
+    },
+    "moreValues": "+{count} altri",
+    "valueExample": "es. {example}",
+    "textList": {
+      "label": "Elenco di ID",
+      "placeholder": "Incolla gli ID, uno per riga o separati da virgole",
+      "placeholderLines": "Incolla gli ID, uno per riga",
+      "count": "{count, plural, one {# ID} other {# ID}}",
+      "duplicates": "{count, plural, one {# duplicato rimosso} other {# duplicati rimossi}}",
+      "invalid": "{count, plural, one {# non valido} other {# non validi}}",
+      "invalidValues": "Non validi: {values}",
+      "overLimit": "Troppi ID. Il limite è {max} per condizione; rimuovine {extra} per salvare.",
+      "clearAll": "Cancella tutto"
+    },
+    "identifier": {
+      "negativeHint": "Corrispondono anche i contatti senza {field}."
+    },
+    "exactMatch": {
+      "invalid": "{field} non valido.",
+      "variablesNotAllowed": "Le variabili possono essere usate solo in un passaggio Condizione di un flusso.",
+      "tooLong": "Troppo lungo. Il limite è di {max} caratteri."
+    },
+    "restricted": {
+      "value": "Nascosto",
+      "label": "Non hai l'autorizzazione per visualizzare o modificare questa condizione."
     }
   },
   "flows": {
@@ -3061,7 +3204,11 @@
       "moreOptions": "Altre opzioni",
       "findPlacesNearMe": "Trova luoghi vicino a me",
       "callPhoneNumber": "Chiama un numero di telefono",
-      "copyText": "Copia testo"
+      "copyText": "Copia testo",
+      "sendChannelPost": "Invia un post",
+      "zaloPersonal": "Zalo Personale",
+      "zaloPersonalFindUser": "Trova/aggiungi utente Zalo",
+      "zaloPersonalFriendRequest": "Invia richiesta di amicizia Zalo"
     },
     "externalRequest": {
       "errors": {
@@ -3186,7 +3333,15 @@
     "dataWasSaved": "Dati salvati",
     "media": {
       "stepUnsupportedOnChannel": "Questo canale non può inviare questo tipo di contenuto: il passaggio viene ignorato. Rimuovilo o imposta il nodo su un canale che lo supporta.",
-      "buttonsSkippedOnChannel": "Questo canale non può inviare pulsanti con un messaggio multimediale: lì vengono ignorati. Inseriscili invece in un passaggio di testo successivo."
+      "buttonsSkippedOnChannel": "Questo canale non può inviare pulsanti con un messaggio multimediale: lì vengono ignorati. Inseriscili invece in un passaggio di testo successivo.",
+      "captionLabel": "Didascalia",
+      "sendAsVoiceNote": "Invia come messaggio vocale",
+      "sendAsVideoNote": "Invia come videomessaggio rotondo",
+      "voiceNoteHint": "Usa un file OGG (Opus), MP3 o M4A.",
+      "videoNoteHint": "Usa un MP4 quadrato di massimo 1 minuto.",
+      "videoNoteCaptionHint": "Un videomessaggio rotondo non ha didascalia, quindi la didascalia viene inviata come messaggio separato subito dopo.",
+      "voiceNote": "Messaggio vocale",
+      "videoNote": "Videomessaggio rotondo"
     },
     "whatsappCallButton": {
       "editButtonTitle": "Modifica pulsante",
@@ -3403,7 +3558,32 @@
       "fallbackHint": "Sui canali che non possono copiare testo, il contatto riceve questo testo come risposta.",
       "viewerTitle": "Copia questo testo"
     },
-    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
+    "sendChannelPost": {
+      "title": "Invia un post",
+      "description": "Scegli uno dei tuoi post da inviare al cliente.",
+      "inbox": "Casella",
+      "inboxPlaceholder": "Seleziona una casella",
+      "noInboxes": "Collega una casella Instagram o Messenger per inviare post.",
+      "search": "Cerca post",
+      "empty": "Nessun post per questa casella al momento.",
+      "loadError": "Impossibile caricare i post.",
+      "retry": "Riprova",
+      "loadMore": "Carica altri",
+      "select": "Seleziona un post",
+      "unavailable": "Questo post non è più disponibile.",
+      "noCaption": "Nessuna didascalia",
+      "openPost": "Apri il post",
+      "sendFailed": "Impossibile inviare il post.",
+      "reasons": {
+        "typeNotShareable": "Questo tipo di post non può essere inviato qui",
+        "linkUnavailable": "Questo post non ha un link da inviare",
+        "linkTooLong": "Il link è troppo lungo per essere inviato",
+        "shareUnsupported": "Questo canale non può inviare post",
+        "postNotFound": "Questo post non esiste più",
+        "inboxMismatch": "Questo post appartiene a un'altra casella"
+      },
+      "noMatch": "Nessun post corrisponde alla tua ricerca."
+    }
   },
   "folders": {
     "rootOption": "-- Radice --",
@@ -3816,13 +3996,13 @@
       },
       "channelFilter": {
         "label": "Canale",
-        "allAccounts": "Tutti gli account",
         "allChannels": "Tutti i canali"
       },
       "retarget": "Retarget",
       "thoseWhoPurchased": "Chi ha acquistato",
       "thoseWhoStartedConversation": "Chi ha avviato una conversazione",
       "sendWhatsappBroadcast": "Invia broadcast WhatsApp",
+      "singleInboxActionsHint": "Esportazione e retargeting riguardano una sola casella alla volta. Seleziona una sola casella per usarli.",
       "retargetOnChannel": "Retargeting su {channel}",
       "from": "Da",
       "to": "A",
@@ -4272,7 +4452,7 @@
     "tabs": {
       "label": "Sezioni della home",
       "backToTemplates": "Torna ai template",
-      "templates": "Template"
+      "templates": "Template virali"
     }
   },
   "notFound": {
@@ -4479,10 +4659,13 @@
     "changeHideState": "Cambia stato di visibilità",
     "commentHidden": "Questo commento è stato nascosto",
     "commentMediaUnavailable": "Questo commento contiene una GIF, uno sticker o un'immagine che non può essere visualizzata",
+    "unsupportedContent": "Questo messaggio (ad esempio una GIF o un messaggio vocale) non può essere mostrato qui. Apri l'app per vederlo.",
+    "unsupportedContentPreview": "Ha inviato un messaggio non supportato",
     "messageDeleted": "Il messaggio è stato eliminato.",
     "sendFailed": "Invio non riuscito",
     "repliedToStory": "Ha risposto alla tua storia",
     "sentAttachments": "Inviati {count, plural, one {1 allegato} other {# allegati}}",
+    "sentPost": "Inviato un post",
     "deleteComment": "Elimina commento",
     "deleteCommentConfirmation": "Vuoi davvero eliminare questo commento? Verranno eliminate anche le relative risposte, sia nella posta in arrivo sia su Facebook. Questa azione non può essere annullata.",
     "deleteMessageSuccess": "Messaggio eliminato",
@@ -4672,7 +4855,11 @@
       "continue": "Continua a inviare",
       "discard": "Elimina i messaggi in coda",
       "dismiss": "Ignora"
-    }
+    },
+    "sendChannelPostPostRequired": "Scegli un post da inviare.",
+    "mediaCaptionUnsupported": "Questo canale non può inviare una didascalia con un contenuto multimediale. Rimuovi la didascalia o indirizza questo nodo a un canale che la supporta.",
+    "mediaCaptionTooLongForChannel": "La didascalia è più lunga di quanto consenta questo canale. Accorciala.",
+    "mediaNoteUnsupported": "Questo canale non può inviare messaggi vocali o videomessaggi rotondi. Disattiva l'opzione nota."
   },
   "instagram": {
     "description": "Questa integrazione ti consente di creare bot Instagram.",
@@ -4715,7 +4902,8 @@
       "windowExpired": "La finestra di sincronizzazione di 24 ore è scaduta. Disconnetti e riconnetti questo numero per sincronizzarlo di nuovo.",
       "notEligible": "Questo numero non è idoneo alla sincronizzazione della cronologia.",
       "triggerFailed": "Impossibile avviare la sincronizzazione. Riprova più tardi.",
-      "unknown": "Impossibile attivare la sincronizzazione. Riprova più tardi."
+      "unknown": "Impossibile attivare la sincronizzazione. Riprova più tardi.",
+      "contactImportRunning": "History sync can't start while this page's contacts are importing; it starts by itself afterwards."
     }
   },
   "messenger": {
@@ -4919,6 +5107,11 @@
     "modelCatalog": "Available models",
     "modelCatalogDescription": "Enter one model ID per line, or separate model IDs with commas.",
     "provider": "Provider",
+    "providers": {
+      "openrouterDecision": "OpenRouter Decision",
+      "systemOneCompatible": "System One-compatible",
+      "typesafe": "TypeSafe"
+    },
     "testFailed": "AI Router connection test failed.",
     "testPassed": "AI Router connection test passed.",
     "toolDescription": "Create reusable profiles for the AI Router flow step.",
@@ -5056,7 +5249,8 @@
     "invalidApiKey": "Chiave API non valida",
     "maxMustBeGreaterThanMin": "{maxField} deve essere maggiore o uguale a {minField}",
     "trigger": {
-      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again."
+      "actionReferenceNotFound": "An action refers to a record that no longer exists. Re-select it in the action and save again.",
+      "postCommentPostsInvalid": "Un post selezionato non esiste in questo spazio di lavoro o non appartiene alla casella scelta. Riseleziona i post e salva di nuovo."
     },
     "inboundWebhook": {
       "inboxRequired": "Scegli una casella di posta.",
@@ -5296,7 +5490,8 @@
       "usefulLinks": "Link utili",
       "conversionsApi": "Ottimizzazione annunci",
       "settings": "Impostazioni",
-      "calls": "Calls"
+      "calls": "Calls",
+      "metaBusinessAgent": "Agente IA (Meta)"
     },
     "accountHealths": {
       "title": "Gestisci il tuo account WhatsApp",
@@ -5707,6 +5902,104 @@
     },
     "refreshPermissions": "Aggiorna autorizzazioni"
   },
+  "zaloPersonal": {
+    "connected": "Account Zalo collegato",
+    "renewed": "Accesso Zalo rinnovato",
+    "reconnected": "Account Zalo ricollegato",
+    "reconnect": "Ricollega",
+    "scanAgain": "Scansiona di nuovo il QR",
+    "statusLabel": "Stato",
+    "status": {
+      "connected": "Collegato",
+      "needsReauth": "Da ricollegare",
+      "paused": "In pausa",
+      "disconnected": "Scollegato"
+    },
+    "lastError": {
+      "sessionExpired": "Zalo non accetta più questo accesso (disconnesso o scaduto). Scansiona un nuovo codice QR.",
+      "sessionReplaced": "Zalo Web è stato aperto altrove e i messaggi si sono fermati. Ricollega per riprendere (quel Zalo Web verrà disconnesso)."
+    },
+    "errors": {
+      "generic": "Si è verificato un errore. Riprova."
+    },
+    "qr": {
+      "title": "Collega un account Zalo personale",
+      "description": "Scansiona il codice QR con l'app Zalo sul telefono.",
+      "imageAlt": "Codice QR di accesso Zalo",
+      "expiresIn": "Il codice scade tra {seconds} s",
+      "step1": "Apri l'app Zalo sul telefono",
+      "step2": "Vai in Impostazioni e tocca lo scanner QR",
+      "step3": "Scansiona questo codice e conferma l'accesso",
+      "noteParallel": "Un account può restare connesso qui, nell'app mobile Zalo e in Zalo per desktop contemporaneamente.",
+      "noteZaloWeb": "Mentre è collegato, non aprire Zalo in un browser web (Zalo Web).",
+      "noteOtherBrowser": "Aprire Zalo Web in un altro browser scollega l'account qui.",
+      "noteReconnect": "Se l'account si scollega o le risposte smettono di arrivare, scansiona un nuovo codice QR.",
+      "noteRisk": "Questa è una connessione non ufficiale. Inviare molti messaggi o scrivere a sconosciuti può portare Zalo a limitare l'account.",
+      "newCode": "Crea un nuovo codice QR",
+      "expired": "Il codice QR è scaduto. Creane uno nuovo.",
+      "declined": "L'accesso è stato rifiutato sul telefono.",
+      "cancelled": "L'accesso è stato annullato.",
+      "preparing": "Preparazione del codice QR…",
+      "scanned": "Scansionato. Conferma l'accesso sul telefono.",
+      "scannedBy": "Scansionato da {name}. Conferma l'accesso sul telefono.",
+      "errors": {
+        "channelDuplicated": "Questo account Zalo è già collegato a un altro workspace.",
+        "channelLimitReached": "Il tuo piano non ha spazio per un altro canale.",
+        "qrNotReady": "Impossibile preparare il codice QR. Riprova tra qualche minuto.",
+        "unknown": "Impossibile collegare l'account Zalo. Riprova."
+      }
+    },
+    "steps": {
+      "findUserDescription": "Cerca un numero di telefono su Zalo con un account Zalo personale.",
+      "account": "Account Zalo",
+      "accountCurrent": "Account di questa conversazione",
+      "phoneNumberHint": "Un numero o una variabile come '{{phone_number}}'.",
+      "ifFound": "Se viene trovato un utente",
+      "addFriend": "Invia richiesta di amicizia",
+      "friendMessage": "Messaggio della richiesta di amicizia",
+      "createContact": "Crea come contatto",
+      "saveUserId": "Salva l'id Zalo in",
+      "saveName": "Salva il nome Zalo in",
+      "saveAvatar": "Salva l'avatar in",
+      "findUserBranches": "Successo: un utente Zalo usa questo numero. Errore: nessuno, oppure Zalo ha rifiutato la ricerca.",
+      "friendRequestDescription": "Invia una richiesta di amicizia dall'account Zalo personale di questa conversazione.",
+      "otherUser": "Altro cliente",
+      "zaloUserId": "Id utente Zalo",
+      "zaloUserIdHint": "Un id utente Zalo o una variabile che lo contiene."
+    },
+    "historySync": {
+      "open": "Messaggi vecchi",
+      "title": "Sincronizza i messaggi vecchi",
+      "description": "Importa le chat Zalo 1:1 di questo account nella posta in arrivo, con i contatti e gli orari originali.",
+      "noteWindow": "Risale fino a 90 giorni. Le chat di gruppo vengono saltate. Quanto indietro dipende da Zalo.",
+      "noteNoAutomation": "I messaggi vecchi non avviano mai flussi, regole di parole chiave, risposte IA o notifiche, e i messaggi esistenti non vengono duplicati.",
+      "noteListener": "Serve il telefono con questo account Zalo: confermi la sincronizzazione nell'app Zalo. Parte entro un minuto mentre l'account è connesso.",
+      "aiReads": "Consenti all'IA di leggere i messaggi vecchi",
+      "start": "Avvia sincronizzazione",
+      "startAgain": "Sincronizza di nuovo",
+      "stop": "Interrompi sincronizzazione",
+      "close": "Chiudi",
+      "started": "Sincronizzazione dei messaggi vecchi avviata",
+      "stopped": "Sincronizzazione dei messaggi vecchi interrotta",
+      "counts": "{contacts} contatti e {messages} messaggi importati",
+      "status": {
+        "waiting": "In attesa che l'account si connetta",
+        "confirmOnPhone": "Apri l'app Zalo sul telefono e tocca “Sync now”",
+        "running": "Sincronizzazione in corso, tieni aperta l'app Zalo",
+        "succeeded": "Completato",
+        "partial": "Completato, alcune chat non riuscite",
+        "failed": "Non riuscito"
+      },
+      "phoneError": {
+        "rejected": "Hai annullato la sincronizzazione.",
+        "busy": "Il telefono è occupato con un'altra sincronizzazione o un backup. Riprova più tardi.",
+        "lowStorage": "Lo spazio di archiviazione del telefono è quasi esaurito.",
+        "loggedOut": "Zalo è disconnesso sul telefono.",
+        "timeout": "Il telefono non ha risposto in tempo. Apri l'app Zalo e riprova.",
+        "transfer": "Il telefono non è riuscito a inviare i messaggi. Riprova."
+      }
+    }
+  },
   "telegram": {
     "description": "Questa integrazione ti consente di creare bot Telegram.",
     "title": "Telegram"
@@ -5733,8 +6026,7 @@
     "title": "Menu permanenti degli utenti"
   },
   "webhooks": {
-    "title": "Webhook",
-    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
+    "title": "Webhook"
   },
   "reflinks": {
     "title": "Link dei punti di ingresso",
@@ -6116,7 +6408,16 @@
       "anyPipeline": "Qualsiasi pipeline",
       "anyStage": "Qualsiasi fase",
       "unavailablePipeline": "Pipeline eliminata o non disponibile",
-      "unavailableStage": "Fase eliminata o non disponibile"
+      "unavailableStage": "Fase eliminata o non disponibile",
+      "contactCommentedOnPost": "Il contatto ha commentato un post",
+      "contactFirstCommentedOnPost": "Il contatto ha commentato un post per la prima volta",
+      "anyInbox": "Qualsiasi pagina o account",
+      "unavailableInbox": "Pagina o account eliminato o non disponibile",
+      "postScope": {
+        "any": "Qualsiasi post",
+        "selected": "Post specifici",
+        "publishedFromPosts": "Solo i post pubblicati da Post"
+      }
     },
     "actions": {
       "addTag": "Aggiungi tag",
@@ -6185,8 +6486,7 @@
         "uploaded": "Pronto",
         "failed": "Non riuscito"
       }
-    },
-    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
+    }
   },
   "contactScan": {
     "menu": {
@@ -6325,8 +6625,7 @@
     }
   },
   "triggers": {
-    "title": "Trigger",
-    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
+    "title": "Trigger"
   },
   "users": {
     "title": "Utenti"
@@ -6415,13 +6714,11 @@
     "friday": "Venerdì",
     "saturday": "Sabato",
     "sunday": "Domenica",
-    "afterText": "Dopo",
-    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
+    "afterText": "Dopo"
   },
   "tools": {
     "title": "Strumenti",
-    "beta": "Beta",
-    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
+    "beta": "Beta"
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -6900,7 +7197,8 @@
       "ignoreCommentReplies": "Non rispondere alle risposte ai commenti",
       "ignoreCommentRepliesDescription": "Ignora l'automazione per i commenti che sono risposte ad altri commenti e non commenti di primo livello.",
       "trackUserTags": "Traccia se un utente tagga altri utenti",
-      "trackUserTagsDescription": "Conta gli account taggati in ogni commento e li somma ai totali del contatto su tutti i commenti. Usa '{{total_tagged}}' per tutti gli account taggati e '{{total_new_tagged}}' per quelli che non hanno mai scritto alla tua pagina né sono stati contatti."
+      "trackUserTagsDescription": "Conta gli account taggati in ogni commento e li somma ai totali del contatto su tutti i commenti. Usa '{{total_tagged}}' per tutti gli account taggati e '{{total_new_tagged}}' per quelli che non hanno mai scritto alla tua pagina né sono stati contatti.",
+      "likeUserCommentUnavailable": "Non disponibile su Instagram. Questa opzione viene ignorata; disattivala per rimuoverla."
     },
     "hideComments": {
       "all": "Nascondi tutti i commenti",
@@ -7389,6 +7687,7 @@
       "resourcesTitle": "Risorse installate",
       "noResources": "Non è stato ancora creato nulla.",
       "deletedResource": "Risorsa eliminata",
+      "wholeCategory": "{count, plural, one {# elemento} other {# elementi}}",
       "viewOnly": "Sola lettura",
       "created": "Creato",
       "reused": "Riutilizzato",
@@ -7423,8 +7722,17 @@
       "allowEdit": "Consenti la modifica dopo l'installazione",
       "allowDelete": "Consenti l'eliminazione dopo l'installazione",
       "publisherName": "Nome dell'editore",
-      "youtubeVideoId": "ID video di YouTube",
-      "youtubeVideoIdDescription": "L'ID di 11 caratteri dall'URL del video, ad es. \"xxxxxxxxxxx\" in youtube.com/watch?v=xxxxxxxxxxx",
+      "video": "Video di copertina",
+      "videoDescription": "Incolla il link di un video YouTube, Vimeo, Streamable o Cloudinary, oppure il codice di incorporamento di quella piattaforma. Lascia vuoto se non c'è un video.",
+      "videoEmpty": "Incolla qui sotto un link video per vederne l'anteprima.",
+      "videoOrientationNote": "L'orientamento del video (orizzontale o verticale) viene rilevato al salvataggio.",
+      "videoPreviewTitle": "Anteprima del video",
+      "videoErrors": {
+        "tooLong": "Il link o il codice di incorporamento del video è troppo lungo",
+        "invalidUrl": "Inserisci un link video https o un codice di incorporamento valido",
+        "unsupportedProvider": "Sono supportati solo i video di YouTube, Vimeo, Streamable e Cloudinary",
+        "invalidVideoId": "Il link non contiene un video valido"
+      },
       "testLink": "Link di prova",
       "imageUrl": "Immagine di copertina",
       "installBehavior": "Comportamento di installazione",
@@ -7443,7 +7751,12 @@
           "placeCategories": "Categorie di luoghi"
         }
       },
-      "viewOnlyCopyIncluded": "Un elemento selezionato (o un elemento di cui ha bisogno) è stato installato da un modello in sola lettura, quindi non può essere condiviso in un nuovo modello."
+      "viewOnlyCopyIncluded": "Un elemento selezionato (o un elemento di cui ha bisogno) è stato installato da un modello in sola lettura, quindi non può essere condiviso in un nuovo modello.",
+      "miniAppPublishedExcluded": {
+        "title": "Mini App esclusa",
+        "hint": "Questi flussi usano una Mini App pubblicata su WhatsApp. Non può essere condivisa, quindi il modello la esclude e l'installazione rimuove il riferimento.",
+        "item": "{flowName}: {miniAppName}"
+      }
     },
     "categories": {
       "flows": "Flussi",
@@ -7465,11 +7778,25 @@
       "aiFiles": "File di conoscenza IA",
       "questionnaires": "Questionnaires",
       "couponTopics": "Argomenti dei coupon",
-      "pipelines": "Pipeline"
+      "pipelines": "Pipeline",
+      "magicLinks": "Link magici",
+      "polls": "Sondaggi",
+      "dynamicImages": "Immagini dinamiche",
+      "placeLocations": "Luoghi",
+      "miniApps": "Mini app",
+      "minigames": "Minigiochi",
+      "leaderboards": "Classifiche",
+      "openHours": "Orari di apertura",
+      "vendors": "Venditori",
+      "discountCodes": "Codici sconto",
+      "storeSettings": "Impostazioni del negozio",
+      "storyAutomations": "Automazione Storie di Instagram",
+      "inboundWebhooks": "Webhook in entrata"
     },
     "locked": {
       "flowBanner": "Questo flusso è stato installato da un modello in sola lettura. Puoi vederlo ma non modificarlo.",
       "badge": "Sola lettura",
+      "tagEditorBanner": "Installato da un modello di sola lettura. Si può modificare solo il colore.",
       "editorBanner": "Questo elemento è stato installato da un modello in sola lettura. Puoi vederlo ma non modificarlo.",
       "badgeHint": "Installato da un modello in sola lettura"
     },
@@ -7542,6 +7869,7 @@
       "flowNotPublished": "Il Flow è stato installato come bozza e non è pubblicato.",
       "flowSkippedRequiredReference": "Il Flow è stato saltato perché non è stato possibile risolvere un riferimento obbligatorio.",
       "folder": "Un elemento referenziato non è stato trovato in questo spazio di lavoro, quindi il collegamento è stato rimosso.",
+      "inboundWebhookLimitReached": "Questo webhook in entrata è stato saltato: lo spazio di lavoro ha già il numero massimo di webhook in entrata.",
       "inboxBindingRequired": "Scegli una posta in arrivo per questo canale; fino ad allora l’elemento resta inattivo.",
       "integration": "Un elemento referenziato non è stato trovato in questo spazio di lavoro, quindi il collegamento è stato rimosso.",
       "localModifiedOverwritten": "Un elemento modificato localmente è stato sovrascritto. È stato salvato un backup che può essere ripristinato.",
@@ -7562,7 +7890,25 @@
       "tag": "Un elemento referenziato non è stato trovato in questo spazio di lavoro, quindi il collegamento è stato rimosso.",
       "unlisted": "Elemento non importato del tutto: {code}",
       "workspaceMember": "Assegnato a un membro che non fa parte di questo workspace.",
-      "workspaceUnavailable": "Questo workspace non è più disponibile, quindi l'elemento è stato saltato."
+      "workspaceUnavailable": "Questo workspace non è più disponibile, quindi l'elemento è stato saltato.",
+      "scheduleExpired": "Le date di questo elemento sono già passate; impostane di nuove prima di usarlo.",
+      "linkNotRemapped": "Un link a uno strumento non incluso nel modello è stato lasciato invariato.",
+      "dynamicImage": "Questa immagine dinamica è stata saltata perché non è stato possibile copiarne lo sfondo.",
+      "dynamicImageFieldNotBound": "Scegli un campo personalizzato in cui memorizzare in cache l'immagine; quello originale era già nel tuo workspace.",
+      "dynamicImageRerenderFailed": "Questa immagine dinamica è stata disattivata perché non è stato possibile rigenerarne lo sfondo con i link copiati. Riattivala per riprovare.",
+      "pollImage": "Non è stato possibile copiare un'immagine.",
+      "leaderboardInvalid": "La configurazione di questa classifica non ha potuto essere installata, quindi è stata saltata.",
+      "placeLocationInvalid": "Questo luogo è stato saltato perché il suo nome è vuoto.",
+      "minigame": "Il minigioco da cui questa classifica ricava il punteggio non fa parte del modello, quindi è stata saltata.",
+      "minigameImage": "Non è stato possibile copiare un'immagine.",
+      "leaderboardImage": "Non è stato possibile copiare un'immagine.",
+      "leaderboardHostMissing": "La classifica richiede un canale (o minigioco) proprio che questa installazione non ha fornito, quindi è stata saltata.",
+      "externalStoreSkipped": "Questo workspace vende da un negozio collegato (Shopify o WooCommerce), quindi prodotti, venditori, codici sconto, orari e impostazioni del negozio non sono stati installati.",
+      "discountCodeSkipped": "Questo codice sconto è stato saltato: i prodotti o la categoria a cui si applica non fanno parte del modello, oppure le sue impostazioni sono state rifiutate.",
+      "storeSettingsKept": "Questo workspace aveva già impostazioni del negozio, quindi sono state mantenute così come sono.",
+      "vendorImage": "Non è stato possibile copiare un'immagine.",
+      "storeSettingsCurrencyKept": "Il workspace ha prodotti in un'altra valuta, quindi è stata mantenuta la sua valuta invece di quella del modello.",
+      "storySelectionRequired": "Seleziona di nuovo le storie: non è stato possibile portare quelle originali."
     },
     "tabs": {
       "mine": "I miei modelli",
@@ -7789,7 +8135,6 @@
   "templatesPublicPage": {
     "invalidTitle": "Questo link non è più disponibile.",
     "invalidDescription": "Questo link di condivisione del modello non è valido, è disattivato o è scaduto.",
-    "byPublisher": "Di {publisherName}",
     "videoTitle": "Video di anteprima del modello",
     "preview": "Anteprima",
     "aboutTemplate": "Informazioni su questo modello",
@@ -8147,6 +8492,32 @@
   "contactAdReferrals": {
     "title": "Cronologia annunci",
     "empty": "Nessun clic su annunci registrato per questo contatto."
+  },
+  "contactTouchpoints": {
+    "title": "Iscritto tramite",
+    "empty": "Nessuna partecipazione registrata per questo contatto.",
+    "kinds": {
+      "postComment": "Commento a un post",
+      "form": "Modulo"
+    },
+    "details": {
+      "played": "{count, plural, one {# partita} other {# partite}}",
+      "lastPrize": "Ultimo premio: {prize}",
+      "score": "Punteggio: {score}",
+      "completed": "Completato",
+      "inProgress": "In corso",
+      "submissions": "{count, plural, one {# invio} other {# invii}}",
+      "pollChoice": "Ha votato {name}",
+      "leads": "{count, plural, one {# lead} other {# lead}}",
+      "requests": "{count, plural, one {# richiesta} other {# richieste}}",
+      "replies": "{count, plural, one {# risposta} other {# risposte}}",
+      "visits": "{count, plural, one {# visita} other {# visite}}",
+      "clicks": "{count, plural, one {# clic} other {# clic}}"
+    }
+  },
+  "contactBroadcasts": {
+    "empty": "A questo contatto non è ancora stato inviato nessun broadcast.",
+    "searchPlaceholder": "Cerca per nome o ID"
   },
   "adsReferralStats": {
     "title": "Contatti per annuncio",
@@ -8952,6 +9323,57 @@
         "datasetFailed": "Meta non ha consentito di creare un dataset con questa connessione. Concedi tutte le autorizzazioni richieste e riprova.",
         "sessionExpired": "Il collegamento ha richiesto troppo tempo o è stato avviato in un'altra scheda. Riprova.",
         "failed": "Impossibile collegare Conversions API. Riprova."
+      }
+    },
+    "manualSignal": {
+      "title": "Invia segnale Dataset CAPI",
+      "openLabel": "Invia segnale Dataset CAPI",
+      "settingsLabel": "Apri le impostazioni dell'API Conversions",
+      "signalLabel": "Segnale *",
+      "valueLabel": "Valore dell'ordine (Value) *",
+      "orderIdLabel": "ID ordine (Order ID)",
+      "identifierLabel": "Email o telefono",
+      "currencyLabel": "Valuta",
+      "testMode": "La modalità di test è attiva: gli eventi vanno in Events Manager → Eventi di test, non ai tuoi annunci.",
+      "loadFailed": "Impossibile caricare lo stato dell'API Conversions.",
+      "sendFailed": "Impossibile inviare il segnale. Riprova.",
+      "openAdsTab": "Apri le impostazioni degli annunci",
+      "openErrorLog": "Apri il registro errori",
+      "support": {
+        "unsupportedChannel": "Il canale di questa conversazione non supporta i segnali dell'API Conversions di Meta.",
+        "unsupportedLogin": "Questo account Instagram è stato collegato con Instagram Business Login. Collegalo tramite Facebook per inviare segnali."
+      },
+      "connection": {
+        "notConnected": "L'API Conversions non è collegata per questo canale. Collegala nella scheda Annunci per inviare segnali.",
+        "reconnect": "I permessi dell'API Conversions sono scaduti. Ricollegala nella scheda Annunci per inviare segnali."
+      },
+      "result": {
+        "sending": "Questo segnale è ancora in corso di invio.",
+        "sent": "Segnale inviato a Meta.",
+        "failed": "Il segnale non ha raggiunto Meta.",
+        "unconfirmed": "Meta non ha confermato il segnale.",
+        "alreadyRequested": "Questo segnale è già stato richiesto."
+      },
+      "failureReason": {
+        "notConnected": "L'API Conversions del canale non è collegata.",
+        "noClickId": "Questo contatto non ha alcun clic su un annuncio Click-to-WhatsApp.",
+        "outcomeUnknown": "La consegna è stata interrotta e potrebbe essere arrivata a Meta. Controlla Events Manager prima di inviare di nuovo.",
+        "expired": "Il segnale non è stato consegnato entro 7 giorni ed è stato scartato.",
+        "deliveryFailed": "Meta ha rifiutato il segnale oppure non è raggiungibile."
+      },
+      "errors": {
+        "signalNotManual": "Questo segnale non può essere inviato manualmente.",
+        "channelUnsupported": "Questo canale non supporta i segnali dell'API Conversions di Meta.",
+        "notConnected": "L'API Conversions non è collegata per questo canale.",
+        "reconnectRequired": "L'API Conversions deve essere ricollegata per questo canale.",
+        "clickIdMissing": "I segnali WhatsApp richiedono un clic su un annuncio Click-to-WhatsApp, che questo contatto non ha.",
+        "valueInvalid": "Inserisci un valore d'ordine positivo, ad esempio 19.99.",
+        "currencyInvalid": "Scegli una valuta valida.",
+        "orderIdInvalid": "L'ID ordine deve contenere da 1 a 200 caratteri.",
+        "identifierRequired": "Inserisci un'email o un numero di telefono.",
+        "emailInvalid": "L'indirizzo email non è valido.",
+        "phoneInvalid": "Il numero di telefono non è valido per il paese di questo workspace.",
+        "idempotencyKeyConflict": "Questa richiesta è già stata usata per un altro segnale. Modifica un campo e riprova."
       }
     }
   },
@@ -9875,8 +10297,9 @@
       "handedOver": "{previousOwner} ti ha restituito questa conversazione",
       "selfHandling": "Ora stai gestendo questa conversazione",
       "takenOver": "Hai preso in carico questa conversazione",
+      "botTookOver": "Il bot ha preso in carico questa chat",
       "released": "Conversazione rilasciata",
-      "passed": "Conversazione passata al partner di escalation",
+      "passed": "Conversazione passata a un'altra app",
       "serviceRejected": "Messaggio non inviato: {owner} sta gestendo questa conversazione"
     },
     "context": {
@@ -10393,8 +10816,7 @@
       "finish": "Termina",
       "resetPoints": "Azzera i punti",
       "triggerRewards": "Invia i premi",
-      "viewParticipants": "Visualizza partecipanti",
-      "copyLink": "Copia link pubblico"
+      "viewParticipants": "Visualizza partecipanti"
     },
     "confirm": {
       "publishTitle": "Pubblicare questa classifica?",
@@ -11669,7 +12091,17 @@
       "error": "Impossibile caricare la bacheca",
       "processing": "Elaborazione di questa fase…",
       "moveFailed": "Impossibile spostare la scheda",
+      "reorderNeedsManualSort": "Imposta l'ordinamento su Ordine manuale per riordinare le schede all'interno di una fase.",
+      "dragHandle": "Trascina per spostare la scheda",
+      "dragInstructions": "Per prendere una scheda, premi Spazio o Invio sulla sua maniglia di trascinamento. Usa le frecce per spostarla, Spazio o Invio per rilasciarla ed Esc per annullare.",
+      "announce": {
+        "pickedUp": "{name} presa.",
+        "over": "{name} è sopra {stage}.",
+        "dropped": "{name} rilasciata in {stage}.",
+        "cancelled": "Spostamento annullato. {name} è tornata al suo posto."
+      },
       "sortOptions": {
+        "manualAsc": "Ordine manuale",
         "createdAtDesc": "Data di creazione (Recente a Meno recente)",
         "createdAtAsc": "Data di creazione (Meno recente a Recente)",
         "updatedAtDesc": "Data di aggiornamento (Recente a Meno recente)",
@@ -11992,41 +12424,138 @@
     "noWorkspaces": "Non sei amministratore di alcun workspace, quindi non puoi autorizzare questa applicazione."
   },
   "chatbotxMcp": {
-    "title": "ChatbotX MCP",
-    "workspaceId": "Workspace ID",
-    "streamableUrl": "Streamable HTTP URL",
-    "sseUrl": "Legacy SSE URL",
+    "title": "Connettore MCP",
+    "streamableUrl": "URL Streamable HTTP",
+    "sseUrl": "URL SSE legacy",
     "guide": {
-      "title": "Connect an MCP client",
-      "step1": "Copy the configuration for your MCP client.",
-      "step2": "Paste it into the client.",
-      "step3": "The client opens a browser. Sign in and approve access.",
-      "step4": "Your workspace tools appear after approval.",
-      "ownerOnly": "Only workspace owners and superAdmins can authorize MCP access."
+      "title": "Collega un client MCP",
+      "subtitle": "Scegli l'app che usi e segui i tre passaggi.",
+      "ownerOnly": "Solo i proprietari del workspace e i superAdmin possono autorizzare l'accesso MCP. Scegli il workspace nella schermata di approvazione.",
+      "otherClients": "Funziona anche qualsiasi altro client compatibile con MCP",
+      "otherIntro": "Usa questi endpoint e configurazioni con qualsiasi altro client compatibile con MCP.",
+      "opensInNewTab": "(si apre in una nuova scheda)",
+      "actions": {
+        "addConnector": "Aggiungi connettore",
+        "startChatting": "Inizia a chattare"
+      },
+      "steps": {
+        "claude": {
+          "step1": {
+            "title": "Copia l'URL del connettore",
+            "body": "Incollerai questo URL in Claude nel passaggio successivo."
+          },
+          "step2": {
+            "title": "Vai su Claude → Customize → Connectors → Add custom connector",
+            "body": "Il pulsante qui sotto apre i tuoi connettori in Claude. Fai clic su Add custom connector, dagli un nome e incolla l'URL. Compare anche nelle app desktop e mobile di Claude."
+          },
+          "step3": {
+            "title": "Fai clic su Connect e approva l'accesso",
+            "body": "Accedi, scegli il workspace e approva. Poi chiedi a Claude di lavorare con contatti, flow e broadcast direttamente dalla chat."
+          }
+        },
+        "chatgpt": {
+          "step1": {
+            "title": "Copia l'URL del connettore",
+            "body": "Incollerai questo URL in ChatGPT nel passaggio successivo."
+          },
+          "step2": {
+            "title": "Vai su ChatGPT → Settings → Apps & Connectors → Create",
+            "body": "Il pulsante qui sotto apre le impostazioni di ChatGPT. Se non vedi Create, attiva Developer mode in Advanced settings. Dai un nome al connettore, incolla l'URL e scegli OAuth."
+          },
+          "step3": {
+            "title": "Connetti e approva l'accesso",
+            "body": "Accedi, scegli il workspace e approva. Poi attiva il connettore in una nuova chat per usarlo."
+          }
+        },
+        "claudeCode": {
+          "step1": {
+            "title": "Copia il comando di installazione",
+            "body": "Eseguilo nel terminale."
+          },
+          "step2": {
+            "title": "Accedi da Claude Code",
+            "body": "Avvia Claude Code, digita /mcp, seleziona il server e scegli Authenticate. Si apre una finestra del browser."
+          },
+          "step3": {
+            "title": "Approva l'accesso",
+            "body": "Scegli il workspace e approva. Ora Claude Code può usare gli strumenti del tuo workspace."
+          }
+        },
+        "cursor": {
+          "step1": {
+            "title": "Copia la configurazione",
+            "body": "La incollerai in Cursor nel passaggio successivo."
+          },
+          "step2": {
+            "title": "Apri Cursor Settings → MCP → Add new MCP server",
+            "body": "Incolla la configurazione in mcp.json e salva. Cursor mostra un pulsante Login accanto al server."
+          },
+          "step3": {
+            "title": "Approva l'accesso",
+            "body": "Fai clic su Login, scegli il workspace e approva. Gli strumenti compaiono nell'agente di Cursor."
+          }
+        },
+        "openclaw": {
+          "step1": {
+            "title": "Installa il plugin",
+            "body": "Esegui questo comando nel terminale."
+          },
+          "step2": {
+            "title": "Accedi",
+            "body": "Esegui questo comando. Si apre una finestra del browser."
+          },
+          "step3": {
+            "title": "Approva l'accesso",
+            "body": "Scegli il workspace e approva. Ora OpenClaw può usare gli strumenti del tuo workspace."
+          }
+        },
+        "hermes": {
+          "step1": {
+            "title": "Copia la configurazione",
+            "body": "La aggiungerai alla configurazione di Hermes nel passaggio successivo."
+          },
+          "step2": {
+            "title": "Aggiungila a ~/.hermes/config.yaml",
+            "body": "Incollala sotto mcp_servers in ~/.hermes/config.yaml e salva. Poi esegui questo comando in Hermes."
+          },
+          "step3": {
+            "title": "Approva l'accesso",
+            "body": "Hermes apre una finestra del browser. Accedi, scegli il workspace e approva. Ora Hermes può usare gli strumenti del tuo workspace."
+          }
+        }
+      }
     },
     "clients": {
+      "claude": "Claude",
       "claudeCode": "Claude Code",
       "claudeDesktop": "Claude Desktop",
       "cursor": "Cursor",
       "chatgpt": "ChatGPT",
-      "stdio": "stdio fallback",
-      "stdioHint": "Use a workspace token for this fallback."
+      "stdio": "fallback stdio",
+      "stdioHint": "Usa un token del workspace per questo fallback.",
+      "openclaw": "OpenClaw",
+      "hermes": "Hermes",
+      "other": "Altri client"
     },
     "grants": {
-      "title": "Authorized applications",
-      "description": "Grants belong to your account and apply to every workspace you administer; revoking disconnects the client everywhere.",
-      "empty": "OAuth grants appear here after you connect an MCP client.",
+      "title": "Applicazioni autorizzate",
+      "description": "Le autorizzazioni appartengono al tuo account e valgono per ogni workspace che amministri; la revoca disconnette il client ovunque.",
+      "empty": "Le autorizzazioni OAuth compaiono qui dopo aver collegato un client MCP.",
       "client": "Client",
-      "scopes": "Scopes",
-      "firstAuthorizedAt": "First authorized",
-      "lastRefreshedAt": "Last refreshed",
-      "activeUntil": "Active until",
-      "noActiveToken": "No active token",
-      "revoke": "Revoke",
-      "revokeConfirmTitle": "Revoke application access?",
-      "revokeConfirmDescription": "Revoke access for {clientName}? This disconnects the client everywhere.",
-      "revokedSuccess": "Application access revoked.",
-      "notFound": "OAuth grant no longer exists"
+      "scopes": "Ambiti",
+      "firstAuthorizedAt": "Prima autorizzazione",
+      "lastRefreshedAt": "Ultimo aggiornamento",
+      "activeUntil": "Attivo fino al",
+      "noActiveToken": "Nessun token attivo",
+      "revoke": "Revoca",
+      "revokeConfirmTitle": "Revocare l'accesso dell'applicazione?",
+      "revokeConfirmDescription": "Revocare l'accesso di {clientName}? Il client verrà disconnesso ovunque.",
+      "revokedSuccess": "Accesso dell'applicazione revocato.",
+      "notFound": "L'autorizzazione OAuth non esiste più"
+    },
+    "unavailableOnDomain": {
+      "title": "Non disponibile su questo dominio",
+      "body": "Il collegamento di assistenti IA come Claude o ChatGPT non è ancora disponibile su questo dominio. Le autorizzazioni esistenti sono elencate qui sotto e possono ancora essere revocate."
     }
   },
   "connectionStatus": {
@@ -12055,17 +12584,21 @@
     "add": "Aggiungi",
     "addCategory": "Aggiungi categoria",
     "renameCategory": "Rinomina",
-    "editCategories": "Modifica categorie",
+    "editListing": "Modifica voce",
     "templateId": "ID template",
     "template": "Template",
     "categories": "Categorie",
     "categoriesPlaceholder": "Nessuna categoria",
     "close": "Chiudi",
     "removeChip": "Rimuovi {name}",
+    "moreSelected": "+ {count} altri",
     "categoriesHint": "Facoltativo. Senza categoria il template compare solo in «Tutti».",
+    "languages": "Lingue",
+    "allLanguages": "Tutte le lingue",
+    "languagesHint": "Facoltativo. Lascia vuoto per mostrare il modello in tutte le lingue.",
     "noCategoriesYet": "Ancora nessuna categoria.",
     "added": "Template aggiunto allo store",
-    "updated": "Categorie aggiornate",
+    "updated": "Voce aggiornata",
     "removed": "Template rimosso dallo store",
     "removeError": "Impossibile rimuovere il template",
     "removeTitle": "Rimuovere {name}?",
@@ -12107,16 +12640,18 @@
       "categoryLimit": "Uno store può avere al massimo {categoryLimit} categorie."
     },
     "store": {
-      "subtitle": "Template pronti da installare con un clic.",
       "pageTitle": "{tenantName} – Store dei template",
       "empty": "Ancora nessun template nello store.",
       "search": "Cerca template",
-      "all": "Tutti",
-      "categories": "Categorie dello store",
-      "noResults": "Nessun template corrisponde alla ricerca.",
-      "clearSearch": "Cancella ricerca",
-      "by": "Di {publisherName}",
-      "loadFailed": "Impossibile caricare i template. Riprova più tardi."
+      "noResults": "Nessun modello corrisponde ai filtri.",
+      "clearSearch": "Cancella filtri",
+      "loadFailed": "Impossibile caricare i template. Riprova più tardi.",
+      "languageValue": "Lingua: {language}",
+      "allLanguages": "Tutte le lingue",
+      "otherLanguages": "Altre lingue",
+      "allChannels": "Tutti i canali",
+      "channel": "Canale",
+      "uncategorized": "Altri"
     },
     "picker": {
       "placeholder": "Seleziona un template",
@@ -12125,12 +12660,29 @@
       "error": "Impossibile caricare i template.",
       "retry": "Riprova",
       "meta": "ID {id} · {workspace}"
-    }
+    },
+    "bulk": {
+      "setCategories": "Imposta categorie",
+      "setLanguages": "Imposta lingue",
+      "categoriesHint": "Sostituisce le categorie dei modelli selezionati ({count}). Lascia vuoto per rimuovere tutte le categorie.",
+      "languagesHint": "Sostituisce le lingue dei modelli selezionati ({count}). Lascia vuoto per mostrarli in tutte le lingue.",
+      "updated": "Modelli selezionati aggiornati",
+      "removeTitle": "Rimuovere i modelli selezionati?",
+      "removeDescription": "Selezionati: {count}. Scompaiono dallo store; i modelli stessi e le loro installazioni non sono interessati.",
+      "removed": "Modelli selezionati rimossi dallo store",
+      "setChannels": "Imposta canali",
+      "channelsHint": "Sostituisce i canali dei modelli selezionati ({count}). Lascia vuoto per tutti i canali."
+    },
+    "channels": "Canali",
+    "channelsHint": "Facoltativo. Lascia vuoto se il modello funziona su tutti i canali. Mostrato come icone nello store, dove i visitatori possono filtrare per canale."
   },
   "accountDeletion": {
     "title": "Delete account",
     "description": "Your owned workspaces will be deleted with your account.",
+    "resellerDescription": "Your reseller account, your owned workspaces and every sub-account under your reseller will be deleted.",
+    "warningReseller": "All sub-accounts of your reseller and all of their data (workspaces, contacts, conversations, channels and more) will be permanently deleted. Your sub-account users will lose access.",
     "workspacesTitle": "Spazi di lavoro che verranno eliminati",
+    "moreWorkspaces": "e altri {count}",
     "noWorkspaces": "Non possiedi alcuno spazio di lavoro.",
     "warningGracePeriod": "L'eliminazione inizierà dopo un periodo di tolleranza di 24 ore.",
     "warningIrreversible": "Questa azione non può essere annullata.",
@@ -12139,7 +12691,6 @@
     "confirmationLabel": "Conferma",
     "confirmationHint": "Digita <code>DELETE</code> per confermare.",
     "confirmationError": "Type DELETE exactly to confirm.",
-    "supportRequired": "Contact support to delete this reseller account.",
     "submit": "Delete account",
     "cancel": "Annulla",
     "backToSignIn": "Torna all'accesso",
@@ -12158,6 +12709,7 @@
     "dangerZone": {
       "title": "Danger zone",
       "description": "Deletes your account and the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own.",
+      "resellerDescription": "Deletes your account, the {count, plural, =0 {0 workspaces} one {# workspace} other {# workspaces}} you own, and every sub-account of your reseller with all of their data.",
       "openSettings": "Delete account"
     }
   },
@@ -12178,6 +12730,110 @@
       "providerUnavailable": "LINE is temporarily unavailable. Please try again in a moment."
     }
   },
+  "contactSync": {
+    "menu": "Sync with AhaChat",
+    "title": "Sync with AhaChat",
+    "description": "Quickly get contacts, tags and custom fields from AhaChat for your connected pages found there.",
+    "start": "Start sync",
+    "empty": "Connect a Messenger, Instagram, Zalo or Telegram page first.",
+    "noneInAhachat": "None of your connected pages exist in AhaChat.",
+    "cooldown": "One sync every 4 hours. Next from {time}.",
+    "options": {
+      "syncTags": "Sync tags",
+      "syncCustomFields": "Sync custom fields",
+      "overwriteExisting": "Overwrite existing data",
+      "hint": "With overwrite off, only missing data is filled. Tags are never removed and empty values never clear data."
+    },
+    "advanced": {
+      "show": "Edit mappings",
+      "hide": "Hide mappings"
+    },
+    "mapping": {
+      "auto": "Match by name",
+      "saved": "Mappings saved",
+      "tags": "Tags",
+      "fields": "Custom fields",
+      "noTags": "This page has no tags.",
+      "noFields": "This page has no custom fields.",
+      "typeMismatch": "Type differs: values are skipped.",
+      "save": "Save mappings"
+    },
+    "progress": {
+      "title": "Sync progress",
+      "source": "Source",
+      "counts": "{created} created · {updated} updated · {skipped} skipped · {failed} failed",
+      "skippedValues": "{count} valori di campi personalizzati ignorati (tipo incompatibile o valore non valido)",
+      "cancel": "Cancel sync",
+      "done": "Done",
+      "requested": "Requested {time}",
+      "started": "Started {time}",
+      "finished": "finished {time}"
+    },
+    "ineligible": {
+      "notInAhachat": "Not in AhaChat",
+      "pageAmbiguous": "Matches several AhaChat pages",
+      "ahachatUnavailable": "AhaChat unavailable. Try again."
+    },
+    "status": {
+      "pending": "Waiting",
+      "running": "Running",
+      "cancelling": "Cancelling",
+      "succeeded": "Completed",
+      "partial": "Partly completed",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "runErrors": {
+      "inboxUnavailable": "The inbox was disconnected.",
+      "sourceUnavailable": "AhaChat returned unexpected data.",
+      "sourceDisconnected": "The AhaChat page was removed.",
+      "pageLimitReached": "Stopped at the per-page limit.",
+      "maxAttempts": "Stopped after repeated failures.",
+      "channelUnsupported": "Contacts of this channel can no longer be synced.",
+      "pageNotFound": "The page was removed from AhaChat."
+    },
+    "errors": {
+      "alreadyRunning": "A sync is already running in this workspace.",
+      "cooldown": "You can sync once every 4 hours.",
+      "noSources": "Choose at least one page.",
+      "tooManySources": "Too many pages in one sync.",
+      "sourceNotEligible": "One of the pages cannot be synced.",
+      "mappingInvalid": "Some mappings are invalid.",
+      "forbidden": "Only a workspace admin can sync contacts from AhaChat.",
+      "generic": "Something went wrong. Try again.",
+      "sourceUnavailable": "AhaChat could not be reached. Try again shortly.",
+      "notConfigured": "The AhaChat sync is not set up on this server."
+    },
+    "history": {
+      "open": "Sync history",
+      "title": "AhaChat sync history",
+      "run": "Sync details",
+      "empty": "No syncs yet.",
+      "columns": {
+        "pages": "Pages",
+        "created": "Created",
+        "updated": "Updated",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "finishedAt": "Finished"
+      }
+    },
+    "followUp": {
+      "statusLine": "History sync: {status}",
+      "pending": "History syncs after this import",
+      "linked": "History sync started",
+      "cancelled": "Cancelled: the page was disconnected",
+      "channelUnavailable": "Not started: the page is no longer connected",
+      "superseded": "A newer import of this page syncs history",
+      "workspaceUnavailable": "Not started: the workspace is unavailable",
+      "expired": "Not started: it waited too long",
+      "retry": "Retry",
+      "retried": "History sync starts shortly"
+    },
+    "source": {
+      "mapsTo": "{channel} → AhaChat: {page}"
+    }
+  },
   "deleteAccountPage": {
     "title": "Elimina il tuo account ChatbotX",
     "intro": "Puoi eliminare il tuo account e i relativi dati in uno di questi modi.",
@@ -12193,5 +12849,2087 @@
     "sharedWorkspace": "Se altre persone sono membri di un workspace di tua proprietà, viene eliminato anche per loro.",
     "retainedTitle": "Dati che conserviamo",
     "retained": "Le note scritte in workspace di altri restano, senza il tuo nome. Viene conservata una traccia dell'avvenuta eliminazione. I dati di fatturazione possono essere conservati per il tempo richiesto dalla legge."
+  },
+  "ahachatImport": {
+    "dialogTitle": "Use data from AhaChat?",
+    "dialogDescription": "{page} is already on AhaChat. Use its data so contacts arrive right away and the history sync runs faster.",
+    "importFirst": "Use AhaChat",
+    "historyOnly": "Skip AhaChat",
+    "panelDescription": "Contacts, tags and custom fields come from AhaChat; history syncs on its own.",
+    "errors": {
+      "unknown": "Couldn't start the AhaChat import. Try again later.",
+      "historyNotStarted": "Couldn't start the import or the history sync. Try again later."
+    },
+    "badge": {
+      "onAhachat": "On AhaChat",
+      "selected": "Uses AhaChat data"
+    }
+  },
+  "conversationPages": {
+    "label": "Pagine con cui scrive questo contatto",
+    "lastMessage": "Ultimo messaggio",
+    "morePages": "+{count} altre"
+  },
+  "conversationParticipants": {
+    "joined": "{names} hanno partecipato alla conversazione",
+    "joinedShort": "{count, plural, one {{names} si è unito} other {{names} si sono uniti}}",
+    "replied": "{name} ha risposto {time}",
+    "showMore": "Mostra altro",
+    "label": "Chi ha risposto in questa conversazione",
+    "unnamedMember": "Membro",
+    "loadMoreFailed": "Impossibile caricare altri membri",
+    "lastMessageBy": "Ultimo messaggio di {name}",
+    "overflowCount": "+{overflow}"
+  },
+  "tagColor": {
+    "label": "Colore",
+    "choose": "Scegli un colore",
+    "none": "Nessuno",
+    "noneHint": "I tag senza colore non vengono mostrati sopra il compositore della Posta in arrivo.",
+    "presetLabel": "Scegli il colore {color}",
+    "previewLabel": "Anteprima del colore del tema",
+    "previewPlaceholder": "Nome del tag"
+  },
+  "composerTags": {
+    "title": "Tag",
+    "searchLabel": "Cerca tag",
+    "searchPlaceholder": "Cerca tag",
+    "expand": "Mostra tutti",
+    "collapse": "Mostra meno",
+    "loadMore": "Carica altri",
+    "loadError": "Impossibile caricare i tag.",
+    "noMatch": "Nessun tag corrisponde alla ricerca.",
+    "addFailed": "Impossibile aggiungere il tag \"{name}\".",
+    "removeFailed": "Impossibile rimuovere il tag \"{name}\".",
+    "refreshFailed": "Impossibile aggiornare i tag. Ricarica per vedere quelli più recenti.",
+    "disabledNoContact": "Questa conversazione non ha un contatto da taggare.",
+    "disabledBlocked": "Questo contatto è bloccato, quindi i suoi tag non possono essere modificati.",
+    "disabledNoAccess": "Non hai l'accesso per modificare i tag di questo contatto."
+  },
+  "conversationTags": {
+    "more": "+{count}",
+    "moreLabel": "{count, plural, one {# tag in più} other {# tag in più}}"
+  },
+  "posts": {
+    "title": "Post",
+    "searchPlaceholder": "Cerca per testo, link o ID del post",
+    "dateFrom": "Dal",
+    "dateTo": "Al",
+    "export": {
+      "title": "Esporta i commenti dei post in questo intervallo di date (fino a {count} post)",
+      "needsRange": "Scegli una data di inizio e una di fine per esportare i commenti.",
+      "nothing": "Nessun post corrisponde a questi filtri in questo intervallo di date.",
+      "failed": "Esportazione non riuscita. Riprova.",
+      "done": "{count, plural, one {Esportati i commenti di # post.} other {Esportati i commenti di # post.}}",
+      "doneLimited": "Esportati i commenti dei {count} post più recenti. Altri post corrispondono; restringi le date per esportare il resto.",
+      "truncated": "L'esportazione è stata troncata al limite di righe. Restringi le date o i filtri per esportare il resto.",
+      "quotaExceeded": "La quota di messaggi di questo account è esaurita, quindi il download non è stato eseguito. Passa a un piano superiore o attendi il prossimo periodo di fatturazione.",
+      "blocked": "Il piano o la prova di questo spazio di lavoro è scaduto.",
+      "menu": "Esporta",
+      "rowsTitle": "Esporta l'elenco dei post (una riga per post)",
+      "rowsDone": "Elenco dei post esportato.",
+      "rowsTruncated": "L'elenco è stato troncato al limite di post. Restringi i filtri per esportare il resto.",
+      "sourceStored": "Dati salvati",
+      "sourceChannel": "Leggi dal canale",
+      "columns": {
+        "commentId": "ID commento",
+        "createdAt": "Creato il",
+        "firstCommentAt": "Primo commento il",
+        "post": "Post",
+        "customer": "Nome del mittente",
+        "senderId": "ID del mittente",
+        "hidden": "È nascosto",
+        "text": "Messaggio",
+        "email": "Email",
+        "tags": "Tag",
+        "hasPhone": "Ha un numero di telefono",
+        "phone": "Numero di telefono",
+        "conversationLink": "Link Livechat",
+        "assignee": "Admin assegnato"
+      },
+      "dialog": {
+        "description": "Scegli da dove leggere e cosa contiene il file.",
+        "source": "Origine dei dati",
+        "columns": "Colonne",
+        "columnsPlaceholder": "Seleziona colonne",
+        "dedupe": "Rimuovi duplicati",
+        "dedupePhonesHint": "Una riga per numero di telefono.",
+        "dedupeEmailsHint": "Una riga per indirizzo email.",
+        "tags": "Tag",
+        "tagsHint": "Mantiene solo i commenti dei contatti che hanno tutti i tag selezionati.",
+        "tagsMax": "Scegli fino a {max} tag.",
+        "tagsLoading": "Caricamento dei tag...",
+        "noTags": "Questo spazio di lavoro non ha ancora tag.",
+        "submit": "Scarica CSV"
+      }
+    },
+    "showAllPosts": "Mostra anche i post senza commenti",
+    "noCaption": "Senza testo",
+    "untitledPost": "{type} {network} · {id}",
+    "liveNow": "In diretta",
+    "empty": "Nessun post corrisponde a questi filtri.",
+    "loadMore": "Carica altro",
+    "columns": {
+      "content": "Post",
+      "topic": "Argomento",
+      "author": "Autore",
+      "pages": "Pagine",
+      "status": "Stato"
+    },
+    "contentType": {
+      "text": "Testo",
+      "photo": "Foto",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Carosello",
+      "story": "Storia",
+      "live": "Diretta",
+      "link": "Link",
+      "audio": "Audio",
+      "other": "Altro"
+    },
+    "filters": {
+      "channel": "Canale",
+      "allChannels": "Tutti i canali",
+      "inbox": "Pagina / account",
+      "allInboxes": "Tutte le pagine e gli account",
+      "postType": "Tipo di post",
+      "commentSettings": "Impostazioni commenti",
+      "hidden": "Commenti nascosti",
+      "notHidden": "Commenti non nascosti",
+      "phoneHidden": "Commenti con telefono nascosti",
+      "phoneNotHidden": "Commenti con telefono non nascosti",
+      "skipped": "Commenti saltati",
+      "notSkipped": "Commenti non saltati",
+      "sort": "Ordina",
+      "topics": "Argomenti",
+      "title": "Filtri",
+      "engagement": "Interazioni",
+      "topicSearch": "Cerca argomenti",
+      "author": "Autore",
+      "allAuthors": "Tutti gli autori"
+    },
+    "postType": {
+      "all": "Tutti",
+      "photo": "Foto",
+      "video": "Video",
+      "post": "Post",
+      "pastLive": "Diretta conclusa",
+      "liveNow": "In diretta"
+    },
+    "sort": {
+      "newest": "Più recenti",
+      "mostComments": "Più commenti",
+      "fewestComments": "Meno commenti",
+      "mostPhones": "Più numeri di telefono",
+      "fewestPhones": "Meno numeri di telefono",
+      "mostEngagement": "Più interazioni",
+      "leastEngagement": "Meno interazioni",
+      "mostShares": "Più condivisioni",
+      "fewestShares": "Meno condivisioni"
+    },
+    "settings": {
+      "hideComments": "Nascondi tutti i commenti",
+      "hidePhoneComments": "Nascondi i commenti con numero di telefono",
+      "skipComments": "Salta i commenti (segna come letti)",
+      "unavailable": "Questo canale non supporta ancora le impostazioni dei commenti per post."
+    },
+    "sync": {
+      "refresh": "Aggiorna i post",
+      "started": "Sincronizzazione in corso. I nuovi post compariranno a breve.",
+      "alreadyRunning": "Una sincronizzazione è già in corso o è appena terminata.",
+      "failedCount": "{count, plural, one {# pagina non ha potuto essere sincronizzata} other {# pagine non hanno potuto essere sincronizzate}}",
+      "reconnect": "Ricollega il canale",
+      "reconnectWithPermission": "Riconnetti e consenti l'accesso ai post",
+      "retry": "Riprova"
+    },
+    "topics": {
+      "edit": "Modifica argomenti",
+      "newPlaceholder": "Nome del nuovo argomento",
+      "empty": "Nessun argomento. Scrivi un nome per crearne uno."
+    },
+    "emptyHint": "Prova un altro filtro o attiva «Mostra anche i post senza commenti».",
+    "actions": {
+      "viewComments": "Vedi commenti",
+      "viewOriginal": "Vedi post originale",
+      "refreshPost": "Aggiorna dal canale",
+      "refreshRemoved": "Questo post non esiste più sul canale, quindi è stato nascosto.",
+      "refreshUnavailable": "Impossibile leggere il post dal canale. Riprova più tardi.",
+      "refreshRateLimited": "Il canale ha chiesto di rallentare. Riprova tra qualche minuto.",
+      "refreshCooldown": "Questo post è stato appena aggiornato. Riprova tra un minuto.",
+      "downloadPhones": "Scarica i numeri di telefono",
+      "downloadComments": "Scarica i commenti",
+      "viewDetails": "Vedi dettagli",
+      "download": "Scarica",
+      "downloadEmails": "Scarica le e-mail"
+    },
+    "merge": {
+      "title": "Unisci post",
+      "selectAll": "Seleziona tutto",
+      "selected": "{count} di {max} selezionati",
+      "confirm": "Unisci post"
+    },
+    "comments": {
+      "title": "Tutti i commenti di questo post",
+      "mergedTitle": "Commenti uniti da {count} post",
+      "searchPlaceholder": "Cerca commenti",
+      "phoneOnly": "Con telefono",
+      "empty": "Nessun commento da mostrare.",
+      "loadOlder": "Carica commenti precedenti",
+      "like": "Mi piace",
+      "delete": "Elimina commento",
+      "confirmDelete": "Clicca di nuovo per eliminare",
+      "hidden": "Nascosto",
+      "unknownAuthor": "Cliente sconosciuto",
+      "repliesTo": "Risposte a {name}"
+    },
+    "state": {
+      "noChannelTitle": "Nessun canale collegato",
+      "noChannelHint": "Collega un canale Messenger, Instagram, Threads o TikTok per vederne qui i post.",
+      "connectChannel": "Collega un canale",
+      "neverSyncedTitle": "Post non ancora caricati",
+      "neverSyncedHint": "Carica i post dei canali collegati. Viene eseguito in background e può richiedere qualche minuto.",
+      "loadPosts": "Carica i post"
+    },
+    "counts": {
+      "comments": "Commenti",
+      "reactions": "Reazioni",
+      "shares": "Condivisioni",
+      "phones": "Commenti con telefono",
+      "unknown": "Non riportato"
+    },
+    "tabs": {
+      "posts": "Post",
+      "calendar": "Calendario",
+      "connect": "Collega",
+      "feeds": "Feed",
+      "analytics": "Analisi"
+    },
+    "calendar": {
+      "views": {
+        "month": "Mese",
+        "week": "Settimana",
+        "day": "Giorno",
+        "list": "Elenco"
+      },
+      "viewLabel": "Vista calendario",
+      "previous": "Periodo precedente",
+      "next": "Periodo successivo",
+      "today": "Oggi",
+      "network": "Rete",
+      "destination": "Pagina o profilo",
+      "allNetworks": "Tutte le reti",
+      "allDestinations": "Tutte le pagine e i profili",
+      "noText": "(Nessun testo)",
+      "noDate": "Senza data",
+      "noDateEmpty": "Le bozze senza data compaiono qui. Rilascia un post qui per riportarlo tra le bozze.",
+      "newPostOn": "Nuovo post il {date}",
+      "more": "+{count} altri",
+      "emptyDay": "Nessun post in questo giorno.",
+      "emptyHint": "Non c’è nulla di programmato in questo periodo.",
+      "loading": "Caricamento…",
+      "loadError": "Impossibile caricare il calendario.",
+      "retry": "Riprova",
+      "readOnly": "Questo spazio di lavoro è in sola lettura, quindi i post non possono essere spostati o creati.",
+      "truncated": "Viene mostrata solo una parte dei post di questo periodo. Restringi il periodo o filtra per rete o account.",
+      "openPost": "Apri post",
+      "moveToDrafts": "Sposta nelle bozze",
+      "reschedule": "Riprogramma",
+      "schedule": "Programma",
+      "rescheduleLabel": "Orario di pubblicazione",
+      "scheduleLabel": "Programma per",
+      "pickTime": "Scegli data e ora",
+      "status": {
+        "draft": "Bozza"
+      },
+      "errors": {
+        "past": "Scegli un orario ad almeno 15 minuti da adesso.",
+        "cannotUnschedule": "Solo un post programmato può tornare tra le bozze."
+      },
+      "list": {
+        "filterLabel": "Filtra per stato",
+        "filterCount": "{label}, {count, plural, one {# post} other {# post}}",
+        "filters": {
+          "all": "Tutti",
+          "drafts": "Bozze",
+          "scheduled": "Programmati",
+          "published": "Pubblicati",
+          "needsAttention": "Richiedono attenzione"
+        },
+        "empty": {
+          "all": "Nessun post",
+          "drafts": "Nessuna bozza",
+          "scheduled": "Nessun post programmato",
+          "published": "Nessun post pubblicato",
+          "needsAttention": "Niente richiede attenzione"
+        },
+        "loadMore": "Carica altro"
+      },
+      "freeSlots": {
+        "label": "Orari di pubblicazione liberi",
+        "compose": "Nuovo post alle {time}",
+        "truncated": "Altri orari liberi non vengono mostrati"
+      }
+    },
+    "connect": {
+      "title": "Collega",
+      "connectNetwork": "Collega {network}",
+      "reconnect": "Riconnetti",
+      "reconnectName": "{label}: {name}",
+      "facebookReconnectHint": "Riconnettere una Pagina aggiorna tutte le Pagine dello stesso accesso Facebook.",
+      "comingSoon": "Non ancora disponibile",
+      "noneConnected": "Nessun account {network} ancora collegato.",
+      "tiktokInboxHint": "Collega i commenti e i messaggi dell'account. Gli account di pubblicazione si gestiscono separatamente.",
+      "addPublishingAccount": "Aggiungi account di pubblicazione",
+      "connectedAlready": "{count, plural, one {# account collegato. Fai clic per aggiungerne un altro.} other {# account collegati. Fai clic per aggiungerne un altro.}}",
+      "truncated": "Visualizzazione delle prime {count} pagine.",
+      "tiktokTitle": "Account di pubblicazione TikTok",
+      "pageCount": "{count, plural, one {# pagina} other {# pagine}}",
+      "verify": "Verifica",
+      "verified": "Account verificato.",
+      "syncDestinations": "Sincronizza pagine",
+      "destinationsSynced": "Pagine e profili aggiornati.",
+      "disconnect": "Scollega",
+      "confirmDisconnect": "Clicca di nuovo per scollegare",
+      "disconnected": "Account scollegato.",
+      "missingScopes": "Autorizzazioni mancanti: {scopes}. Ricollega per concederle.",
+      "lastVerified": "Verificato {date}",
+      "status": {
+        "connected": "Collegato",
+        "needsReauth": "Richiede ricollegamento",
+        "disconnected": "Scollegato"
+      },
+      "reason": {
+        "tokenRejected": "La piattaforma ha rifiutato l'accesso salvato. Ricollega l'account.",
+        "tokenExpired": "L'accesso salvato è scaduto. Ricollega l'account.",
+        "refreshRejected": "La piattaforma ha rifiutato di rinnovare l'accesso. Ricollega l'account.",
+        "permissionNotGranted": "Mancano alcune autorizzazioni. Ricollega l'account per concederle."
+      },
+      "emptyTitle": "Nessun canale ancora connesso",
+      "emptyAction": "Vai ai canali",
+      "schedule": {
+        "open": "Orari di pubblicazione",
+        "title": "Orari di pubblicazione di {name}",
+        "description": "Un post aggiunto alla coda usa il prossimo orario libero di questo elenco.",
+        "timezone": "Fuso orario: {timezone}",
+        "maxTimes": "Fino a {count} orari al giorno",
+        "dayOn": "Pubblica il giorno {day}",
+        "noTimes": "Nessun orario",
+        "addTime": "Aggiungi orario",
+        "timeLabel": "Nuovo orario per {day}",
+        "removeTime": "Rimuovi {time}",
+        "copyTo": "Copia negli altri giorni",
+        "copyApply": "Copia",
+        "save": "Salva",
+        "saved": "Orari di pubblicazione salvati.",
+        "reflowMoved": "{count, plural, one {# post in coda è stato spostato a un nuovo orario.} other {# post in coda sono stati spostati a nuovi orari.}}",
+        "reflowDetached": "{count, plural, one {# post in coda non ha più un orario di pubblicazione. Mantiene il suo orario ma non è più in coda (ora personalizzato).} other {# post in coda non hanno più un orario di pubblicazione. Mantengono i loro orari ma non sono più in coda (ora personalizzati).}}"
+      }
+    },
+    "detail": {
+      "title": "Dettagli del post",
+      "caption": "Testo",
+      "metrics": "Interazioni",
+      "metricsUnavailable": "Un numero mostrato come — non è ancora stato riportato dal canale.",
+      "views": "Visualizzazioni",
+      "settings": "Impostazioni commenti",
+      "settingsHint": "Queste impostazioni valgono per i nuovi commenti di questo post. I commenti già presenti non cambiano.",
+      "skipCommentsHint": "Segna come letto ogni nuovo commento. Le automazioni continuano.",
+      "hideCommentsHint": "Nasconde ogni nuovo commento del post.",
+      "hidePhoneCommentsHint": "Nasconde i nuovi commenti che contengono un numero di telefono.",
+      "topics": "Argomenti",
+      "info": "Informazioni",
+      "postId": "ID del post",
+      "channel": "Canale",
+      "contentType": "Tipo",
+      "author": "Autore",
+      "publishedAt": "Pubblicato",
+      "metricsUpdated": "Metriche aggiornate",
+      "never": "Non ancora misurato",
+      "ownerPage": "Pagina",
+      "ownerAccount": "Account"
+    },
+    "feeds": {
+      "title": "Pubblicazione automatica da feed",
+      "description": "Trasforma i nuovi elementi di un feed RSS o Atom in post. Il primo controllo registra soltanto ciò che il feed contiene già.",
+      "add": "Aggiungi feed",
+      "empty": "Nessun feed per ora. Aggiungine uno per trasformare automaticamente i nuovi articoli in post.",
+      "status": {
+        "active": "Attivo",
+        "paused": "In pausa",
+        "error": "In pausa – errore del feed"
+      },
+      "mode": {
+        "draft": "Salva come bozza",
+        "queue": "Metti in coda automaticamente"
+      },
+      "lastChecked": "Ultimo controllo: {time}",
+      "neverChecked": "Non ancora controllato",
+      "firstCheckPending": "Il primo controllo registra soltanto ciò che il feed contiene già; nessun post viene creato da questi elementi.",
+      "every": "Ogni {minutes} min",
+      "destinations": "{count, plural, one {# destinazione} other {# destinazioni}}",
+      "actions": {
+        "checkNow": "Controlla ora",
+        "pause": "Metti in pausa",
+        "resume": "Riprendi",
+        "edit": "Modifica",
+        "delete": "Elimina",
+        "items": "Elementi",
+        "sendTest": "Invia test"
+      },
+      "toast": {
+        "checkStarted": "Controllo avviato",
+        "paused": "Feed in pausa",
+        "resumed": "Feed ripreso",
+        "deleted": "Feed eliminato",
+        "saved": "Feed salvato",
+        "testDraftCreated": "Bozza di prova creata",
+        "openDraft": "Apri bozza",
+        "testUsedTemplate": "L'IA non è riuscita a scriverlo, quindi è stato usato il modello di testo."
+      },
+      "deleteConfirm": "Eliminare questo feed e la cronologia dei suoi elementi? I post già creati restano.",
+      "error": {
+        "blocked": "L'indirizzo del feed non è consentito.",
+        "timeout": "Il feed ha impiegato troppo tempo a rispondere.",
+        "tooLarge": "Il feed supera i 2 MB.",
+        "badStatus": "Il feed ha risposto con un errore.",
+        "badContentType": "L'indirizzo non è un feed RSS o Atom.",
+        "unreachable": "Impossibile raggiungere il feed.",
+        "tooManyRedirects": "Il feed reindirizza troppe volte.",
+        "invalidFeed": "Impossibile leggere il feed.",
+        "internal": "Qualcosa è andato storto durante il controllo del feed.",
+        "postRefused": "Non è stato possibile creare un post (ad esempio non c'è un orario di pubblicazione libero, oppure l'area di lavoro è bloccata). Il prossimo controllo riproverà."
+      },
+      "apiError": {
+        "feedUrlTaken": "Questo feed è già stato aggiunto.",
+        "feedCheckCooldown": "Un feed può essere controllato manualmente una volta ogni 5 minuti.",
+        "feedPreviewRateLimited": "Troppe anteprime. Riprova più tardi.",
+        "feedNotParseable": "Questo indirizzo non è un feed RSS o Atom. Prova ad aggiungere /feed o /rss all'indirizzo del sito.",
+        "feedUnreachable": "Impossibile raggiungere questo indirizzo. Controllalo e riprova.",
+        "feedTestRateLimited": "Troppi post di prova. Riprova più tardi.",
+        "feedHasNoItems": "Il feed non ha ancora elementi.",
+        "feedFetchRateLimited": "Troppi controlli di indirizzi di feed. Riprova più tardi.",
+        "feedCheckInProgress": "Un controllo di questo feed è già in attesa o in corso."
+      },
+      "form": {
+        "createTitle": "Aggiungi feed",
+        "editTitle": "Modifica feed",
+        "name": "Nome",
+        "url": "Indirizzo del feed",
+        "urlPlaceholder": "https://example.com/feed.xml",
+        "preview": "Anteprima",
+        "previewEmpty": "Nessun elemento trovato in questo feed.",
+        "destinations": "Pubblica su",
+        "noDestinations": "Collega prima un account social.",
+        "interval": "Controlla ogni",
+        "dailyCap": "Numero massimo di post al giorno",
+        "mode": "I nuovi elementi vengono",
+        "modeDraftHelp": "Ogni nuovo elemento diventa una bozza da rivedere.",
+        "modeQueueHelp": "Ogni nuovo elemento viene messo in coda nel calendario di pubblicazione della destinazione e pubblicato senza revisione.",
+        "template": "Testo del post",
+        "templateHelp": "Variabili utilizzabili: {variables}",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "didYouMean": "Intendevi {url}?",
+        "useSuggestion": "Usa",
+        "aiWrite": "Scrivi ogni post con l'IA",
+        "aiWriteHelp": "L'IA scrive il testo a partire da titolo, riepilogo e link dell'elemento. Se non ci riesce, viene usato il modello di testo qui sotto.",
+        "aiInstructions": "Istruzioni aggiuntive per l'IA (facoltativo)",
+        "aiInstructionsHelp": "Ad esempio: tono amichevole, cita il nome del negozio. Fino a 300 caratteri.",
+        "postLatestOnFirstCheck": "Pubblica l'elemento più recente al primo controllo",
+        "postLatestOnFirstCheckHelp": "Senza questa opzione, il primo controllo registra solo ciò che il feed ha già.",
+        "contentTitle": "Contenuto del post",
+        "templateInsert": "Inserisci campo",
+        "templateVariables": "Campi dell'elemento",
+        "templateFeedFields": "Campi trovati in questo feed",
+        "templatePresets": "Parti da un modello",
+        "presetTitleLink": "Titolo e link",
+        "presetSummaryHashtags": "Titolo, riassunto, link e hashtag",
+        "presetProduct": "Prodotto: titolo, prezzo e link",
+        "templateLegacy": "Questo feed usa i vecchi segnaposto {token} e continua a pubblicare come prima finché non lo converti.",
+        "templateConvert": "Converti nella nuova sintassi",
+        "templateHint": "Inserisci i campi dal menu o scrivili, ad esempio {example}. Filtri disponibili: {filters}.",
+        "templateProblem": "Riga {line}, colonna {column}: {message}",
+        "previewTitle": "Anteprima",
+        "previewSample": "Elemento di esempio",
+        "previewHint": "Visualizza l'anteprima dell'indirizzo del feed per vedere come sarà un post.",
+        "previewCharacters": "{network}: {count} caratteri",
+        "previewDropped": "Destinazioni escluse da questo post: {count}",
+        "previewFiltered": "Filtrato: {reason}",
+        "previewSkipped": "Questo elemento verrebbe saltato.",
+        "previewNoPicture": "Nessuna immagine",
+        "mediaTitle": "Immagini",
+        "mediaMode": "Origine dell'immagine",
+        "mediaModeAuto": "Dal feed (automatica)",
+        "mediaModeField": "Da un campo o indirizzo",
+        "mediaModeNone": "Nessuna immagine",
+        "mediaField": "Campo o indirizzo",
+        "mediaFieldHelp": "Un modello che restituisce l'indirizzo dell'immagine, ad esempio {example}.",
+        "mediaLibrary": "Immagini di riserva",
+        "mediaLibraryHelp": "Dalla tua libreria multimediale; usate quando un elemento non ha un'immagine propria.",
+        "mediaLibraryAdd": "Aggiungi immagini",
+        "mediaRemove": "Rimuovi",
+        "postAs": "Pubblica come",
+        "postAsPhoto": "Post con immagine",
+        "postAsLink": "Link",
+        "postAsText": "Solo testo",
+        "postAsHelpLink": "Link: una scheda di anteprima con l'immagine dell'articolo su Facebook e Threads.",
+        "postAsHelpPhoto": "Post con immagine: l'immagine dell'elemento viene pubblicata insieme al testo.",
+        "postAsHelpText": "Solo testo: solo le parole e l'indirizzo, senza immagine.",
+        "postAsTextFacebookWarning": "Facebook non crea una scheda di anteprima (immagine) per un link nel testo. Scegli Link per ottenere la scheda con l'immagine dell'articolo.",
+        "noImageFallback": "Quando un elemento non ha immagine",
+        "fallbackLink": "Condividi il link",
+        "fallbackText": "Solo testo",
+        "fallbackSkip": "Salta l'elemento",
+        "filtersTitle": "Filtri",
+        "filterInclude": "Contiene uno tra",
+        "filterExclude": "Non contiene nessuno tra",
+        "filterCategories": "La categoria è una tra",
+        "filterTermsHelp": "Scrivi una parola e premi Invio. Maiuscole e accenti vengono ignorati.",
+        "filterRequireImage": "Solo elementi con immagine",
+        "filterMaxAge": "Solo elementi più recenti di (ore)",
+        "networkTexts": "Testo diverso per rete",
+        "networkTextsHelp": "Scrivi un testo separato per una rete; le reti senza testo usano il testo comune. Un testo che una rete rifiuta viene saltato e mai accorciato. I post scritti dall'IA usano un unico testo comune.",
+        "networkTabShared": "Comune",
+        "networkTextUsesShared": "Questa rete usa il testo comune.",
+        "networkTextClear": "Usa il testo comune",
+        "networkTextAria": "Testo per {network}",
+        "fetchArticleImage": "Cerca un'immagine nella pagina dell'articolo",
+        "fetchArticleImageHelp": "Quando un elemento non ha un'immagine, la pagina del suo articolo viene letta una volta per l'immagine principale (og:image). Solo per gli elementi che verranno pubblicati; una pagina che non si può leggere non blocca mai il post.",
+        "previewArticlePicture": "La pagina dell'articolo verrà letta"
+      },
+      "items": {
+        "title": "Elementi di {name}",
+        "empty": "Nessun elemento ancora controllato.",
+        "loadMore": "Carica altro",
+        "openPost": "Apri post",
+        "reasons": {
+          "existing": "Già presente nel feed quando è stato aggiunto",
+          "undated": "Nessuna data di pubblicazione",
+          "tooOld": "Troppo vecchio",
+          "perRunLimit": "Oltre il limite per controllo",
+          "noDestination": "Nessuna destinazione selezionata",
+          "emptyText": "Il testo del post è vuoto",
+          "textTooLong": "Il testo del post è troppo lungo",
+          "invalid": "Il post è stato rifiutato",
+          "other": "Impossibile usare l'elemento",
+          "aiFallback": "Scritto dal modello (l'IA non è riuscita a scriverlo)",
+          "excludedKeyword": "Contiene una parola esclusa",
+          "missingKeyword": "Non contiene nessuna delle parole richieste",
+          "category": "Non nelle categorie scelte",
+          "noImage": "Nessuna immagine",
+          "tooOldForFilter": "Più vecchio del filtro di età",
+          "undatedForFilter": "Nessuna data per verificare il filtro di età",
+          "imageFailed": "L'immagine non ha potuto essere usata",
+          "noImageFallback": "Pubblicato senza immagine",
+          "droppedTargets": "Alcune destinazioni sono state escluse",
+          "templateError": "Il modello non ha potuto essere elaborato",
+          "noDestinationAccepts": "Nessuna destinazione può ospitare questo post",
+          "issueTextRequired": "Il post non ha testo",
+          "issueTextTooLong": "Il testo è troppo lungo per una rete",
+          "issueLinkNotSupported": "Una rete non accetta link",
+          "issueLinkRequired": "Una rete richiede un link",
+          "issueTooManyLinks": "Più link di quanti ne consenta una rete",
+          "issueContentType": "Una rete non pubblica questo tipo di post",
+          "issueMedia": "L'immagine non rispetta le regole di una rete",
+          "issueOptions": "Un'impostazione di una rete non è valida",
+          "issueParts": "Una rete non accetta parti successive",
+          "issueDestination": "Una destinazione non può pubblicare in questo momento",
+          "alreadyPosted": "Esiste già un post per questo elemento"
+        },
+        "createPost": "Crea post",
+        "picture": "Immagine: {source}",
+        "dropped": "Escluse: {count}",
+        "imageSources": {
+          "enclosure": "Immagine allegata",
+          "mediaContent": "Contenuto multimediale",
+          "mediaThumbnail": "Miniatura",
+          "itunesImage": "Copertina del podcast",
+          "contentImage": "Immagine nel testo",
+          "jsonFeed": "Immagine JSON Feed",
+          "field": "Campo o indirizzo",
+          "library": "Libreria multimediale",
+          "article": "Pagina dell'articolo (og:image)"
+        },
+        "imageErrors": {
+          "unreachable": "Impossibile scaricare l'immagine.",
+          "blocked": "L'indirizzo dell'immagine non è consentito.",
+          "tooBig": "L'immagine è troppo grande.",
+          "notImage": "Il file non è un'immagine utilizzabile.",
+          "storage": "Impossibile salvare l'immagine.",
+          "articleUnreachable": "Non è stato possibile leggere la pagina dell'articolo.",
+          "articleNoImage": "La pagina dell'articolo non indica alcuna immagine."
+        }
+      },
+      "outcome": {
+        "created": "Post creato",
+        "skippedOld": "Saltato: già presente o troppo vecchio",
+        "skippedInvalid": "Saltato: rifiutato",
+        "skippedFiltered": "Saltato: filtrato",
+        "skippedNoImage": "Saltato: nessuna immagine"
+      },
+      "deleteConfirmTitle": "Eliminare “{name}”?",
+      "sendTestConfirm": {
+        "title": "Inviare un post di prova?",
+        "description": "Viene creata una bozza dall’elemento più recente di questo feed, come la scriverebbe il feed. Non viene pubblicato nulla; puoi aprire la bozza per controllarla."
+      },
+      "bulkDelete": {
+        "selectAll": "Seleziona tutto",
+        "selectFeed": "Seleziona {name}",
+        "deleteSelected": "Elimina selezionati ({count})",
+        "confirmTitle": "{count, plural, one {Eliminare # feed?} other {Eliminare # feed?}}",
+        "confirmDescription": "I feed selezionati e la cronologia dei loro elementi verranno eliminati. I post già creati restano.",
+        "success": "{count, plural, one {# feed eliminato} other {# feed eliminati}}"
+      },
+      "columns": {
+        "name": "Feed",
+        "status": "Stato",
+        "mode": "Modalità",
+        "schedule": "Intervallo di controllo",
+        "destinations": "Destinazioni",
+        "lastChecked": "Ultimo controllo"
+      },
+      "filters": {
+        "search": "Cerca feed",
+        "searchPlaceholder": "Cerca per nome o indirizzo del feed",
+        "status": "Filtra per stato",
+        "mode": "Filtra per modalità",
+        "destination": "Filtra per destinazione",
+        "allStatuses": "Tutti gli stati",
+        "allModes": "Tutte le modalità",
+        "allDestinations": "Tutte le destinazioni",
+        "destinationsSelected": "{count, plural, one {# destinazione} other {# destinazioni}}",
+        "noDestinations": "Ancora nessuna destinazione da filtrare.",
+        "clear": "Cancella filtri",
+        "noMatch": "Nessun feed corrisponde a questi filtri."
+      },
+      "destinationsDialog": {
+        "title": "Destinazioni di {name}",
+        "removed": "Destinazione rimossa",
+        "close": "Chiudi",
+        "edit": "Modifica destinazioni"
+      },
+      "lastRun": {
+        "noNew": "Nessun nuovo elemento nella sorgente",
+        "skippedOnly": "Gli elementi nuovi sono stati saltati (troppo vecchi o filtrati)",
+        "stale": "La sorgente ha restituito una copia più vecchia; nuovo controllo a breve",
+        "notModified": "La sorgente non è cambiata dall'ultimo controllo",
+        "created": "{count, plural, one {# post creato} other {# post creati}}",
+        "refused": "{count, plural, one {# elemento rifiutato da una rete} other {# elementi rifiutati da una rete}}",
+        "waiting": "{count, plural, one {# nuovo elemento attende il prossimo controllo} other {# nuovi elementi attendono il prossimo controllo}}",
+        "dailyCap": "Limite giornaliero raggiunto ({cap} ogni 24 h) — {count, plural, one {# nuovo elemento attende} other {# nuovi elementi attendono}}",
+        "dailyCapUntil": "Limite giornaliero raggiunto ({cap} ogni 24 h) — {count, plural, one {# nuovo elemento attende} other {# nuovi elementi attendono}}. Il prossimo posto si libera: {until}"
+      }
+    },
+    "show": {
+      "label": "Mostra",
+      "channels": "Sui canali"
+    },
+    "composed": {
+      "deleted": "Post eliminato.",
+      "deleteTitle": "Eliminare questo post?",
+      "deleteDescription": "Una bozza viene eliminata definitivamente. Un post programmato viene annullato e non sarà pubblicato."
+    },
+    "analytics": {
+      "title": "Analisi dei post",
+      "filters": {
+        "title": "Filtri di analisi",
+        "allContentTypes": "Tutti i tipi di contenuto",
+        "allTopics": "Tutti gli argomenti"
+      },
+      "metrics": {
+        "comments": "Commenti",
+        "reactions": "Reazioni",
+        "shares": "Condivisioni",
+        "engagement": "Coinvolgimento",
+        "views": "Visualizzazioni"
+      },
+      "metricsLower": {
+        "comments": "commenti",
+        "reactions": "reazioni",
+        "shares": "condivisioni",
+        "engagement": "coinvolgimento",
+        "views": "visualizzazioni"
+      },
+      "kpi": {
+        "title": "Metriche principali",
+        "notReported": "Non riportato",
+        "notReportedHint": "Questo canale non riporta questo conteggio.",
+        "vsPrevious": "rispetto al periodo precedente",
+        "noComparison": "Nessun confronto disponibile",
+        "previous": "Periodo precedente: {value}",
+        "postsPublished": "{count, plural, one {# post pubblicato in questo periodo} other {# post pubblicati in questo periodo}}"
+      },
+      "chart": {
+        "title": "Crescita giornaliera",
+        "description": "Aumento giornaliero di {metricLower}",
+        "groupBy": "Raggruppa il grafico",
+        "group": {
+          "none": "Totale",
+          "channel": "Per canale",
+          "inbox": "Per pagina o account"
+        },
+        "other": "Altri",
+        "viewTable": "Visualizza come tabella",
+        "hideTable": "Nascondi tabella",
+        "day": "Giorno",
+        "summary": "{metric}: aumento al giorno dal {from} al {to}, {total} in totale.",
+        "empty": "Nessuna crescita registrata",
+        "emptyHint": "Nessuna variazione in questo periodo, oppure il monitoraggio non era ancora iniziato."
+      },
+      "breakdown": {
+        "title": "Ripartizione",
+        "description": "{metric}: aumento per canale o pagina",
+        "by": {
+          "channel": "Canali",
+          "inbox": "Pagine e account"
+        },
+        "empty": "Nessun dato per questi filtri"
+      },
+      "topPosts": {
+        "title": "Post migliori",
+        "description": "Ordinati per {metricLower}",
+        "rankBy": "Ordina per",
+        "rank_gained": "Maggiore crescita",
+        "rank_total": "Totale più alto",
+        "rank": "N.",
+        "post": "Post",
+        "channel": "Canale",
+        "gained": "Aumento",
+        "total": "Totale",
+        "published": "Pubblicato",
+        "open": "Apri il post",
+        "noCaption": "Nessuna didascalia",
+        "empty": "Nessun post da ordinare",
+        "emptyHint": "I post compaiono qui quando i loro conteggi sono stati monitorati."
+      },
+      "bestTimes": {
+        "title": "Momenti migliori per pubblicare",
+        "description": "Post a confronto con il post tipico della stessa pagina, in orario {timezone}.",
+        "caption": "Punteggio di coinvolgimento per giorno della settimana e ora",
+        "cell": "{when}: punteggio {score}, {posts, plural, one {# post} other {# post}}",
+        "cellEmpty": "{when}: nessun post",
+        "legendLow": "Più basso",
+        "legendHigh": "Più alto",
+        "legendTop": "Fasce migliori",
+        "scoreHint": "Un punteggio di 1,0 corrisponde a un post tipico della stessa pagina.",
+        "topHeading": "Fasce più forti",
+        "slotDetail": "Punteggio {score} · {posts, plural, one {# post} other {# post}}",
+        "insufficientTitle": "Dati ancora insufficienti",
+        "insufficientHint": "Per i momenti migliori servono almeno {min} post pubblicati tra 90 e 3 giorni fa. Trovati: {count}.",
+        "capped": "È stato usato solo un campione dei post più recenti."
+      },
+      "coverage": {
+        "noneTitle": "Ancora nessuno storico",
+        "partialTitle": "Lo storico è ancora in costruzione",
+        "fullTitle": "Viene misurata solo una parte dei tuoi post",
+        "since": "La crescita è conteggiata dal {date}, quando è iniziato il monitoraggio. L'attività precedente non è inclusa.",
+        "sinceUnknown": "La crescita è conteggiata dall'inizio del monitoraggio. L'attività precedente non è inclusa.",
+        "withHistory": "{withHistory} post recenti su {posts} hanno uno storico di crescita.",
+        "truncated": "Ci sono più post di quanti se ne possano misurare insieme; vengono mostrati i più recenti."
+      },
+      "states": {
+        "error": "Impossibile caricare questa sezione.",
+        "retry": "Riprova",
+        "noChannelHint": "Collega un canale Messenger, Instagram, Threads o TikTok per vedere come vanno i suoi post."
+      },
+      "perPost": {
+        "title": "Prestazioni",
+        "description": "Variazione giornaliera dei numeri riportati dal canale, dai nostri rilevamenti giornalieri.",
+        "metric": "Metrica",
+        "notReported": "Questo canale non lo riporta.",
+        "empty": "Nessuna crescita registrata finora",
+        "since": "Monitorato dal {date}. Le variazioni compariranno dopo il prossimo rilevamento giornaliero.",
+        "notTracked": "Questo post non è ancora monitorato.",
+        "summary": "{metric}: aumento al giorno, {total} in totale.",
+        "totalNow": "guadagnati in questo periodo · {total} in totale"
+      },
+      "composedPost": {
+        "reasons": {
+          "notPublished": "Non ancora pubblicato.",
+          "notLinked": "Non ancora abbinato a un post del canale. I numeri compariranno quando lo sarà.",
+          "networkNotSupported": "Questa rete non comunica i numeri dei post.",
+          "removed": "Rimosso dal canale."
+        }
+      }
+    },
+    "channelExport": {
+      "started": "Lettura dei commenti dal canale. Potrebbe richiedere un po' di tempo.",
+      "progress": "Lettura dal canale… {count} righe finora.",
+      "progressEstimate": "Lettura dal canale… {count} righe finora (circa {expected} commenti in totale).",
+      "ready": "Il file è pronto.",
+      "download": "Scarica",
+      "truncated": "L'esportazione si è fermata a un limite di sicurezza, quindi il file è incompleto. Esporta meno post per ottenere il resto.",
+      "forbidden": "Non hai l'autorizzazione per scaricare numeri di telefono ed e-mail.",
+      "startFailed": "Impossibile avviare l'esportazione. Riprova.",
+      "inProgress": "L'esportazione sta per iniziare, riprova tra un momento.",
+      "failure": {
+        "channelDisconnected": "Il canale è disconnesso. Riconnettilo e riprova.",
+        "postNotFound": "Un post non esiste più sul canale.",
+        "notSupported": "I commenti di questo canale non possono essere letti dal canale.",
+        "rateLimited": "Il canale ha chiesto di rallentare. Riprova tra qualche minuto.",
+        "failed": "Esportazione non riuscita. Riprova."
+      }
+    }
+  },
+  "socialAccounts": {
+    "errors": {
+      "providerNotSupported": "Questa rete non può ancora essere collegata.",
+      "appNotConfigured": "L'app della piattaforma di questa rete non è configurata per il tuo spazio di lavoro."
+    },
+    "connectResult": {
+      "success": "Account collegato.",
+      "cancelled": "Il collegamento è stato annullato.",
+      "notFound": "Non è stato possibile completare il collegamento.",
+      "sessionExpired": "La sessione di collegamento è scaduta. Riprova a collegare.",
+      "permissionNotGranted": "L'account non è stato collegato perché non sono state concesse queste autorizzazioni: {permissions}.",
+      "accountUnsupported": "Questo tipo di account non può pubblicare. Usa un account professionale.",
+      "notSupported": "Questa rete non può ancora essere collegata.",
+      "failed": "Non è stato possibile collegare l'account. Riprova."
+    }
+  },
+  "composer": {
+    "publishTo": "Pubblica su",
+    "reconnect": "Ricollega",
+    "noDestinations": "Nessuna pagina o profilo connesso può ancora pubblicare.",
+    "sharedContent": "Contenuto condiviso",
+    "text": "Testo del post",
+    "textPlaceholder": "Scrivi il tuo post",
+    "link": "Link",
+    "linkPlaceholder": "https://example.com",
+    "linkInvalid": "Inserisci un link completo che inizi con https://",
+    "removeMedia": "Rimuovi file",
+    "addMedia": "Aggiungi foto o video",
+    "removeDestination": "Rimuovi destinazione",
+    "customise": "Personalizza per questo canale",
+    "usesSharedContent": "Usa il contenuto condiviso",
+    "channelText": "Testo per questo canale",
+    "channelTextPlaceholder": "Lascia vuoto per usare il testo condiviso",
+    "contentType": "Tipo di contenuto",
+    "previewEmpty": "Scegli una destinazione per vedere l’anteprima.",
+    "noText": "Nessun testo",
+    "justNow": "Adesso",
+    "linkInCaption": "Il link verrà aggiunto alla fine della didascalia.",
+    "previewMediaAlt": "File allegato {index}",
+    "previewMoreMedia": "+{count}",
+    "previewSlideLabel": "Diapositiva {current} di {total}",
+    "previewPrevious": "Diapositiva precedente",
+    "previewNext": "Diapositiva successiva",
+    "publishNow": "Pubblica ora",
+    "newPost": "Nuovo post",
+    "draftSaved": "Bozza salvata",
+    "noTargets": "Scegli almeno una destinazione per iniziare.",
+    "preview": "Anteprima",
+    "previewError": "Impossibile aggiornare l’anteprima.",
+    "issueCount": "Problemi da risolvere: {count}",
+    "saveDraft": "Salva bozza",
+    "retry": "Riprova",
+    "noAccountsTitle": "Nessun account collegato",
+    "noAccountsHint": "Collega un account nella scheda Collega per iniziare a scrivere post.",
+    "goToAccounts": "Vai a Collega",
+    "notEditable": "Questo post non può più essere modificato.",
+    "options": {
+      "shareToFeed": "Condividi anche nel feed",
+      "title": "Titolo",
+      "thumbOffsetMs": "Fotogramma di copertina (millisecondi)",
+      "privacyLevel": "Chi può vedere questo video",
+      "allowComment": "Commenta",
+      "allowDuet": "Duetto",
+      "allowStitch": "Stitch",
+      "commercialContent": "Dichiara contenuto commerciale",
+      "brandOrganic": "Il tuo brand",
+      "brandContent": "Contenuto brandizzato",
+      "isAigc": "Etichetta come contenuto generato dall’IA",
+      "coverTimestampMs": "Fotogramma di copertina (millisecondi)"
+    },
+    "contentTypes": {
+      "text": "Testo",
+      "link": "Link",
+      "image": "Immagine",
+      "video": "Video",
+      "reel": "Reel",
+      "carousel": "Carosello",
+      "story": "Storia"
+    },
+    "issues": {
+      "accountDisconnected": "Questo account è stato scollegato.",
+      "accountNeedsReauth": "Questo account deve essere ricollegato.",
+      "inboxDisconnected": "Questo canale è disconnesso.",
+      "inboxNeedsReconnect": "La connessione di questo canale è scaduta. Riconnettilo.",
+      "publishPermissionMissing": "L’autorizzazione di pubblicazione non è stata concessa per questo canale. Riconnettilo per consentire la pubblicazione.",
+      "contentTypeDisabled": "Questo tipo di contenuto non è ancora disponibile.",
+      "contentTypeNotSupported": "Questo social non supporta questo tipo di contenuto.",
+      "destinationInactive": "Questa destinazione è disattivata.",
+      "destinationNotFound": "Questa destinazione non è stata trovata.",
+      "linkNotSupported": "Questo tipo di contenuto non può includere un link.",
+      "linkRequired": "Serve un link.",
+      "mediaFormatNotSupported": "Un formato di file non è supportato.",
+      "mediaKindNotAllowed": "Un tipo di file non è consentito qui.",
+      "mediaTooFew": "Aggiungi altri file.",
+      "mediaTooLarge": "Un file è troppo grande.",
+      "mediaTooLong": "Un video è troppo lungo.",
+      "mediaTooMany": "Troppi file.",
+      "mediaTooShort": "Un video è troppo corto.",
+      "optionsInvalid": "Le impostazioni non sono valide.",
+      "textRequired": "Il testo è obbligatorio.",
+      "textTooLong": "Il testo è troppo lungo.",
+      "partsNotSupported": "Questa rete non pubblica parti di thread.",
+      "firstCommentNotSupported": "Questa rete non pubblica un primo commento.",
+      "tooManyParts": "Ci sono più parti di quante la rete ne consenta.",
+      "partTextRequired": "Questa parte richiede un testo.",
+      "partTextTooLong": "Questa parte è più lunga di quanto la rete consenta.",
+      "tooManyLinks": "Questo testo contiene più link di quanti ne consenta Threads (massimo 5)."
+    },
+    "publishStarted": "Pubblicazione avviata",
+    "publishRefused": "Il post non può essere pubblicato così com’è. Correggi i problemi indicati.",
+    "targetsStatus": "Destinazioni",
+    "viewPost": "Vedi post",
+    "retryTarget": "Riprova",
+    "markPublished": "Segna come pubblicato",
+    "retryReviewTitle": "Riprovare un post che potrebbe essere già online?",
+    "retryReviewDescription": "Questo post potrebbe essere già online. Riprovare può pubblicarlo una seconda volta. Controlla prima la pagina.",
+    "retryReviewConfirm": "Riprova comunque",
+    "status": {
+      "pending": "In attesa",
+      "publishing": "Pubblicazione in corso",
+      "processing": "Elaborazione",
+      "published": "Pubblicato",
+      "failed": "Non riuscito",
+      "cancelled": "Annullato",
+      "needsReview": "Da verificare"
+    },
+    "schedule": "Programma",
+    "scheduleAt": "Pubblica il",
+    "pickTime": "Scegli data e ora",
+    "scheduleTooSoon": "Scegli un orario ad almeno 2 minuti da adesso.",
+    "scheduled": "Post programmato.",
+    "repeatLabel": "Ripeti",
+    "repeatHint": "Un post ricorrente viene salvato come modello e non viene mai pubblicato direttamente. A ogni esecuzione viene programmata una copia.",
+    "repeatInvalid": "Completa le impostazioni di ripetizione per salvare.",
+    "repeatStateActive": "Ricorrente",
+    "repeatStatePaused": "In pausa",
+    "repeatStateEnded": "Serie terminata",
+    "repeatNextRun": "Prossima esecuzione: {date}",
+    "repeatPause": "Metti in pausa",
+    "repeatResume": "Riprendi",
+    "repeatEnd": "Termina serie",
+    "repeatUpdated": "Serie di ripetizione aggiornata",
+    "repeatScheduleOff": "La programmazione e la pubblicazione valgono per ogni copia, non per il modello.",
+    "moveMediaEarlier": "Sposta prima",
+    "moveMediaLater": "Sposta dopo",
+    "removeFromAllChannels": "Rimuovi da tutti i canali",
+    "removeTarget": "Rimuovi",
+    "removeTargetTitle": "Rimuovere questo post da {destination}?",
+    "removeTargetDescription": "Il post pubblicato viene rimosso da {destination} su {network}. Le altre destinazioni lo mantengono. L'operazione non può essere annullata.",
+    "removeTargetConfirm": "Rimuovi",
+    "removing": "Rimozione in corso…",
+    "removeFromChannelsTitle": "Rimuovere questo post dalle reti?",
+    "removeFromChannelsDescription": "Il post pubblicato viene rimosso da ogni rete che lo consente. Le reti senza funzione di eliminazione lo mantengono. L'operazione non può essere annullata.",
+    "removeFromChannelsConfirm": "Rimuovi",
+    "removeCancel": "Annulla",
+    "removeRequested": "{count, plural, one {Rimozione avviata per # destinazione.} other {Rimozione avviata per # destinazioni.}}",
+    "removeUnsupported": "{count, plural, one {# destinazione non può essere rimossa tramite l'API della rete; rimuovila nell'app.} other {# destinazioni non possono essere rimosse tramite l'API delle reti; rimuovile nelle app.}}",
+    "removedFromChannel": "Rimosso dalla rete",
+    "removalPermissionMissing": "Ricollega questo account per consentire l'eliminazione dei post.",
+    "removalQueueFailed": "Non è stato possibile mettere in coda la rimozione. Riprova.",
+    "postMessageQuotaExceeded": "La quota di messaggi di questo account è esaurita, quindi questo post non è stato pubblicato. Passa a un piano superiore o attendi il prossimo periodo di fatturazione, poi riprova.",
+    "tiktokLoading": "Caricamento delle impostazioni dell’account TikTok…",
+    "tiktokUnavailable": "Impossibile caricare le impostazioni dell’account TikTok. Riprova.",
+    "tiktokCreator": "Pubblicazione sull’account TikTok {nickname}",
+    "tiktokCannotPost": "Questo account TikTok non può pubblicare al momento. Riprova più tardi.",
+    "tiktokPrivacyPlaceholder": "Seleziona chi può vedere",
+    "tiktokInteractions": "Consenti agli altri di",
+    "tiktokInteractionDisabled": "Disattivato nelle impostazioni TikTok di questo account",
+    "tiktokYourBrand": "Il tuo brand",
+    "tiktokBrandedContent": "Contenuto brandizzato",
+    "tiktokLabelPromotional": "Il tuo video sarà etichettato come “Contenuto promozionale”.",
+    "tiktokLabelPaid": "Il tuo video sarà etichettato come “Collaborazione a pagamento”.",
+    "tiktokCommercialRequired": "Indica se il tuo contenuto promuove te stesso, una terza parte o entrambi.",
+    "tiktokBrandedNotPrivate": "La visibilità del contenuto brandizzato non può essere privata.",
+    "tiktokConsentMusic": "Pubblicando accetti la <music>Conferma di utilizzo della musica</music> di TikTok.",
+    "tiktokConsentBranded": "Pubblicando accetti la <branded>Policy sui contenuti brandizzati</branded> e la <music>Conferma di utilizzo della musica</music> di TikTok.",
+    "tiktokMaxDuration": "Il video più lungo che questo account può pubblicare dura {seconds} secondi.",
+    "tiktokProcessingNote": "Dopo la pubblicazione, il video può richiedere alcuni minuti per essere elaborato e comparire sul profilo.",
+    "tiktokPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Tutti",
+      "MUTUAL_FOLLOW_FRIENDS": "Amici",
+      "FOLLOWER_OF_CREATOR": "Follower",
+      "SELF_ONLY": "Solo io"
+    },
+    "partsTitle": "Parti del thread",
+    "partsHint": "Ogni parte viene pubblicata come risposta alla precedente, subito dopo il post principale.",
+    "partLabel": "Parte {number}",
+    "partPlaceholder": "Scrivi la parte successiva",
+    "partMoveUp": "Sposta la parte in su",
+    "partMoveDown": "Sposta la parte in giù",
+    "partRemove": "Rimuovi la parte",
+    "partsAdd": "Aggiungi parte",
+    "partsRemaining": "{count, plural, one {Si può aggiungere ancora # parte} other {Si possono aggiungere ancora # parti}}",
+    "firstCommentTitle": "Primo commento",
+    "firstCommentPlaceholder": "Pubblicato come commento subito dopo il post",
+    "aiAssist": "Scrivi con l’IA",
+    "aiPrivacy": "Il testo che fornisci viene inviato al provider di IA che scegli qui sotto. Non viene salvato né pubblicato nulla finché non lo inserisci.",
+    "aiIntegration": "Integrazione IA",
+    "aiNoIntegration": "Nessuna integrazione IA è ancora collegata.",
+    "aiConnectIntegration": "Collega un'integrazione IA",
+    "aiMode": "Cosa deve fare l’IA?",
+    "aiModes": {
+      "write": "Scrivere un nuovo post",
+      "rewrite": "Riscrivere",
+      "shorten": "Accorciare",
+      "expand": "Ampliare",
+      "tone": "Cambiare il tono",
+      "fit": "Adattare al limite della destinazione",
+      "hashtags": "Suggerisci hashtag"
+    },
+    "aiTone": "Tono",
+    "aiTones": {
+      "friendly": "Amichevole",
+      "professional": "Professionale",
+      "casual": "Informale",
+      "playful": "Giocoso",
+      "formal": "Formale",
+      "persuasive": "Persuasivo",
+      "inspiring": "Ispirante"
+    },
+    "aiBrief": "Di cosa parla il post?",
+    "aiBriefPlaceholder": "Ad esempio: annuncia i saldi del weekend, 20% di sconto",
+    "aiUsesPostText": "Usa il testo del post qui sopra.",
+    "aiNeedsPostText": "Scrivi prima il testo del post.",
+    "aiFitNeedsDestination": "Scegli prima una destinazione.",
+    "aiGenerate": "Genera",
+    "aiGenerating": "Scrittura in corso…",
+    "aiSuggestion": "Suggerimento",
+    "aiCutToLimit": "Tagliato al limite di {limit, plural, one {# carattere} other {# caratteri}}.",
+    "aiInsert": "Inserisci alla fine",
+    "aiReplace": "Sostituisci il testo del post",
+    "aiHashtags": "Hashtag",
+    "aiEmoji": "Emoji",
+    "aiCallToAction": "Invito all'azione",
+    "aiCallToActionText": "Testo dell'invito all'azione (facoltativo)",
+    "aiCallToActionPlaceholder": "Ad esempio: Prenota il tuo tavolo oggi",
+    "aiVariants": "Opzioni",
+    "aiPerNetwork": "Scrivi per canale",
+    "aiPerNetworkHint": "Una versione nello stile di ciascuna rete.",
+    "aiOption": "Opzione {number}",
+    "aiApplyTo": "Applica a {network}",
+    "aiApplyToEach": "Applica a ogni canale",
+    "aiHashtagPick": "Fai clic su un hashtag per aggiungerlo al post.",
+    "aiErrors": {
+      "modelNotChosen": "Scegli un'integrazione IA e un modello per scrivere con l'IA.",
+      "needsReconfiguration": "L'integrazione IA scelta è mancante, disattivata o non valida.",
+      "rateLimited": "Troppe richieste all’IA. Riprova tra un momento.",
+      "timeout": "Il modello di IA non ha risposto in tempo. Riprova.",
+      "provider": "Il fornitore di IA non è riuscito a scrivere il testo. Riprova.",
+      "inProgress": "È già in corso una richiesta all’IA.",
+      "blocked": "Il piano o la prova di questo spazio di lavoro è scaduto.",
+      "generic": "Impossibile scrivere il testo. Riprova."
+    },
+    "snippets": "Frammenti",
+    "snippetsKinds": {
+      "signature": "Firma",
+      "hashtags": "Hashtag",
+      "text": "Testo"
+    },
+    "snippetsLoadFailed": "Impossibile caricare i frammenti.",
+    "snippetsEmpty": "Ancora nessun frammento.",
+    "snippetsSignature": "Firma",
+    "snippetsSignatureHint": "Aggiunta una sola volta alla fine del testo quando crei il post. Le destinazioni con un testo proprio non la ricevono.",
+    "snippetsSignatureChosen": "Firma: {name}",
+    "snippetsManage": "Gestisci frammenti",
+    "snippetsName": "Nome",
+    "snippetsKind": "Tipo",
+    "snippetsContent": "Testo",
+    "snippetsAdd": "Aggiungi frammento",
+    "snippetsSaved": "Frammento salvato.",
+    "snippetsDeleted": "Frammento eliminato.",
+    "snippetsNameTaken": "Esiste già un frammento con questo nome.",
+    "targetSets": "Gruppi di pagine",
+    "targetSetsLoadFailed": "Impossibile caricare i gruppi.",
+    "targetSetsEmpty": "Nessun gruppo salvato.",
+    "targetSetsName": "Nome del gruppo",
+    "targetSetsNamePlaceholder": "Dai un nome al gruppo…",
+    "targetSetsSave": "Salva",
+    "targetSetsNeedsSelection": "Seleziona le pagine da salvare come gruppo.",
+    "targetSetsSaved": "Gruppo salvato.",
+    "targetSetsDeleted": "Gruppo eliminato.",
+    "targetSetsNameTaken": "Esiste già un gruppo con questo nome.",
+    "targetSetsApplied": "Selezionate le pagine di “{name}”.",
+    "targetSetsSkipped": "{count, plural, one {# pagina è stata saltata perché richiede attenzione.} other {# pagine sono state saltate perché richiedono attenzione.}}",
+    "destinationState": {
+      "ready": "Pronto per la pubblicazione",
+      "inboxDisconnected": "Disconnesso",
+      "needsReconnect": "Connessione scaduta",
+      "permissionMissing": "Autorizzazione di pubblicazione non concessa"
+    },
+    "destinationPause": {
+      "until": "In pausa fino a {time}",
+      "reason": {
+        "limitReached": "La rete ha limitato le pubblicazioni di questo account. I post attendono e escono dopo la pausa.",
+        "accountRestricted": "La rete ha limitato questo account. I post attendono e escono dopo la pausa.",
+        "spamRisk": "La rete ha segnalato l'attività di questo account come rischio spam. I post attendono e escono dopo la pausa."
+      }
+    },
+    "viaFacebook": "tramite Facebook",
+    "openProfile": "Apri {name} su {network}",
+    "someNeedAttention": "Alcune pagine o profili non possono pubblicare finché non li riconnetti.",
+    "viewPosts": "Vedi",
+    "queue": {
+      "modeLabel": "Quando pubblicare",
+      "atTime": "Scegli un orario",
+      "next": "Aggiungi alla coda",
+      "top": "Pubblica per primo",
+      "nextHint": "Pubblicato nella prossima fascia libera di ogni pagina.",
+      "topHint": "Pubblicato nella fascia più vicina; i post in coda slittano di una fascia.",
+      "noDestination": "Seleziona una pagina per vedere i suoi orari di pubblicazione.",
+      "noSchedule": "{names} non ha orari di pubblicazione configurati.",
+      "setUpSlots": "Configura gli orari di pubblicazione"
+    },
+    "targetOwnTime": "Orario separato per questo canale",
+    "targetTimeInvalid": "Scegli un orario tra 2 minuti e 1 anno da adesso.",
+    "targetMediaOwn": "File diversi per questo canale",
+    "targetMediaNone": "Nessun file: questo canale pubblica senza file.",
+    "occurrencesUpcoming": "Prossime esecuzioni",
+    "occurrencesNoUpcoming": "Nessuna esecuzione in arrivo.",
+    "occurrenceSkip": "Salta",
+    "occurrenceRestore": "Ripristina",
+    "occurrenceSkipped": "Esecuzione saltata.",
+    "occurrenceRestored": "Esecuzione ripristinata.",
+    "occurrencesHistory": "Mostra esecuzioni passate",
+    "occurrencesHideHistory": "Nascondi esecuzioni passate",
+    "occurrencesLoadFailed": "Impossibile caricare le esecuzioni.",
+    "occurrencesNoHistory": "Ancora nessuna esecuzione.",
+    "occurrencesLoadMore": "Carica altro",
+    "occurrenceOpen": "Apri il post",
+    "targetSetsUpdated": "Gruppo aggiornato.",
+    "targetSetsMembers": "Pagine in questo gruppo",
+    "targetSetsNeedsMember": "Mantieni almeno una pagina.",
+    "occurrenceOutcomes": {
+      "created": "Programmato",
+      "excluded": "Saltata",
+      "missed": "Persa",
+      "skipped": "Non creato"
+    }
+  },
+  "postCommentVariables": {
+    "group": "Commento al post",
+    "postLink": "Link del post",
+    "postText": "Testo del post",
+    "postPublishedAt": "Data di pubblicazione del post",
+    "postPageName": "Nome della pagina del post",
+    "postId": "ID del post",
+    "commentText": "Testo del commento",
+    "commentId": "ID del commento"
+  },
+  "metaBusinessAgent": {
+    "title": "Agente Meta AI",
+    "adminOnly": "Solo i super amministratori dello spazio di lavoro possono modificarlo.",
+    "done": "Fatto",
+    "checkAgain": "Ricontrolla",
+    "note": "Quando è attivo, Meta AI risponde per primo alle nuove conversazioni. Il tuo team può subentrare in qualsiasi conversazione da Inbox. Fatturazione e instradamento si gestiscono in <manager>WhatsApp Manager</manager>.",
+    "status": {
+      "off": "Disattivato",
+      "turnOff": "Disattiva",
+      "onTestNumbers": "Attivo · solo numeri di test",
+      "onEveryone": "Attivo · tutti",
+      "essentials": "Informazioni di base: {done} su {total}"
+    },
+    "states": {
+      "notSetUp": {
+        "title": "Lascia che Meta AI risponda ai tuoi clienti",
+        "description": "L'IA di Meta risponde su questo numero WhatsApp usando le informazioni della tua attività, le FAQ e le istruzioni. Puoi provarla qui prima che qualsiasi cliente la veda. Il tuo team può comunque subentrare da Inbox.",
+        "action": "Configura"
+      },
+      "preparing": {
+        "title": "Meta sta preparando il tuo agente…",
+        "description": "Di solito ci vuole meno di un minuto."
+      },
+      "termsRequired": {
+        "title": "Accetta i termini di Meta per Meta AI",
+        "description": "Meta richiede che il titolare dell'attività accetti i suoi termini una sola volta in WhatsApp Manager → Strumenti dell'account → Meta Business Agent. Torna qui quando hai finito.",
+        "open": "Apri WhatsApp Manager"
+      },
+      "unavailable": {
+        "title": "Meta AI non è disponibile per questo numero",
+        "reason": "Meta indica: “{reason}”",
+        "noReason": "Meta al momento non offre Meta AI per questo numero. Non c'è nulla che non vada nella tua configurazione. Ricontrolla più tardi.",
+        "technicalDetails": "Dettagli tecnici"
+      },
+      "noAccess": {
+        "title": "Impossibile raggiungere Meta AI per questo numero",
+        "description": "Alla connessione WhatsApp manca un'autorizzazione. Riconnetti il numero per risolvere.",
+        "action": "Riconnetti WhatsApp"
+      },
+      "notSupported": {
+        "title": "Meta AI non è disponibile su questo canale",
+        "description": "Per ora gli agenti Meta AI sono supportati solo sui numeri WhatsApp."
+      },
+      "loadFailed": {
+        "title": "Impossibile caricare l'agente Meta AI",
+        "description": "Meta non ha risposto. Riprova tra un momento."
+      },
+      "missingEssentials": "Aggiungi le informazioni di base qui sotto così l'IA potrà rispondere bene. Puoi già provare la chat di prova.",
+      "offReady": "Pronto per la prova. Falle qualche domanda nella chat di test.",
+      "offTried": "Poi aggiungi il tuo telefono per provarla su WhatsApp reale.",
+      "offWithTesters": "{count, plural, one {# numero di test aggiunto} other {# numeri di test aggiunti}}. Attiva per far rispondere l'IA solo a loro.",
+      "onTestNoTesters": "Attivo, ma ancora nessun numero di test — nessuno riceve risposte dall'IA.",
+      "onTest": "Risponde a {count, plural, one {# tuo numero di test} other {# tuoi numeri di test}}. L'IA non risponde a nessun altro.",
+      "onTestMember": "Risponde a {count, plural, one {# numero di test} other {# numeri di test}}.",
+      "onEveryone": "Risponde a tutti. Invia un messaggio di test per verificare che le risposte arrivino. Il tuo team può subentrare da Inbox.",
+      "instructionsInReview": "Meta sta esaminando le tue istruzioni. Nel frattempo puoi provare la chat di prova.",
+      "onTestUnknownCount": "Risponde ai tuoi numeri di prova. L'IA non risponde a nessun altro.",
+      "preparingStale": {
+        "title": "Meta lo sta ancora preparando",
+        "description": "Meta ci sta mettendo più del solito. Ricontrolla tra un minuto."
+      }
+    },
+    "checklist": {
+      "businessInfo": {
+        "title": "Informazioni sull'attività",
+        "empty": "Spiega all'agente cos'è e di cosa si occupa la tua attività",
+        "summary": "{count, plural, one {# campo compilato} other {# campi compilati}}"
+      },
+      "faqs": {
+        "title": "FAQ",
+        "empty": "Aggiungi le domande che i clienti pongono più spesso",
+        "summary": "{count, plural, one {# domanda} other {# domande}}"
+      },
+      "instructions": {
+        "title": "Istruzioni",
+        "empty": "Indica all'agente come comportarsi in una determinata situazione",
+        "total": "{count, plural, one {# istruzione} other {# istruzioni}}",
+        "active": "{count} attive",
+        "inReview": "{count} in revisione",
+        "blocked": "{count} bloccate",
+        "inReviewHelp": "Meta la sta esaminando. Può richiedere un po' di tempo; nel frattempo prova la chat di prova.",
+        "blockedHelp": "Meta l'ha bloccata. Modificala e rimuovi i dati privati, come numeri di telefono o ID."
+      },
+      "storeConnection": {
+        "title": "Connessione al negozio"
+      }
+    },
+    "testChat": {
+      "title": "Prova il tuo agente",
+      "description": "Gratis. Mai inviato ai clienti.",
+      "newChat": "Nuova chat",
+      "newChatConfirm": {
+        "title": "Iniziare una nuova chat?",
+        "description": "Questa conversazione verrà cancellata.",
+        "confirm": "Inizia nuova chat"
+      },
+      "inputLabel": "Scrivi come cliente",
+      "placeholder": "Chiedi come farebbe un cliente…",
+      "starterHours": "Quali sono i vostri orari di apertura?",
+      "starterReturns": "Posso restituire un prodotto?",
+      "handoverMissing": "Per l'ultima domanda l'agente passerebbe la conversazione al tuo team: mancano delle informazioni.",
+      "handoverOther": "Per l'ultima domanda l'agente passerebbe la conversazione al tuo team.",
+      "addBusinessInfo": "Aggiungila alle informazioni sull'attività",
+      "steps": {
+        "title": "Perché l'IA ha risposto così?",
+        "model": "Ha pensato alla risposta",
+        "tool": "Ha usato {toolName}",
+        "toolWithStatus": "Ha usato {toolName} — {status}",
+        "statusSuccess": "riuscito",
+        "statusError": "non riuscito",
+        "statusTimeout": "scaduto",
+        "seconds": "{seconds} s",
+        "totalSeconds": "{seconds} s in totale",
+        "technicalDetails": "Dettagli tecnici",
+        "rawToolName": "Nome dello strumento secondo Meta",
+        "toolInput": "Input dello strumento",
+        "toolOutput": "Output dello strumento",
+        "modelOutput": "Anteprima dell'output del modello",
+        "turnId": "turno {turnId}",
+        "truncated": "Parte del testo è stata tagliata perché troppo lunga.",
+        "unavailable": "I dettagli non sono disponibili per questa risposta.",
+        "seeAll": "Vedi tutti i passaggi di questa chat",
+        "checkAgain": "Ricontrolla",
+        "loadMore": "Carica altro"
+      },
+      "components": {
+        "previewLabel": "Anteprima — non cliccabile",
+        "technicalDetails": "Dettagli tecnici",
+        "catalog": "Catalogo",
+        "image": "Immagine",
+        "video": "Video",
+        "document": "Documento",
+        "flow": "Apre un modulo WhatsApp",
+        "unsupported": "Anteprima non disponibile",
+        "product": "Prodotto",
+        "productCount": "{count, plural, one {# prodotto} other {# prodotti}}",
+        "technical": {
+          "id": "ID del componente",
+          "host": "Host del link",
+          "imageHost": "Host dell'immagine",
+          "flowId": "ID del Flow",
+          "productIds": "ID dei prodotti",
+          "originalType": "Tipo inviato da Meta"
+        }
+      },
+      "noReplyReasons": {
+        "title": "L'IA non ha risposto.",
+        "handedOver": "Ha passato questa chat al tuo team, quindi ha smesso di rispondere.",
+        "generic": "Ha scelto di non rispondere a questo messaggio.",
+        "startNewChat": "Avvia una nuova chat per provare di nuovo"
+      },
+      "addFaqHint": "Per risolvere, aggiungi una FAQ o un'istruzione che copra questa domanda."
+    },
+    "businessInfo": {
+      "title": "Informazioni sull'attività",
+      "description": "Scrivile come se stessi istruendo un nuovo collaboratore. Lascia vuoto un campo se non è pertinente.",
+      "fields": {
+        "description": "Informazioni sulla tua attività",
+        "openingHours": "Orari di apertura",
+        "email": "E-mail di contatto",
+        "address": "Indirizzo",
+        "paymentMethods": "Metodi di pagamento",
+        "deliveryAndShipping": "Consegna e spedizione",
+        "returnPolicy": "Resi e rimborsi",
+        "howToOrder": "Come ordinare"
+      }
+    },
+    "faqs": {
+      "title": "FAQ",
+      "description": "Le domande che i clienti pongono spesso, con la risposta che vuoi dare.",
+      "add": "Aggiungi domanda",
+      "question": "Domanda",
+      "answer": "Risposta",
+      "empty": "Ancora nessuna domanda.",
+      "savedNote": "Salvato subito su Meta · {count, plural, one {# domanda} other {# domande}}",
+      "contentRejected": "Meta non ha accettato questa risposta. Rimuovi i dati personali, come i numeri di telefono privati, quindi salva di nuovo.",
+      "editQuestion": "Modifica domanda",
+      "deleteQuestion": "Elimina domanda"
+    },
+    "instructions": {
+      "title": "Istruzioni",
+      "description": "Indica all'agente come comportarsi in una determinata situazione. Meta controlla ogni istruzione prima di usarla.",
+      "add": "Aggiungi istruzione",
+      "name": "Nome",
+      "whenToUse": "Quando deve applicarsi?",
+      "body": "Cosa deve fare l'agente?",
+      "personalDataHint": "Evita i dati personali (numeri di telefono, documenti d'identità). Meta blocca le istruzioni che li contengono.",
+      "empty": "Ancora nessuna istruzione.",
+      "when": "Quando: {text}",
+      "status": {
+        "active": "Attiva",
+        "inReview": "In revisione",
+        "blocked": "Bloccata"
+      }
+    },
+    "storeConnection": {
+      "title": "Connetti il tuo negozio",
+      "description": "Così Meta AI potrà rispondere a “avete…?”, “quanto costa…?” e “siete aperti adesso?” con dati in tempo reale.",
+      "canRead": "Meta AI può leggere",
+      "readProducts": "Prodotti in vendita: nome, prezzo, disponibilità, foto, link al negozio",
+      "readStore": "Orari del negozio, indirizzo, opzioni di pagamento e consegna",
+      "cannotSee": "Meta AI non può vedere",
+      "cannotSeeItems": "Ordini, contatti, conversazioni o qualsiasi altro dato del tuo spazio di lavoro",
+      "disconnectNote": "Puoi disconnetterti in qualsiasi momento. L'accesso si interrompe subito.",
+      "confirm": "Connetti il negozio",
+      "tryAgain": "Riprova",
+      "failed": "Meta non è riuscita a completare la connessione. Non è stato condiviso nulla.",
+      "disconnectTitle": "Disconnettere il negozio?",
+      "disconnectDescription": "Meta AI non potrà più consultare i tuoi prodotti o gli orari di apertura. L'accesso si interrompe subito.",
+      "errors": {
+        "invalidAppUrl": "L'indirizzo del tuo spazio di lavoro non è raggiungibile da Internet, quindi Meta non può connettersi.",
+        "nameTaken": "Esiste già su Meta un'altra connessione con lo stesso nome per questo numero.",
+        "providerRejected": "Meta non ha accettato la connessione. Non è stato condiviso nulla.",
+        "providerUnavailable": "Meta non ha risposto. Non è stato condiviso nulla. Riprova tra un momento.",
+        "toolSetupFailed": "Meta non è riuscita a configurare le ricerche nel negozio. Non è stato condiviso nulla.",
+        "smokeTestFailed": "La connessione è stata creata, ma la ricerca di prova non è riuscita. Non è stato condiviso nulla."
+      }
+    },
+    "enable": {
+      "visible": "Vedrai le conversazioni di Meta AI in Inbox.",
+      "notVisible": "Non vedrai le conversazioni di Meta AI in Inbox finché non serve una persona.",
+      "turnOnVisibility": "Attiva la visibilità in Business Suite",
+      "routingPath": "Business Suite → Settings → WhatsApp accounts → il tuo account → Conversation routing",
+      "payment": "Meta ha rifiutato di attivare l'IA per tutti. Di solito significa che l'account Meta Business Agent non ha un metodo di pagamento. Aggiungine uno (Fatturazione e pagamenti → Account → Account Meta Business Agent) e controlla l'instradamento delle conversazioni.",
+      "addBilling": "Aggiungi in Meta Billing",
+      "routing": "Scegli Meta Business Agent come primo a rispondere su questo numero.",
+      "review": "Meta sta ancora esaminando questo agente. Riprova quando la revisione sarà terminata.",
+      "openBusinessSuite": "Apri Business Suite",
+      "afterFixing": "Dopo aver risolto in Meta, premi di nuovo «{action}»."
+    },
+    "disable": {
+      "title": "Disattivare Meta AI?",
+      "description": "Meta AI smette subito di rispondere. Le conversazioni che stava gestendo tornano al tuo bot quando il cliente scrive di nuovo. Se lo riattivi in seguito, risponderà solo alle nuove conversazioni.",
+      "newCustomers": "I nuovi clienti tornano automaticamente al tuo bot. Flow, parole chiave e il tuo agente IA riprendono a funzionare.",
+      "confirm": "Disattiva"
+    },
+    "errors": {
+      "termsRequired": "Accetta prima i termini di Meta per Meta AI in WhatsApp Manager.",
+      "noAccess": "Meta ha rifiutato la connessione a questo numero. Riconnetti WhatsApp e riprova.",
+      "notSetUp": "Configura prima l'agente Meta AI per questo numero.",
+      "rateLimited": "Troppe richieste. Attendi un momento e riprova.",
+      "unavailable": "Meta non ha risposto. Riprova tra un momento.",
+      "busy": "È in corso un'altra modifica. Riprova tra un momento.",
+      "contentRejected": "Meta non ha accettato questo contenuto. Rimuovi i dati personali, come i numeri di telefono privati, quindi salva di nuovo.",
+      "outcomeUnknown": "Meta potrebbe aver salvato questa modifica, ma non è stato possibile confermarlo. Ricarica e verifica prima di riprovare.",
+      "businessInfoReset": "Meta ha svuotato le informazioni della tua attività rimuovendo un campo e non è riuscita a salvare il resto. Inseriscile di nuovo.",
+      "conflict": "Meta ha modificato questo elemento contemporaneamente. Riprova.",
+      "paymentRequired": "Meta ha rifiutato di attivare l'IA per tutti. Di solito significa che l'account Meta Business Agent non ha un metodo di pagamento. Aggiungine uno (Fatturazione e pagamenti → Account → Account Meta Business Agent) e controlla l'instradamento delle conversazioni.",
+      "routingSetupRequired": "In Meta, scegli Meta Business Agent come primo a rispondere su questo numero.",
+      "reviewRequired": "Meta sta ancora esaminando questo agente. Riprova quando la revisione sarà terminata.",
+      "storeEmpty": "Aggiungi prima almeno un prodotto al tuo negozio.",
+      "budgetChanged": "I limiti sono cambiati altrove. Ricaricali e riprova.",
+      "budgetInvalid": "Questi limiti non sono validi. Controlla ogni riga.",
+      "connectorManaged": "ChatbotX gestisce questa connessione, quindi non può essere modificata qui.",
+      "fileChanged": "Il file è cambiato dopo il caricamento. Caricalo di nuovo.",
+      "fileTooLarge": "Il file supera i 100 MB.",
+      "fileTypeUnsupported": "Meta non accetta questo tipo di file.",
+      "nameTaken": "Esiste già una connessione o un'azione con questo nome.",
+      "testNumbersFull": "L'elenco di test è pieno. Rimuovi un numero per aggiungerne un altro.",
+      "tooManyUploads": "Troppi caricamenti sono incompleti. Aspetta che uno finisca.",
+      "unexpectedResponse": "Meta ha risposto in un modo che non siamo riusciti a leggere. Riprova tra un momento.",
+      "uploadNotFound": "Questo caricamento non esiste più. Carica di nuovo il file.",
+      "workspaceDeletionStarted": "Questo spazio di lavoro è in fase di eliminazione."
+    },
+    "optional": "Facoltativo",
+    "adminOnlyNote": "Solo gli amministratori possono modificarlo",
+    "actions": {
+      "addBusinessInfo": "Aggiungi info aziendali",
+      "addFaqs": "Aggiungi FAQ",
+      "addInstructions": "Aggiungi istruzioni",
+      "tryTestChat": "Provala nella chat di test",
+      "addPhoneAsTestNumber": "Aggiungi il tuo telefono come numero di test",
+      "turnOnForTestNumbers": "Attiva per i numeri di test",
+      "addTestNumber": "Aggiungi un numero di test",
+      "messageFromTestPhone": "Scrivi alla tua azienda da un telefono di test",
+      "answerEveryone": "Rispondi a tutti",
+      "editInstructions": "Modifica le istruzioni"
+    },
+    "setup": {
+      "change": "Modifica",
+      "toggleSection": "Mostra o nascondi questa sezione",
+      "unavailable": "Impossibile controllare al momento",
+      "pills": {
+        "done": "Fatto",
+        "toDo": "Da fare",
+        "none": "Nessuno",
+        "unknown": "Sconosciuto",
+        "connected": "Connesso",
+        "connecting": "Connessione…",
+        "disconnecting": "Disconnessione…",
+        "failed": "Non riuscito",
+        "notConnected": "Non connesso",
+        "reading": "Lettura…",
+        "stillReading": "Lettura ancora in corso",
+        "ready": "Pronto",
+        "problem": "Problema",
+        "needsAttention": "Richiede attenzione",
+        "off": "Disattivato",
+        "testOnly": "Solo test",
+        "everyone": "Tutti",
+        "flagged": "{count} da controllare",
+        "default": "Predefinito",
+        "customised": "Personalizzato",
+        "inReview": "In revisione",
+        "blocked": "Bloccata"
+      },
+      "knows": {
+        "title": "1 · Cosa sa l'IA",
+        "description": "Risponde solo in base a ciò che aggiungi qui."
+      },
+      "canDo": {
+        "title": "2 · Cosa può fare l'IA",
+        "description": "Lascia che cerchi informazioni per i clienti."
+      },
+      "answers": {
+        "title": "3 · A chi risponde l'IA",
+        "description": "Inizia con il tuo telefono, poi aprila a tutti."
+      },
+      "files": {
+        "title": "File",
+        "added": "{count} aggiunti",
+        "summary": "{count, plural, one {# file aggiunto} other {# file aggiunti}}",
+        "empty": "Listini, guide e policy che l'IA può leggere"
+      },
+      "websites": {
+        "title": "Siti web",
+        "summary": "{count, plural, one {# sito} other {# siti}}",
+        "readingNote": "la lettura può richiedere diversi minuti",
+        "stillReadingNote": "oltre 1 ora — controlla che il sito sia pubblico",
+        "failedNote": "{count} non sono stati letti",
+        "empty": "Lascia che l'IA legga il tuo sito web"
+      },
+      "store": {
+        "title": "Il tuo negozio ChatbotX",
+        "connected": "Prodotti, scorte e orari di apertura · ordini e contatti restano privati",
+        "connecting": "Connessione…",
+        "disconnecting": "Disconnessione…",
+        "failed": "L'ultimo tentativo di connessione non è riuscito",
+        "notConnected": "Lascia che l'IA consulti i tuoi prodotti e gli orari di apertura",
+        "stale": "Connessione ancora in corso su Meta. Ricontrolla tra un minuto."
+      },
+      "connections": {
+        "title": "Collega la tua API (per sviluppatori)",
+        "empty": "Lascia che l'IA chiami i tuoi sistemi, ad esempio per lo stato degli ordini o le prenotazioni",
+        "summary": "{count, plural, one {# connessione} other {# connessioni}}",
+        "problems": "{count} richiedono attenzione"
+      },
+      "audience": {
+        "title": "Risposte",
+        "everyone": "Tutti",
+        "testNumbers": "Solo numeri di test ({count})",
+        "testNumbersUnknown": "Solo numeri di test",
+        "offWithTesters": "Solo numeri di test ({count}) una volta attivata",
+        "offNobody": "Nessuno — l'IA è disattivata"
+      },
+      "noReply": {
+        "title": "Nessuna risposta rilevata",
+        "autoTaken": "Il bot ha preso in carico {count, plural, one {# chat} other {# chat}} negli ultimi 7 giorni",
+        "flagged": "{count, plural, one {# chat richiede} other {# chat richiedono}} una persona (il bot non è riuscito a riprendere il controllo)",
+        "pending": "{count, plural, one {# cliente è} other {# clienti sono}} in attesa di una risposta (meno di 5 minuti)",
+        "allClear": "Ogni cliente fuori dall'elenco di test ha ricevuto una risposta",
+        "allClearEveryone": "Nessun cliente è in attesa di una risposta",
+        "monitoringUnavailable": "Non possiamo sapere se i clienti fuori dalla lista di prova hanno ricevuto risposta. ChatbotX deve poter riprendere le chat e vederle: controlla l'instradamento delle conversazioni in Meta.",
+        "idle": "Controllato solo mentre l'IA risponde solo ai numeri di test",
+        "openInbox": "Apri in Inbox",
+        "openRouting": "Apri le impostazioni di instradamento"
+      },
+      "behaviour": {
+        "title": "Passaggio al team e follow-up",
+        "letsGo": "L'IA si fa da parte dopo aver passato la chat al tuo team",
+        "keepsChat": "L'IA mantiene la chat dopo averla passata al tuo team",
+        "followUpOn": "fa follow-up ai clienti silenziosi",
+        "followUpOff": "nessun follow-up",
+        "phrases": "{count, plural, one {# frase da evitare} other {# frasi da evitare}}"
+      },
+      "usageLimits": {
+        "title": "4 · Limiti di utilizzo dell'IA",
+        "description": "Si applica a ogni numero del tuo portfolio aziendale.",
+        "noLimit": "Nessun limite · si applica all'intero portfolio {portfolio}",
+        "limits": "{count, plural, one {# limite} other {# limiti}} · si applica all'intero portfolio {portfolio}",
+        "unknown": "Non abbiamo trovato il portfolio aziendale di questo numero",
+        "loadFailed": "Non siamo riusciti a caricare i tuoi limiti di utilizzo.",
+        "noLimitUnnamed": "Nessun limite · si applica a tutto il tuo account aziendale",
+        "limitsUnnamed": "{count, plural, one {# limite} other {# limiti}} · si applica a tutto il tuo account aziendale"
+      }
+    },
+    "goLive": {
+      "title": "Vai online in sicurezza",
+      "description": "Prova prima l'IA sul tuo telefono. Finché non scegli “Rispondi a tutti”, gli altri clienti non ricevono risposte dell'IA; il bot può rispondere loro circa 5 minuti dopo.",
+      "back": "Indietro",
+      "next": {
+        "next": "Avanti",
+        "doneNext": "Fatto, avanti",
+        "itWorks": "Funziona, avanti",
+        "turnOn": "Attiva per i numeri di test",
+        "checkRouting": "Controlla l'instradamento",
+        "tryAgain": "Riprova",
+        "answerEveryone": "Rispondi a tutti",
+        "finish": "Fine"
+      },
+      "steps": {
+        "testChat": {
+          "title": "Provala nella chat di test",
+          "body": "Chiedi ciò che i clienti chiedono di solito. Non viene inviato nulla a nessuno."
+        },
+        "testNumbers": {
+          "title": "Aggiungi numeri di test",
+          "body": "Aggiungi il tuo numero WhatsApp (fino a 20 persone). All'inizio solo questi numeri ricevono risposte dall'IA."
+        },
+        "routing": {
+          "title": "Controlla l'instradamento",
+          "body": "L'attivazione è una modifica in tempo reale, anche per i numeri di prova: ChatbotX smette di essere il primo a rispondere alle chat su questo numero."
+        },
+        "turnOn": {
+          "title": "Attiva per i numeri di test",
+          "body": "Attiviamo l'IA solo per i numeri di test, poi verifichiamo con Meta cosa è cambiato."
+        },
+        "testPhone": {
+          "title": "Scrivi da un telefono di test",
+          "body": "Da un telefono di test, avvia una nuova chat con {phoneNumber}.\nVerifica che l'IA risponda, poi prendi in carico la chat da Inbox."
+        },
+        "everyone": {
+          "title": "Rispondi a tutti",
+          "body": "L'IA risponde a ogni nuova chat. Il tuo team può comunque subentrare da Inbox."
+        },
+        "confirmReply": {
+          "title": "Conferma una risposta reale",
+          "body": "Invia un messaggio da un telefono che non è un numero di test e verifica che l'IA risponda."
+        }
+      },
+      "testNumbers": {
+        "count": "{count, plural, one {# numero di test} other {# numeri di test}} finora"
+      },
+      "routing": {
+        "heading": "Prima di attivare · instradamento attuale di questo numero",
+        "answers": "ChatbotX gestisce attualmente:",
+        "noRoles": "ChatbotX non è configurato per gestire nessuna chat su questo numero.",
+        "escalationHeld": "ChatbotX può riprendere le chat automaticamente.",
+        "escalationMissing": "ChatbotX non può riprendere le chat automaticamente su questo numero.",
+        "fix": "Correggi in Business Suite"
+      },
+      "missing": {
+        "escalation": "ChatbotX non può riprendere le chat dall'IA",
+        "monitoring": "il monitoraggio delle risposte non è disponibile",
+        "testList": "non è stato possibile leggere l'elenco di test"
+      },
+      "warning": {
+        "wontReply": "I clienti fuori dall'elenco di test non riceveranno risposte finché è attiva la modalità solo test ({reasons}). Usa un numero di test separato.",
+        "mayNotReply": "I clienti fuori dall'elenco di test potrebbero non ricevere risposte finché è attiva la modalità solo test ({reasons}). Usa un numero di test separato.",
+        "mayWait": "I clienti fuori dalla lista di test possono attendere circa 5 minuti prima che il bot risponda."
+      },
+      "verify": {
+        "heading": "Dopo l'attivazione · cosa è cambiato",
+        "checking": "Verifica con Meta in corso…",
+        "failed": "Impossibile confermare l'instradamento — riprova.",
+        "lost": "ChatbotX non ha più questi permessi:",
+        "held": "ChatbotX ha ancora questi permessi:",
+        "heldNone": "ChatbotX ora non ha permessi di instradamento su questo numero.",
+        "failedWhy": "Può succedere se Meta è lenta o se l'instradamento delle conversazioni non è ancora configurato per questo numero. Riprova o controlla le impostazioni in Meta."
+      },
+      "everyone": {
+        "locked": "Bloccato finché l'instradamento non è confermato al passaggio 4.",
+        "payment": "I clienti ricevono risposte dall'IA solo dopo che è stato aggiunto un metodo di pagamento per Meta Business Agent — un metodo di pagamento per la messaggistica non basta. In WhatsApp Manager: Billing & payments → Accounts → Meta Business Agent accounts.",
+        "openBilling": "Apri la fatturazione"
+      }
+    },
+    "audience": {
+      "title": "A chi risponde l'IA",
+      "description": "Solo chat nuove o inattive. Il tuo team può subentrare in qualsiasi chat da Inbox.",
+      "answer": "Rispondi",
+      "testNumbersOnly": "Solo numeri di test",
+      "testNumbersOnlyHint": "Solo i tuoi numeri di test ricevono risposte dell'IA; gli altri clienti non ne ricevono finché questa modalità è attiva. Nessun metodo di pagamento necessario.",
+      "everyone": "Tutti",
+      "everyoneHint": "Richiede un metodo di pagamento Meta Business Agent in WhatsApp Manager, altrimenti i clienti non riceveranno risposte dall'IA.",
+      "testNumbers": "Numeri di test",
+      "count": "{count} su {max}",
+      "remove": "Rimuovi {phone}",
+      "addNumber": "Aggiungi un numero WhatsApp",
+      "addNumberHint": "Includi il prefisso internazionale. Lo formattiamo noi.",
+      "full": "L'elenco è pieno. Rimuovi un numero per aggiungerne un altro.",
+      "alreadyPresent": "{phone} è già un numero di test.",
+      "noPhoneNumber": "Cliente senza numero di telefono",
+      "everyoneLocked": "Per rispondere a tutti mentre l'IA è attiva, controlla prima l'instradamento."
+    },
+    "behaviour": {
+      "title": "Passaggio al team e follow-up",
+      "description": "Come l'IA passa una chat, fa follow-up e cosa non dice mai.",
+      "letGo": "Fatti da parte dopo il passaggio",
+      "letGoHint": "Dopo aver passato la chat al tuo team, l'IA si fa da parte.",
+      "letGoOffWarning": "L'IA mantiene la chat dopo il passaggio; una persona deve usare Prendi in carico nella Inbox.",
+      "handoffMessage": "Messaggio di passaggio",
+      "handoffMessageHint": "Ciò che vede il cliente quando l'IA passa la chat.",
+      "handoffMessageOffNote": "Meta non conserva alcun messaggio di passaggio finché questa opzione è disattivata.",
+      "handoffModes": {
+        "default": "Messaggio predefinito di Meta",
+        "aiWritten": "Lascia che l'IA lo scriva per ogni chat",
+        "custom": "Un tuo messaggio"
+      },
+      "customMessage": "Il tuo messaggio di passaggio",
+      "customMessageRequired": "Scrivi il messaggio che il cliente deve vedere.",
+      "followUp": "Follow-up",
+      "followUpHint": "Se un cliente smette di rispondere, l'IA fa follow-up dopo il tempo che scegli.",
+      "followUpDelay": "Attesa prima del follow-up",
+      "pickDelay": "Scegli un tempo",
+      "followUpDelayRequired": "Scegli quanto attendere prima del follow-up.",
+      "delays": {
+        "5m": "Dopo 5 minuti",
+        "15m": "Dopo 15 minuti",
+        "30m": "Dopo 30 minuti",
+        "1h": "Dopo 1 ora",
+        "2h": "Dopo 2 ore",
+        "8h": "Dopo 8 ore",
+        "24h": "Dopo 24 ore"
+      },
+      "interval": {
+        "hours": "{count, plural, one {# ora} other {# ore}}",
+        "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+        "seconds": "{count, plural, one {# secondo} other {# secondi}}"
+      },
+      "currentInterval": "Attualmente impostato su {interval}. Scegli un tempo per cambiarlo.",
+      "followUpMessage": "Messaggio di follow-up (facoltativo)",
+      "followUpMessagePlaceholder": "Lascia vuoto per lasciare che sia l'IA a formularlo.",
+      "followUpOffWarning": "Disattivare il follow-up cancella il suo tempo e il suo messaggio su Meta — dovrai reimpostarli la prossima volta.",
+      "phrases": "Frasi da evitare",
+      "phrasesHint": "Se una risposta contiene una di queste frasi esatte, l'IA non la invia.",
+      "addPhrase": "Aggiungi una frase",
+      "removePhrase": "Rimuovi \"{phrase}\"",
+      "on": "Attivo",
+      "off": "Disattivato"
+    },
+    "usageLimits": {
+      "title": "Limiti di utilizzo dell'IA",
+      "description": "Imposta quanto può usare l'IA in un periodo mobile.",
+      "portfolioNote": "Si applica a ogni numero del portfolio aziendale {name}, non solo a questo.",
+      "portfolioNoteUnnamed": "Si applica a ogni numero di questo portfolio aziendale, non solo a questo.",
+      "limitReached": "Quando si raggiunge un limite, l'IA termina la risposta in corso, poi smette di rispondere senza avvisare e passa le chat al tuo team fino al ripristino del periodo. Meta non ti avvisa quando succede.",
+      "noLimit": "Nessun limite — l'IA può rispondere senza tetto.",
+      "portfolioUnknown": "Non abbiamo trovato il portfolio aziendale di questo numero, quindi i limiti non possono essere mostrati.",
+      "units": {
+        "aiReplies": "Risposte dell'IA per chat",
+        "tokens": "Utilizzo dell'IA (intero account aziendale)"
+      },
+      "hints": {
+        "aiReplies": "Conteggio per chat: ogni chat cliente può ricevere al massimo {limit, number} risposte dell'IA in qualsiasi periodo mobile di {days, plural, one {un giorno} other {# giorni}}.",
+        "tokens": "Conteggiato su tutto il tuo account aziendale: al massimo {limit, number} unità di utilizzo dell'IA in qualsiasi periodo mobile di {days, plural, one {un giorno} other {# giorni}}."
+      },
+      "window": "{days, plural, one {# giorno} other {# giorni}}",
+      "count": "Cosa contare",
+      "limit": "Limite",
+      "every": "Ogni",
+      "remove": "Rimuovi il limite {number}",
+      "period": "Limita a un periodo di campagna (facoltativo)",
+      "periodHint": "Date di inizio e fine; il periodo non può essere più lungo della finestra. Le date usano il fuso orario dell'account WhatsApp.",
+      "startDate": "Data di inizio",
+      "endDate": "Data di fine",
+      "add": "Aggiungi un limite",
+      "save": "Salva i limiti",
+      "changedElsewhere": "I limiti sono cambiati altrove (ad esempio in WhatsApp Manager). Ricarica prima di salvare.",
+      "reload": "Ricarica",
+      "changedWhileSaving": "I limiti sono cambiati durante il salvataggio — controllali.",
+      "issues": {
+        "limitInvalid": "Il limite deve essere almeno 1.",
+        "periodIncomplete": "Aggiungi sia la data di inizio sia quella di fine, oppure nessuna.",
+        "periodOrder": "La data di fine è precedente alla data di inizio.",
+        "periodTooLong": "Il periodo non può essere più lungo della finestra.",
+        "duplicate": "Un altro limite conta già la stessa cosa sulla stessa finestra e sullo stesso periodo."
+      },
+      "summary": "{limit, number} per {days, plural, one {giorno} other {# giorni}}"
+    },
+    "websites": {
+      "title": "Siti web",
+      "description": "L'IA legge queste pagine e le tiene aggiornate. La lettura può richiedere diversi minuti.",
+      "address": "Indirizzo del sito web",
+      "crawlLabel": "Quali pagine leggere",
+      "wholeSite": "Tutto il sito",
+      "onlyThesePages": "Solo queste pagine",
+      "pageAddresses": "Indirizzi delle pagine",
+      "onePerLine": "Un indirizzo per riga.",
+      "skipTitle": "Salta alcune pagine (facoltativo)",
+      "onlyAddressContains": "Leggi solo le pagine il cui indirizzo contiene…",
+      "skipAddressContains": "Salta le pagine il cui indirizzo contiene…",
+      "onlySubdomains": "Leggi solo questi sottodomini",
+      "skipSubdomains": "Salta questi sottodomini",
+      "skipHint": "Uno per riga, ad esempio /blog o /admin. Corrispondono le pagine il cui indirizzo lo contiene.",
+      "rules": "Solo indirizzi https su internet pubblico.",
+      "savingRestarts": "Il salvataggio riavvia la lettura.",
+      "add": "Aggiungi sito web",
+      "editWebsite": "Modifica sito web",
+      "removeWebsite": "Rimuovi sito web",
+      "readAgo": "letto {time}",
+      "status": {
+        "waitingToStart": "In attesa di iniziare",
+        "reading": "Lettura… può richiedere diversi minuti",
+        "stillReading": "Lettura ancora in corso dopo 1 ora — controlla che il sito sia pubblico",
+        "ready": "Pronto — {count, plural, one {# pagina} other {# pagine}}",
+        "readyNoData": "Letto, ma non è stato trovato nulla di utilizzabile — controlla che la pagina contenga testo",
+        "failed": "Non siamo riusciti a leggere questo sito. Controlla che l'indirizzo si apra in un browser, poi premi Riprova.",
+        "unknown": "Non possiamo ancora dirlo — ricontrolla più tardi"
+      },
+      "errors": {
+        "addressInvalid": "Questo non è un indirizzo di sito web. Controllalo e riprova.",
+        "addressNotHttps": "Si possono leggere solo indirizzi https. Cambia http:// in https://.",
+        "addressCredentials": "Rimuovi nome utente e password dall'indirizzo.",
+        "pagesRequired": "Aggiungi almeno un indirizzo di pagina."
+      },
+      "technicalDetails": "Dettagli tecnici"
+    },
+    "files": {
+      "title": "File",
+      "description": "Listini, guide e policy che l'IA può leggere. PDF, Word o immagini, fino a {size} MB ciascuno.",
+      "dropZone": "Trascina qui un file o sceglilo",
+      "uploading": "Caricamento · {percent}%",
+      "added": "Aggiunto",
+      "addedOutside": "Aggiunto al di fuori di ChatbotX",
+      "sending": "Invio a Meta…",
+      "sendingStale": "Invio a Meta… ancora in elaborazione — ricontrolla più tardi",
+      "notSure": "Non siamo sicuri che sia arrivato a Meta. Controlla prima di riprovare.",
+      "checkStatus": "Controlla lo stato",
+      "uploadAgain": "Carica di nuovo",
+      "secondCopyWarning": "potrebbe aggiungere una seconda copia",
+      "removeFile": "Rimuovi il file",
+      "dismiss": "Chiudi",
+      "footerNote": "“Aggiunto” significa che Meta ha il file. Meta non segnala quando ha finito di leggerlo — prova una domanda nella chat di test.",
+      "errors": {
+        "unknown": "Non è stato possibile aggiungere questo file. Caricalo di nuovo.",
+        "unsupportedType": "Si possono aggiungere solo file PDF, Word o immagini. Scegli un altro file.",
+        "tooLarge": "Questo file supera {size} MB. Scegline uno più piccolo.",
+        "uploadFailed": "Il caricamento del file non è terminato. Controlla la connessione e riprova.",
+        "targetUnavailable": "Meta non era disponibile quando abbiamo provato a inviare questo file. Caricalo di nuovo tra qualche minuto.",
+        "retriesExhausted": "Abbiamo provato più volte a inviare questo file a Meta, senza successo. Caricalo di nuovo più tardi.",
+        "fileChanged": "Il file è cambiato durante il caricamento. Finisci di modificarlo, poi caricalo di nuovo.",
+        "expired": "Il caricamento ha richiesto troppo tempo ed è scaduto. Carica di nuovo il file.",
+        "objectMissing": "Il caricamento del file non è terminato. Caricalo di nuovo.",
+        "sizeMismatch": "Il file arrivato non aveva la dimensione prevista. Caricalo di nuovo.",
+        "fileTooLarge": "Questo file supera {size} MB. Usa un file più piccolo.",
+        "contentRejected": "Meta non ha accettato questo file. Controlla che il tipo corrisponda al nome (un PDF dovrebbe finire con .pdf), poi caricalo di nuovo.",
+        "accessDenied": "Meta non ha permesso a ChatbotX di aggiungere file a questo numero. Ricollega WhatsApp, poi carica di nuovo.",
+        "notReady": "Questo numero non è ancora pronto per i file. Completa la configurazione dell'agente IA, poi carica di nuovo."
+      },
+      "tryAgain": "Riprova"
+    },
+    "connections": {
+      "title": "Collega la tua API",
+      "description": "Per sviluppatori: lascia che l'IA chiami i tuoi sistemi, ad esempio per lo stato degli ordini o le prenotazioni.",
+      "new": "Nuova connessione",
+      "close": "Chiudi",
+      "errors": "Errori",
+      "refresh": "Aggiorna le azioni",
+      "replaceKey": "Sostituisci la chiave",
+      "checkAgain": "Ricontrolla",
+      "managed": "Gestita da ChatbotX",
+      "managedHint": "Sola lettura qui. Modificala in “Il tuo negozio ChatbotX”.",
+      "expiredHint": "Sostituisci la chiave API per riconnetterti.",
+      "oauthSet": "Credenziali OAuth impostate. “Connesso” non prova che l'accesso funzioni, quindi esegui un test.",
+      "httpDetail": "HTTP · {url} · {auth}",
+      "mcpDetail": "Server MCP",
+      "mcpReading": "Server MCP · lettura delle azioni…",
+      "mcpReady": "Server MCP · {count, plural, one {# azione trovata} other {# azioni trovate}}",
+      "lastRefreshed": "ultimo aggiornamento {when}",
+      "mcpRefreshFailed": "Impossibile aggiornare le azioni.",
+      "mcpRefreshFailedKept": "Impossibile aggiornare — {count, plural, one {si usa ancora # azione precedente} other {si usano ancora # azioni precedenti}}.",
+      "status": {
+        "active": "Connesso",
+        "pendingOauth": "In attesa di accesso",
+        "expired": "Chiave scaduta",
+        "error": "Errore"
+      },
+      "auth": {
+        "none": "Nessun accesso",
+        "apiKey": "Chiave API",
+        "oauth": "OAuth",
+        "other": "Altro accesso"
+      }
+    },
+    "connectionEditor": {
+      "titleNew": "Nuova connessione",
+      "titleEdit": "Modifica connessione",
+      "name": "Nome",
+      "nameHint": "Solo lettere, numeri e _",
+      "type": "Tipo",
+      "typeHint": "API HTTP: descrivi tu ogni azione. Server MCP: le azioni vengono trovate per te.",
+      "typeLocked": "Non modificabile dopo la creazione",
+      "protocols": {
+        "http": "API HTTP",
+        "mcp": "Server MCP"
+      },
+      "description": "Cosa fa (l'IA legge questo)",
+      "baseUrl": "URL di base",
+      "baseUrlHint": "Solo https su internet pubblico",
+      "managed": "Questa connessione è gestita da ChatbotX. Modificala in “Il tuo negozio ChatbotX”.",
+      "close": "Chiudi",
+      "delete": "Elimina connessione",
+      "deleteTitle": "Eliminare {name}?",
+      "deleteDescription": "L'IA smette di chiamare questa API e le sue azioni vengono rimosse. Questa operazione non può essere annullata.",
+      "issues": {
+        "nameInvalid": "Usa lettere, numeri e singoli trattini bassi per il nome, non all'inizio o alla fine.",
+        "descriptionRequired": "Descrivi cosa fa la connessione.",
+        "baseUrlNotHttps": "L'URL di base deve iniziare con https://.",
+        "injectionIncomplete": "Inserisci il nome del campo per l'accesso del cliente."
+      },
+      "signIn": {
+        "title": "Accesso",
+        "apiKey": "Chiave API · {keys}",
+        "oauth": "Credenziali client OAuth",
+        "oauthSet": "Credenziali OAuth impostate",
+        "none": "Nessun accesso",
+        "other": "Un altro tipo di accesso",
+        "replace": "Sostituisci le credenziali…",
+        "saveCredentials": "Salva le credenziali"
+      },
+      "credentials": {
+        "kind": "Tipo di accesso",
+        "kinds": {
+          "apiKey": "Chiave API",
+          "oauth": "Credenziali client OAuth",
+          "none": "Nessuno"
+        },
+        "locations": {
+          "header": "Header",
+          "query": "Query",
+          "body": "Body"
+        },
+        "contentTypes": {
+          "form": "Modulo",
+          "json": "JSON"
+        },
+        "sendIn": "Invia in",
+        "keyName": "Nome",
+        "prefix": "Prefisso",
+        "keyValue": "Valore",
+        "newValue": "Nuovo valore",
+        "addKey": "Aggiungi chiave",
+        "removeKey": "Rimuovi la chiave {position}",
+        "tokenUrl": "URL del token",
+        "clientId": "ID client",
+        "clientSecret": "Segreto client",
+        "scopes": "Scope (separati da spazi)",
+        "contentType": "Formato della richiesta del token",
+        "replaceWarning": "Questo sostituisce tutte le chiavi di questa connessione. Qualsiasi chiave non elencata qui viene rimossa.",
+        "replaceOauthWarning": "Questo sostituisce l'ID client e il segreto salvati.",
+        "issues": {
+          "keyIncomplete": "Ogni chiave deve avere un nome e un valore.",
+          "keyHidden": "Inserisci la chiave reale. I valori nascosti non possono essere inviati.",
+          "oauthIncomplete": "Inserisci l'URL del token, l'ID client e il segreto client.",
+          "tokenUrlNotHttps": "L'URL del token deve iniziare con https://."
+        }
+      },
+      "advanced": {
+        "title": "Avanzate",
+        "requiresCertificate": "Il servizio richiede un certificato client",
+        "certificateSummary": "Certificato client: {subject} · scade il {expires}",
+        "addCertificate": "Aggiungi certificato…",
+        "replaceCertificate": "Sostituisci certificato…",
+        "saveCertificate": "Salva certificato",
+        "certificateInvalid": "Incolla il certificato e la chiave come testo PEM, a partire da -----BEGIN.",
+        "clientCertificate": "Certificato client",
+        "clientKey": "Chiave privata",
+        "caCertificate": "Autorità di certificazione (facoltativo)",
+        "loadFile": "Carica {name} da un file",
+        "userAuth": "Passa l'accesso del cliente alla tua API",
+        "injectionLocation": "Dove va l'accesso",
+        "injectionField": "Nome del campo",
+        "injectionPrefix": "Prefisso",
+        "injectionLocations": {
+          "body": "Body",
+          "headers": "Header",
+          "path": "Percorso",
+          "query": "Query"
+        }
+      },
+      "tools": {
+        "title": "Azioni",
+        "add": "Aggiungi azione",
+        "edit": "Modifica {name}",
+        "remove": "Elimina {name}",
+        "removeTitle": "Eliminare l'azione {name}?",
+        "removeDescription": "L'IA non potrà più usare questa azione."
+      }
+    },
+    "toolEditor": {
+      "titleNew": "Nuova azione",
+      "titleEdit": "Azione: {name}",
+      "subtitle": "Connessione {name} · l'IA decide quando usarla in base alla descrizione",
+      "name": "Nome",
+      "description": "Quando usarla",
+      "method": "Metodo",
+      "path": "Percorso",
+      "addPlaceholder": "Aggiungi {name} come input",
+      "inputs": "Input",
+      "addInput": "Aggiungi input",
+      "inputName": "Nome dell'input",
+      "inputWhere": "Dove va {name}",
+      "inputType": "Tipo di {name}",
+      "removeInput": "Rimuovi l'input {name}",
+      "required": "Obbligatorio",
+      "requiredOf": "{name} è obbligatorio",
+      "requiresUserAuth": "Richiede che il cliente abbia effettuato l'accesso",
+      "advanced": "Avanzate (impostate tramite API)",
+      "responseShaping": "Modellazione della risposta: {count, plural, one {# passaggio} other {# passaggi}} · sola lettura qui, conservata al salvataggio.",
+      "signInAction": "Passaggio di accesso del cliente · sola lettura qui, conservato al salvataggio.",
+      "save": "Salva azione",
+      "types": {
+        "string": "Testo",
+        "integer": "Numero intero",
+        "number": "Numero",
+        "boolean": "Sì / no"
+      },
+      "where": {
+        "path": "Percorso",
+        "query": "Query",
+        "header": "Header"
+      },
+      "source": {
+        "label": "Il valore di {name} proviene da",
+        "agent": "L'IA lo chiede al cliente",
+        "fixed": "Valore fisso",
+        "conversation": "Dalla conversazione: {field}",
+        "fixedValue": "Valore fisso per {name}"
+      },
+      "conversationFields": {
+        "customerPhone": "telefono del cliente",
+        "customerPhoneNational": "telefono del cliente (formato nazionale)",
+        "customerIdentityHash": "ID del cliente (hash)",
+        "currentStatusId": "stato attuale della chat",
+        "customerBsuid": "ID utente WhatsApp del cliente",
+        "customerMessage": "messaggio del cliente",
+        "whatsappConversationId": "ID della chat WhatsApp",
+        "whatsappMessageId": "ID del messaggio WhatsApp",
+        "instagramUserId": "ID cliente Instagram",
+        "instagramConversationId": "ID della chat Instagram",
+        "requestId": "ID della richiesta"
+      },
+      "body": {
+        "title": "Body",
+        "hint": "Campi JSON con gruppi annidati ed elenchi. Gruppi ed elenchi non possono avere un valore fisso.",
+        "addField": "Aggiungi campo",
+        "fieldName": "Nome del campo",
+        "unnamed": "campo",
+        "object": "Gruppo di campi",
+        "array": "Elenco",
+        "listItems": "Ogni elemento dell'elenco",
+        "typeOf": "Tipo di {name}",
+        "descriptionOf": "Cos'è {name}",
+        "descriptionPlaceholder": "Cos'è (l'IA legge questo)",
+        "requiredOf": "{name} è obbligatorio",
+        "removeField": "Rimuovi il campo {name}"
+      },
+      "issues": {
+        "nameRequired": "Dai un nome all'azione.",
+        "descriptionRequired": "Indica quando usare l'azione.",
+        "pathMustStartWithSlash": "Il percorso deve iniziare con /.",
+        "placeholderWithoutInput": "Il percorso contiene {name} tra parentesi graffe ma nessun input con quel nome.",
+        "inputWithoutPlaceholder": "L'input di percorso {name} non è nel percorso. Scrivilo come {name} tra parentesi graffe.",
+        "inputNameRequired": "Ogni input deve avere un nome.",
+        "inputNameDuplicate": "Due input si chiamano {name}.",
+        "fixedValueInvalid": "Il valore fisso di {name} non corrisponde al suo tipo."
+      },
+      "test": {
+        "title": "Testa questa azione",
+        "run": "Esegui il test",
+        "sample": "Esempio — nelle chat reali proviene dalla conversazione ({field})",
+        "fixed": "Fissato dall'azione",
+        "booleanPlaceholder": "true o false",
+        "jsonPlaceholder": "JSON",
+        "unsaved": "Hai modifiche non salvate. Il test esegue l'azione salvata.",
+        "missing": "Compila {name} prima di testare.",
+        "notInteger": "{name} deve essere un numero intero.",
+        "notNumber": "{name} deve essere un numero.",
+        "notBoolean": "{name} deve essere true o false.",
+        "notJson": "{name} deve essere un JSON valido.",
+        "answered": "La tua API ha risposto {status}",
+        "answeredNoStatus": "La tua API ha risposto",
+        "failed": "La tua API non è riuscita: {message}",
+        "unknown": "Non siamo riusciti a confermare il risultato — nessun nuovo tentativo. Controlla la tua API prima di eseguire di nuovo.",
+        "truncated": "La risposta è stata troncata.",
+        "sensitive": "I risultati possono contenere dati dei clienti. Non vengono salvati."
+      }
+    },
+    "logs": {
+      "title": "Log · {name}",
+      "description": "Chiamate fatte dall'IA alla tua API nelle conversazioni reali.",
+      "summary": "Riepilogo",
+      "events": "Eventi",
+      "range": "Intervallo di tempo",
+      "ranges": {
+        "day": "Ultime 24 ore",
+        "week": "Ultimi 7 giorni"
+      },
+      "calls": "Chiamate",
+      "succeeded": "Riuscite",
+      "slowest": "5% più lente",
+      "seconds": "{value} s",
+      "times": "{count, plural, one {# volta} other {# volte}}",
+      "unknownFailure": "Errore sconosciuto",
+      "empty": "Nessuna chiamata in questo periodo.",
+      "truncated": "Il messaggio è stato troncato.",
+      "lagNote": "Le chiamate recenti e le esecuzioni di test potrebbero non comparire ancora qui. Per un test, vedi il risultato nell'editor dell'azione."
+    },
+    "confirmRemove": {
+      "title": "Rimuovere “{name}”?",
+      "description": "Viene rimosso subito dall'IA e non si può annullare.",
+      "confirm": "Rimuovi"
+    }
+  },
+  "publicLinks": {
+    "shortLink": "Link breve",
+    "fullLink": "Link completo",
+    "copyShortLink": "Copia link breve",
+    "copyFullLink": "Copia link completo",
+    "hint": "I link brevi sono adatti ai messaggi di testo. Il link completo contiene il token stesso: usalo dove il token deve chiudere l'URL, ad esempio in un pulsante di un modello Messenger."
   }
 }

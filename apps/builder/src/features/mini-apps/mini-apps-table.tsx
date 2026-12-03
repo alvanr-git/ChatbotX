@@ -37,6 +37,12 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { use, useEffect, useMemo, useState } from "react"
+import { LockBadge } from "@/features/templates/components/lock-badge"
+import {
+  TemplateLockedList,
+  useIsLocked,
+  useIsUndeletable,
+} from "@/features/templates/components/lock-context"
 import { useClipboard } from "@/hooks/use-clipboard"
 import { getMiniAppFlowJsonAction } from "./actions/get-mini-app-flow-json.action"
 import { DuplicateMiniAppDialog } from "./components/duplicate-mini-app-dialog"
@@ -45,7 +51,7 @@ import { PublishWhatsappDialog } from "./components/publish-whatsapp-dialog"
 import { WhatsappPublicationBadge } from "./components/whatsapp-publication-badge"
 import { CreateMiniAppDialog } from "./create-mini-app-dialog"
 import { DeleteMiniAppsDialog } from "./delete-mini-apps-dialog"
-import { buildMiniAppPublicUrl } from "./lib/public-url"
+import { buildMiniAppPublicUrl, buildMiniAppShortUrl } from "./lib/public-url"
 import { miniAppEditPath, miniAppSubmissionsPath } from "./lib/routes"
 import type { listMiniApps, WhatsappPublishTarget } from "./queries"
 
@@ -103,6 +109,8 @@ function MiniAppRowActions({
   const t = useTranslations()
   const router = useRouter()
   const { handleCopy } = useClipboard()
+  const locked = useIsLocked(miniAppId)
+  const undeletable = useIsUndeletable(miniAppId)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -116,14 +124,17 @@ function MiniAppRowActions({
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-max min-w-48">
         <DropdownMenuItem
           onClick={() => router.push(miniAppEditPath(workspaceId, miniAppId))}
         >
           <PencilIcon />
           {t("actions.edit")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onAction("duplicate")}>
+        <DropdownMenuItem
+          disabled={locked}
+          onClick={() => onAction("duplicate")}
+        >
           <CopyPlusIcon />
           {t("actions.duplicate")}
         </DropdownMenuItem>
@@ -132,10 +143,16 @@ function MiniAppRowActions({
           {t("miniApps.table.copyJson")}
         </DropdownMenuItem>
         <DropdownMenuItem
+          onClick={() => handleCopy(buildMiniAppShortUrl(miniAppId))}
+        >
+          <LinkIcon />
+          {t("publicLinks.copyShortLink")}
+        </DropdownMenuItem>
+        <DropdownMenuItem
           onClick={() => handleCopy(buildMiniAppPublicUrl(miniAppId))}
         >
           <LinkIcon />
-          {t("actions.copyUrl")}
+          {t("publicLinks.copyFullLink")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onAction("publish")}>
           <SendIcon />
@@ -151,6 +168,7 @@ function MiniAppRowActions({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
+          disabled={undeletable}
           onClick={() => onAction("delete")}
           variant="destructive"
         >
@@ -205,12 +223,15 @@ export function MiniAppsTable({ workspaceId, promises }: MiniAppsTableProps) {
           />
         ),
         cell: ({ row }) => (
-          <Link
-            className="inline-block max-w-[260px] truncate font-medium hover:underline"
-            href={miniAppEditPath(workspaceId, row.original.id)}
-          >
-            {row.original.name}
-          </Link>
+          <div className="flex max-w-[260px] items-center">
+            <Link
+              className="inline-block truncate font-medium hover:underline"
+              href={miniAppEditPath(workspaceId, row.original.id)}
+            >
+              {row.original.name}
+            </Link>
+            <LockBadge resourceId={row.original.id} />
+          </div>
         ),
         meta: {
           label: t("fields.name.label"),
@@ -322,20 +343,26 @@ export function MiniAppsTable({ workspaceId, promises }: MiniAppsTableProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <DataTable table={table}>
-          <DataTableToolbar table={table}>
-            <div className="flex items-center gap-2">
-              {selected.length > 0 ? (
-                <DeleteMiniAppsDialog
-                  miniApps={selected}
-                  onSuccess={() => table.toggleAllRowsSelected(false)}
-                  workspaceId={workspaceId}
-                />
-              ) : null}
-            </div>
-            <CreateMiniAppDialog workspaceId={workspaceId} />
-          </DataTableToolbar>
-        </DataTable>
+        <TemplateLockedList
+          resourceKind="miniApp"
+          rows={data}
+          workspaceId={workspaceId}
+        >
+          <DataTable table={table}>
+            <DataTableToolbar table={table}>
+              <div className="flex items-center gap-2">
+                {selected.length > 0 ? (
+                  <DeleteMiniAppsDialog
+                    miniApps={selected}
+                    onSuccess={() => table.toggleAllRowsSelected(false)}
+                    workspaceId={workspaceId}
+                  />
+                ) : null}
+              </div>
+              <CreateMiniAppDialog workspaceId={workspaceId} />
+            </DataTableToolbar>
+          </DataTable>
+        </TemplateLockedList>
 
         {rowAction?.variant === "copyJson" ? (
           <FlowJsonLoader

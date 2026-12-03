@@ -17,6 +17,8 @@ import { getPostDetails } from "./apis/post"
 import { THREADS_OAUTH_URL, THREADS_SCOPES } from "./constants"
 import { ThreadsException } from "./exception"
 import { commentHandlers } from "./handlers/comment"
+import { contactHandlers } from "./handlers/contact"
+import { postHandlers } from "./handlers/post"
 import { webhookHandler } from "./handlers/webhook"
 import { isRevokedTokenError } from "./lib/error-mapper"
 import type { ThreadsActions, ThreadsAuthValue, ThreadsConfig } from "./schema"
@@ -91,6 +93,8 @@ const config: IntegrationDefinition<
   channels: {
     channel: {
       comment: commentHandlers,
+      contact: contactHandlers,
+      post: postHandlers,
     },
   },
   actions: {
