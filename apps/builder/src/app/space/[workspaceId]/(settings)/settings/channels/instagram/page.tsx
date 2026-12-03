@@ -17,10 +17,15 @@ export default async function SettingChannelInstagramPage(props: {
   }
 
   const policy = await requireVisibleChannel(workspaceId, "instagram")
-  const credential = await platformCredentialService.resolveForOwner({
-    ownerId: policy.ownerId,
-    type: "instagram",
-  })
+  const credential =
+    (await platformCredentialService.resolveForOwner({
+      ownerId: policy.ownerId,
+      type: "instagram",
+    })) ??
+    (await platformCredentialService.resolveForOwner({
+      ownerId: policy.ownerId,
+      type: "instagramFacebook",
+    }))
   const promises = Promise.all([
     listIntegrationInstagrams({
       workspaceId: params.workspaceId,
