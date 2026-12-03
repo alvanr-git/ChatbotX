@@ -19,6 +19,9 @@ interface CommentItem {
   }
   id: string
   parent_id?: string
+  replies?: {
+    data?: CommentItem[]
+  }
   text: string
   timestamp: string
 }
@@ -62,7 +65,7 @@ export const pollInstagramComments = async (): Promise<void> => {
         const mediaItems = mediaData.data ?? []
 
         for (const media of mediaItems) {
-          const commentsUrl = `https://graph.facebook.com/${version}/${media.id}/comments?fields=id,text,timestamp,from{id,username},parent_id&limit=25&access_token=${accessToken}`
+          const commentsUrl = `https://graph.facebook.com/${version}/${media.id}/comments?fields=id,text,timestamp,from{id,username},parent_id,replies{id,text,timestamp,from{id,username}}&limit=25&access_token=${accessToken}`
           const commentsRes = await fetch(commentsUrl)
           if (!commentsRes.ok) {
             continue
@@ -108,6 +111,37 @@ export const pollInstagramComments = async (): Promise<void> => {
                 jobId: `comment-incoming-${comment.id}`,
               },
             )
+
+            for (const reply of comment.replies?.data ?? []) {
+              if (!(reply.id && reply.text)) {
+                continue
+              }
+              const replyCreatedTime = Math.floor(
+                new Date(reply.timestamp || Date.now()).getTime() / 1000,
+              )
+              await integrationQueue.add(
+                IntegrationJobAction.incomingComment,
+                {
+                  type: IntegrationJobAction.incomingComment,
+                  data: {
+                    integrationType: "instagramFacebook",
+                    integrationIdentifier: integration.igId,
+                    commentData: {
+                      commentId: reply.id,
+                      postId: media.id,
+                      parentId: comment.id,
+                      fromId: reply.from?.id ?? reply.id,
+                      fromName: reply.from?.username ?? "instagram_user",
+                      message: reply.text,
+                      createdTime: replyCreatedTime,
+                    },
+                  },
+                },
+                {
+                  jobId: `comment-incoming-${reply.id}`,
+                },
+              )
+            }
           }
         }
       } catch (err) {
