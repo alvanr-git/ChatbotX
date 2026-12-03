@@ -37,6 +37,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import { toContactInfoCaptureTypes } from "@chatbotx.io/business/detect-contact-info"
+import { and, db, eq } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   type CommentAutomationType,
@@ -53,7 +54,11 @@ import {
   type IMessageRepository,
   type MessageWithAttachments,
 } from "@chatbotx.io/database/repositories"
-import { contactInboxModel, contactModel } from "@chatbotx.io/database/schema"
+import {
+  contactInboxModel,
+  contactModel,
+  messageModel,
+} from "@chatbotx.io/database/schema"
 import type {
   AttachmentModel,
   ContactInboxModel,
@@ -1938,9 +1943,81 @@ export const receiveComment = async (
   }
 
   if (commentData.fromId === integrationIdentifier) {
+    if (!commentData.parentId) {
+      logger.info(
+        { commentId: commentData.commentId, integrationIdentifier },
+        "receiveComment: skipping top-level self-authored comment",
+      )
+      return
+    }
+    const { inbox } =
+      await integrationService.identifyInboxAndIntegrationAuthFromIdentifier(
+        integrationType as IntegrationType,
+        integrationIdentifier,
+      )
+    const [parentMsg] = await db
+      .select()
+      .from(messageModel)
+      .where(
+        and(
+          eq(messageModel.workspaceId, inbox.workspaceId),
+          eq(messageModel.sourceId, commentData.parentId),
+        ),
+      )
+      .limit(1)
+    if (!parentMsg) {
+      logger.info(
+        { commentId: commentData.commentId, parentId: commentData.parentId },
+        "receiveComment: skipping self-authored reply without matching parent comment",
+      )
+      return
+    }
+    const repository = await createMessageRepository()
+    const existingSelfReply = await repository.findBySourceId(
+      commentData.commentId,
+      parentMsg.conversationId,
+      inbox.workspaceId,
+      new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
+    )
+    if (existingSelfReply) {
+      return
+    }
+    const [conversation, contactInbox] = await Promise.all([
+      conversationService.findBy({
+        where: { id: parentMsg.conversationId, workspaceId: inbox.workspaceId },
+      }),
+      contactInboxService.findBy({
+        where: { id: parentMsg.contactInboxId },
+      }),
+    ])
+    if (!(conversation && contactInbox)) {
+      return
+    }
+    const { storageUrl } = await resolveTenantSettings({
+      workspaceId: inbox.workspaceId,
+    })
+    await saveAndBroadcastMessage({
+      inbox,
+      contactInbox,
+      conversation,
+      incomingMessage: {
+        sourceId: commentData.commentId,
+        messageType: messageTypes.enum.outgoing,
+        text: commentData.message,
+        contentType: contentTypes.enum.text,
+        type: "comment",
+        parentId: parentMsg.id,
+        attachments: [],
+        contentAttributes: {
+          postId: commentData.postId,
+        },
+      },
+      createdAt: replay ? new Date(commentData.createdTime * 1000) : undefined,
+      storageUrl,
+    })
     logger.info(
-      { commentId: commentData.commentId, integrationIdentifier },
-      "receiveComment: skipping self-authored comment",
+      { commentId: commentData.commentId, conversationId: conversation.id },
+      "receiveComment: recorded self-authored comment reply",
     )
     return
   }
@@ -2193,6 +2270,19 @@ export const receiveComment = async (
   }
 
   const repository = await createMessageRepository()
+  const existingComment = await repository.findBySourceId(
+    commentData.commentId,
+    conversation.id,
+    inbox.workspaceId,
+    new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
+  )
+  if (existingComment) {
+    logger.info(
+      { commentId: commentData.commentId, conversationId: conversation.id },
+      "receiveComment: skipping duplicate comment",
+    )
+    return
+  }
   let parentId: string | null = null
   if (commentData.parentId) {
     const parentMessage = await repository.findBySourceId(

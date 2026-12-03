@@ -151,12 +151,12 @@ export function debugToken({
   })
 }
 
-<<<<<<< HEAD
 export function hasInstagramManageCommentsScope(
   scopes: string[] | undefined,
 ): boolean {
   return Boolean(scopes?.includes(INSTAGRAM_MANAGE_COMMENTS_SCOPE))
-=======
+}
+
 /**
  * The permissions a Facebook user token holds, as `GET /me/permissions`
  * reports them: only entries whose status is `granted` (a declined or expired
@@ -177,7 +177,6 @@ export function getGrantedPermissions(
       .filter((entry) => entry.status === "granted")
       .map((entry) => entry.permission)
   })
->>>>>>> upstream/main
 }
 
 export function hasInstagramManageEventsScope(
