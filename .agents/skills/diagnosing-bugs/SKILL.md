@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Use when fixing a bug, a failing or flaky test, or a performance regression in ChatbotX, or when the user says "debug"/"diagnose" or reports something broken, throwing, or slow. A gated loop — build a command that goes red on the bug, minimise, rank hypotheses, instrument, fix with a regression test, clean up. For production triage without a local repro, dispatch the incident-responder agent first.
+description: "Debug bugs, failing or flaky tests, and performance regressions in ChatbotX using a gated repro-hypothesis-fix-regression loop."
 ---
 
 # Diagnosing Bugs (ChatbotX)

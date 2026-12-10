@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Use before committing changes to auth, workspace scoping, channel webhooks, AI tools/MCP, permission settings, file uploads and storage keys (presigned URLs, object paths, file names sent to other systems), or anything handling untrusted channel content in ChatbotX. A repo-specific security checklist covering tenant isolation, prompt injection via channel content, the Bash permission allowlist, and secret handling. Read before security-sensitive work; pair with the global security-reviewer agent for deep dives.
+description: "Run the ChatbotX security checklist before committing auth, workspace scoping, webhooks, AI/MCP tools, permissions, file uploads, or untrusted input."
 ---
 
 # Security Review (ChatbotX)

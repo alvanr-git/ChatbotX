@@ -1,13 +1,6 @@
 ---
 name: feature-scaffold
-description: >-
-  Scaffold a new builder feature or page under `apps/builder/src/features/<name>/`.
-  Use when creating a feature directory, an async server-component page under
-  `app/space/[workspaceId]/...`, a client table/form, a next-safe-action server
-  action (`workspaceActionClient`), a `queries/` adapter, a TanStack Query hook
-  (`orpc.<router>.<proc>.queryOptions()`), or a zustand client-state store.
-  Defines the directory layout, build order (public API first, UI last) and the
-  new-feature checklist. API mechanics live in `orpc-api`.
+description: "Scaffold a new builder feature or page under apps/builder/src/features/<name> with public API first, actions, queries, TanStack Query, and UI."
 ---
 
 # Feature Scaffold

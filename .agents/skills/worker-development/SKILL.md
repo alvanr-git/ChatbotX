@@ -1,10 +1,6 @@
 ---
 name: worker-development
-description: >-
-  Use when adding or changing a BullMQ queue, job type, consumer, or scheduled job
-  — job types in `packages/worker-config`, handlers in `apps/worker/src`. Covers
-  consumer registration, `withBlockedOwnerGuard` for workspace-scoped jobs, and
-  retries. Pair with `reliability-concurrency` for idempotency and locks.
+description: "Add or modify BullMQ queues, job types in packages/worker-config, handlers in apps/worker, withBlockedOwnerGuard, and schedules."
 ---
 
 # Worker Development

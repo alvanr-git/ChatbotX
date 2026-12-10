@@ -1,10 +1,6 @@
 ---
 name: chatbotx-basecode
-description: >-
-  Understand and audit the ChatbotX base code before making changes. Use when
-  asked to scan the project, check architecture, locate ownership boundaries,
-  onboard to the repository, or decide which project-specific skill should
-  handle a task.
+description: "Scan and audit ChatbotX architecture, ownership boundaries, and codebase layout before making changes."
 ---
 
 # ChatbotX Basecode

@@ -1,10 +1,6 @@
 ---
 name: turborepo-workflow
-description: >-
-  Use when adding a workspace package or dependency, wiring a package `exports`
-  subpath, changing `turbo.json`, debugging env loading (`dotenv -e ../../.env`,
-  `SKIP_ENV_CHECK`), or when a green `pnpm build` is mistaken for a type check
-  in this pnpm + Turborepo monorepo. Root commands live in AGENTS.md.
+description: "Manage workspace packages, exports subpaths, turbo.json, env loading, and pnpm + Turborepo build/typecheck workflows."
 ---
 
 # Turborepo Workflow

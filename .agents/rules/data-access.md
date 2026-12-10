@@ -4,14 +4,7 @@ description: >-
   Enforces the action/API handler → service → repository → DB chain in
   apps/builder, apps/worker, integrations/*, packages/business,
   packages/connections, or packages/database that reads or writes data.
-globs:
-  - apps/builder/**
-  - apps/worker/**
-  - apps/mcp-server/**
-  - integrations/**
-  - packages/business/**
-  - packages/database/**
-  - packages/connections/**
+globs: "apps/builder/**, apps/worker/**, apps/mcp-server/**, integrations/**, packages/business/**, packages/database/**, packages/connections/**"
 ---
 
 # Data Access Layer Rule

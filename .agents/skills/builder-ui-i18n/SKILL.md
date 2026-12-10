@@ -1,10 +1,6 @@
 ---
 name: builder-ui-i18n
-description: >-
-  Build or modify ChatbotX builder UI components, forms, tables, dialogs,
-  shared UI usage, and translations. Use for user-facing React/Next.js UI in
-  apps/builder, especially when labels, placeholders, menus, or validation
-  messages are added or changed.
+description: "Build or modify ChatbotX builder UI components, forms, tables, dialogs, shared UI, and useTranslations() i18n keys in apps/builder."
 ---
 
 # Builder UI and i18n

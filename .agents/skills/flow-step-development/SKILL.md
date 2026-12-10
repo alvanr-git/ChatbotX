@@ -1,10 +1,6 @@
 ---
 name: flow-step-development
-description: >-
-  Add new flow steps with state-based routing (success/error/skip). Covers
-  the full lifecycle: flow-config schema, worker handler, builder viewer,
-  and step registration. Use when creating any step that branches to a
-  different node based on its outcome.
+description: "Add or update flow steps with state-based routing (success/error/skip) across flow-config schema, worker handler, and builder viewer."
 ---
 
 # Flow Step Development

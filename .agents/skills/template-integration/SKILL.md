@@ -1,13 +1,6 @@
 ---
 name: template-integration
-description: >-
-  Keep the Templates feature (share a snapshot, install it into another
-  workspace, View-only locks, auto-update sync, uninstall) whole when a
-  feature adds or changes a resource. Use when adding a resource a user builds
-  (flow-like content, automation, AI resource, product data, settings), a new
-  table or column holding such content, a new id/reference field (flow step,
-  trigger action, contact filter, JSON config), a service write/delete path of
-  an existing template-copied kind, or a list/editor UI for one.
+description: "Keep Templates (share, install, View-only locks, sync, uninstall) intact when adding or changing user-built resources, columns, or references."
 ---
 
 # Template integration (ChatbotX)

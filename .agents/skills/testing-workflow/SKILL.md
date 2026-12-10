@@ -1,6 +1,6 @@
 ---
 name: testing-workflow
-description: Use when adding or changing tests, or before considering a change done, in ChatbotX. Documents the real verification gate sequence (lint → types → test → coverage), where tests live, the Vitest setup, and the coverage threshold that must not be silently bypassed. Read before writing tests or claiming a task is verified.
+description: "Write or update tests and run the ChatbotX verification gates (lint, check-types, Vitest, coverage) before considering work done."
 ---
 
 # Testing Workflow (ChatbotX)

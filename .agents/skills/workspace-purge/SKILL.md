@@ -1,10 +1,6 @@
 ---
 name: workspace-purge
-description: >-
-  Use when adding a table, foreign key, hypertable, or any workspace-scoped data,
-  or when changing workspace deletion, `scheduleDeletion`, the `purgeWorkspaces`
-  worker, or runtime freeze. Keeps purge bounded, indexed, resumable, and safe
-  under lock contention.
+description: "Keep workspace deletion and purgeWorkspaces bounded, indexed, and resumable when adding tables, FKs, hypertables, or workspace-scoped data."
 ---
 
 # Workspace Purge Safety

@@ -1,13 +1,6 @@
 ---
 name: comment-automation
-description: >-
-  Work on comment automation across Messenger/Facebook Pages, Instagram (Login and via
-  Facebook), Threads and TikTok — auto-replying to, liking, or hiding comments on posts
-  and lives. Use when changing the comment webhook path, automation matching/filter
-  logic, reply dispatch (text/flow/AI agent, public or private DM), hide rules, post
-  targeting, delivery/miss analytics, or the fb-comments / ig-comments / threads-comments
-  / tiktok-comments builder features. Read this BEFORE editing anything under
-  comment-automation to avoid the silent-failure traps.
+description: "Work on Messenger, Instagram, Threads, and TikTok comment automation webhooks, filters, reply dispatch, hide rules, and analytics."
 ---
 
 # Comment Automation (Messenger, Instagram, Threads, TikTok)

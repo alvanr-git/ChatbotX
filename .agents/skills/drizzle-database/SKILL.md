@@ -1,12 +1,6 @@
 ---
 name: drizzle-database
-description: >-
-  Use when creating or changing a table in `packages/database/src/schema`,
-  generating a migration (`make:migration`), adding relations to
-  `relations/index.ts`, fixing `db:check-drift`, or writing Drizzle queries in a
-  repository, or upgrading `drizzle-orm`/`drizzle-kit`. Covers migration safety
-  (never auto-apply `db:migrate`), the `.default()`-is-not-a-DB-default trap, and
-  the drizzle-orm rc `undefined`-in-`where` trap.
+description: "Edit packages/database schema, relations/index.ts, migrations (never auto-apply db:migrate), db:check-drift, or Drizzle repository queries."
 ---
 
 # Drizzle Database

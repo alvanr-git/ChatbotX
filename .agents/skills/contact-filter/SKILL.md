@@ -1,13 +1,6 @@
 ---
 name: contact-filter
-description: >-
-  Work with the ChatbotX contact filter system — the shared filter model behind
-  the contacts list, conversations, and broadcast audiences. Use when adding a
-  filter field or operator, changing the filter UI, editing the SQL query
-  builder, or enforcing an audience constraint. Covers the definitions
-  single-source, the two operator-rule sources that must stay in sync, NULL /
-  negation three-valued logic, relation EXISTS subqueries, and the excludeFields
-  mechanism.
+description: "Modify ChatbotX contact filters, operators, filter UI, SQL query builders, or audience constraints across contacts and broadcasts."
 ---
 
 # Contact Filter

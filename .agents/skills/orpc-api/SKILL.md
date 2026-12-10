@@ -1,14 +1,6 @@
 ---
 name: orpc-api
-description: >-
-  Single source for the builder's oRPC API layer. Use when adding or changing an
-  API endpoint or a public procedure (`features/<x>/api/public.ts`), choosing an
-  auth stack (`authorizedAPI`, `workspaceTokenAuthAPIForScope`,
-  `channelApiTokenAPI`, `workspaceTokenAuthMidddleware`, three d's), registering
-  a router in `routers/index.ts` or `routers/public.ts`, declaring `.errors()`,
-  tagging MCP tools (`mcpSpec`), building a result-returning operation (link,
-  preview, test send, stats, export, AI generation), or calling procedures from
-  the client (`orpc.<router>.<proc>.queryOptions()`, `client.*`).
+description: "Add or modify builder oRPC endpoints, public procedures (features/<x>/api/public.ts), auth stacks, router registration, mcpSpec, or client hooks."
 ---
 
 # oRPC API Development

@@ -1,11 +1,6 @@
 ---
 name: integration-channel
-description: >-
-  Create and modify integration channels (messenger, whatsapp, zalo, tiktok, threads,
-  webchat, etc.) for the chatbot platform. Use when adding a new channel integration,
-  modifying webhook handlers, working with message send/receive or comment handlers,
-  adding a multi-account connect picker, registering a channel in builder/worker, or
-  connecting external platforms.
+description: "Add or modify channel integrations (Messenger, WhatsApp, Instagram, Zalo, TikTok, Threads, webchat, LINE) webhooks, sends, and connect flows."
 ---
 
 # Integration Channel Development

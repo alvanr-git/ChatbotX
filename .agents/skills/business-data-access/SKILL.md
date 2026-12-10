@@ -1,10 +1,6 @@
 ---
 name: business-data-access
-description: >-
-  Implement or modify ChatbotX business services, repositories, cache
-  invalidation, event emission, and data-access boundaries. Use when app,
-  worker, or integration code needs database-backed reads or mutations without
-  importing db directly.
+description: "Implement ChatbotX business services, repositories, cache invalidation, and events without importing db directly in apps or integrations."
 ---
 
 # Business Data Access

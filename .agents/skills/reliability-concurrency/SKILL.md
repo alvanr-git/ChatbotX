@@ -1,6 +1,6 @@
 ---
 name: reliability-concurrency
-description: Use when writing code that runs concurrently in ChatbotX — BullMQ worker consumers, sharded DB migrations, embedding replace-writes, or any multi-step operation that could be retried or run by two workers at once. Covers advisory locks, idempotency, transactions, and safe-retry patterns. Read before adding a worker job, migration runner, or replace-style write.
+description: "Write safe concurrent code in ChatbotX: BullMQ consumers, sharded migrations, advisory locks, idempotency, transactions, and retries."
 ---
 
 # Reliability & Concurrency (ChatbotX)
