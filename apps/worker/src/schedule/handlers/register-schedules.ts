@@ -294,7 +294,9 @@ export const registerSchedules = async () => {
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.pollInstagramComments,
     {
-      every: 30_000,
+      // Poll every 5 minutes (12 calls/hr with nested fields) to stay well
+      // under Meta's 200 calls/hr Instagram BUC rate limit (#80002).
+      every: 300_000,
     },
     {
       name: ScheduleJobData.pollInstagramComments,

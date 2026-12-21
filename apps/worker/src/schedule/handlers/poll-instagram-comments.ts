@@ -1,3 +1,4 @@
+// biome-ignore lint/style/noRestrictedImports: legacy poll handler reads integrations directly
 import { db } from "@chatbotx.io/database/client"
 import {
   IntegrationJobAction,
@@ -7,6 +8,9 @@ import { logger } from "../../lib/logger"
 
 interface MediaItem {
   caption?: string
+  comments?: {
+    data?: CommentItem[]
+  }
   id: string
   media_type: string
   timestamp: string
@@ -28,10 +32,10 @@ interface CommentItem {
 
 interface MediaResponse {
   data?: MediaItem[]
-}
-
-interface CommentsResponse {
-  data?: CommentItem[]
+  error?: {
+    code?: number
+    message?: string
+  }
 }
 
 export const pollInstagramComments = async (): Promise<void> => {
@@ -55,23 +59,28 @@ export const pollInstagramComments = async (): Promise<void> => {
         }
 
         const version = auth?.metadata?.version ?? "v26.0"
-        const mediaUrl = `https://graph.facebook.com/${version}/${igId}/media?fields=id,caption,media_type,timestamp&limit=15&access_token=${accessToken}`
+        // Fetch media + nested comments + replies in 1 single Graph API call
+        // (instead of 1 + 15 calls) to stay well within Meta's 200 calls/hr
+        // Instagram BUC rate limit (#80002).
+        const fields = encodeURIComponent(
+          "id,caption,media_type,timestamp,comments.limit(25){id,text,timestamp,from{id,username},parent_id,replies{id,text,timestamp,from{id,username}}}",
+        )
+        const mediaUrl = `https://graph.facebook.com/${version}/${igId}/media?fields=${fields}&limit=10&access_token=${accessToken}`
 
         const mediaRes = await fetch(mediaUrl)
         if (!mediaRes.ok) {
+          const errBody = await mediaRes.text().catch(() => "")
+          logger.warn(
+            { status: mediaRes.status, igId, errBody: errBody.slice(0, 300) },
+            "[PollInstagramComments] Graph API media+comments fetch failed",
+          )
           continue
         }
         const mediaData = (await mediaRes.json()) as MediaResponse
         const mediaItems = mediaData.data ?? []
 
         for (const media of mediaItems) {
-          const commentsUrl = `https://graph.facebook.com/${version}/${media.id}/comments?fields=id,text,timestamp,from{id,username},parent_id,replies{id,text,timestamp,from{id,username}}&limit=25&access_token=${accessToken}`
-          const commentsRes = await fetch(commentsUrl)
-          if (!commentsRes.ok) {
-            continue
-          }
-          const commentsData = (await commentsRes.json()) as CommentsResponse
-          const comments = commentsData.data ?? []
+          const comments = media.comments?.data ?? []
 
           if (comments.length > 0) {
             logger.info(
