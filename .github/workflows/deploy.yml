@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -67,7 +68,9 @@ jobs:
           key: ${{ secrets.GCP_VM_SSH_KEY }}
           command_timeout: 20m
           script: |
+            set -euo pipefail
             sudo journalctl --vacuum-size=50M || true
+            sudo docker image prune -af || true
             echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io -u ${{ github.actor }} --password-stdin
             sudo /opt/deploy/zero_downtime_deploy.sh chatbotx
             sudo docker compose -f /opt/chatbotx/docker-compose.dev.yml ps
