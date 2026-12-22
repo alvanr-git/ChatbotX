@@ -29,7 +29,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   contactService: { findByIdOrFail: mocks.findByIdOrFail },
-  contactInboxService: { findByUncached: mocks.findContactInboxByUncached },
+  contactInboxService: {
+    findByUncached: mocks.findContactInboxByUncached,
+    listByContactIdUncached: vi.fn(async () => []),
+  },
   contactProfileRefreshService: { refresh: mocks.refresh },
   messengerIntegrationService: {
     findByInboxIdForWorkspace: mocks.messengerFindByInboxIdForWorkspace,
@@ -46,9 +49,23 @@ vi.mock("@chatbotx.io/business", () => ({
   buildContext: mocks.buildContext,
 }))
 
+// The explicit refresh also re-reads channel facts; that has its own tests.
+vi.mock("@chatbotx.io/variables/contact-profile-snapshot", () => ({
+  refreshContactProfileSnapshot: vi.fn(),
+}))
+
 vi.mock("@chatbotx.io/business/errors", () => ({
   notFoundException: (message: string) => new Error(message),
 }))
+
+// Fixtures are partial rows: keep the schema's real column omissions only.
+vi.mock("../src/features/contacts/schema/resource", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("../src/features/contacts/schema/resource")
+    >()
+  return { ...actual, contactResource: actual.contactResource.partial() }
+})
 
 vi.mock("@/integration", () => ({
   integrations: {
@@ -444,6 +461,31 @@ describe("refreshContactProfileAction — service outcomes are returned, never t
     await expect(callAction({})).resolves.toEqual({ status: "unavailable" })
   })
 
+  test("never returns the internal columns of the refreshed contact", async () => {
+    mocks.findContactInboxByUncached.mockResolvedValueOnce({
+      id: "ci-1",
+      contactId: "contact-1",
+      channel: "messenger",
+      inboxId: "inbox-1",
+      sourceId: "source-1",
+    })
+    mocks.refresh.mockResolvedValueOnce({
+      status: "updated",
+      contact: {
+        id: "contact-1",
+        fullName: "Jane Doe",
+        displayName: "Jane Doe",
+        tagsChangedAt: new Date(0),
+        phoneNumberClearedAt: new Date(0),
+      },
+    })
+
+    await expect(callAction({})).resolves.toEqual({
+      status: "updated",
+      contact: { id: "contact-1", fullName: "Jane Doe" },
+    })
+  })
+
   test("happy path returns status:'updated' with a ContactResource-shaped contact", async () => {
     mocks.findContactInboxByUncached.mockResolvedValueOnce({
       id: "ci-1",
@@ -464,6 +506,43 @@ describe("refreshContactProfileAction — service outcomes are returned, never t
     await expect(callAction({})).resolves.toEqual({
       status: "updated",
       contact: { id: "contact-1", firstName: "Jane", lastName: "Doe" },
+    })
+  })
+})
+
+describe("refreshContactProfileAction — email/phone visibility", () => {
+  test("masks the refreshed contact for a member without emailAndPhone, not for a permitted one", async () => {
+    mocks.findContactInboxByUncached.mockResolvedValue({
+      id: "ci-1",
+      contactId: "contact-1",
+      channel: "messenger",
+      inboxId: "inbox-1",
+      sourceId: "source-1",
+    })
+    mocks.refresh.mockResolvedValue({
+      status: "updated",
+      contact: {
+        id: "contact-1",
+        email: "a@b.co",
+        phoneNumber: "+84900000001",
+      },
+    })
+
+    mocks.requireContactPermissionScope.mockResolvedValueOnce({
+      canViewEmailAndPhone: false,
+    })
+    expect(await callAction({})).toEqual({
+      status: "updated",
+      contact: { id: "contact-1", email: null, phoneNumber: null },
+    })
+
+    expect(await callAction({})).toEqual({
+      status: "updated",
+      contact: {
+        id: "contact-1",
+        email: "a@b.co",
+        phoneNumber: "+84900000001",
+      },
     })
   })
 })

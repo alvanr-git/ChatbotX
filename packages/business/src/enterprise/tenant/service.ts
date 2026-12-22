@@ -1,7 +1,8 @@
-import { db, eq } from "@chatbotx.io/database/client"
+import { db } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
   CREATABLE_CHANNELS,
+  type HiddenFeature,
   ROOT_TENANT_ID,
 } from "@chatbotx.io/database/partials"
 import {
@@ -29,10 +30,12 @@ type TenantBrandingData = {
   faviconPath?: string | null
   forgotPasswordEmailTemplate?: EmailTemplate | null
   hiddenChannels?: ChannelType[] | null
+  hiddenFeatures?: HiddenFeature[] | null
   logoDarkPath?: string | null
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
   policyUrl?: string | null
+  signupDisabled?: boolean
   signupEmailTemplate?: EmailTemplate | null
   status?: string
   storageUrl?: string | null
@@ -83,35 +86,67 @@ export const tenantService = {
   },
 
   /**
-   * Channel types `ownerId` is allowed to create, after applying both tiers
-   * of channel-visibility policy:
-   *   - the platform (root tenant) hides channels for every tenant;
-   *   - the owner's own tenant (if any, and only while `active`) can hide
-   *     additional channels for their own users.
-   * The two hidden sets are unioned, never overridden — a reseller can only
-   * narrow what the platform already allows, never widen it. `ownerId` may be
-   * a plain platform user (no owned tenant): they see whatever the platform
-   * allows.
+   * The two tiers of visibility policy for one tenant's workspaces: the platform
+   * (root tenant) row, plus the tenant's own row when it is a reseller tenant
+   * and `active`. A suspended tenant contributes nothing.
+   *
+   * Keyed by the workspace's tenant, not its owner: a reseller also owns
+   * platform (root-tenant) workspaces, which their white-label policy must not
+   * narrow.
+   */
+  async findVisibilityPolicies(tenantId: string) {
+    const [root, own] = await Promise.all([
+      this.findById(ROOT_TENANT_ID),
+      tenantId === ROOT_TENANT_ID ? undefined : this.findById(tenantId),
+    ])
+    return [root, own?.status === "active" ? own : undefined]
+  },
+
+  /**
+   * Channel types a workspace of `tenantId` may create. The hidden sets of both
+   * tiers (`findVisibilityPolicies`) are unioned, never overridden — a reseller
+   * can only narrow what the platform already allows, never widen it. For a
+   * workspace that does not exist yet, pass the request host's tenant.
    *
    * Pure UI-visibility policy: never consulted by webhook handling, outbound
    * send, or `Inbox` itself, so a channel a user already connected keeps
    * working unaffected — hiding only blocks *new* creation.
    */
-  async resolveVisibleChannels(ownerId: string): Promise<ChannelType[]> {
-    const [root, owned] = await Promise.all([
-      this.findById(ROOT_TENANT_ID),
-      this.findByOwner(ownerId),
-    ])
-
-    const platformHidden = new Set(root?.hiddenChannels ?? [])
-    const resellerHidden = new Set(
-      owned?.status === "active" ? (owned.hiddenChannels ?? []) : [],
+  async resolveVisibleChannels(props: {
+    tenantId: string
+  }): Promise<ChannelType[]> {
+    const policies = await this.findVisibilityPolicies(props.tenantId)
+    const hidden = new Set(
+      policies.flatMap((policy) => policy?.hiddenChannels ?? []),
     )
+    return CREATABLE_CHANNELS.filter((channel) => !hidden.has(channel))
+  },
 
-    return CREATABLE_CHANNELS.filter(
-      (channel) =>
-        !(platformHidden.has(channel) || resellerHidden.has(channel)),
-    )
+  /**
+   * Product features hidden in a workspace of `tenantId`. Same two-tier rule as
+   * `resolveVisibleChannels`; `null` columns mean nothing hidden.
+   *
+   * Pure UI-visibility policy: sync, CAPI and conversions of an already
+   * connected account are unaffected.
+   */
+  async resolveHiddenFeatures(props: {
+    tenantId: string
+  }): Promise<ReadonlySet<HiddenFeature>> {
+    const policies = await this.findVisibilityPolicies(props.tenantId)
+    return new Set(policies.flatMap((policy) => policy?.hiddenFeatures ?? []))
+  },
+
+  /**
+   * Whether the reseller owning `tenantId` turned off self-service sign-up.
+   * The root tenant is never disabled this way (it uses `AUTH_DISABLE_SIGNUP`).
+   */
+  async isSignUpDisabled(tenantId: string): Promise<boolean> {
+    if (tenantId === ROOT_TENANT_ID) {
+      return false
+    }
+    const tenant = await this.findById(tenantId)
+    // A suspended tenant behaves like root, so its flag no longer applies.
+    return tenant?.status === "active" && tenant.signupDisabled
   },
 
   findByOwner(ownerId: string) {
@@ -210,30 +245,24 @@ export const tenantService = {
     }
   },
 
-  /** Update the branding/config of the tenant owned by `ownerId`. */
-  async upsertByOwner(ownerId: string, data: TenantBrandingData) {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.ownerId, ownerId))
-      .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([
-        idCacheTag(updated.id),
-        ownerCacheTag(ownerId),
-      ])
+  /** Update the branding/config of the tenant owned by `ownerId`; the tenant id, or `null` when the owner has no tenant row (nothing was updated). */
+  async upsertByOwner(
+    ownerId: string,
+    data: TenantBrandingData,
+  ): Promise<string | null> {
+    const tenantId = await tenantRepository.updateByOwner(ownerId, data)
+    if (!tenantId) {
+      return null
     }
+    await invalidateCacheByTags(statusCacheTags(tenantId, ownerId))
+    return tenantId
   },
 
   /** Update the branding/config of a tenant by id, busting tenant cache. */
   async upsertById(tenantId: string, data: TenantBrandingData) {
-    const [updated] = await db
-      .update(tenantModel)
-      .set(data)
-      .where(eq(tenantModel.id, tenantId))
-      .returning({ id: tenantModel.id })
-    if (updated) {
-      await invalidateCacheByTags([idCacheTag(updated.id)])
+    const updatedId = await tenantRepository.updateById(tenantId, data)
+    if (updatedId) {
+      await invalidateCacheByTags([idCacheTag(updatedId)])
     }
   },
 

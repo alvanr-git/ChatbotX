@@ -1,6 +1,6 @@
 export const GRAPH_API_URL = "https://graph.facebook.com"
 
-export const DEFAULT_API_VERSION = "v23.0"
+export const DEFAULT_API_VERSION = "v27.0"
 
 /**
  * Decision A (out/plan/ctm-ctid-ads-manager.md "Permission/token model"): the
@@ -25,6 +25,31 @@ export const FACEBOOK_ADS_SCOPES = [
   "pages_show_list",
 ]
 
+/**
+ * Extra scopes asked only when a person connects to promote creator posts
+ * (partnership ads), on top of the messaging-ads scopes. Never part of
+ * `FACEBOOK_ADS_SCOPES`: `business_management` is required by the Content
+ * Discovery API and `instagram_branded_content_ads_brand` by every partnership
+ * ads call (https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads/content-discovery-api).
+ */
+export const PARTNERSHIP_ADS_SCOPES = [
+  "instagram_branded_content_ads_brand",
+  "business_management",
+] as const
+
+/**
+ * The only permissions revoked on disconnect, in revoke order. The page and
+ * other scopes in `FACEBOOK_ADS_SCOPES` are shared with the Messenger,
+ * Instagram, Lead Ads and WhatsApp flows of the same Facebook user, so they
+ * are never revoked.
+ */
+export const FACEBOOK_ADS_REVOCABLE_PERMISSIONS = [
+  "ads_management",
+  "ads_read",
+] as const
+export type FacebookAdsRevocablePermission =
+  (typeof FACEBOOK_ADS_REVOCABLE_PERMISSIONS)[number]
+
 /** Facebook caps `limit` at 500 for these edges; 499 mirrors the legacy product. */
 export const ADS_PAGE_LIMIT = 499
 
@@ -33,3 +58,6 @@ export const MAX_GRAPH_PAGES = 20
 
 /** Graph API error code for an expired/invalidated access token. */
 export const GRAPH_ERROR_CODE_INVALID_TOKEN = 190
+
+/** Row bound for reporting readers: they fetch at most this + 1 rows and flag `truncated`. */
+export const REPORTING_MAX_ROWS = 10_000

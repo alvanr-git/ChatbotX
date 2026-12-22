@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest"
 import en from "../../../../../messages/en.json"
 import {
+  identityHint,
   resolveSourceIdentity,
   sourceIdentityConfigByChannel,
 } from "../channel-identity"
@@ -110,5 +111,48 @@ describe("sourceIdentityConfigByChannel", () => {
       .map(([channel]) => channel)
 
     expect(hiddenChannels).toEqual(["whatsapp"])
+  })
+})
+
+describe("resolveSourceIdentity with a masked channel id", () => {
+  test("shows no identity row when the server hid the id (no email-and-phone access)", () => {
+    expect(
+      resolveSourceIdentity({
+        channel: "whatsapp",
+        sourceId: "",
+        sourceUserId: null,
+      }),
+    ).toBeNull()
+  })
+
+  test("still shows the id of a channel that is not contact info", () => {
+    expect(
+      resolveSourceIdentity({
+        channel: "messenger",
+        sourceId: "psid-1",
+        sourceUserId: null,
+      }),
+    ).toMatchObject({ value: "psid-1" })
+  })
+})
+
+describe("identityHint", () => {
+  const t = (key: string) => String(lookup(key))
+
+  test.each([
+    "fields.channelIdentity.psid",
+    "fields.channelIdentity.igsid",
+    "fields.channelIdentity.bsuid",
+  ])("%s is a short label whose meaning is a hover hint", (labelKey) => {
+    const hintKey = identityHint(labelKey, (key) => key)
+
+    expect(t(labelKey)).not.toContain("(")
+    expect(typeof lookup(hintKey ?? "")).toBe("string")
+  })
+
+  test("a label that says it all, or any other key, has no hint", () => {
+    expect(identityHint("fields.channelIdentity.whatsappId", t)).toBeUndefined()
+    expect(identityHint("fields.waUserName.label", t)).toBeUndefined()
+    expect(identityHint("constructor", t)).toBeUndefined()
   })
 })

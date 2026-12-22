@@ -56,6 +56,7 @@ export const IntegrationJobAction = {
   incomingMessageEcho: "incomingMessageEcho",
   liveVideoStatusChange: "liveVideoStatusChange",
   incomingComment: "incomingComment",
+  incomingReview: "incomingReview",
   tiktokHighIntentComment: "tiktokHighIntentComment",
   deferredCommentPrivateReply: "deferredCommentPrivateReply",
   updateIncomingComment: "updateIncomingComment",
@@ -113,6 +114,7 @@ export const IntegrationJobAction = {
   evaluateConversionTrigger: "evaluateConversionTrigger",
   sendConversionEvent: "sendConversionEvent",
   sendMetaCapiEvent: "sendMetaCapiEvent",
+  sendTiktokConversionEvent: "sendTiktokConversionEvent",
   sendGoogleAdsConversion: "sendGoogleAdsConversion",
   syncRetargetAudience: "syncRetargetAudience",
   contactScan: "contactScan",
@@ -129,6 +131,9 @@ export const IntegrationJobAction = {
   // Follow/unfollow, group join/leave, group messages and the bot's own group
   // membership — audience events that are not 1:1 messages (leaderboard scoring).
   channelAudienceEvent: "channelAudienceEvent",
+  // A voice call was answered: store the "Incoming call" row, then run the
+  // workspace Default Reply flow (or speak a fallback and hang up).
+  voiceCallStarted: "voiceCallStarted",
 } as const
 
 type IntegrationJobActionValue =
@@ -141,6 +146,15 @@ export type IntegrationJobReceiveMessage = {
     integrationIdentifier: string
     payload: unknown
   }
+}
+
+/**
+ * A voice call was answered (`integrations/voice` webhook). Same data shape as
+ * `incomingMessage`; the payload is a voice `callStarted` inbound payload.
+ */
+export type IntegrationJobVoiceCallStarted = {
+  type: typeof IntegrationJobAction.voiceCallStarted
+  data: IntegrationJobReceiveMessage["data"]
 }
 
 /**
@@ -245,6 +259,11 @@ export type IntegrationJobReceiveComment = {
       parentId?: string
       fromId: string
       fromName?: string
+      /**
+       * The commenter's full name exactly as the channel gives it, when the
+       * webhook carries one (`fromName` is then also their first name).
+       */
+      fromDisplayName?: string
       fromUsername?: string
       /**
        * Commenter's profile picture, when the channel's webhook pushes it
@@ -272,6 +291,13 @@ export type IntegrationJobReceiveComment = {
        * `live_broadcast_timestamp`.
        */
       isLive?: boolean
+      /**
+       * Where the comment is anchored when the channel said it is not a post:
+       * set by the Messenger `ratings` webhook (a comment under a review, or
+       * the review itself). Absent on every other producer: the comment is
+       * then anchored on its post, exactly as before.
+       */
+      anchor?: "review"
     }
     /**
      * Set by "process missed comments": the comment is replayed from the
@@ -289,6 +315,32 @@ export type IntegrationJobReceiveComment = {
     tiktokIdentityRecheck?:
       | { source: "retry"; attempt: number }
       | { source: "visibility" }
+  }
+}
+
+/**
+ * A review event of the Messenger `ratings` webhook. `fields` holds only the
+ * keys the event carried (an absent key keeps the stored value; `text: null`
+ * clears it); `createdTime` is the event's Unix seconds and is read for an
+ * `add` only. A `remove` carries no fields.
+ */
+export type IntegrationJobReceiveReview = {
+  type: typeof IntegrationJobAction.incomingReview
+  data: {
+    integrationType: string
+    integrationIdentifier: string
+    review: {
+      providerReviewKey: string
+      action: "add" | "edit" | "remove"
+      fields?: {
+        reviewerExternalId?: string
+        reviewerName?: string
+        rating?: number
+        recommendation?: "positive" | "negative"
+        text?: string | null
+        createdTime?: number
+      }
+    }
   }
 }
 
@@ -391,7 +443,8 @@ export type IntegrationJobMessageStatus = {
     payload: {
       messageId: string
       status: "delivered" | "failed" | "read"
-      timestamp: string
+      // ISO string or epoch (seconds or milliseconds): SMS sends a number.
+      timestamp: string | number
       error?: unknown
     }
     /**
@@ -508,6 +561,8 @@ export type IntegrationJobResumeHeavyStep = {
   type: typeof IntegrationJobAction.resumeHeavyStep
   data: IntegrationJobRunFlowNode["data"] & {
     outcomeKey: string
+    /** Due time (epoch ms) of the job that started the heavy step. */
+    scheduledAt?: number
   }
 }
 
@@ -1045,6 +1100,15 @@ export type IntegrationJobSendGoogleAdsConversion = {
   }
 }
 
+/** Sends one `TiktokConversionEvent` row to TikTok's Events API. */
+export type IntegrationJobSendTiktokConversionEvent = {
+  type: typeof IntegrationJobAction.sendTiktokConversionEvent
+  data: {
+    tiktokConversionEventId: string
+    workspaceId: string
+  }
+}
+
 export type IntegrationJobSendMetaCapiEvent = {
   type: typeof IntegrationJobAction.sendMetaCapiEvent
   data: {
@@ -1063,8 +1127,7 @@ export type IntegrationJobSendMetaCapiEvent = {
  * Messenger also supports the `templateSent` trigger — see
  * `apps/worker/src/chat/handlers/send-messenger-template.ts`). Instagram has
  * no template entity, so `channel` is only ever `"whatsapp"` or `"messenger"`
- * here in practice, though the type stays the full `AdsConversionChannel` to
- * match `evaluateTemplateSentInput` 1:1 for a thin pass-through.
+ * here in practice, though the type stays the full `AdsConversionChannel`.
  */
 export type AdsConversionJobEvaluateTemplateSent = {
   type: typeof IntegrationJobAction.evaluateTemplateSent
@@ -1149,6 +1212,11 @@ export type IntegrationJobProcessCommentAutomation = {
     contactInboxId: string
     commentId: string
     postId: string
+    /**
+     * The internal `ChannelPost.id` of `postId`, when the post is tracked.
+     * Optional for jobs queued before the field existed.
+     */
+    channelPostId?: string
     parentId?: string
     fromId: string
     message?: string
@@ -1170,6 +1238,19 @@ export type IntegrationJobProcessCommentAutomation = {
      * filters instead of asking the AI again.
      */
     moderationChecked?: boolean
+    /**
+     * Set on the run AI moderation resumes when the original run was a full
+     * one (not a replay of one automation). If `onlyAutomationId` is a
+     * specific-post or hashtag automation and still declines the comment, the
+     * automations ranked after it run next — the original run stopped at it
+     * while it waited for the AI.
+     */
+    continueAfterDecline?: boolean
+    /**
+     * Run only the automations ranked after this one (post-target order). Set
+     * by the `continueAfterDecline` follow-up run.
+     */
+    startAfterAutomationId?: string
     /**
      * The post's own settings already hide this comment, so the automation's
      * hide rules must not run: they would hide it a second time and, with
@@ -1205,6 +1286,8 @@ export type IntegrationJobTiktokHighIntentComment = {
     isFollower?: boolean
     /** Epoch seconds — when the comment was written, not when it was flagged. */
     commentedAt: number
+    /** The same moment in milliseconds when TikTok sent it; orders the follow flag against other events. */
+    commentedAtMs?: number
   }
 }
 
@@ -1234,6 +1317,8 @@ export type IntegrationJobDeferredCommentPrivateReply = {
       | "tiktok"
     commentId: string
     postId: string
+    /** The internal `ChannelPost.id` of `postId`; absent on an older job. */
+    channelPostId?: string
     conversationId: string
     contactInboxId: string
     message?: string
@@ -1674,6 +1759,7 @@ export type IntegrationJobData =
   | IntegrationJobReceiveMessageEcho
   | IntegrationJobLiveVideoStatusChange
   | IntegrationJobReceiveComment
+  | IntegrationJobReceiveReview
   | IntegrationJobUpdateIncomingComment
   | IntegrationJobDeleteIncomingComment
   | IntegrationJobDeleteIncomingMessage
@@ -1728,6 +1814,7 @@ export type IntegrationJobData =
   | IntegrationJobWoocommerceWebhook
   | AdsConversionJobSendConversionEvent
   | IntegrationJobSendMetaCapiEvent
+  | IntegrationJobSendTiktokConversionEvent
   | IntegrationJobSendGoogleAdsConversion
   | AdsConversionJobEvaluateTemplateSent
   | AdsConversionJobEvaluateConversionTrigger
@@ -1741,6 +1828,7 @@ export type IntegrationJobData =
   | IntegrationJobAiHandoverBulkToggle
   | IntegrationJobContactSync
   | IntegrationJobChannelAudienceEvent
+  | IntegrationJobVoiceCallStarted
 
 export const integrationQueue = isNoRedisEnv()
   ? fakeQueue
@@ -1789,6 +1877,7 @@ const jobOptionsByAction: Partial<
     priority: CAPI_EVENT_PRIORITY,
   },
   [IntegrationJobAction.sendMetaCapiEvent]: adsConversionRetryOptions,
+  [IntegrationJobAction.sendTiktokConversionEvent]: adsConversionRetryOptions,
   [IntegrationJobAction.sendGoogleAdsConversion]: adsConversionRetryOptions,
   [IntegrationJobAction.syncRetargetAudience]: adsConversionRetryOptions,
   // The repair re-runs a short DB transaction after the original attempt
@@ -1855,4 +1944,28 @@ export const enqueueIntegrationJob = (
   return isLowRoutedIntegrationJob(job)
     ? lowQueue.add(job.type, job, options)
     : integrationQueue.add(job.type, job, options)
+}
+
+/**
+ * `enqueueIntegrationJob` for many jobs in one round trip (`addBulk`), with the
+ * same per-action defaults, producer options and queue routing. A job whose
+ * `jobId` already exists is deduplicated by BullMQ exactly as with `add`.
+ */
+export const enqueueIntegrationJobs = async (
+  entries: { job: IntegrationJobData; opts?: JobsOptions }[],
+) => {
+  const regular: Parameters<typeof integrationQueue.addBulk>[0] = []
+  const low: Parameters<typeof lowQueue.addBulk>[0] = []
+  for (const { job, opts } of entries) {
+    const options = { ...jobOptionsByAction[job.type], ...opts }
+    if (isLowRoutedIntegrationJob(job)) {
+      low.push({ name: job.type, data: job, opts: options })
+    } else {
+      regular.push({ name: job.type, data: job, opts: options })
+    }
+  }
+  await Promise.all([
+    regular.length > 0 ? integrationQueue.addBulk(regular) : undefined,
+    low.length > 0 ? lowQueue.addBulk(low) : undefined,
+  ])
 }

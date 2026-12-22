@@ -12,6 +12,7 @@ import {
   zaloIntegrationService,
 } from "@chatbotx.io/business"
 import type { InstagramAuthValue } from "@chatbotx.io/integration-instagram/schema"
+import type { InstagramAuthValue as InstagramFacebookAuthValue } from "@chatbotx.io/integration-instagram-facebook"
 import type { LineAuthValue } from "@chatbotx.io/integration-line"
 import type { MessengerAuthValue } from "@chatbotx.io/integration-messenger/schema"
 import type { TelegramAuthValue } from "@chatbotx.io/integration-telegram"
@@ -24,6 +25,8 @@ export type ProfileFetcherFactoryInput = {
   workspaceId: string
   inboxId: string
   sourceId: string
+  /** Ask the same lookup for the channel's relationship facts (no second call). */
+  includeProfileSnapshot?: boolean
 }
 export type ProfileFetcherFactory = (
   input: ProfileFetcherFactoryInput,
@@ -32,7 +35,14 @@ export type ProfileFetcherFactory = (
 type ChannelProfileRunner<TAuth extends AuthValue> = (
   group: "contact",
   name: "getProfile",
-  props: { ctx: IntegrationContext<TAuth>; data: { sourceId: string } },
+  props: {
+    ctx: IntegrationContext<TAuth>
+    data: {
+      sourceId: string
+      includeAvatar?: boolean
+      includeProfileSnapshot?: boolean
+    }
+  },
 ) => ReturnType<ContactProfileFetcher>
 
 /**
@@ -49,12 +59,16 @@ const fetchChannelProfile = async <TAuth extends AuthValue>({
   integrationType,
   row,
   runChannelHandler,
+  includeAvatar,
+  includeProfileSnapshot,
 }: {
   workspaceId: string
   sourceId: string
   integrationType: OnDemandProfileChannel
   row: BuildContextIntegrationRow<TAuth>
   runChannelHandler: ChannelProfileRunner<TAuth>
+  includeAvatar?: boolean
+  includeProfileSnapshot?: boolean
 }): ReturnType<ContactProfileFetcher> => {
   const ctx = await buildContext<TAuth>({
     workspaceId,
@@ -63,7 +77,7 @@ const fetchChannelProfile = async <TAuth extends AuthValue>({
   })
   return runChannelHandler("contact", "getProfile", {
     ctx,
-    data: { sourceId },
+    data: { sourceId, includeAvatar, includeProfileSnapshot },
   })
 }
 
@@ -82,12 +96,13 @@ export const profileFetcherFactories: Record<
 > = {
   messenger:
     ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    async (options) => {
       const row = await messengerIntegrationService.findByInboxIdForWorkspace({
         inboxId,
         workspaceId,
       })
       return fetchChannelProfile<MessengerAuthValue>({
+        ...options,
         workspaceId,
         sourceId,
         integrationType: "messenger",
@@ -97,34 +112,50 @@ export const profileFetcherFactories: Record<
       })
     },
   instagram:
-    ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    ({ workspaceId, inboxId, sourceId, includeProfileSnapshot }) =>
+    async (options) => {
       const row = await instagramIntegrationService.findByInboxIdForWorkspace({
         inboxId,
         workspaceId,
       })
       // Mirrors apps/worker/src/services/integrations.ts (isInstagramViaFacebook).
-      const registry =
-        row.type === "facebook"
-          ? integrations.instagramFacebook
-          : integrations.instagram
+      if (row.type === "facebook") {
+        return fetchChannelProfile<InstagramFacebookAuthValue>({
+          ...options,
+          includeProfileSnapshot,
+          workspaceId,
+          sourceId,
+          integrationType: "instagram",
+          row: { ...row, auth: row.auth as InstagramFacebookAuthValue },
+          runChannelHandler: (group, name, props) =>
+            integrations.instagramFacebook.runChannelHandler(
+              group,
+              name,
+              props,
+            ),
+        })
+      }
       return fetchChannelProfile<InstagramAuthValue>({
+        ...options,
+        includeProfileSnapshot,
         workspaceId,
         sourceId,
         integrationType: "instagram",
         row: { ...row, auth: row.auth as InstagramAuthValue },
         runChannelHandler: (group, name, props) =>
-          registry.runChannelHandler(group, name, props),
+          integrations.instagram.runChannelHandler(group, name, props),
       })
     },
   zalo:
-    ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    ({ workspaceId, inboxId, sourceId, includeProfileSnapshot }) =>
+    async (options) => {
       const row = await zaloIntegrationService.findByInboxIdForWorkspace({
         inboxId,
         workspaceId,
       })
       return fetchChannelProfile<ZaloAuthValue>({
+        ...options,
+        includeProfileSnapshot,
         workspaceId,
         sourceId,
         integrationType: "zalo",
@@ -135,12 +166,13 @@ export const profileFetcherFactories: Record<
     },
   line:
     ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    async (options) => {
       const row = await lineIntegrationService.findByInboxIdForWorkspace({
         inboxId,
         workspaceId,
       })
       return fetchChannelProfile<LineAuthValue>({
+        ...options,
         workspaceId,
         sourceId,
         integrationType: "line",
@@ -151,12 +183,13 @@ export const profileFetcherFactories: Record<
     },
   telegram:
     ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    async (options) => {
       const row = await telegramIntegrationService.findByInboxIdForWorkspace({
         inboxId,
         workspaceId,
       })
       return fetchChannelProfile<TelegramAuthValue>({
+        ...options,
         workspaceId,
         sourceId,
         integrationType: "telegram",
@@ -166,14 +199,16 @@ export const profileFetcherFactories: Record<
       })
     },
   zaloPersonal:
-    ({ workspaceId, inboxId, sourceId }) =>
-    async () => {
+    ({ workspaceId, inboxId, sourceId, includeProfileSnapshot }) =>
+    async (options) => {
       const row =
         await integrationZaloPersonalService.findByInboxIdForWorkspace({
           inboxId,
           workspaceId,
         })
       return fetchChannelProfile<ZaloPersonalAuthValue>({
+        ...options,
+        includeProfileSnapshot,
         workspaceId,
         sourceId,
         integrationType: "zaloPersonal",

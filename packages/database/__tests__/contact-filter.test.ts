@@ -8,10 +8,12 @@ import {
 import type { SQL } from "drizzle-orm"
 import { alias, PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, test } from "vitest"
+import { contactSearchWords } from "../src/contact-search-expressions"
 import { contactFilterFields, operatorTypes } from "../src/partials"
 import {
   applyContactFilter,
   buildContactInboxContactFilterSQL,
+  buildContactInfoPresenceWhere,
   buildContactWhere,
   buildSmartKeywordWhere,
   contactFilterHasPredicate,
@@ -25,6 +27,9 @@ import { isValidDateTimeFilterValue } from "../src/queries/contact-filter/value-
 import { relationsFilterToSQL } from "../src/relations-filter"
 import { contactInboxModel, contactModel } from "../src/schema"
 import { escapeLikePattern, likeContains } from "../src/utils"
+
+const INBOX_WORKSPACE_PARAM = /"Inbox"\."workspaceId" = \$(\d+)/
+const CONTACT_ID_EQUALS_PARAM = /"Contact"\."id" = \$/
 
 const renderContactWhere = (where: Record<string, unknown>) => {
   const sqlWhere = relationsFilterToSQL(contactModel, where as never)
@@ -922,6 +927,34 @@ describe("applyContactFilter", () => {
     expect(lacksBoth.sql).toContain('"Contact"."phoneNumber" IS NOT NULL')
   })
 
+  test("buildContactInfoPresenceWhere renders exactly the hasContactInfo in / notIn predicate of one column", () => {
+    for (const infoType of ["phone", "email"] as const) {
+      for (const [present, operator] of [
+        [true, operatorTypes.enum.in],
+        [false, operatorTypes.enum.notIn],
+      ] as const) {
+        const viaFilter = renderContactWhere(
+          applyContactFilter({
+            operator: "and",
+            conditions: [
+              { field: "hasContactInfo", operator, value: [infoType] },
+            ],
+          }),
+        )
+
+        const direct = renderContactWhere(
+          buildContactInfoPresenceWhere(infoType, present),
+        )
+
+        // The filter wraps a one-value list in an extra OR group.
+        expect(direct.sql.replaceAll(/[()]/g, "")).toEqual(
+          viaFilter.sql.replaceAll(/[()]/g, ""),
+        )
+        expect(direct.params).toEqual(viaFilter.params)
+      }
+    }
+  })
+
   test("ignores hasContactInfo conditions with unknown info types", () => {
     const where = applyContactFilter({
       operator: "and",
@@ -1687,6 +1720,7 @@ describe("applyContactFilter", () => {
     const where = buildContactWhere({
       workspaceId: "ws-1",
       keyword: "Acme",
+      includeEmailAndPhone: true,
       contactFilter: {
         operator: "or",
         conditions: [
@@ -1702,16 +1736,24 @@ describe("applyContactFilter", () => {
     const query = renderContactWhere(where)
 
     expect(query.sql).toContain('"Contact"."workspaceId" =')
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."lastname" ilike')
-    expect(query.sql).toContain('EXISTS (SELECT 1 FROM "ContactInbox"')
+    expect(query.sql).toContain('contact_search_fold("Contact"."firstName")')
+    expect(query.sql).toContain('contact_search_fold("Contact"."lastName")')
+    expect(query.sql).toContain(
+      '= ANY (ARRAY(SELECT "ContactInbox"."contactId"',
+    )
     expect(query.sql).toContain('"ContactInbox"."sourceId" =')
     expect(query.sql.toLowerCase()).toContain('"contact"."fullname" ilike')
     expect(query.sql.toLowerCase()).not.toContain('"contact"."email" ilike')
-    expect(query.sql.toLowerCase()).not.toContain(
-      '"contact"."phonenumber" ilike',
-    )
-    expect(query.params).toEqual(["ws-1", "%acme%", "%acme%", "Acme", "%bob%"])
+    expect(query.sql).not.toContain("regexp_replace")
+    expect(query.params).toEqual([
+      "ws-1",
+      "acme",
+      "acme",
+      "acme",
+      "Acme",
+      "ws-1",
+      "%bob%",
+    ])
   })
 
   test("builds contact-inbox audience SQL from a contact-rooted filter", () => {
@@ -1994,6 +2036,7 @@ describe("applyContactFilter — boolean columns", () => {
   test.each([
     ["emailWasVerified", "emailVerified"],
     ["optedInForEmail", "emailOptIn"],
+    ["optedInForSms", "smsOptIn"],
   ])("maps %s eq true/false + isEmpty to %s", (field, column) => {
     expect(firstAnd(field, operatorTypes.enum.eq, "true")).toEqual({
       [column]: true,
@@ -2414,6 +2457,9 @@ describe("applyContactFilter — Instagram snapshots and commented posts", () =>
         }),
       )
       expect(query.sql).toContain(`"ContactInbox"."${column}" = ${value}`)
+      // Only Instagram inboxes count, bound as a parameter, never inlined.
+      expect(query.sql).toContain('"ContactInbox"."channel" = $')
+      expect(query.params).toEqual(["instagram"])
     }
     const empty = renderContactWhere(
       applyContactFilter({
@@ -2423,6 +2469,8 @@ describe("applyContactFilter — Instagram snapshots and commented posts", () =>
     )
     expect(empty.sql).toContain('NOT EXISTS (SELECT 1 FROM "ContactInbox"')
     expect(empty.sql).toContain(`"ContactInbox"."${column}" IS NOT NULL`)
+    expect(empty.sql).toContain('"ContactInbox"."channel" = $')
+    expect(empty.params).toEqual(["instagram"])
   })
 
   test("uses the latest Instagram follower count and keeps NULL semantics", () => {
@@ -2440,6 +2488,7 @@ describe("applyContactFilter — Instagram snapshots and commented posts", () =>
         }),
       )
       expect(query.sql).toContain('SELECT MAX("ContactInbox"."followerCount")')
+      expect(query.sql).toContain('"ContactInbox"."channel" = $')
       if (operator === "ne" || operator === "isEmpty") {
         expect(query.sql).toContain("IS NULL")
       }
@@ -2699,7 +2748,38 @@ describe("applyContactFilter — CTWA fields", () => {
     )
   })
 
-  test("renders ctwaConversion in/notIn as EXISTS/NOT EXISTS joining AdsConversionEvent through ContactInbox", () => {
+  test("renders fromTiktokAd as EXISTS / NOT EXISTS on the TikTok ad referral, not the Meta or Google predicate", () => {
+    const render = (condition: Record<string, unknown>) =>
+      renderContactWhere(
+        applyContactFilter({
+          operator: "and",
+          conditions: [{ field: "fromTiktokAd", ...condition }],
+        } as Parameters<typeof applyContactFilter>[0]),
+      )
+
+    const positive = render({
+      operator: operatorTypes.enum.eq,
+      value: "true",
+    })
+    expect(positive.sql).toContain('EXISTS (SELECT 1 FROM "ContactInbox"')
+    expect(positive.sql).not.toContain("NOT EXISTS")
+    expect(positive.sql).toContain(`"ContactInbox"."referral"->>'source' = `)
+    expect(positive.params).toContain("TIKTOK_ADS")
+    expect(positive.sql).toContain(
+      `COALESCE("ContactInbox"."referral"->>'adId', '') <> ''`,
+    )
+    expect(positive.sql).not.toContain("ctwaClid")
+    expect(positive.sql).not.toContain("gclid")
+
+    expect(
+      render({ operator: operatorTypes.enum.eq, value: "false" }).sql,
+    ).toContain('NOT EXISTS (SELECT 1 FROM "ContactInbox"')
+    expect(render({ operator: operatorTypes.enum.isEmpty }).sql).toContain(
+      'NOT EXISTS (SELECT 1 FROM "ContactInbox"',
+    )
+  })
+
+  test("renders ctwaConversion in/notIn as EXISTS/NOT EXISTS over the per-contact summary, with the working table as the fallback before the backfill", () => {
     const inQuery = renderContactWhere(
       applyContactFilter({
         operator: "and",
@@ -2712,12 +2792,14 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(inQuery.sql).toContain('EXISTS (SELECT 1 FROM "AdsConversionEvent"')
+    expect(inQuery.sql).toContain("EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(inQuery.sql).toContain('SELECT 1 FROM "ContactConversion"')
+    expect(inQuery.sql).toContain('"ContactConversion"."eventType" in')
+    expect(inQuery.sql).toContain('FROM "AdsConversionEvent"')
     expect(inQuery.sql).toContain(
       'INNER JOIN "ContactInbox" ON "ContactInbox"."id" = "AdsConversionEvent"."contactInboxId"',
     )
-    expect(inQuery.sql).toContain('"ContactInbox"."contactId" =')
-    expect(inQuery.sql).toContain('"AdsConversionEvent"."eventType" in')
+    expect(inQuery.sql).toContain('"AdsConversionEvent"."eventType"::text IN')
     expect(inQuery.params).toEqual(expect.arrayContaining(["lead", "purchase"]))
 
     const notInQuery = renderContactWhere(
@@ -2732,10 +2814,8 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(notInQuery.sql).toContain(
-      'NOT EXISTS (SELECT 1 FROM "AdsConversionEvent"',
-    )
-    expect(notInQuery.sql).toContain('"AdsConversionEvent"."eventType" in')
+    expect(notInQuery.sql).toContain("NOT EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(notInQuery.sql).toContain('"ContactConversion"."eventType" in')
   })
 
   test("renders ctwaConversion isEmpty as NOT EXISTS with no eventType predicate", () => {
@@ -2747,9 +2827,8 @@ describe("applyContactFilter — CTWA fields", () => {
         ],
       }),
     )
-    expect(emptyQuery.sql).toContain(
-      'NOT EXISTS (SELECT 1 FROM "AdsConversionEvent"',
-    )
+    expect(emptyQuery.sql).toContain("NOT EXISTS (SELECT 1 WHERE CASE WHEN ")
+    expect(emptyQuery.sql).not.toContain('"ContactConversion"."eventType"')
     expect(emptyQuery.sql).not.toContain('"AdsConversionEvent"."eventType"')
   })
 })
@@ -3266,6 +3345,66 @@ describe("applyContactFilter — conversation relation fields", () => {
     )
     expect(notTransferred.sql).toContain('"Conversation"."botEnabled" = false')
     expect(notTransferred.sql).toContain('"Conversation"."botResumeAt" > NOW()')
+  })
+
+  test("conversationTransferredToHuman in / notIn match the chosen kinds on any conversation, like eq", () => {
+    const filter = (operator: string, value: string[]) =>
+      applyContactFilter({
+        operator: "and",
+        conditions: [
+          { field: "conversationTransferredToHuman", operator, value },
+        ],
+      })
+    const render = (operator: string, value: string[]) =>
+      renderContactWhere(filter(operator, value)).sql
+    const scheduled = render(operatorTypes.enum.in, ["scheduled"])
+    expect(scheduled).toContain('EXISTS (SELECT 1 FROM "Conversation"')
+    expect(scheduled).not.toContain('"Conversation"."sourceId"')
+    expect(scheduled).toContain('"Conversation"."botResumeAt" > NOW()')
+    expect(scheduled).not.toContain('"Conversation"."botResumeAt" IS NULL')
+
+    const forever = render(operatorTypes.enum.in, ["forever"])
+    expect(forever).toContain('"Conversation"."botResumeAt" IS NULL')
+    expect(forever).not.toContain("> NOW()")
+
+    expect(render(operatorTypes.enum.in, ["scheduled", "forever"])).toContain(
+      " OR ",
+    )
+    expect(render(operatorTypes.enum.notIn, ["forever"])).toContain(
+      'NOT EXISTS (SELECT 1 FROM "Conversation"',
+    )
+    // No known kind adds no condition instead of matching everyone or nobody.
+    expect(filter(operatorTypes.enum.in, ["other"])).toEqual({})
+  })
+
+  test("botResumesAt compares the resume time of a pause that has not ended", () => {
+    const filter = (operator: string, value: unknown) =>
+      applyContactFilter({
+        operator: "and",
+        conditions: [{ field: "botResumesAt", operator, value }],
+      })
+    const render = (operator: string, value: unknown) =>
+      renderContactWhere(filter(operator, value))
+    const gte = render(operatorTypes.enum.gte, "2026-12-20")
+    expect(gte.sql).toContain('EXISTS (SELECT 1 FROM "Conversation"')
+    expect(gte.sql).not.toContain('"Conversation"."sourceId"')
+    expect(gte.sql).toContain('"Conversation"."botResumeAt" > NOW()')
+    expect(gte.sql).toContain('"Conversation"."botResumeAt" >=')
+
+    const between = render(operatorTypes.enum.isBetween, [
+      "2026-12-20",
+      "2026-12-25",
+    ])
+    expect(between.sql).toContain('"Conversation"."botResumeAt" <')
+
+    for (const operator of [
+      operatorTypes.enum.ne,
+      operatorTypes.enum.notBetween,
+      operatorTypes.enum.isEmpty,
+      operatorTypes.enum.isNotEmpty,
+    ]) {
+      expect(filter(operator, "2026-12-20")).toEqual({})
+    }
   })
 })
 
@@ -4211,218 +4350,295 @@ describe("applyContactFilter — buildContactWhere base", () => {
 })
 
 describe("buildSmartKeywordWhere", () => {
-  test("keeps a single-word name keyword as a flat per-column match", () => {
-    const where = buildSmartKeywordWhere("John", { includeSourceId: false })
-
-    expect(where).toEqual({
-      OR: [
-        { firstName: { ilike: "%john%" } },
-        { lastName: { ilike: "%john%" } },
-      ],
+  const renderKeyword = (
+    keyword: string,
+    options: Omit<
+      Parameters<typeof buildSmartKeywordWhere>[1],
+      "workspaceId" | "includeEmailAndPhone"
+    > & { includeEmailAndPhone?: boolean } = {},
+  ) =>
+    renderContactWhere({
+      workspaceId: "ws-1",
+      ...buildSmartKeywordWhere(keyword, {
+        workspaceId: "ws-1",
+        includeEmailAndPhone: true,
+        ...options,
+      }),
     })
+
+  const NAME_FOLD_FIRST = 'contact_search_fold("Contact"."firstName") LIKE'
+  const NAME_FOLD_LAST = 'contact_search_fold("Contact"."lastName") LIKE'
+  const NAME_FOLD_DISPLAY = 'contact_search_fold("Contact"."displayName") LIKE'
+  const PHONE_DIGITS =
+    "regexp_replace(\"Contact\".\"phoneNumber\", '[^0-9]', '', 'g') LIKE"
+
+  test("matches a name word against first, last and full name through the fold", () => {
+    const query = renderKeyword("John", { includeSourceId: false })
+
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
+    expect(query.sql).toContain(NAME_FOLD_LAST)
+    expect(query.sql).toContain(NAME_FOLD_DISPLAY)
+    expect(query.sql.toLowerCase()).not.toContain("ilike")
+    expect(query.params).toEqual(["ws-1", "john", "john", "john"])
   })
 
-  test("requires every word of a multi-word name to match first or last name", () => {
-    const where = buildSmartKeywordWhere("John Smith", {
-      includeSourceId: false,
-    })
+  test("folds and escapes the keyword in SQL, folding first", () => {
+    const query = renderKeyword("John", { includeSourceId: false })
 
-    expect(where).toEqual({
-      OR: [
-        {
-          AND: [
-            {
-              OR: [
-                { firstName: { ilike: "%john%" } },
-                { lastName: { ilike: "%john%" } },
-              ],
-            },
-            {
-              OR: [
-                { firstName: { ilike: "%smith%" } },
-                { lastName: { ilike: "%smith%" } },
-              ],
-            },
-          ],
-        },
-      ],
-    })
+    // Folding maps full-width % _ \ to ASCII, so the escaping has to wrap the
+    // fold, not the other way round.
+    expect(query.sql).toContain(
+      "replace(replace(replace(contact_search_fold($2), '\\', '\\\\'), '%', '\\%'), '_', '\\_')",
+    )
   })
 
-  test("collapses extra whitespace between words and escapes each word", () => {
-    const where = buildSmartKeywordWhere("  John \t  50%_off  ", {
-      includeSourceId: false,
-    }) as {
-      OR: Array<{ AND: Array<{ OR: Array<{ firstName: { ilike: string } }> }> }>
-    }
+  test("requires every word of a multi-word name to match first, last or full name", () => {
+    const query = renderKeyword("John Smith", { includeSourceId: false })
 
-    const words = where.OR[0]?.AND
-    expect(words).toHaveLength(2)
-    expect(words?.[1]?.OR[0]?.firstName.ilike).toBe(likeContains("50%_off"))
-  })
-
-  test("collapses duplicate words back to a flat per-column match", () => {
     expect(
-      buildSmartKeywordWhere("John john", { includeSourceId: false }),
-    ).toEqual({
-      OR: [
-        { firstName: { ilike: "%john%" } },
-        { lastName: { ilike: "%john%" } },
-      ],
-    })
+      query.sql.match(/contact_search_fold\("Contact"\."firstName"\)/g),
+    ).toHaveLength(2)
+    expect(
+      query.sql.match(/contact_search_fold\("Contact"\."lastName"\)/g),
+    ).toHaveLength(2)
+    expect(
+      query.sql.match(/contact_search_fold\("Contact"\."displayName"\)/g),
+    ).toHaveLength(2)
+    expect(query.sql).toContain(") and (")
+    expect(query.params).toEqual([
+      "ws-1",
+      "john",
+      "john",
+      "john",
+      "smith",
+      "smith",
+      "smith",
+    ])
+  })
+
+  test("collapses extra whitespace and duplicate words, ignoring case", () => {
+    const query = renderKeyword("  John \t  JOHN  ", { includeSourceId: false })
+
+    expect(query.params).toEqual(["ws-1", "john", "john", "john"])
   })
 
   test("caps the number of words that become name conditions", () => {
-    const where = buildSmartKeywordWhere("a1 b2 c3 d4 e5 f6 g7 h8 i9 j0", {
+    const query = renderKeyword("a1 b2 c3 d4 e5 f6 g7 h8 i9 j0", {
       includeSourceId: false,
-    }) as { OR: Array<{ AND: unknown[] }> }
+    })
 
-    expect(where.OR[0]?.AND).toHaveLength(6)
+    expect(
+      query.sql.match(/contact_search_fold\("Contact"\."firstName"\)/g),
+    ).toHaveLength(6)
   })
 
   test("falls back to per-word name matching when phone is hidden", () => {
-    const where = buildSmartKeywordWhere("0901 234 567", {
+    const query = renderKeyword("0901 234 567", {
       includeEmailAndPhone: false,
       includeSourceId: false,
-    }) as { OR: Array<{ AND: unknown[] }> }
-
-    expect(where.OR[0]?.AND).toHaveLength(3)
-  })
-
-  test("renders one ILIKE per word on both name columns", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("John Smith", { includeSourceId: false }),
     })
 
-    expect(query.params).toEqual(expect.arrayContaining(["%john%", "%smith%"]))
-    expect(query.sql.match(/ILIKE/gi)).toHaveLength(4)
+    expect(
+      query.sql.match(/contact_search_fold\("Contact"\."firstName"\)/g),
+    ).toHaveLength(3)
+    expect(query.sql).not.toContain("regexp_replace")
   })
 
   test("still matches the full multi-word keyword against sourceId", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("John Smith"),
-    })
-
-    expect(query.params).toContain("John Smith")
+    expect(renderKeyword("John Smith").params).toContain("John Smith")
   })
 
-  test("routes a phone number with spaces to the phone branch, not names", () => {
-    expect(buildSmartKeywordWhere("0901 234 567")).toEqual({
-      phoneNumber: { ilike: "%0901234567%" },
-    })
+  test("routes a phone number with spaces to the digits branch, not names", () => {
+    const query = renderKeyword("0901 234 567")
+
+    expect(query.sql).toContain(PHONE_DIGITS)
+    expect(query.sql).not.toContain(NAME_FOLD_FIRST)
+    expect(query.params).toEqual(["ws-1", "%901234567%"])
+  })
+
+  test("a dotted phone number is phone-like", () => {
+    expect(renderKeyword("0901.234.567").params).toEqual([
+      "ws-1",
+      "%901234567%",
+    ])
+  })
+
+  test("searches an international phone by its national number", () => {
+    expect(renderKeyword("+84 90-123-4567").params).toEqual([
+      "ws-1",
+      "%901234567%",
+    ])
+  })
+
+  test("keeps fewer than six digits out of the phone branch", () => {
+    const query = renderKeyword("+123-45", { includeSourceId: false })
+
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
+    expect(query.sql).not.toContain("regexp_replace")
   })
 
   test("searches email-like input by email only when email is visible", () => {
-    expect(buildSmartKeywordWhere("john@x.com")).toEqual({
+    expect(
+      buildSmartKeywordWhere("john@x.com", {
+        workspaceId: "ws-1",
+        includeEmailAndPhone: true,
+      }),
+    ).toEqual({
       email: { ilike: "%john@x.com%" },
     })
   })
 
   test("falls back to names and sourceId for email-like input when email is hidden", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("john@x.com", {
-        includeEmailAndPhone: false,
-      }),
-    })
+    const query = renderKeyword("john@x.com", { includeEmailAndPhone: false })
 
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."lastname" ilike')
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
     expect(query.sql).toContain('"ContactInbox"."sourceId" =')
     expect(query.sql.toLowerCase()).not.toContain('"contact"."email" ilike')
   })
 
-  test("searches phone-like input by normalized phone only", () => {
-    expect(buildSmartKeywordWhere("+84 90-123-4567")).toEqual({
-      phoneNumber: { ilike: "%+84901234567%" },
-    })
-  })
-
   test("falls back to names and sourceId for phone-like input when phone is hidden", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("+84 90-123-4567", {
-        includeEmailAndPhone: false,
-      }),
+    const query = renderKeyword("+84 90-123-4567", {
+      includeEmailAndPhone: false,
     })
 
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."lastname" ilike')
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
     expect(query.sql).toContain('"ContactInbox"."sourceId" =')
-    expect(query.sql.toLowerCase()).not.toContain(
-      '"contact"."phonenumber" ilike',
-    )
+    expect(query.sql).not.toContain("regexp_replace")
   })
 
   test("searches pure digits across visible columns and exact sourceId", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("12345"),
-    })
+    const query = renderKeyword("12345")
 
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."lastname" ilike')
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
+    expect(query.sql).toContain(NAME_FOLD_LAST)
     expect(query.sql.toLowerCase()).toContain('"contact"."email" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."phonenumber" ilike')
+    expect(query.sql).toContain(PHONE_DIGITS)
     expect(query.sql).toContain('"ContactInbox"."sourceId" =')
     expect(query.sql).toContain('"Contact"."id" =')
     expect(query.params).toEqual([
       "ws-1",
       "12345",
-      "%12345%",
-      "%12345%",
+      "12345",
+      "12345",
+      "12345",
       "%12345%",
       "%12345%",
       "12345",
+      "ws-1",
     ])
   })
 
+  test("pure digits skip email and phone when they are hidden", () => {
+    const query = renderKeyword("12345", { includeEmailAndPhone: false })
+
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
+    expect(query.sql.toLowerCase()).not.toContain('"contact"."email" ilike')
+    expect(query.sql).not.toContain("regexp_replace")
+  })
+
   test("a pasted contact id matches that contact exactly", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere(" 11753941635047880 "),
-    })
+    const query = renderKeyword(" 11753941635047880 ")
 
     expect(query.sql).toContain('"Contact"."id" =')
     expect(query.params[1]).toBe("11753941635047880")
   })
 
   test("digit runs too long for a bigint never compare against the id", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("99999999999999999999"),
-    })
+    const query = renderKeyword("99999999999999999999")
 
-    expect(query.sql).not.toContain('"Contact"."id" =')
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
+    expect(query.sql).not.toMatch(CONTACT_ID_EQUALS_PARAM)
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
   })
 
   test("searches plain text by names and exact sourceId only", () => {
-    const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("john"),
-    })
+    const query = renderKeyword("john")
 
-    expect(query.sql.toLowerCase()).toContain('"contact"."firstname" ilike')
-    expect(query.sql.toLowerCase()).toContain('"contact"."lastname" ilike')
+    expect(query.sql).toContain(NAME_FOLD_FIRST)
+    expect(query.sql).toContain(NAME_FOLD_LAST)
     expect(query.sql).toContain('"ContactInbox"."sourceId" =')
     expect(query.sql.toLowerCase()).not.toContain('"contact"."email" ilike')
-    expect(query.sql.toLowerCase()).not.toContain(
-      '"contact"."phonenumber" ilike',
-    )
-    expect(query.params).toEqual(["ws-1", "%john%", "%john%", "john"])
+    expect(query.sql).not.toContain("regexp_replace")
+    expect(query.params).toEqual([
+      "ws-1",
+      "john",
+      "john",
+      "john",
+      "john",
+      "ws-1",
+    ])
   })
 
-  test("escapes LIKE metacharacters in keyword search", () => {
+  test("the source-id arm is an uncorrelated array scoped to the workspace's inboxes", () => {
+    const query = renderKeyword("john")
+
+    // A correlated EXISTS here would keep Contact_name_phone_trgm_idx out of the plan.
+    expect(query.sql).not.toContain("EXISTS")
+    expect(query.sql).toContain(
+      '"Contact"."id" = ANY (ARRAY(SELECT "ContactInbox"."contactId" FROM "ContactInbox" WHERE "ContactInbox"."sourceId" = $',
+    )
+    expect(query.sql).toContain(
+      '"ContactInbox"."inboxId" IN (SELECT "Inbox"."id" FROM "Inbox" WHERE "Inbox"."workspaceId" = $',
+    )
+  })
+
+  test("the source-id sub-select is scoped with the caller's workspace id", () => {
     const query = renderContactWhere({
-      workspaceId: "ws-1",
-      ...buildSmartKeywordWhere("100%_ready\\"),
+      ...buildSmartKeywordWhere("john", {
+        workspaceId: "ws-inboxes",
+        includeEmailAndPhone: true,
+      }),
     })
 
-    expect(query.params).toContain("%100\\%\\_ready\\\\%")
+    const scoped = query.sql.match(INBOX_WORKSPACE_PARAM)
+    expect(scoped).not.toBeNull()
+    expect(query.params[Number(scoped?.[1]) - 1]).toBe("ws-inboxes")
+  })
+
+  test("full-width digits reach the phone branch as ASCII digits", () => {
+    expect(renderKeyword("０３２５９７３７０５").params).toContain(
+      "%325973705%",
+    )
+  })
+
+  test("an ASCII keyword is unchanged by the Unicode normalization", () => {
+    expect(renderKeyword("Ada-1", { includeSourceId: true }).params).toContain(
+      "Ada-1",
+    )
+  })
+
+  test("a word that is only a stray accent is dropped, never matching every name", () => {
+    expect(contactSearchWords("\u0301")).toEqual([])
+    expect(contactSearchWords("\u0301 Ann ann")).toEqual(["ann"])
+
+    const query = renderKeyword("\u0301", { includeSourceId: false })
+
+    expect(query.sql).toContain("FALSE")
+    expect(query.sql).not.toContain("contact_search_fold")
+  })
+
+  test("without the email-and-phone permission the source-id arm skips channels whose id is a phone number or an email address", () => {
+    const restricted = renderKeyword("+84 325 973 705", {
+      includeEmailAndPhone: false,
+    })
+    const allowed = renderKeyword("+84 325 973 705", {
+      includeEmailAndPhone: true,
+    })
+
+    // Still searched (a restricted member may paste a Messenger id) ...
+    expect(restricted.sql).toContain('"ContactInbox"."sourceId" =')
+    // ... but never in the inboxes of a channel keyed by the phone number.
+    expect(restricted.sql).toContain('"Inbox"."channel" NOT IN (')
+    expect(restricted.params).toEqual(
+      expect.arrayContaining(["whatsapp", "voice", "smtp"]),
+    )
+    expect(allowed.sql).not.toContain('"Inbox"."channel" NOT IN')
+  })
+
+  test("passes LIKE metacharacters to SQL unescaped, for the SQL escape to handle", () => {
+    const query = renderKeyword("100%_ready\\")
+
     expect(query.params).toContain("100%_ready\\")
+    expect(query.params).not.toContain("%100\\%\\_ready\\\\%")
   })
 })
 

@@ -1,6 +1,9 @@
 "use client"
 
-import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
+import type {
+  HiddenFeature,
+  WorkspaceMemberPermissions,
+} from "@chatbotx.io/database/partials"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Card, CardContent } from "@chatbotx.io/ui/components/ui/card"
 import { cn } from "@chatbotx.io/ui/lib/utils"
@@ -33,6 +36,7 @@ import {
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useCallback, useMemo } from "react"
+import { isAdsFeatureHidden } from "@/features/ads/lib/ads-menu"
 import { buildMessagingAdsToolPath } from "@/features/ads-campaign/lib/tool-path"
 import { useWorkspaceId } from "@/hooks/routing"
 import {
@@ -61,7 +65,8 @@ export const TOOLS_CONFIG = [
     labelKey: "facebookLeadAdsAutomation.title",
     descriptionKey: "facebookLeadAdsAutomation.description",
     icon: SiFacebook,
-    getLink: (id: string) => `/space/${id}/fb-lead-ads`,
+    hiddenBy: "ads.meta" satisfies HiddenFeature,
+    getLink: (id: string) => `/space/${id}/ads/leads`,
   },
   {
     id: "facebook-marketing-messages",
@@ -75,7 +80,8 @@ export const TOOLS_CONFIG = [
     labelKey: "clickToMessageAds.title",
     descriptionKey: "clickToMessageAds.description",
     icon: MegaphoneIcon,
-    permission: "superAdmin",
+    permission: "ads",
+    hiddenBy: "ads.meta" satisfies HiddenFeature,
     getLink: (id: string) => buildMessagingAdsToolPath({ workspaceId: id }),
   },
   {
@@ -250,15 +256,16 @@ type ToolsListProps = {
    * forgets to resolve it hides those cards rather than leaking them.
    */
   canSeePreviewTools?: boolean
+  /** White-label features the tenant hides (`Tenant.hiddenFeatures`); a card whose `hiddenBy` is hidden is not offered, since its page 404s. */
+  hiddenFeatures?: ReadonlySet<HiddenFeature>
 }
 
 /**
- * A config entry declares the permission that gates its card (only
- * `click-to-message-ads` today, `superAdmin`); entries without one are
- * visible to everyone who can open the Tools page. Reuses the app-wide
- * `hasWorkspacePermission` check rather than a local visibility table so a
- * future gated card only needs a `permission` field, and an unknown flag
- * hides the card instead of leaking it.
+ * A config entry declares the permission that gates its card (`superAdmin` or
+ * `ads`); entries without one are visible to everyone who can open the Tools
+ * page. Reuses the app-wide `hasWorkspacePermission` check rather than a local
+ * visibility table so a future gated card only needs a `permission` field, and
+ * an unknown flag hides the card instead of leaking it.
  */
 export function canShowTool(
   permission: WorkspacePermissionKey | undefined,
@@ -279,9 +286,12 @@ export function canShowPreviewTool(
   return !previewOnly || canSeePreviewTools
 }
 
+const NO_HIDDEN_FEATURES: ReadonlySet<HiddenFeature> = new Set()
+
 export const ToolsList = ({
   permissions,
   canSeePreviewTools = false,
+  hiddenFeatures = NO_HIDDEN_FEATURES,
 }: ToolsListProps) => {
   const workspaceId = useWorkspaceId()
   const t = useTranslations()
@@ -294,9 +304,11 @@ export const ToolsList = ({
           "permission" in config ? config.permission : undefined
         const previewOnly =
           "previewOnly" in config ? Boolean(config.previewOnly) : false
+        const hiddenBy = "hiddenBy" in config ? config.hiddenBy : undefined
         return (
           canShowTool(permission, permissions) &&
-          canShowPreviewTool(previewOnly, canSeePreviewTools)
+          canShowPreviewTool(previewOnly, canSeePreviewTools) &&
+          !(hiddenBy && isAdsFeatureHidden(hiddenFeatures, hiddenBy))
         )
       }).map((config) => ({
         id: config.id,
@@ -309,7 +321,7 @@ export const ToolsList = ({
             ? config.getLink(workspaceId.toString())
             : undefined,
       })),
-    [t, workspaceId, permissions, canSeePreviewTools],
+    [t, workspaceId, permissions, canSeePreviewTools, hiddenFeatures],
   )
 
   const handleCardClick = useCallback(

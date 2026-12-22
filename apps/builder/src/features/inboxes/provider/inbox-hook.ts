@@ -60,6 +60,14 @@ export const allInboxConfigs = {
     label: "Email",
     value: "smtp",
   },
+  voice: {
+    label: "Voice",
+    value: "voice",
+  },
+  sms: {
+    label: "SMS",
+    value: "sms",
+  },
 } as const
 
 export const useInboxes = (

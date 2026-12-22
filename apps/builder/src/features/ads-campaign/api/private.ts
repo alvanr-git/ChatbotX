@@ -3,15 +3,23 @@ import {
   listCachedMessagingAdAccounts,
   messagingAdCampaignService,
   messagingAdsConnectionService,
+  partnershipAdService,
 } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { facebookAdAccountSchema } from "@chatbotx.io/integration-facebook-ads"
 import { z } from "zod"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
-import { workspaceAuthorizedMidddleware } from "@/middlewares/auth"
+import {
+  workspaceAuthorizedMidddleware,
+  workspacePermissionMiddleware,
+} from "@/middlewares/auth"
 import { authorizedAPI } from "@/orpc"
 import { getMessagingAdsContextForIntegration } from "../lib/facebook-ads-runner"
 import { toMessagingAdOperationResource } from "../lib/resource-mapper"
+import {
+  createPartnershipAdPrivateRequest,
+  listPartnershipContentPrivateRequest,
+  listPartnershipContentResponse,
+} from "../schema/partnership"
 import {
   adAccountDetailsResource,
   messagingAdInsightResource,
@@ -45,10 +53,49 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(createMessagingAdRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
     .handler(async ({ input, context }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const record = await messagingAdCampaignService.createDraft({
+        ...input,
+        createdBy: context.user?.id,
+      })
+      return toMessagingAdOperationResource({
+        ...record,
+        effectiveStatus: null,
+      })
+    }),
+
+  listPartnershipContent: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads-campaign/partnership-content",
+      summary: "List the creator posts the Instagram account can promote",
+      tags: ["AdsCampaign"],
+    })
+    .input(listPartnershipContentPrivateRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
+    .output(listPartnershipContentResponse)
+    .handler(async ({ input }) => {
+      const page = await partnershipAdService.listContent(input)
+      return { data: page.items, nextCursor: page.nextCursor }
+    }),
+
+  createPartnershipAd: authorizedAPI
+    .route({
+      method: "POST",
+      path: "/workspaces/{workspaceId}/ads-campaign/partnership-ads",
+      summary:
+        "Create a creator partnership ad (campaign + ad set + creative + ad, all PAUSED)",
+      tags: ["AdsCampaign"],
+    })
+    .input(createPartnershipAdPrivateRequest)
+    .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
+    .output(messagingAdOperationResource)
+    .handler(async ({ input, context }) => {
+      const record = await partnershipAdService.createDraft({
         ...input,
         createdBy: context.user?.id,
       })
@@ -68,9 +115,9 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(operationIdParamsSchema)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const record = await messagingAdCampaignService.retryDraft(input)
       return toMessagingAdOperationResource({
         ...record,
@@ -88,9 +135,9 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(operationIdParamsSchema)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const record = await messagingAdCampaignService.publish(input)
       return toMessagingAdOperationResource({
         ...record,
@@ -107,9 +154,9 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(operationIdParamsSchema)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const record = await messagingAdCampaignService.pause(input)
       return toMessagingAdOperationResource({
         ...record,
@@ -126,9 +173,9 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(operationIdParamsSchema)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(messagingAdOperationResource)
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const record = await messagingAdCampaignService.deleteOperation(input)
       return toMessagingAdOperationResource({
         ...record,
@@ -154,6 +201,7 @@ export const adsCampaignAuthenticatedAPI = {
       }),
     )
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(listMessagingAdsResponse)
     .handler(async ({ input: { refresh, ...input } }) => {
       const rows = await messagingAdCampaignService.list({
@@ -177,6 +225,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(messagingAdsInsightsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(z.object({ data: z.array(messagingAdInsightResource) }))
     .handler(async ({ input: { refresh, ...input } }) => ({
       // Through the service (not the raw cached read) so ownership is enforced:
@@ -198,6 +247,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(listAdAccountsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(z.object({ data: z.array(facebookAdAccountSchema) }))
     .handler(async ({ input: { refresh, ...input } }) => ({
       data: await listCachedMessagingAdAccounts({
@@ -216,6 +266,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(adAccountDetailsRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(adAccountDetailsResource)
     .handler(({ input: { refresh, ...input } }) =>
       getCachedMessagingAdAccountDetails({ ...input, forceRefresh: refresh }),
@@ -231,9 +282,9 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(uploadAdVideoRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(z.object({ videoId: z.string() }))
     .handler(async ({ input }) => {
-      await assertWorkspaceSuperAdmin(input.workspaceId)
       const { ctx, integration } =
         await getMessagingAdsContextForIntegration(input)
       return integration.runAction("uploadMessagingAdVideo", {
@@ -257,6 +308,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(videoStatusRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(
       z.object({
         videoId: z.string(),
@@ -284,6 +336,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(listMessengerPagesRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(
       z.object({
         data: z.array(
@@ -319,6 +372,7 @@ export const adsCampaignAuthenticatedAPI = {
     })
     .input(checkPrerequisitesRequest)
     .use(workspaceAuthorizedMidddleware, (input) => input.workspaceId)
+    .use(workspacePermissionMiddleware("ads"), (input) => input.workspaceId)
     .output(z.object({ connected: z.boolean() }))
     .handler(async ({ input }) => {
       const connection =

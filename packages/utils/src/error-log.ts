@@ -103,6 +103,8 @@ export const errorLogProviderLabels = {
   threads: "Threads",
   tiktok: "TikTok",
   api: "API",
+  voice: "Voice",
+  sms: "SMS",
   // meta platform surfaces
   "meta-catalog": "Meta catalog",
   "meta-conversions": "Meta conversions",

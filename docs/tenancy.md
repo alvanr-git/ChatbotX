@@ -246,6 +246,16 @@ per owner), so setup does not wait on connecting a channel. Invited users
 are not given an extra one. When a plan limit blocks creation, `/` falls back
 to the workspace list.
 
+## API-created workspaces
+
+`POST /v1/workspaces` (account API token, scope `workspaces:provision`) calls
+`workspaceService.create` with `hostTenantId` taken from the request host
+(`resolveRequestTenantId`) — never from the body — so a reseller's agency
+provisions into that tenant when it calls the reseller's domain, and into root
+otherwise. Listing is restricted to the host's tenant, and an account token
+acting inside a workspace is refused for a workspace hidden on that host. See
+[connect-links.md](connect-links.md).
+
 ## Default template for new workspaces
 
 A tenant owner can pick one template that is installed into every workspace created
@@ -331,6 +341,22 @@ sign-in link follow the host the visitor opened, so a white-label link stays whi
 branding. The root tenant carries null branding and a suspended tenant falls back to
 defaults, so platform workspaces always render defaults.
 
+## Self sign-up
+
+`Tenant.signupDisabled` (default `false`) lets a reseller turn off self-service
+sign-up on their own domain, from the portal Branding page.
+
+- When on, nobody can create an account on that domain by any method (email,
+  magic link, social, SSO). An invitation link is **not** a bypass.
+- The root tenant ignores the flag; it is governed only by `AUTH_DISABLE_SIGNUP`.
+- Sub-accounts created from the portal are unaffected:
+  `provisionResellerAccount` skips the better-auth hooks, so the gate never runs.
+- Existing users keep signing in.
+- A suspended tenant falls back to root behaviour: `isSignUpDisabled` returns
+  `false` unless the tenant is `active`.
+- The gate reads `tenantService.isSignUpDisabled`, which reuses the cached
+  `findById`; `upsertByOwner` busts that tag.
+
 ## Channel-visibility policy
 
 A two-tier policy controls **which channel types a user may create** (`Tenant.hiddenChannels`,
@@ -352,25 +378,25 @@ disabled + checked with a tooltip so a reseller cannot un-hide them.
 
 ### Resolution
 
-`tenantService.resolveVisibleChannels(ownerId)`
+`tenantService.resolveVisibleChannels({ tenantId })`
 (`packages/business/src/enterprise/tenant/service.ts`) returns the creatable channels:
 
 ```
 CREATABLE_CHANNELS
   minus root tenant's hiddenChannels
-  minus owned tenant's hiddenChannels  (only when owned.status === "active")
+  minus tenantId's own hiddenChannels  (only for a reseller tenant that is "active")
 ```
 
 A suspended reseller tenant contributes **nothing** to the hidden set — its policy is ignored
 until reactivated (the `/manage` route is itself blocked for non-active tenants, so a suspended
-reseller can never reach the toggles). A plain platform user with no owned tenant sees whatever
-the platform allows.
+reseller can never reach the toggles). A root-tenant workspace sees whatever the platform
+allows, even when its owner is a reseller.
 
-The `ownerId` passed in must be the **tenant-aware owner**, resolved by
-`resolvePlatformOwnerId` / `resolveOwnerForWorkspace`
-(`apps/builder/src/lib/platform-credential-owner.ts`) — host (custom domain) wins over an
-explicit `workspaceId`, the same owner used to resolve platform OAuth credentials. Pass anything
-else and the policy silently falls back to platform-global.
+The `tenantId` is the **workspace's own** (`Workspace.tenantId`), never derived from its owner: a
+reseller owns both white-label and platform workspaces, and their policy covers only the former.
+When the workspace does not exist yet (first channel), pass the request host's tenant
+(`resolveRequestTenantId`), where the new workspace will be created. This differs from platform
+OAuth credentials, which are still keyed by the tenant-aware owner.
 
 ### Enforcement surfaces
 
@@ -401,6 +427,26 @@ always show.
 > remains creatable by invoking its server action directly; the gate exists only to shape the UI.
 > If a channel ever needs true creation-blocking, that is an authorization change (add the check to
 > the action), not a visibility change.
+
+
+## Feature-visibility policy
+
+`Tenant.hiddenFeatures` (nullable `text[]`, values `ads`, `ads.meta`, `ads.google`; zod enum
+`hiddenFeatures` in `packages/database/src/partials/hidden-feature.ts`) hides product features the
+same way `hiddenChannels` hides channels: two tiers (root tenant = ceiling, the workspace's
+*active* reseller tenant narrows), unioned by `tenantService.resolveHiddenFeatures({ tenantId })`, edited in the
+"Hidden Features" card of `/admin/platform-channels` and `/manage/platform-channels`. `null` or `[]`
+hides nothing. It is a UI gate, not authorization, and never stops sync, CAPI or conversions of an
+already-connected account.
+
+- `ads` hides the whole Ads section; `ads.meta` hides Overview, Ads, Click to Message Ads, Leads, the
+  "Soon" pages and the Meta connection items (`adsWide`, `clickToMessage`); `ads.google` hides the
+  Conversions page (Google Ads statistics) and the Google Ads connection (`googleAds`). Connections is
+  listed while at least one of `ads.meta` / `ads.google` is visible. The Tools cards for Lead Ads and Click to Message Ads follow `ads.meta` (`isAdsFeatureHidden`, shared with the menu).
+- The builder resolves it once per request (`resolveHiddenFeatures(workspaceId)`, from the
+  workspace's tenant) for the sidebar and `requireAdsPage` (404; the
+  Conversions page is guarded by it too). `listConnectionStatuses` (public and private) resolves it itself in
+  the service.
 
 ## Quota enforcement
 

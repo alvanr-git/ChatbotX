@@ -15,7 +15,7 @@ import "./ai-agent/worker"
 import "./chat/worker"
 import "./default/worker"
 import "./events/worker"
-import "./heavy/worker"
+import "./heavy/worker" // also hosts the `mediaNormalize` and `postStudio` queues
 import "./integration/worker"
 import "./low/worker"
 import "./marketing-message/worker"

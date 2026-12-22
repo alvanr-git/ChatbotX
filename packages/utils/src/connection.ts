@@ -421,7 +421,10 @@ export type ConnectSessionNextAction = z.infer<
 export const connectSessionPurposes = z.enum([
   "connect",
   "reconnect",
+  "capi",
+  "whatsapp_reconnect",
   "facebook_ads",
+  "tiktok_ads",
   "messaging_ads",
   "lead_ads",
   "meta_catalog",

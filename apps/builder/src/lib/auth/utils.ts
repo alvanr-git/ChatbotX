@@ -25,7 +25,11 @@ import { auth } from "./auth"
 // `@chatbotx.io/auth/server`), so the session-derived user never carries it.
 export type SessionUser = Omit<
   UserModel,
-  "tenantId" | "deletionRequestedAt" | "scheduledDeletionAt" | "billingClosedAt"
+  | "tenantId"
+  | "kind"
+  | "deletionRequestedAt"
+  | "scheduledDeletionAt"
+  | "billingClosedAt"
 >
 
 export const getCurrentUserId = async (): Promise<string | null> => {
@@ -87,6 +91,8 @@ const getCachedCurrentUserAndAllLinkedWorkspaces = cache(
       workspace: {
         ...member.workspace,
         logo: resolveLogoUrl(member.workspace.logo),
+        // Deprecated plaintext API key; these rows are passed to client props.
+        token: null,
       },
     }))
 
@@ -173,7 +179,7 @@ const getCachedCurrentUserAndTargetWorkspace = cache(
     return {
       ...userAndWorkspaces,
       ...(await getCachedHostScopedWorkspaces()),
-      targetWorkspace: access.workspace,
+      targetWorkspace: { ...access.workspace, token: null },
       targetWorkspaceMember: access.member,
       isSupportSession: access.isSupportSession,
     }

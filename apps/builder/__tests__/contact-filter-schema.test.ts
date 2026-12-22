@@ -208,7 +208,11 @@ describe("staticFieldFilter", () => {
   })
 
   test("rejects empty operators for non-nullable boolean fields", () => {
-    for (const field of ["emailWasVerified", "optedInForEmail"] as const) {
+    for (const field of [
+      "emailWasVerified",
+      "optedInForEmail",
+      "optedInForSms",
+    ] as const) {
       expect(
         staticFieldFilter(field).safeParse({
           field,
@@ -1046,5 +1050,123 @@ describe("contactId and channel identifier conditions", () => {
         ).toBe(true)
       }
     }
+  })
+})
+
+describe("inbox-state fields", () => {
+  const parse = (condition: Record<string, unknown>) =>
+    staticFieldFilter(String(condition.field)).safeParse(condition).success
+
+  test.each([
+    ["orderStatus", ["shipped", "cancelled"]],
+    ["reviewRecommendation", ["positive", "unknown"]],
+    ["botState", ["handling", "handedOver"]],
+  ])("%s takes its fixed values with in / notIn", (field, value) => {
+    expect(parse({ field, operator: "in", value })).toBe(true)
+    expect(parse({ field, operator: "notIn", value })).toBe(true)
+  })
+
+  test.each([
+    ["orderStatus", ["refunded"]],
+    ["reviewRecommendation", ["neutral"]],
+    // `paused` is the existing "transferred to human" field, not a value here.
+    ["botState", ["paused"]],
+    ["orderStatus", []],
+    ["orderStatus", "shipped"],
+  ])("%s rejects %j", (field, value) => {
+    expect(parse({ field, operator: "in", value })).toBe(false)
+  })
+
+  test("isEmpty is offered where a contact can have no row, not for botState", () => {
+    expect(parse({ field: "orderStatus", operator: "isEmpty" })).toBe(true)
+    expect(parse({ field: "reviewRecommendation", operator: "isEmpty" })).toBe(
+      true,
+    )
+    expect(parse({ field: "botState", operator: "isEmpty" })).toBe(false)
+    expect(
+      parse({ field: "orderStatus", operator: "eq", value: "shipped" }),
+    ).toBe(false)
+  })
+
+  test("transferred to human keeps yes / no and takes pause kinds with in / notIn", () => {
+    const field = "conversationTransferredToHuman"
+    expect(parse({ field, operator: "eq", value: "true" })).toBe(true)
+    expect(parse({ field, operator: "isEmpty" })).toBe(true)
+    expect(parse({ field, operator: "in", value: ["scheduled"] })).toBe(true)
+    expect(
+      parse({ field, operator: "notIn", value: ["scheduled", "forever"] }),
+    ).toBe(true)
+    expect(parse({ field, operator: "in", value: ["paused"] })).toBe(false)
+    expect(parse({ field, operator: "in", value: [] })).toBe(false)
+    expect(parse({ field, operator: "in", value: "forever" })).toBe(false)
+    expect(parse({ field, operator: "ne", value: "true" })).toBe(false)
+  })
+
+  test("botResumesAt takes dates and ranges, never ne, notBetween or isEmpty", () => {
+    const field = "botResumesAt"
+    for (const operator of ["eq", "lt", "lte", "gt", "gte"]) {
+      expect(parse({ field, operator, value: "2026-12-20 14:30" })).toBe(true)
+    }
+    expect(
+      parse({
+        field,
+        operator: "isBetween",
+        value: ["2026-12-20", "2026-12-25"],
+      }),
+    ).toBe(true)
+    expect(parse({ field, operator: "isBetween", value: "2026-12-20" })).toBe(
+      false,
+    )
+    for (const operator of ["ne", "notBetween", "isEmpty", "isNotEmpty"]) {
+      expect(parse({ field, operator, value: "2026-12-20" })).toBe(false)
+    }
+  })
+
+  test("orderMarked and commentedDuringLive are yes / no", () => {
+    for (const field of ["orderMarked", "commentedDuringLive"]) {
+      expect(parse({ field, operator: "eq", value: "true" })).toBe(true)
+      expect(parse({ field, operator: "isEmpty" })).toBe(true)
+      expect(parse({ field, operator: "contains", value: "x" })).toBe(false)
+    }
+  })
+
+  test("firstMessageAt takes dates, ranges and has / has no value", () => {
+    expect(
+      parse({ field: "firstMessageAt", operator: "gte", value: "2026-12-01" }),
+    ).toBe(true)
+    expect(
+      parse({
+        field: "firstMessageAt",
+        operator: "isBetween",
+        value: ["2026-12-01", "2026-12-07"],
+      }),
+    ).toBe(true)
+    expect(parse({ field: "firstMessageAt", operator: "isNotEmpty" })).toBe(
+      true,
+    )
+    expect(
+      parse({ field: "firstMessageAt", operator: "contains", value: "1" }),
+    ).toBe(false)
+  })
+
+  test("every new field is accepted by the contacts list request", () => {
+    const criteria = {
+      operator: "and" as const,
+      conditions: [
+        { field: "orderStatus", operator: "in", value: ["pending"] },
+        { field: "reviewRecommendation", operator: "isEmpty" },
+        { field: "botState", operator: "notIn", value: ["turnedOff"] },
+        { field: "orderMarked", operator: "eq", value: "true" },
+        { field: "commentedDuringLive", operator: "eq", value: "false" },
+        { field: "firstMessageAt", operator: "lt", value: "2026-12-01" },
+      ],
+    }
+    const parsed = listContactsRequest.parse({
+      workspaceId: "1",
+      page: 1,
+      perPage: 10,
+      contactFilter: JSON.stringify(criteria),
+    })
+    expect(parsed.contactFilter).toEqual(criteria)
   })
 })

@@ -40,9 +40,11 @@ import {
   channelDuplicatedException,
   notFoundException,
 } from "../errors"
+import { flowService } from "../flow/service"
 import { inboxService } from "../inbox/service"
 import { makeAuthStore } from "../integration-context/auth-store"
 import { logger } from "../logger"
+import { assertReferencable } from "../template/installed-resource.service"
 
 /**
  * How long a withheld comment stays eligible for a re-check. Covers the
@@ -139,6 +141,67 @@ class TiktokIntegrationService extends BaseService {
       })
       .from(integrationTiktokModel)
       .where(inArray(integrationTiktokModel.workspaceId, workspaceIds))
+  }
+
+  /**
+   * Sets (or clears, with `null`) the flow sent to a contact's first message
+   * on this account. The flow must belong to the workspace, and a flow a
+   * template uninstall is removing cannot be picked: the reference commits
+   * under the flow's template lock, like the Messenger/Instagram welcome flow.
+   */
+  async updateWelcomeFlow(props: {
+    workspaceId: string
+    id: string
+    welcomeFlowId: string | null
+  }): Promise<{ welcomeFlowId: string | null }> {
+    const { workspaceId, id, welcomeFlowId } = props
+    await this.findById({ id, workspaceId })
+    if (welcomeFlowId) {
+      await flowService.assertAllExist({
+        workspaceId,
+        flowIds: [welcomeFlowId],
+      })
+    }
+
+    await db.transaction(async (tx) => {
+      if (welcomeFlowId) {
+        await assertReferencable({
+          workspaceId,
+          parents: [{ kind: "flow", resourceId: welcomeFlowId }],
+          tx,
+        })
+      }
+      await tx
+        .update(integrationTiktokModel)
+        .set({ welcomeFlowId })
+        .where(
+          and(
+            eq(integrationTiktokModel.id, id),
+            eq(integrationTiktokModel.workspaceId, workspaceId),
+          ),
+        )
+    })
+
+    await this.audit(
+      "update",
+      welcomeFlowId
+        ? "set the TikTok welcome flow"
+        : "cleared the TikTok welcome flow",
+    )
+
+    return { welcomeFlowId }
+  }
+
+  /** The welcome flow of the TikTok account behind an inbox, or `null`. */
+  async findWelcomeFlowIdByInbox(props: {
+    workspaceId: string
+    inboxId: string
+  }): Promise<string | null> {
+    const row = await db.query.integrationTiktokModel.findFirst({
+      columns: { welcomeFlowId: true },
+      where: { inboxId: props.inboxId, workspaceId: props.workspaceId },
+    })
+    return row?.welcomeFlowId ?? null
   }
 
   async updateAuth(props: {
@@ -572,6 +635,26 @@ class TiktokIntegrationService extends BaseService {
     )
   }
 
+  /**
+   * Whether another workspace still holds a TikTok row for this account. Any
+   * such row blocks the connect — `IntegrationTiktok_openId_key` is global —
+   * whatever state its inbox is in, so status is deliberately not filtered.
+   */
+  private async isOpenIdHeldByAnotherWorkspace(input: {
+    tx: DatabaseClient
+    openId: string
+    workspaceId: string
+  }): Promise<boolean> {
+    const row = await input.tx.query.integrationTiktokModel.findFirst({
+      columns: { id: true },
+      where: {
+        openId: input.openId,
+        workspaceId: { ne: input.workspaceId },
+      },
+    })
+    return row !== undefined
+  }
+
   async connect(input: {
     workspaceId: string
     ownerId: string
@@ -598,10 +681,26 @@ class TiktokIntegrationService extends BaseService {
       },
       () =>
         db.transaction(async (tx) => {
-          // Guards against two different workspaces simultaneously claiming
-          // the same TikTok account. `connect.action.ts` catches this
-          // specific `channelDuplicated` code to redirect with a friendly
-          // error.
+          // Guards against two different workspaces claiming the same TikTok
+          // account. The OAuth callback turns the `channelDuplicated` code
+          // into the "already connected to another workspace" toast.
+          //
+          // Checked by `openId` first: it is what `IntegrationTiktok_openId_key`
+          // enforces across every workspace, and it never changes. The inbox
+          // `sourceId` the username check below reads does not identify the
+          // account reliably — a connect through a connect session stores the
+          // `openId` there, the OAuth callback the username, and the owner can
+          // rename the account. Missing it here let the insert hit the unique
+          // index instead, which surfaced as a 500 page.
+          if (
+            await this.isOpenIdHeldByAnotherWorkspace({
+              tx,
+              openId,
+              workspaceId,
+            })
+          ) {
+            throw channelDuplicatedException()
+          }
           if (
             await inboxService.isConnected({
               tx,

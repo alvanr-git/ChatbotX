@@ -13,7 +13,7 @@
     "check-types:cold": "turbo run check-types --concurrency=1",
     "lint": "pnpm check:agent-instructions && pnpm check:invariants && turbo run lint && ultracite check",
     "sync:agent-instructions": "node scripts/sync-agent-instructions.mjs --write",
-    "check:agent-instructions": "node scripts/sync-agent-instructions.mjs --check && node scripts/check-skills.mjs",
+    "check:agent-instructions": "node scripts/sync-agent-instructions.mjs --check && node scripts/check-skills.mjs && node scripts/check-context-budget.mjs",
     "check:invariants": "node scripts/check-invariants.mjs",
     "test": "turbo run test --concurrency=2",
     "test:watch": "vitest",
@@ -61,7 +61,9 @@
       "zod": "4.6.7",
       "miniflare>zod": "^3.22.3",
       "google-auth-library": "^10.7.0",
-      "@codemirror/state": "6.7.0"
+      "@codemirror/state": "6.7.0",
+      "body-parser": "^2.4.0",
+      "ws": "^8.23.0"
     },
     "updateConfig": {
       "ignoreDependencies": [

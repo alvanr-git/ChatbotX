@@ -120,6 +120,8 @@ describe("normalizeContactInboxSourceId", () => {
       }
       const rawById: Partial<Record<string, string>> = {
         whatsapp: identities.phoneE164,
+        voice: identities.phoneE164,
+        sms: identities.phoneE164,
         smtp: identities.email,
       }
       const looked = normalizeContactInboxSourceId(

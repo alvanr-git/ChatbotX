@@ -14,6 +14,11 @@ export const zaloPersonalFlowPolicy = defineChannelFlowPolicy({
     buttonLabel: 20,
     text: 640,
   },
+  textFormatting: null,
+  // The builder does not offer node quick replies on this channel.
+  quickReplies: false,
+  // The Inbox booking link goes out in the text, as there is no URL button.
+  linkButtonsInText: true,
   supported: [stepTypes.enum.sendMultipleImages, stepTypes.enum.sendGif],
   noButtons: [
     stepTypes.enum.sendText,

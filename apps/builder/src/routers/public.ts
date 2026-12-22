@@ -26,6 +26,7 @@ import {
 } from "@/features/channel-integrations/api/public"
 import { channelPostManagementPublicRouter } from "@/features/channel-posts/api/management-public"
 import { channelPostsPublicRouter } from "@/features/channel-posts/api/public"
+import { connectLinksPublicRouter } from "@/features/connect-links/api/public"
 import {
   connectionProvidersPublicRouter,
   connectionsPublicRouter,
@@ -35,6 +36,12 @@ import { contactScanPublicRouter } from "@/features/contact-scan/api/public"
 import { contactSyncPublicRouter } from "@/features/contact-sync/api/public"
 import { contactsPublicRouter } from "@/features/contacts/api/public"
 import { conversationsPublicRouter } from "@/features/conversations/api/public"
+import {
+  conversionDestinationsPublicRouter,
+  conversionEventsPublicRouter,
+  conversionSettingsPublicRouter,
+  conversionsPublicRouter,
+} from "@/features/conversions/api/public"
 import { couponsPublicRouter } from "@/features/coupons/api/public"
 import { customFieldsPublicRouter } from "@/features/custom-fields/api/public"
 import { decisionConnectionsPublicRouter } from "@/features/decision-connections/api/public"
@@ -62,13 +69,16 @@ import {
 import { inboxesPublicRouter } from "@/features/inboxes/api/public"
 import { aiHandoverPublicRouter } from "@/features/integration-ai-handover/api/public"
 import { channelsPublicRouter } from "@/features/integration-api/api/public"
+import { elevenlabsPublicRouter } from "@/features/integration-elevenlabs/api/public"
 import { googleAdsPublicRouter } from "@/features/integration-google-ads/api/public"
 import { instagramChannelsPublicRouter } from "@/features/integration-instagram/api/public"
 import { lineChannelsPublicRouter } from "@/features/integration-line/api/public"
 import { messengerChannelsPublicRouter } from "@/features/integration-messenger/api/public"
 import { messengerTemplatesPublicRouter } from "@/features/integration-messenger/message-templates/api/public"
+import { smsPublicRouter } from "@/features/integration-sms/api/public"
 import { smtpIntegrationsPublicRouter } from "@/features/integration-smtp/api/public"
 import { tiktokChannelsPublicRouter } from "@/features/integration-tiktok/api/public"
+import { voicePublicRouter } from "@/features/integration-voice/api/public"
 import { webchatsPublicRouter } from "@/features/integration-webchat/api/public"
 import { whatsappCallingPublicRouter } from "@/features/integration-whatsapp/calling/api/public"
 import { whatsappFlowsPublicRouter } from "@/features/integration-whatsapp/flows/api/public"
@@ -109,6 +119,7 @@ import { questionnairesPublicRouter } from "@/features/questionnaires/api/public
 import { realtimePublicRouter } from "@/features/realtime/api/public"
 import { reflinksPublicRouter } from "@/features/reflinks/api/public"
 import { responseSlaPublicRouter } from "@/features/response-sla/api/public"
+import { reviewsPublicRouter } from "@/features/reviews/api/public"
 import { savedRepliesPublicRouter } from "@/features/saved-replies/api/public"
 import { sequencesPublicRouter } from "@/features/sequences/api/public"
 import { commentAutomationsPublicRouter } from "@/features/shared/comment-automation/api/public"
@@ -119,6 +130,7 @@ import {
   postSnippetsPublicRouter,
   postTargetSetsPublicRouter,
 } from "@/features/social-post-snippets/api/public"
+import { socialPostsAiSeriesPublicRouter } from "@/features/social-posts/api/ai-series-public"
 import { socialPostsPublicRouter } from "@/features/social-posts/api/public"
 import { socialPostsAiPublicRouter } from "@/features/social-posts-ai/api/public"
 import { spreadsheetsPublicRouter } from "@/features/spreadsheets/api/public"
@@ -131,6 +143,7 @@ import {
 } from "@/features/templates/api/public"
 import { threadsCommentsPublicRouter } from "@/features/threads-comments/api/public"
 import { tiktokCommentsPublicRouter } from "@/features/tiktok-comments/api/public"
+import { tiktokEventsPublicRouter } from "@/features/tiktok-events/api/public"
 import { tokenPublicRouter } from "@/features/token/api/public"
 import { translationPublicRouter } from "@/features/translation/api/public"
 import { triggersPublicRouter } from "@/features/triggers/api/public"
@@ -144,6 +157,7 @@ import { whatsappCallsPublicRouter } from "@/features/whatsapp-calls/api/public"
 import { wooCommercePublicRouter } from "@/features/woocommerce/api/public"
 import { workingHoursPublicRouter } from "@/features/working-hours/api/public"
 import { workspaceMembersPublicRouter } from "@/features/workspace-members/api/public"
+import { workspacesPublicRouter } from "@/features/workspaces/api/account-public"
 import { workspaceSettingsPublicRouter } from "@/features/workspaces/api/public"
 
 export const publicRouter = {
@@ -168,7 +182,10 @@ export const publicRouter = {
   publishDestinations: publishDestinationsPublicRouter,
   socialAccounts: socialAccountsPublicRouter,
   socialPostsAi: socialPostsAiPublicRouter,
-  socialPosts: socialPostsPublicRouter,
+  socialPosts: {
+    ...socialPostsPublicRouter,
+    ...socialPostsAiSeriesPublicRouter,
+  },
   postFeeds: postFeedsPublicRouter,
   postSnippets: postSnippetsPublicRouter,
   postTargetSets: postTargetSetsPublicRouter,
@@ -178,6 +195,7 @@ export const publicRouter = {
   commentAutomations: commentAutomationsPublicRouter,
   connectionProviders: connectionProvidersPublicRouter,
   connections: connectionsPublicRouter,
+  connectLinks: connectLinksPublicRouter,
   connectSessions: connectSessionsPublicRouter,
   contactScans: contactScanPublicRouter,
   contactSyncs: contactSyncPublicRouter,
@@ -200,9 +218,14 @@ export const publicRouter = {
   flows: flowsPublicRouter,
   folders: foldersPublicRouter,
   googleAds: googleAdsPublicRouter,
+  tiktokEvents: tiktokEventsPublicRouter,
   igComments: igCommentsPublicRouter,
   igStories: igStoriesPublicRouter,
   channelIntegrations: channelIntegrationsPublicRouter,
+  conversionDestinations: conversionDestinationsPublicRouter,
+  conversionSettings: conversionSettingsPublicRouter,
+  conversionEvents: conversionEventsPublicRouter,
+  conversions: conversionsPublicRouter,
   instagramChannels: {
     ...createChannelReadRoutes("instagram"),
     ...createCoexistRoute("instagram"),
@@ -246,10 +269,12 @@ export const publicRouter = {
   questionnaires: questionnairesPublicRouter,
   realtime: realtimePublicRouter,
   reflinks: reflinksPublicRouter,
+  reviews: reviewsPublicRouter,
   savedReplies: savedRepliesPublicRouter,
   schemas: schemasPublicRouter,
   sequences: sequencesPublicRouter,
   shopify: shopifyPublicRouter,
+  elevenlabs: elevenlabsPublicRouter,
   smtpIntegrations: smtpIntegrationsPublicRouter,
   spreadsheets: spreadsheetsPublicRouter,
   tags: tagsPublicRouter,
@@ -282,8 +307,11 @@ export const publicRouter = {
   responseSla: responseSlaPublicRouter,
   workingHours: workingHoursPublicRouter,
   workspaceMembers: workspaceMembersPublicRouter,
+  workspaces: workspacesPublicRouter,
   workspaceSettings: workspaceSettingsPublicRouter,
   lineChannels: lineChannelsPublicRouter,
   zaloPersonal: zaloPersonalPublicRouter,
   zaloChannels: zaloChannelsPublicRouter,
+  smsChannels: smsPublicRouter,
+  voiceChannels: voicePublicRouter,
 }

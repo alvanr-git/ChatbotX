@@ -7,6 +7,7 @@ import {
   getExactMatchField,
   normalizeExactMatchInput,
 } from "@chatbotx.io/utils/contact-identifier"
+import { enabledOperatorsForStaticField } from "../schema/static-field-filter"
 import type { ConditionOption, FieldConfig } from "./contact-filter-config"
 import type { CustomFieldValueInputKind } from "./custom-field-filter-config"
 import type { ResolvedValueInput } from "./value-input-kind"
@@ -15,6 +16,7 @@ type StaticFieldValueInputKind =
   | CustomFieldValueInputKind
   | "field"
   | "textList"
+  | "multiSelect"
 
 type StaticFieldRule = {
   enabledOperators: readonly OperatorType[]
@@ -117,9 +119,27 @@ const presenceSetRule = {
   singleInput: "field",
 } as const satisfies StaticFieldRule
 
+// "Orders from Meta Business Suite": "has any" first, so it is the default.
+const anyOrSetRule = {
+  enabledOperators: enabledOperatorsForStaticField("channelOrderCreated"),
+  singleInput: "field",
+  enabledOperatorsFirst: true,
+} as const satisfies StaticFieldRule
+
 const booleanRule = {
   enabledOperators: BOOLEAN_OPERATORS,
   singleInput: "boolean",
+} as const satisfies StaticFieldRule
+
+// "Transferred to human": yes / no, or the chosen kinds of pause. "Is" first and
+// the default, as before.
+const booleanOrPauseKindRule = {
+  enabledOperators: enabledOperatorsForStaticField(
+    "conversationTransferredToHuman",
+  ),
+  singleInput: "boolean",
+  setInput: "multiSelect",
+  enabledOperatorsFirst: true,
 } as const satisfies StaticFieldRule
 
 const nonNullableBooleanRule = {
@@ -193,6 +213,15 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   tags: relationSetRule,
   completedWhatsAppFlows: relationSetRule,
   clickedAd: relationSetRule,
+  clickedAdProvider: relationSetRule,
+  visitedWebPage: relationSetRule,
+  visitedWebParam: relationSetRule,
+  privateReplyReceived: relationSetRule,
+  originatedFromAd: relationSetRule,
+  originatedFromAdProvider: relationSetRule,
+  originatedFromWebPage: relationSetRule,
+  originatedFromWebParam: relationSetRule,
+  channelOrderCreated: anyOrSetRule,
   messengerList: dropdownRule,
   subscribedToDripCampaign: relationSetRule,
   conversationAssigned: relationSetRule,
@@ -222,7 +251,7 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
 
   subscribedToBroadcast: booleanRule,
   interactedInLast24h: booleanRule,
-  conversationTransferredToHuman: booleanRule,
+  conversationTransferredToHuman: booleanOrPauseKindRule,
   followUp: booleanRule,
   archived: booleanRule,
   blocked: booleanRule,
@@ -236,13 +265,14 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   unreplied: booleanRule,
   unread: booleanRule,
   phoneWasVerified: booleanRule,
-  optedInForSms: booleanRule,
+  optedInForSms: nonNullableBooleanRule,
   emailWasVerified: nonNullableBooleanRule,
   optedInForEmail: nonNullableBooleanRule,
   shoppingCartIsEmpty: nonNullableBooleanRule,
   lastSentMessageFailed: booleanRule,
   fromCtwaAd: booleanRule,
   fromGoogleAd: booleanRule,
+  fromTiktokAd: booleanRule,
 
   fullName: textFreeRule,
   lastComment: textFreeRule,
@@ -250,13 +280,27 @@ export const staticFieldRules: Record<string, StaticFieldRule> = {
   email: textFreeRule,
   hasContactInfo: presenceSetRule,
   ctwaConversion: presenceSetRule,
+  orderStatus: presenceSetRule,
+  reviewRecommendation: presenceSetRule,
+  botState: {
+    enabledOperators: [operatorTypes.enum.in, operatorTypes.enum.notIn],
+    singleInput: "field",
+  },
+  orderMarked: booleanRule,
+  commentedDuringLive: booleanRule,
   lastUserInput: textFreeRule,
 
   contactCreatedAt: dateRule,
+  // Compared with the time the bot resumes: no `ne`, `notBetween` or `isEmpty`.
+  botResumesAt: {
+    ...dateRule,
+    enabledOperators: enabledOperatorsForStaticField("botResumesAt"),
+  },
   lastSent: dateRule,
   lastDelivered: datePresenceRule,
   lastSeen: dateRule,
   lastInteraction: datePresenceRule,
+  firstMessageAt: datePresenceRule,
   currentDate: dateRule,
   bought: dateRule,
 

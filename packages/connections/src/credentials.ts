@@ -1,4 +1,3 @@
-import { userService } from "@chatbotx.io/business"
 import type { ConnectSessionActor } from "@chatbotx.io/business/connect-session"
 import {
   isActiveConnectionStatus,
@@ -13,6 +12,7 @@ import {
   toPublicErrorMessage,
   validationException,
 } from "@chatbotx.io/business/errors"
+import { userService } from "@chatbotx.io/business/user"
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { connectionRepository } from "@chatbotx.io/database/repositories"
 import type {
@@ -201,6 +201,7 @@ export const reconnect = async (
     platformOwnerId?: string | null
     originHost?: string | null
     returnUrl?: string | null
+    connectLinkId?: string | null
   } & ConnectSessionActor,
 ): Promise<{
   session: ConnectSessionModel
@@ -221,6 +222,7 @@ export const reconnect = async (
     platformOwnerId: input.platformOwnerId,
     originHost: input.originHost,
     returnUrl: input.returnUrl,
+    connectLinkId: input.connectLinkId,
     ...actor,
   })
 }

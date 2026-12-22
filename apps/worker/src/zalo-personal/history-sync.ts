@@ -129,7 +129,7 @@ const resolveContacts = async (
     return {
       ...profile,
       sourceId: threadId,
-      ...(senderName ? { firstName: senderName } : {}),
+      ...(senderName ? { firstName: senderName, displayName: senderName } : {}),
     }
   })
 }
@@ -202,7 +202,11 @@ export const importZaloHistoryMessages = async (
       const aiMarkerMessageId = scope.aiReadsSyncedHistory
         ? null
         : imported.newestMessageId
-      if (imported.newestMessageAt !== null || aiMarkerMessageId !== null) {
+      if (
+        imported.newestMessageAt !== null ||
+        aiMarkerMessageId !== null ||
+        imported.firstCustomerMessageAt !== null
+      ) {
         activity.push({
           contactInboxId: link.contactInboxId,
           contactId: link.contactId,
@@ -211,6 +215,7 @@ export const importZaloHistoryMessages = async (
           oldestMessageAt: imported.oldestMessageAt,
           newestIncomingMessageAt: imported.newestIncomingMessageAt,
           aiMarkerMessageId,
+          firstCustomerMessageAt: imported.firstCustomerMessageAt,
         })
       }
     } catch (error) {

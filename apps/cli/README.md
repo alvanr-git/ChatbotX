@@ -61,6 +61,7 @@ Available on every command:
 |---|---|
 | `--apiKey` | Override API key for this run |
 | `--apiUrl` | Override API URL for this run |
+| `--workspace` | Workspace id sent as `x-workspace-id` (also `CHATBOTX_WORKSPACE_ID`, or `config set --workspace`). Needed when the API key is an account API token (`cbx_acc_…`) acting inside one workspace |
 | `--allowSelfSignedCert` | Disable TLS cert validation |
 | `--refresh-spec` | Force re-fetch the OpenAPI spec (clears cache) |
 
@@ -140,7 +141,7 @@ chatbotx working-hours-holidays delete <id>          # Delete a holiday
 
 ### `response-sla` (scope `inbox`)
 
-How long a customer message may wait for a human reply, counted in the assigned agent's working hours (clock time for unassigned conversations and agents without a schedule). Filter the inbox with `chatbotx conversations list --tags '["slaBreaching"]'` / `slaBreached`; the share of replies that met it is in `chatbotx analytics human-agent-stats` (`responseSlaMetPercent`). See `docs/working-hours.md`.
+How long a customer message may wait for a human reply, counted in the assigned agent's working hours (clock time for unassigned conversations and agents without a schedule). Filter the inbox with `chatbotx conversations list --tags slaBreaching` / `slaBreached`; the share of replies that met it is in `chatbotx analytics human-agent-stats` (`responseSlaMetPercent`). See `docs/working-hours.md`.
 
 ```bash
 chatbotx response-sla get                            # The policy, or null when none is set
@@ -209,12 +210,12 @@ The `<identifier>` parameter (`packages/business/src/contact/utils.ts` `parseCon
 # Basic CRUD
 chatbotx contacts list                               # [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts search                             # Same filter as `list`, in the request body: use it for long `contactFilter`s (`in`/`notIn` with up to 500 ids per condition) [--page --perPage --sort --keyword --contactFilter --withCount]
-chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName]  (WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
+chatbotx contacts create --email <email>             # [--phoneNumber --sourceUserId --contactId --firstName --lastName --fullName]  (--fullName is shown as given, instead of first + last; WhatsApp: a phone number, a BSUID in --sourceUserId, or both)
 chatbotx contacts count                              # Count matching filter [--page --perPage --sort --keyword --contactFilter]
 chatbotx contacts get <identifier>
-chatbotx contacts update <identifier>
+chatbotx contacts update <identifier>                # [--fullName <name>] (max 200, "" clears; shown instead of first + last); other standard and custom fields have no flags (use the public API)
 chatbotx contacts delete <identifier>
-chatbotx contacts upsert add <identifier>            # Insert or update by identifier
+chatbotx contacts upsert add <identifier>            # Insert or update by identifier [--firstName --lastName --fullName --email --phoneNumber --avatar --gender]
 chatbotx contacts import --fileId <fileId> --channel <channel> --inboxId <inboxId>
                                                      # [--timezone --countryCode]
 chatbotx contacts block <identifier>
@@ -228,6 +229,8 @@ chatbotx contacts touchpoints <identifier>            # How the contact came in 
 chatbotx contacts broadcasts list <identifier>        # Broadcasts sent to the contact, newest first [--perPage --cursor --search]
 chatbotx contacts meta-capi-event add <identifier>    --eventName Purchase --value 19.99 [--currency USD --orderId ORD-1 --inboxId --idempotencyKey]
                                                      # Send a Meta Conversions API signal for the contact (LeadSubmitted: --email or --phone); returns the final status (sent / failed + failureReason); no retry
+                                                     # Also: --event purchase|lead (friendly name, instead of --eventName), --orderNumber, --occurredAt (at most 7 days back),
+                                                     # --dryRun (check only), --testEventCode (real send to Meta, also shown in Test events; may affect ad measurement). Dry runs and test sends count toward the 5 calls / 10 s limit
 chatbotx meta-capi-events get <id>                    # Stored outcome of that event: status, failureReason, sentAt
 
 # Find contacts by id: `contactId` and each channel's id field take exact matches only
@@ -269,8 +272,51 @@ chatbotx channel-posts sync                             # [--inboxIds] Start syn
 chatbotx channel-posts sync-status                      # [--inboxIds] Where each inbox's post sync stands, last error, re-authorise hint
 chatbotx post-topics list|create|update|delete          # Topics that group posts; scope `posts`
 chatbotx post-snippets list|create|get|update|delete     # Reusable post text (kind signature, hashtags, text), up to 100; scope `posts`; give a signature id as `signatureId` to `social-posts create` to append it once to the new post's text
+chatbotx post-snippets set-default --body '{"snippetId":"123"}'   # The signature new posts start with (`null` clears it; a snippet that is not a signature is 422); the composer preselects it and `create-draft-post` / plan drafts append it unless `signatureId: null` is sent; never added on update, to recurring copies or to feed posts (a feed has its own `signatureId`)
 chatbotx post-target-sets list|create|get|update|delete # Saved selections of 1-30 destinations, up to 50, each with its current state (ready, needsReconnect, permissionMissing, inboxDisconnected); scope `posts`
-chatbotx social-posts write-with-ai --body '{"mode":"write","brief":"Announce our weekend sale","idempotencyKey":"sale-draft-1","destinationIds":["123"],"hashtags":true,"emoji":true,"variants":2}'   # Suggested post text, nothing saved or published; modes write, rewrite, shorten, expand, tone, fit, hashtags (only hashtags); the result has `variants` (1 to 3 options, or one per network with `"perNetwork":true` and `providers`/`destinationIds` on two networks), `hashtags` and `text` (= first variant); options hashtags, emoji, callToAction + callToActionText (up to 80 characters); pass `integrationId` + `model` (provider name such as `openai`, or an OpenAI-compatible integration id) to pick the AI model, else the one chosen for Inbox translation is used, else 409 `aiModelNotChosen`; idempotencyKey required (replayed 10 min); 30/min and 500/day per workspace; one paid model call
+chatbotx social-posts write-with-ai --body '{"mode":"write","brief":"Announce our weekend sale","idempotencyKey":"sale-draft-1","destinationIds":["123"],"hashtags":true,"emoji":true,"variants":2}'   # Suggested post text, nothing saved or published; modes write, rewrite, shorten, expand, tone, fit, firstComment (one short comment under the given `text`), hashtags (only hashtags); the result has `variants` (1 to 3 options, or one per network with `"perNetwork":true` and `providers`/`destinationIds` on two networks), `hashtags` and `text` (= first variant); options hashtags, emoji, callToAction + callToActionText (up to 80 characters); pass `integrationId` + `model` (provider name such as `openai`, or an OpenAI-compatible integration id) to pick the AI model, else the server chooses (the workspace's saved choice for `write`, see `get-ai-choices`, else the default: the Inbox translation model while its integration is still connected, else the first connected AI, else 409 `aiNotConnected` with a `fix`); `previous` (up to 12 earlier texts, oldest first; the last 3 are used) asks for a version that differs from them, use it for Try again; `focus: "opening"` (with mode `rewrite`) returns the whole `text` with only its first sentence rewritten, the rest unchanged; idempotencyKey required (replayed 10 min); 30/min (429 `aiRateLimited`, retry shortly) and 500/day (429 `aiDailyLimitReached`, retry tomorrow) per workspace; one paid model call
+# Posts AI quick start: 1) create an API token with the `posts` scope and set `CHATBOTX_API_KEY`; 2) `chatbotx social-posts ai-status` (what is connected, what to do next); 3) `chatbotx social-posts create-draft-post --body '{"prompt":"..."}'` (a saved draft; it never schedules or publishes)
+chatbotx social-posts ai-status   # Run this first: is an AI connected and what can it do (`ai.canWrite`, `canDrawImages`, `canMakeVideo`, `canSpeak`, `canSearchWeb`), which destinations can publish and why one cannot, `limits` (what this server allows: AI calls per minute and day, AI videos per day, longest video, most scenes), `pageProfile` (`building`, `thin`, `failed` (call `rebuild-page-profile`) or `ready`) and `nextSteps` with a link or a procedure each; free, nothing saved
+chatbotx social-posts create-draft-post --body '{"prompt":"giới thiệu cà phê muối, đăng tối nay"}'   # One sentence to a SAVED DRAFT: everything is optional (`prompt` omitted = the AI chooses the topic as `auto-draft` does, three paid model calls; 422 `needsBusinessDescription` when the page has too little to choose from; `destinations` ids, names or channel names, omitted = the destinations of the most recent post that are still ready, else every ready one; `when` ISO 8601 with a zone, only the draft's planned time; `media` `product` (default: the product's own image, free, never an AI image), `auto` (that, else a PAID AI image; only when the seller asked for one) or `none`); returns `socialPostId`, `variants`, `mediaFileIds`, `mediaJobId` (the AI image attached later, with `media: "auto"` only), `productId` (the shop product the post is about, when the AI named one; null when an existing draft is returned for your `idempotencyKey`), `suggestedTime`, `missing` (what the seller still has to do, plain sentences: a price left as `[PRICE]`, media a channel needs) and `nextActions`; never schedules or publishes (schedule with `social-posts update --scheduledAt`, publish with `social-posts publish`); `idempotencyKey` and `integrationId` + `model` optional, `aiUsed` says which AI was chosen; an identical call within 10 minutes returns the same draft, two at once make one; 422 `destinationAmbiguous` / `destinationUnmatched` list the valid choices; 409 `aiNotConnected` has a `fix`; paid model calls; scope `posts`
+chatbotx social-posts create-draft-post --body '{"prompt":"giới thiệu cà phê muối","language":"ja"}'   # A post for another country: `language` (a BCP-47 code such as `ja` or `pt-BR`) is optional on `create-draft-post`, `write-with-ai`, `suggest-ideas`, `suggest-openings`, `draft-from-idea`, `auto-draft`, `suggest-carousel`, `write-video-prompt`, `create-media` (`image`, `video`), `create-plan` and `create-ai-series` / `update-ai-series` (`null` goes back to the page's); omitted, the AI writes in the page's language (`get-page-profile` `language`), unless the sentence asks for one ("in English"). The draft keeps it (`aiStudio.language`); `get-page-profile` `languages` and `ai-status` `pageLanguages` list the languages the page's posts use
+chatbotx social-posts get-ai-choices   # Which AI each Posts job uses now (`write`, `image`, `voice`, `video`), why (`source`: `saved` or `default`) and what it can be changed to (`options`: only connected integrations that can do the job, each with models; `voice` lists voices); `replaced` shows a saved choice whose integration is gone; also in `ai-status` as `aiInUse`; free, nothing saved
+chatbotx social-posts update-ai-choices --body '{"task":"image","integrationId":"gemini","model":"gemini-3.1-flash-image"}'   # Choose the AI for ONE job from now on, for the whole workspace (the app, the API and agents share it); 404 for an integration that is not connected, 422 for one that cannot do the job, a model that is not its own, or a voice outside the list (`voice` task: add `"voice":"nova"`); `onlyIfUnset` never overwrites a saved choice; a single call can still override with `integrationId` + `model`; scope `posts`
+chatbotx social-posts suggest-ideas --body '{"from":{"text":"salted coffee, new this week"}}'   # Exactly 5 post ideas (each with a `source` and a `brief`), or `needsBusinessDescription: true` with no ideas and no model call when the page has nothing to build from (ask the seller what they sell, call again with `from.text`); `excludeTitles` gets 5 different ones; paid model call with the workspace's own AI integration, nothing saved; `idempotencyKey` and `integrationId` + `model` are optional (an identical call within 10 minutes returns the earlier result; with no AI sent the server uses the workspace's saved choice for `write` (`get-ai-choices`), else the default: the Inbox translation model (only while its integration is still connected and enabled), else the first connected AI, else 409 `aiNotConnected` with a `fix`); 30/min (429 `aiRateLimited`, retry shortly) and 500/day (429 `aiDailyLimitReached`, retry tomorrow) per workspace; scope `posts`
+chatbotx social-posts suggest-openings --body '{"idea":{...one item of ideas...}}'   # Exactly 3 opening lines for an idea, or for the seller's own sentence with `{"prompt":"..."}` instead (exactly one of the two, 422 otherwise); pass the chosen line to `draft-from-idea` or `create-draft-post` as `opening`; `previous` gets different ones; same AI choice, key and limits as `suggest-ideas`
+chatbotx social-posts create-draft-post --body '{"prompt":"cà phê muối","opening":"Mặn mà mà vẫn ngọt?","format":"thread","threadPieces":4}'   # With a `prompt` only: `opening` is the first sentence of every text word for word; `format` `short`, `long` or `thread` (`threadPieces` 2 to 10, default 3: Threads gets the first piece as the post and the rest as replies, every other network one post with the pieces joined); `signatureId` (omitted = the default signature, `null` = none)
+chatbotx social-posts research --body '{"query":"xu hướng cà phê muối"}'   # Only when the seller asks for fresh web information: up to 6 `findings`, each tied to `sources` a connected AI's own web search read (OpenAI, Claude or Gemini, also when another AI writes; with none it is 409 `researchUnavailable`, nothing paid); kept 24 hours: pass `researchId` (and the kept `sourceIds`) to `create-draft-post`, whose result lists the `sources`; findings back general sentences only, never a price, stock, address or promotion
+chatbotx social-posts ask-assistant --body '{"messages":[{"role":"user","text":"Tuần này có bài nào đã lên lịch?"}]}'   # The posts assistant: send the visible conversation (1 to 20 turns, 20,000 characters; nothing is stored); it reads destinations and posts, may save up to 3 drafts (`draftIds`) and returns `proposals` (a time or a new text) it did NOT apply: apply one only after the seller agrees, with `social-posts update` and `onlyIfUnchangedSince` = its `updatedAt`; it never publishes, schedules, edits or deletes
+chatbotx social-posts draft-from-idea --body '{"idea":{...},"opening":"Cold, creamy, a little salty.","destinations":["instagram"]}'   # One text per channel of `destinations` (ids, page names or channel names; omitted is every ready destination), in each channel's style and limit, plus `missingFacts` (`[NAME]` placeholders left in the text, never invented); `opening` is optional (omitted: the AI writes its own hook); nothing saved: pass the texts to `social-posts create`; same AI choice, key and limits as `suggest-ideas`
+chatbotx social-posts suggest-times [--destination facebook]   # Up to 3 posting times with a `reason` and a `basis` (`history` or `general`); free, nothing scheduled
+chatbotx social-posts review-draft --body '{"text":"Salted coffee, [PRICE] this week","targets":[{"destinationId":"123"}]}'   # What would stop the post: `missingFact`, `tooLong`, `mediaRequired`, `channelUnsupported`, each with its `destinationId`; free, nothing saved
+chatbotx social-posts auto-draft --body '{"destinations":["facebook"]}'   # The AI picks an idea and an opening and writes one text per channel in one call, with the product image as `media[].url`, the first suggested `time` and `missingFacts`; when a destination takes video and no image it also returns `scenes` (3 to 6 suggested video scenes, one more model call; pass them to `create-media`); nothing saved; same AI choice, key and limits as `suggest-ideas`
+chatbotx social-posts get-page-profile --destinationId 123   # What the AI understands about one page: `sells`, `voice`, `contact` (each with `value`, `sources`, `editedByUser`), `commonQuestions`, the seller's standing `instructions`, `builtAt` and `status` (`building`: being read for the first time, try again shortly; `thin`: too little to learn from, ask the seller what they sell and send it with `update-page-profile`; `failed`: call `rebuild-page-profile`; `ready`); this call makes no model call itself, but a missing, 7-day-old or failed profile is queued for a background read with the workspace's AI; 404 for a destination of another workspace; free, nothing saved; scope `posts`
+chatbotx social-posts update-page-profile --body '{"destinationId":"123","fields":{"sells":"Salted coffee and pastries"},"instructions":["No emoji"]}'   # Correct what the AI understands: each field sent (`sells`, `voice`, `contact`, up to 500 characters) becomes the seller's own and a re-read never replaces it; `instructions` is the WHOLE list of standing notes (at most 20, each at most 120 characters, replaces the current list; `[]` clears it); send at least one of the two, else 422; no model call; 404 for a destination of another workspace; scope `posts`
+chatbotx social-posts rebuild-page-profile --body '{"destinationId":"123"}'   # Read the page again in the background (202, `queued: true`; poll `get-page-profile`); edited fields are kept; a read already waiting or running counts as this one, so two calls queue one; 429 `pageProfileRebuildTooSoon` (with a `fix`) when the profile was read less than 10 minutes ago; a paid model call by the worker, refused after the trial expired; 404 for a destination of another workspace; scope `posts`
+chatbotx social-posts suggest-carousel --body '{"text":"Salted coffee, [PRICE] this week","photoCount":0}'   # 4 to 8 slides (`headline` up to 60 characters, optional `body` up to 140) for a post text, the `kind` used (`sales`, `educational`, `story`, `fromPhotos`; send `kind` to force one, `fromPhotos` only with `photoCount` 2 or more, then exactly one slide per photo), a `reason` and `missingFacts` (a price or date left as `[NAME]` is a gap, never invented); creates no job and saves nothing, pass the slides to `create-media` with `"kind":"carousel"`; one paid model call (two at most, when the first answer is unusable) with the workspace's own AI integration; same AI choice, key and limits as `suggest-ideas`; scope `posts`
+chatbotx social-posts write-video-prompt --body '{"text":"Salted coffee is here, cold and creamy","hasStartImage":true}'   # The shot description an AI video is filmed from (one text call to your AI provider; saves nothing, costs nothing at the video provider); edit it, then pass it as `prompt` to `create-media` with `"kind":"aiVideo"`
+chatbotx social-posts list-occasions   # The shop's own dates (at most 50) and `upcoming`: every day AI may write about in the next 90 days (international days, the workspace country's days when it has a list, and the own dates; `date` is YYYY-MM-DD in the workspace's time zone); free, no model call
+chatbotx social-posts save-occasion --body '{"name":"Shop anniversary","month":3,"day":5}'   # Add an own date, or change one with `id`; `repeatsYearly` defaults to true, with false send the `year`; 422 for a day the month does not have, 409 `ownDatesLimitReached` at 50; free; scope `posts`
+chatbotx social-posts delete-occasion <id>              # Delete one own date; deleting a missing one is not an error; the built-in days cannot be deleted
+chatbotx social-posts create-plan --body '{"days":30,"postsPerWeek":3}'   # (optional `startDate` YYYY-MM-DD in the first destination's zone, counted in; omitted starts now so today's remaining times are used; a past day is 422 `planStartInPast`; the plan has `plannedCount`, `requestedCount` and `shortfallReason` `fewFreeDays` when the page's posting times leave fewer free days than asked for) A content plan for the next 7 or 30 days: one line per post with a local `date` and `time` (in the plan's `timezone`, at the first destination's posting schedule, 11:00 when it has none, never at a time already queued), a `format` (`image`, `carousel`, `video`) and an `idea`; a line on an occasion day has `needsInput` to answer; `needsBusinessDescription: true` and no plan when the page has nothing to build from; saves the plan and its lines but drafts, schedules and publishes nothing; paid model call with the workspace's own AI integration, cut off after 2 minutes; an identical call within 10 minutes returns the first plan, a new `idempotencyKey` makes a new one; same AI choice and limits as `suggest-ideas`; scope `posts`
+chatbotx social-posts list-plans [--limit 20] [--cursor <nextCursor>]   # The workspace's plans newest first, without their lines, with `status` and `stalled`; `nextCursor` is null on the last page; free
+chatbotx social-posts get-plan <id>                     # The plan and all its lines with their `status` (`planned`, `skipped`, `drafting`, `drafted`, `failed`), `stalled` (the worker writing the drafts stopped: call `start-plan-drafts` again) and the `socialPostId` of each draft (null again if the draft was deleted); free
+chatbotx social-posts skip-plan-item <id> <itemId>      # Leave one `planned` or `failed` line out; 409 `planItemNotEditable` when a worker holds it or it was drafted; no model call
+chatbotx social-posts restore-plan-item <id> <itemId>   # Take a `skipped` line back (`planned` again); 409 `planItemNotEditable` for any other line; no model call
+chatbotx social-posts replace-plan-item <id> <itemId>   # Another idea for the same date, time and format, saved on the line; two replaces in a row both run, send the same `idempotencyKey` to retry a lost response; same AI choice and limits as `suggest-ideas`
+chatbotx social-posts start-plan-drafts <id>            # Mark the plan `drafting` so one draft is written per `planned` line (409 `aiNotConnected` with a `fix` and nothing starts when no AI is connected; lines that failed for a system cause are written again) (a `ready` plan, or a `done` one with a `planned` line again); one plan per workspace at a time (409 `planDraftsInProgress`), a `stalled` one is released by this call; drafts only, nothing is scheduled or published
+chatbotx social-posts create-media --body '{"kind":"video","scenes":[{"text":"Salted coffee is here"},{"text":"Cold, creamy, a little salty"},{"text":"Try it this weekend"}],"voice":false}'   # Queue an AI image (`"kind":"image"` with the post `text`, optional `direction` (hints up to 300 characters the AI folds into its own prompt), optional `prompt` (the whole description; skips the AI prompt and wins over `direction` if both are sent), optional `style` `studio`, `lifestyle`, `flatLay`, `minimal` or `seasonal`, `aspect` 1:1, 4:5 or 9:16; an image the AI refuses on safety grounds fails with `contentRejected`, listing the provider's categories in `errorDetail` when it names any: change the prompt or the picture, it is not retried) or a slideshow video (only when `ai-status` `ai.canMakeVideo` is true, else 501 `mediaKindUnavailable`; 3 to 6 `scenes`, each a sentence up to 120 characters and an optional library image `mediaFileId` or a public image `url` the server downloads for free and uses as a temporary copy removed when the job ends; `attachToSocialPostId` attaches the finished file to a draft even if nobody has it open; `voice` reads it aloud with OpenAI or ElevenLabs, in the workspace's saved voice or the one named in `voiceName` (an OpenAI voice name, or an ElevenLabs `voiceId` from `chatbotx elevenlabs list-voices`; a failed voice-over leaves the video silent and `progress.voiceSkippedReason` of `get-media` says why); `aspect` `9:16` (default, 1080x1920), `1:1` (1080x1080) or `4:5` (1080x1350, Instagram feed); `transitions` and `captions` (both default true) fade between scenes and show each sentence on the picture (with a voice-over, while it is spoken); at most `limits.maxScenes` scenes of `ai-status`, 6 by default); returns an `id`, nothing is saved to a post; one video and three image jobs at a time (409 `mediaJobInProgress`, with a `fix`); the same call repeated within 10 minutes returns the same job, send a new `idempotencyKey` for a new result; scope `posts`  Also `"kind":"carousel"`: 2 to 8 `slides` (each a `headline` up to 60 characters, an optional `body` up to 140 and a background: a library `mediaFileId` or a public image `url` imported for free, like a video scene; a slide with neither gets a paid AI image labelled as AI), one 1080x1350 image per slide in `resultFileIds`, one carousel at a time per workspace; get the slides from `suggest-carousel` AI video: `"kind":"aiVideo"` with `prompt`, optional `startMediaFileId` or `startImageUrl` (a public image address imported for free; never both), `seconds` (default 5), `aspect` (default `9:16`), `audio`, `resolution` (`480p`, `720p` or `1080p`, as `ai-status` `ai.aiVideo.model.resolutions` allows; default `720p`), `watermark` (default false; both default to the video choice of Posts AI in use, see `chatbotx social-posts get-ai-choices` / `update-ai-choices`), `referenceMediaFileIds` / `referenceImageUrls` (reference-to-video: up to `ai.aiVideo.model.maxReferenceImages`, never together with a start image), and `"confirmedCost":true` (required: it is charged to your own Seedance account, longer videos cost more, making it again is charged again). Connect Seedance first (`chatbotx connections create`, provider `seedance`); `social-posts ai-status` `ai.aiVideo` tells whether it can be made and which lengths and frames the model allows. One at a time per workspace (409 `mediaJobInProgress`), `limits.aiVideosPerDay` a day (429 `aiVideoDailyLimit`), 409 `aiVideoNotConnected`; a failed job has an `errorCode` such as `resultUnknown` (may have been charged), `videoTimeout` (still waiting at the provider after 60 minutes), `videoFailed`, `videoModelNotOpen`, `videoAccountOverdue`, `videoQuotaExceeded`, `videoRealFaceRejected`, `videoContentRejected`, `videoStartImageInvalid` (the start picture must be 300 to 6000 px per side, ratio 0.4 to 2.5, under 30 MB), `videoDownloadFailed`
+chatbotx social-posts get-media <id>                    # Status (queued, running, ready, failed, canceled), progress (`done` of `total`; `voiceSkipped: true` when a video asked to have a voice-over was made without sound) and, when ready, the library file ids in `resultFileIds` and the same files with their `url`, `name`, `mimeType` and `aiGenerated` in `resultFiles`; a job no worker is finishing reads as failed with `workerUnavailable`
+chatbotx social-posts cancel-media <id>                 # Cancel a queued or running AI media job; cannot be undone; a finished job is returned unchanged; allowed after the trial expired
+chatbotx social-posts create-ai-series --body '{"topic":"weekly coffee tips","schedule":{"kind":"weekdays","weekdays":[1,3,5],"time":"09:00"}}'   # Start a series: about 24 hours before each slot the AI writes a post as a draft that WAITS for a person; nothing is published or scheduled by the series. `schedule` is `daily`, `weekdays` (0 = Sunday) or `dates` (1 to 60, no monthly kind); `destinations` omitted = the latest post's ready destinations, else every ready one; `timezone` omitted = the workspace's; returns `id` and the next 3 slots in `nextRuns`; 409 `aiNotConnected` and `aiSeriesLimitReached` (10 at once) come with a `fix`; `idempotencyKey` makes a repeat return the same series, and reusing it with a different topic, schedule, time zone or explicit destinations is 409 `socialPostKeyConflict`; scope `posts`
+chatbotx social-posts list-ai-series [--limit 20] [--cursor <nextCursor>]   # The workspace's AI series newest first, ended ones included, with topic, schedule, destinations, `state` and `upcoming`
+chatbotx social-posts get-ai-series <id>                # One series with its `state` (`active`, `paused`, `ended`) and next slots
+chatbotx social-posts update-ai-series <id> --body '{"topic":"new topic"}'   # Change `topic`, `schedule` or `destinations` (the complete new set) of a series that has not ended; omitted fields are kept; 409 `aiSeriesEnded` after the end
+chatbotx social-posts pause-ai-series <id>              # Stop preparing posts; slots that pass meanwhile are not made up; posts already prepared keep waiting; allowed when the plan has expired
+chatbotx social-posts resume-ai-series <id>             # Start a paused series again from its next slot after now
+chatbotx social-posts end-ai-series <id>                # End the series for good; cannot be undone (an ended series cannot be reopened); posts already prepared are kept; ending an ended series returns its state; allowed when the plan has expired
+chatbotx social-posts list-ai-series-runs <id> [--limit 30] [--cursor <nextCursor>]   # What happened to each slot, newest first: `outcome` `prepared` (a post waits for approval), `approved`, `rejected`, `expired`, `prepareFailed` (`errorCode`) or `missed`, with `socialPostId` and `needsMedia`
+chatbotx social-posts list-awaiting-approval [--state pending|expired] [--limit 30] [--cursor <nextCursor>]   # `nextCursor` is one opaque string, send it back unchanged as `--cursor`; each post also has `factsChanged` (the product it names changed since it was written). The posts an AI series wrote that wait for a person, soonest planned time first, each with `approvalState` and `approvalSlotAt` (`pending`: the time is ahead, default; `expired`: it passed unapproved); read-only, there is no approve command: a person approves in the Posts page, and these posts answer 403 `needsHumanApproval` to schedule or publish by token; pages share no row
 chatbotx social-posts create --body '{"text":"Sale starts today","targets":[{"destinationId":"123"}],"idempotencyKey":"sale-1"}'   # Create a draft (publish at once with `"publish":"now"`, or schedule with `"scheduledAt"` / `"queue":"next"`; `"plannedAt"` only remembers a time on the draft for the calendar, nothing is scheduled) for one or more destinations (a target gives either `destinationId` from `post-destinations list` or an `inboxId`); scope `posts`; `idempotencyKey` makes it safe to repeat
 chatbotx social-posts list                           # Composed posts, newest first (filters: providers, destinationIds, inboxIds, statuses, bucket, topicIds, from, to, search)
 chatbotx social-posts counts                         # [--providers --destinationIds --inboxIds] How many posts each state holds: drafts, scheduled, published, needsAttention, all; `list --bucket <state>` returns exactly those posts
@@ -285,6 +331,9 @@ chatbotx post-destinations posting-schedule get <id>      # Weekly posting times
 chatbotx post-destinations posting-schedule update <id> --body '{"timezone":"Asia/Ho_Chi_Minh","slots":[...7 days...]}'   # Replace the times and re-seat the queue (all or nothing); reports moved and detached posts
 chatbotx post-destinations publishing-settings get <id>   # TikTok: the creator's nickname, allowed privacy levels, disabled interactions and longest video (read live; `options.privacyLevel` must be one of them)
 chatbotx post-destinations free-slots list <id> --limit 5  # The next free posting times (what `queue: "next"` would take)
+chatbotx social-posts update <id> --body '{"targets":[{"destinationId":"123","options":{"coverMediaFileId":"<fileId>"}}]}'   # Video cover per destination: `thumbOffsetMs` (Instagram reel, frame in ms), `coverTimestampMs` (TikTok, frame in ms), `coverMediaFileId` (Instagram reel or Facebook feed video: a ready library image; Instagram needs JPEG up to 8 MB; wins over the frame on Instagram); TikTok refuses `coverMediaFileId` (`optionsInvalid`); a bad image is the issue `coverImageInvalid`
+chatbotx social-posts update <id> --body '{"targets":[{"destinationId":"123","options":{"topicTag":"Summer sale","replyControl":"followers_only"}}]}'   # Threads settings on any type: `topicTag` (1-50 chars, no . or &) and `replyControl` (everyone | accounts_you_follow | followers_only | mentioned_only); Instagram image/carousel/reel take `collaborators` ("shop_a, shop_b", at most 3 usernames; not a story) and `paidPartnership` (true | false; only an account connected through a Facebook Page); an Instagram reel takes `trialReel` (off | MANUAL | SS_PERFORMANCE; not together with `collaborators`)
+chatbotx social-posts update-ai-studio <id> --body '{"guided":null}'   # What the Posts AI screens keep about a DRAFT (`aiStudio` on the post): `guided` (guided-flow step and choices; set = listed under "In progress", `social-posts list --aiStudio guided`), `prompt`, `productId`, the media jobs it waits on (`mediaJobId`, `carouselJobId`, `videoJobId`, `aiVideoJobId`) and `aiFilled`; a key left out is kept, `null` removes it (`guided: null` + `expectGuidedSavedAt`, or a job id `null` + `expectJobIds`, removes it only if unchanged); 409 `socialPostNotDraft` when setting on a non-draft, 422 over 64 KB; cleared when the post is scheduled or published; does not change `updatedAt`; free, no model call
 chatbotx social-posts duplicate <id>                 # A new draft with the same content, destinations, files and topics
 chatbotx social-posts set-recurrence <id> --body '{"rule":{"frequency":"weekly","interval":1,"weekdays":[1],"timeOfDay":"09:00","timezone":"Asia/Ho_Chi_Minh","startsOn":"2026-12-01","end":{"kind":"never"}}}'   # Make a draft repeat: it becomes a template (never published itself) and a copy is scheduled at each run; or pass `recurrence` to `create`
 chatbotx social-posts list-occurrences <id>          # [--limit --cursor] The runs of the series newest first: created (post id + status) | excluded | missed | skipped
@@ -297,9 +346,9 @@ chatbotx social-posts publish <id>                 # Publish a draft now on ever
 chatbotx social-posts retry-target <id> <targetId>  # Publish one failed or needsReview destination again; when its first post is out, resumes at the first part not published (optional `partId`), never reposting the head
 chatbotx social-posts remove-target <id> <targetId>  # Take one published destination down from its network, leaving the others published (`social-posts delete <id> --removeFromChannels true` removes every destination)
 chatbotx social-posts resolve-target <id> <targetId> --body '{"outcome":"published"}'   # Settle a needsReview destination: "published" (you saw it on the network) or "retry"; with parts it acts on the first part not published (`partId` optional)
-# Threads destinations take `parts` and `firstComment` in `create`/`update` targets, e.g. {"destinationId":"123","parts":[{"text":"2/"},{"text":"3/"}],"firstComment":{"text":"Link: ..."}}; `content-types` lists which networks support them
+# Threads destinations take `parts` and `firstComment`, Facebook and Instagram destinations take `firstComment` only (never on a story), in `create`/`update` targets, e.g. {"destinationId":"123","parts":[{"text":"2/"},{"text":"3/"}],"firstComment":{"text":"Link: ..."}}; `content-types` lists which networks support them
 chatbotx social-posts validate --body '{...}'        # Every issue per destination (text length, files, formats, account status) without saving
-chatbotx social-posts preview --body '{...}'         # The normalised content per destination with character counts and issues
+chatbotx social-posts preview --body '{...}'         # The normalised content per destination with character counts and issues (add `"signatureId"` to see the text a create with that signature will store)
 chatbotx social-posts content-types                  # What each network accepts: types, file limits, text limit, settings, daily limit
 chatbotx social-accounts list                          # TikTok accounts connected for publishing with destinations, status, missing permissions (Facebook, Instagram and Threads publish with their inbox token: see `post-destinations list`); scope `posts`; connecting is done by a super admin in the app (a browser login)
 chatbotx social-accounts get <id>
@@ -358,14 +407,15 @@ chatbotx contacts sequence delete <identifier> --sequenceIds <sequenceIds>
 
 # Channel identities
 chatbotx contacts inboxes list <identifier>          # List per-channel contact-inbox connections
-chatbotx contacts refresh-profile add <identifier> --contactInboxId <contactInboxId>
+chatbotx contacts refresh-profile add <identifier>   # [--contactInboxId]  Re-read the profile from the channel; default: the most recently active channel that supports it. Also re-reads follow facts (Instagram, Zalo, Zalo personal) into `profileFacts`
 
 # Messaging & Automation
-chatbotx contacts messages list <identifier>         # [--perPage --cursor]
+chatbotx contacts messages list <identifier>         # [--perPage --cursor]  perPage default 20, max 50
 chatbotx contacts message get <identifier> <messageId>
 chatbotx contacts message send <identifier>          # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx contacts flow add <identifier> --flowId <flowId>  # [--inboxId]
@@ -380,12 +430,38 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 ### `conversations`
 
 ```bash
-chatbotx conversations list                          # [--botCategory --assignedId --channel --status --keyword
-                                                     #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view]
-                                                     # Array/object filters are JSON strings: --status '["open"]'
+chatbotx conversations list                          # [--botCategory --assignedId --channel --keyword
+                                                     #  --botEnabled --tags --contactFilter --cursor --perPage --sort --view
+                                                     #  --kind --recommendation --replyState --order --resolution --inboxIds --tagIds --tagMatch --excludeTagIds
+                                                     #  --untagged --assignedIds --hasOrder --orderStatuses --excludeOrderStatuses
+                                                     #  --postIds --excludePostIds --postSourceMode
+                                                     #  --adIds --adProviders --adMatch --adRelation
+                                                     #  --websiteUrls --websiteParams --websiteMatch --websiteRelation
+                                                     #  --hasPhone --hasEmail --orderMarked --privateReplyStatus --postLiveState --aiState --providerAiState
+                                                     #  --dateField --from --to --hourFrom --hourTo --timezone]
+                                                     # Open conversations by default; filters combine with AND; perPage default 20, max 500 (see docs/inbox-filters.md)
+                                                     # --hasPhone / --hasEmail (the contact's phone / email field is present or empty) / --orderMarked true|false  --privateReplyStatus sent|notSent  --postLiveState live|notLive
+                                                     # --aiState handling|paused|turnedOff|handedOver (not with --botCategory / --botEnabled)
+                                                     # --providerAiState handling|turnedOff|handedOver (the channel provider's business AI on WhatsApp / Messenger; combines with --aiState, --botCategory, --botEnabled)
+                                                     # --dateField created|updated needs --from and --to (ISO 8601 date-time with Z or an offset, to exclusive; updated spans at most 92 days);
+                                                     #   an hour window needs --hourFrom, --hourTo (0-24) and --timezone (IANA name), at most 92 days
+                                                     # --kind direct|comment|review  --recommendation positive|negative|unknown (review threads only; implies kind review)
+                                                     # --replyState unreplied|readNoReply  --resolution open|closed|all
+                                                     # --order waitingLongest needs --replyState; a --cursor only works with the --order it came from
+                                                     # Id filters are repeated flags: --inboxIds <id> (ids from `inboxes list`), --tagIds <id> --tagIds <id> (ids from `tags list`),
+                                                     #   --assignedIds u_<userId> --assignedIds t_<teamId> --assignedIds unassigned,
+                                                     #   --postIds <id> (ids from `channel-posts list-managed`; up to 20)
+                                                     # Source filters (direct conversations of customers who came from an ad / page / post):
+                                                     #   --adIds <adId> (ids from `ads referral-ads`) or --adProviders meta|google, with --adMatch any|all (`all` takes at most 10 values) and --adRelation touch|origin;
+                                                     #   --websiteUrls <page URL> and --websiteParams utm_campaign=<value> (values from `conversations website-sources`), with --websiteMatch any|all (`all` takes at most 10 values, pages and parameters together) and --websiteRelation touch|origin;
+                                                     #   --postSourceMode privateReplyDm --postIds <id> = customers who received a private reply from the post
+                                                     # --tags is a repeated flag: --tags slaBreaching --tags unread (a JSON array also works: --tags '["unread"]')
+                                                     # --contactFilter is the JSON of the criteria object; invalid JSON is rejected (422)
+                                                     # --status and --sort are deprecated: accepted and ignored
                                                      # --view compact drops ad attribution and thread-control metadata from contactInboxes (default full)
 chatbotx conversations get <id>
 chatbotx conversations participants list <id>   # [--perPage --cursor] members who replied, newest first (see docs/inbox-participants.md)
+chatbotx conversations website-sources --referenceType webPage|webParam   # [--search --perPage --cursor] pages (`https://host/path`) or campaign parameters (`utm_source=value`) visitors came through, oldest recorded first; --search is an anchored prefix of the stored value (the scheme is optional, the case of the scheme and host does not matter, the path is matched exactly, a parameter name is case-insensitive, a Unicode host matches once complete); the values feed `conversations list --websiteUrls / --websiteParams` (see docs/inbox-filters.md)
 chatbotx conversations assign add <id> --assignedId <assignedId>  # null clears the assignee
 chatbotx conversations archive add <id>
 chatbotx conversations unarchive add <id>
@@ -394,16 +470,22 @@ chatbotx conversations unread add <id>
 chatbotx conversations follow add <id>
 chatbotx conversations unfollow add <id>
 chatbotx conversations enable-bot add <id>
-chatbotx conversations disable-bot add <id>
+chatbotx conversations disable-bot add <id>          # optional --body '{"botPauseDuration":{"unit":"hours","amount":2}}' (unit minutes|hours|days, or {"unit":"forever"}; max 365 days). Omitted = 24 hours and never shortens a pause already running
+chatbotx conversations mark-order add <id>          # comment conversations only: mark as an order created (idempotent; 422 orderMarkNotSupported on any conversation that is not a post comment thread: direct, email or review); returns orderMarkedAt
+chatbotx conversations unmark-order add <id>        # reverse mark-order (idempotent); returns orderMarkedAt: null
+chatbotx conversations sync-message add <id>       # [--contactInboxId] re-read Messenger/Instagram history (90 days) and store missing messages; 409 while one runs
 
 # Messages
-chatbotx conversations messages list <conversationId>  # [--perPage --cursor]
+chatbotx messages attachment-upload create --fileName <name> --mimeType <type> --size <bytes>  # Step 1 of sending a file (max 50 MB): returns uploadId, uploadUrl, contentType.
+                                                     # Step 2: PUT the bytes to uploadUrl within 5 minutes with exactly that Content-Type. Step 3: send within 24 hours with `conversations message send <conversationId> --attachments '[{"uploadId":"<id>"}]'` or `contacts message send <identifier> --attachments ...` (422 attachmentUploadInvalid with data.uploadId/data.reason when it cannot be sent)
+chatbotx conversations messages list <conversationId>  # [--perPage --cursor]  perPage default 20, max 50
 chatbotx conversations message get <conversationId> <messageId> --createdAt <createdAt>
 chatbotx conversations flow-response get <conversationId> <messageId> --createdAt <createdAt>  # WhatsApp Flow answers, labelled
                                                      # file answers: kind "files", each {status: stored (url, size) | failed (failureReason) | unprocessed (no stored copy)}
 chatbotx conversations message send <conversationId>   # [--text --files --mediaFile --mediaFileId --mediaFileIds
                                                      #  --products (JSON catalog products; ids from `products sendable`)
                                                      #  --channelPost (JSON {"channelPostId"}; id from `channel-posts list-managed --shareableOnly true`)
+                                                     #  --attachments (JSON array, 1-10, in order, with or without --text: [{"uploadId"},{"mediaFileId"}]; uploads from `messages attachment-upload create`)
                                                      #  --flowId --nodeId --inboxId --clientId
                                                      #  --replyToMessageId --replyToMessageCreatedAt --isPrivateReply]
 chatbotx conversations messages update <conversationId> <messageId> --createdAt <createdAt> --newText <newText>
@@ -590,6 +672,23 @@ chatbotx saved-replies delete <id>
 
 ---
 
+### `reviews` (scope `inbox`)
+
+```bash
+chatbotx reviews list                                # [--inboxIds <id> (repeatable, up to 50) --recommendation positive|negative|unknown
+                                                     #  --includeDeleted true --from <ISO 8601 with Z or offset> --to <exclusive> --limit 1-100 --cursor]
+                                                     # Reviews left on connected Facebook pages, newest first seen first; each has the reviewer's
+                                                     # conversationId and how many review conversations it has
+chatbotx reviews get <id>
+chatbotx reviews reply <id> [--text <text>] [--mediaLibraryFileId <id>]
+                                                     # Public reply to the review itself (text, one image, or both); queued, follow it with
+                                                     # `messages get`. 409 reviewUnavailable: data.reason deleted|inboxDisconnected|
+                                                     # detailsNotReceived|rootNotFound. Reply to a comment under a review with `messages create`
+                                                     # (replyToMessageId + replyToMessageCreatedAt)
+```
+
+---
+
 ### `whatsapp`
 
 ```bash
@@ -617,6 +716,34 @@ chatbotx ai-agents delete <id>
 
 ---
 
+### `workspaces` / `connect-links` (agency onboarding; account API token)
+
+Create an account API token in Account settings, then:
+
+```bash
+chatbotx config set --apiKey cbx_acc_... --apiUrl https://app.chatbotx.io/api
+
+# Account level — no workspace needed (scope `workspaces:provision`)
+chatbotx workspaces create --name "Client A" --timezone Asia/Ho_Chi_Minh   # store the returned id against your client id
+chatbotx workspaces list [--cursor <nextCursor>] [--limit 50]              # owned workspaces only
+chatbotx workspaces get <id>
+chatbotx workspaces update <id> --name "Client A Ltd"                      # scope `workspaces:rename`
+chatbotx workspaces delete <id>                                            # scope `workspaces:delete`; schedules deletion
+
+# Inside one workspace — pass --workspace (scope `connect_links`)
+chatbotx connect-links create --workspace <id> --provider instagram [--expiresInDays 7] [--callbackUrl https://...]
+chatbotx connect-links create --workspace <id> --provider tiktok --reconnectConnectionId <connectionId>
+chatbotx connect-links get <linkId> --workspace <id>                       # poll: pending → in_progress → connected | expired | revoked
+chatbotx connect-links list --workspace <id>
+chatbotx connect-links delete <linkId> --workspace <id>                    # revoke
+```
+
+`connect-links create` returns the `url` (and `callbackSecret` with a callback) **once**. One link
+authorizes one provider and one external account — create a separate link per provider.
+See `docs/connect-links.md`.
+
+---
+
 ### `integrations`
 
 ```bash
@@ -628,6 +755,36 @@ chatbotx integrations find-by-ai --provider <provider>  # Get AI provider integr
 chatbotx integrations update-ai --provider <provider> --autoReply <true|false>  # Turn the AI Reply switch on/off
                                                      # (claude, deepseek, gemini, muse, openai; connect the provider first)
 ```
+
+---
+
+### `connections`
+
+```bash
+chatbotx connection-providers list                  # Discover providers and their connection strategy
+chatbotx connections create --provider <provider>   # Starts OAuth or connects a credential provider
+chatbotx connect-sessions get <id>                  # Poll an OAuth session after opening nextAction.url
+chatbotx connect-sessions target add <id> --targetIds <ids>  # Finish when multiple targets require selection
+```
+
+An OAuth callback completes automatically when exactly one target is
+selectable. If several targets are selectable, poll until
+`awaiting_selection`, then connect the chosen IDs.
+
+Instagram Unified Login is enabled by the platform administrator, not through
+a workspace CLI flag. In **Admin → Platform credentials → Instagram**, the
+optional `unifiedLoginConfigId` is Meta's Login for Business `config_id`. When
+it is empty, the legacy direct Instagram OAuth flow remains in use. The Meta
+configuration must issue a non-expiring Business Integration System User token;
+user tokens and expiring system-user tokens are not refreshable by the current
+Instagram integration.
+Channels connected earlier by direct Instagram Login keep reconnecting through
+their own Instagram app; their webhooks need the optional Instagram Login app
+secret in the same settings. When that Instagram Login app (App ID + secret)
+is also filled in, both logins are offered; pick one with
+`chatbotx connections create --provider instagram --config '{"loginType":"direct"}'`
+(or `"unified"`, the default). A login the platform does not offer fails with
+`instagramLoginUnavailable`.
 
 ---
 
@@ -664,6 +821,7 @@ chatbotx triggers update <id> --conditions <conditions> --actions <actions>
                                                      # One trigger runs at most about 20 times per contact per minute (fixed window); further runs are skipped.
                                                      # Condition `type`s contactCommentedOnPost / contactFirstCommentedOnPost fire on a Messenger, Instagram, Threads or TikTok post comment (every / the contact's first on that post);
                                                      # optional `sourceId` (inbox, from `inboxes list`) and `value` {scope: any|selected|publishedFromPosts, channelPostIds} (ids from `channel-posts list`).
+                                                     # Condition `type` channelOrderCreated (no other field) fires when an order is created in a Messenger Page's own inbox (Meta Business Suite); webhooks take it too, event channel_order_created.
                                                      # Those runs render {{post.link}} {{post.text}} {{post.published_at}} {{post.page_name}} {{post.id}} {{comment.text}} {{comment.id}} in their actions and flows
 chatbotx triggers settings update <id>               # [--name --active]  name/active only, conditions untouched
 chatbotx triggers delete <id>
@@ -715,6 +873,35 @@ chatbotx error-logs list                             # [--page --perPage --sort 
 
 ---
 
+### `conversions`
+
+The Conversions section (Overview, Events, Destinations, Sources), scope `ads`; see `docs/conversions.md`.
+
+```bash
+chatbotx conversions overview                        # [--from --to --platform --destinationKeys --event --source] Events by status, purchases, leads, value, daily series
+chatbotx conversions settings get                    # orderEventDedup: oncePerOrder (default) | perSource
+chatbotx conversions settings update --orderEventDedup <oncePerOrder|perSource>
+chatbotx conversion-destinations list                # [--classification --platform --channel --hasAdCustomers --connected --search --sort --limit --cursor] Pages / WhatsApp numbers / Google Ads with state, stuck setup step, counts
+chatbotx conversion-destinations get <destinationKey>
+chatbotx conversion-events list                      # Meta, Google Ads and TikTok (--platform meta|google|tiktok) [--platform --destinationKey --destinationKeys --event --source --status --importId --ruleId --search --from --to --limit --cursor]
+chatbotx conversion-events get <id>                  # mc_ (Meta), ac_ (Auto send), ga_ (Google Ads), tt_ (TikTok, read-only); detail carries products, errorCode, importRow, resentAs, actions
+chatbotx conversion-events create --destinationKey <key> --events '[...]'  # Send up to 100 sales or leads to Meta (in-store customers too); [--dryRun --testEventCode]; 5 calls / 10 s / workspace
+chatbotx conversion-events retry <id>                # Retry a failed Meta event or Google Ads conversion (ga_) once (notRetryable + data.reason when not allowed)
+chatbotx conversion-events resend <id> [--idempotencyKey]  # Send a copy of a finished Meta event as a new one
+chatbotx conversion-events import-template           # [--language] XLSX template as base64
+chatbotx conversion-events imports-upload-url        # Step 1: declare the file, get a presigned URL + fileId
+chatbotx conversion-events imports-files-headers <fileId>  # Optional: headers + suggestedColumnMap
+chatbotx conversion-events imports create --fileId <id> --destinationKey <key>  # Start an import; [--columnMap --event --currency --timezone --allowDuplicates --dryRun] previews without sending
+chatbotx conversion-events imports list              # Import jobs, newest first
+chatbotx conversion-events find-by-imports <id>      # One import: progress, countsByReason, errorSample, startedBy
+chatbotx conversion-events imports-cancel <id>
+chatbotx conversion-events imports-test-row --fileId <id> --destinationKey <key> --testEventCode <code> [--rowNumber 2 + the imports create options]  # One row to Meta Test events
+```
+
+`conversions settings`, `conversion-events imports` and the `retry` / `resend` verbs are named by `METHOD_VERBED_SINGLETON_PATHS`, `METHOD_VERBED_COLLECTION_PATHS` and `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`; without them `GET` and `PATCH /v1/conversions/settings` (and `GET` and `POST /v1/conversion-events/imports`) would collide and one would be dropped. The names are pinned in `apps/cli/__tests__/openapi-loader-command-names.test.ts`.
+
+---
+
 ### `ads`
 
 ```bash
@@ -723,13 +910,25 @@ chatbotx ads create-conversion-rule --event <event> --conversionType <conversion
 chatbotx ads find-by-conversion-rules <id>           # Get conversion rule
 chatbotx ads update-conversion-rule <id>             # Update; `enabled` also enables/disables the rule
 chatbotx ads delete-conversion-rule <id>
+chatbotx ads conversion-rules-suggestions --destinationKey <key>   # Rules your other destinations use that this one lacks (nothing is created)
+chatbotx ads conversion-rules-stats                  # Per rule: sent / skipped / failed in 30 days, main skip reason, last sent, last editor
+chatbotx ads conversion-rules-batch --rule '{...}' --destinationKeys <k1,k2>  # Same rule on up to 50 destinations; [--dryRun] reports wouldCreate / alreadyExists / rejected
+chatbotx ads conversion-rules-test <id> --testEventCode <code> --contact id:<id>  # Send what the rule would report to Meta with a test code (also shown in Test events; Meta may use it for ad measurement)
 chatbotx ads funnel                                  # Get ad conversion funnel
 chatbotx ads funnel-timeseries                       # Get daily ad conversion funnel
 chatbotx ads capi-delivery                           # Get Conversions API delivery status
 chatbotx ads conversions-export                      # Export conversion rows [--allChannels]
-chatbotx ads referral-ads                            # List ads contacts recently came from [--search --limit]
+chatbotx ads referral-ads                            # List ads contacts recently came from, each with its ad platform (`provider`: meta | google) [--search --provider --limit]
 chatbotx ads referral-stats                          # Contacts and conversions per ad [--from --to --tz --channel --limit]
 chatbotx ads ad-accounts list <channel>               # List channel ad accounts
+chatbotx ads reporting-ad-accounts                   # Every ad account reachable through any connection (`id` = `--adAccountId` below); complete=false means one may be missing
+chatbotx ads reports-ad-performance [--adAccountId <act_id>; omit for every ad account of one currency: --currency <ISO-3, default the currency with most accounts>; rows carry their adAccountId, `adAccounts` lists each account and whether it is included, reach null, ≤ 50 accounts] --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Every ad: spend, impressions, clicks, conversations; ≤ 366 days, `from` no older than 37 months (else 400 `rangeTooOld`); [--conversationChannel --inboxIds <ids from inboxes list; one channel, else 400 `invalidInboxIds`; only ads with conversations there, reach null> --withConversationsOnly --search --statuses --sortBy --sortDirection --page --perPage --snapshotId]; always 200 with a `state` (ready, notConnected, reconnectRequired, adAccountNotFound, tooLarge, unavailable)
+chatbotx ads reports-daily-performance [--adAccountId <act_id>; omit to sum the accounts of --currency <ISO-3>] --from <d> --to <d>  # Spend, conversations, leads, purchases and conversations of other ads per day in the account's timezone; same `state` values [--conversationChannel --inboxIds <ids from inboxes list; spend stays the account's>]
+chatbotx ads reports-campaign-performance --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Every campaign of the connected Google Ads account: spend (cost), impressions, clicks, ctr, cpc, cpm; ≤ 366 days; `--network` defaults to `google`; no ad account input (one account, returned as `adAccount`); [--search --sortBy <spend|impressions|clicks|ctr|cpc|cpm|name|status> --sortDirection --page --perPage --snapshotId]; always 200 with a `state` (ready, notConnected, reconnectRequired, adAccountNotFound, tooLarge, unavailable); when Google's daily read budget is used up the last copy is served `ready` with `isStale: true` and `dataAsOf`
+chatbotx ads reports-conversations --from <d> --to <d>  # Conversations, leads and purchases from our own data, no Meta call (works without an ad account); ≤ 366 days; totals, ads most first, one point per day [--timezone <IANA> --conversationChannel --inboxIds <ids from inboxes list>]
+chatbotx ads connection-statuses                     # State of the Ads-wide, Google Ads and TikTok Ads connections (TikTok also lists its advertisers and a `capability`: `pending` until the platform has an approved TikTok app) and of every ads-eligible channel integration for Click-to-Message, expired ones included (connected | reconnectRequired | notConnected; channel items can also be unsupported)
+chatbotx ads disconnect-reporting-connection         # Revoke and delete the workspace's Meta Ads connection (needs the `adsAdmin` scope; idempotent, 204)
+chatbotx ads disconnect-tiktok-ads                   # Delete the workspace's TikTok Ads authorization and revoke its token at TikTok, best effort (needs the `adsAdmin` scope; idempotent, 204). Connecting is done in the builder.
 chatbotx ads analytics-overview                      # Get ad analytics overview
 chatbotx ads analytics-timeseries                    # Get daily ad analytics
 chatbotx ads find-by-conversions <id>                # Get Ads conversion event
@@ -740,6 +939,8 @@ chatbotx ads retarget-audiences                      # Sync retarget audience
 chatbotx ads campaigns                               # List messaging ads
 chatbotx ads create-campaign                         # Create messaging ad
 chatbotx ads campaigns-retry <id>                    # Resume messaging ad creation
+chatbotx ads partnership-content                     # List the creator Instagram posts an Instagram channel can promote (integrationId, adAccountId; 409 adsReconnectRequired = reconnect in the builder)
+chatbotx ads partnership-ads                         # Create a PAUSED creator partnership ad from one post (publish/pause/delete it with the campaigns commands)
 chatbotx ads campaigns-publish <id>                  # Publish messaging ad
 chatbotx ads campaigns-pause <id>                    # Pause published messaging ad
 chatbotx ads find-by-campaigns <id>                  # Delete messaging ad campaign/ad set/ad
@@ -751,7 +952,7 @@ chatbotx ads campaigns-videos-status <videoId>       # Get campaign video status
 chatbotx ads campaigns-messenger-pages               # List Messenger pages (whatsapp channel only)
 chatbotx ads campaigns-prerequisites                 # Check messaging ads prerequisites
 chatbotx ads connections                             # List messaging-ads connections for channel
-chatbotx ads find-by-connections <channel> <integrationId>    # Disconnect messaging ads connection
+chatbotx ads find-by-connections <channel> <integrationId>    # Disconnect messaging ads connection (`ads` or `adsAdmin` scope)
 ```
 
 ---
@@ -1096,12 +1297,27 @@ chatbotx folders delete <id>
 
 ### `google-ads`
 
-Read-only (scope `ads`); recording conversions, retrying and connecting stay in the Google Ads settings UI.
+Scope `ads`. Read-only except the Inbox order setting; recording conversions, retrying and connecting stay in the Google Ads settings UI.
 
 ```bash
 chatbotx google-ads stats --from <YYYY-MM-DD> --to <YYYY-MM-DD>  # Conversion statistics [--tz --channel --conversionActionId]
 chatbotx google-ads events                            # List conversion events [--status --channel --conversionActionId --since --until --page --perPage]
 chatbotx google-ads connection                        # Connection status, consent and synced conversion actions
+chatbotx google-ads order-settings get                # Inbox order reporting: chosen conversion action and the usable ones
+chatbotx google-ads order-settings update --enabled true --conversionActionId <id>  # Report confirmed, paid Inbox orders to Google Ads
+```
+
+### `tiktok-events`
+
+`connection create` asks TikTok to accept the token first (422 `tiktokPermissionDenied` otherwise).
+
+```bash
+chatbotx tiktok-events connection get                 # Pixel, status, test event code, order switches (never the token)
+chatbotx tiktok-events connection create --pixelCode <code> --accessToken <token>  # Connect [--testEventCode --sendAllOrders]
+chatbotx tiktok-events connection update              # [--testEventCode <code|null> --sendAllOrders <bool> --orderPurchaseEnabled <bool>]
+chatbotx tiktok-events connection delete              # Disconnect (history stays)
+chatbotx tiktok-events test-event                     # Send a test Purchase [--testEventCode]
+chatbotx tiktok-events events                         # Sent events, newest first [--limit --cursor]
 ```
 
 ---
@@ -1197,12 +1413,13 @@ Click stats: `chatbotx analytics magic-links-stats --linkId <id>`.
 ```bash
 chatbotx media-library folders                        # List (GET) / create (POST) folders (names collide, see note)
 chatbotx media-library find-by-folders <folderId>      # Rename (PUT) / delete+contents (DELETE), collide, see note
-chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # Get presigned upload URL
+chatbotx media-library files-upload-url --fileName <fileName> --mimeType <mimeType>  # [--size <bytes>] Get presigned upload URL (max 50 MB, returned as maxBytes; an empty or oversized --size is refused with mediaLibraryFileInvalid). Register the file after the PUT: the server measures the stored object
 chatbotx media-library files                           # List (GET) / register uploaded file (POST), collide, see note
                                                      # list: [--fileType image] to return images only
 chatbotx media-library find-by-files <fileId>          # Get (GET) / delete (DELETE) file, collide, see note
 chatbotx media-library files-favourite <fileId> --isFavourite <isFavourite>
 chatbotx media-library files-access <fileId>           # Record file access
+chatbotx media-library files-retry-processing <fileId>  # Optimize a failed image/video again (statusReason timeout or processingFailed)
 chatbotx media-library files-move --fileIds <fileIds>  # [--folderId]
 ```
 
@@ -1297,7 +1514,7 @@ chatbotx conversations thread-control add <id> --contactInboxId <id> --action ta
 ```bash
 chatbotx workspace settings get                       # Get workspace settings
 chatbotx workspace settings update --defaultReply --defaultReplyFrequency --smartResponseDelaySeconds --capiLimitedDataUse --logo
-                                                    # also --targetCountry --language --timezone --brandColor --developmentMode
+                                                    # also --targetCountry --language --timezone --timeDisplayFormat 24-hour|12-hour --brandColor --developmentMode
 ```
 
 ### `whatsapp` calls (scope `integrations`)
@@ -1314,7 +1531,8 @@ chatbotx whatsapp-channels sync add <id>             # Sync WhatsApp templates f
 chatbotx whatsapp-channels dataset update <id> [--datasetId <id>]    # Set the CAPI dataset; omit --datasetId to create one (also instagram/messenger)
 chatbotx whatsapp-channels test-event-code update <id> --testEventCode <code>         # "" clears it
 chatbotx whatsapp-channels capi delete <id>                       # Disconnect CAPI (also instagram/messenger)
-chatbotx whatsapp-channels test-event add <id> --messagingId <id>
+chatbotx whatsapp-channels test-event add <id> [--testEventCode <code>] (--contact id:<id>|phone:<n>|email:<e> | --messagingId <id>)  # name the customer: one of --contact / --messagingId is required, none is picked for you; returns contactId
+chatbotx whatsapp-channels custom-connection update <id> --datasetId <id> --accessToken <token>  # Paste a dataset ID + access token (also instagram/messenger); needs a full token with scope `ads`; 5 attempts/min
 ```
 
 ### `channel-integrations`
@@ -1340,6 +1558,13 @@ chatbotx messenger-channels settings list <id>         # Welcome flow, persisten
 chatbotx messenger-channels settings update <id>       # Full replace; pushes to Facebook
 chatbotx messenger-channels settings edit <id>         # PATCH: only the fields you send; personas take {name, profilePictureUrl}
 chatbotx messenger-channels delete <id>                # Disconnect the Page (works after the trial ends)
+chatbotx messenger-channels comment-helpers list <id>   # Helper accounts ("nick phụ") answering this page's comments, their status, and the page's switches
+chatbotx messenger-channels comment-helpers connect-link <id> [--reconnect]   # Link a workspace super admin opens to log a helper account in to Facebook; 400 helperAccountLimitReached at 50 (unless --reconnect)
+chatbotx messenger-channels comment-helpers settings <id> [--commentHelperEnabled --commentHelperForInboxReplies --commentHelperFallbackToMainToken]   # PATCH: only the fields you send
+chatbotx messenger-channels comment-helpers delete <id> --helperId <helperId>
+chatbotx messenger-channels comment-helpers invite <id>          # One-use, 24-hour link the helper's owner opens to add their Facebook account, no ChatbotX login; URL shown only here
+chatbotx messenger-channels comment-helpers list-invites <id>    # Invite links still usable (no URLs)
+chatbotx messenger-channels comment-helpers revoke-invite <id> --inviteId <inviteId>
 ```
 
 ---
@@ -1474,12 +1699,15 @@ chatbotx contacts pipeline-items list <identifier>      # A contact's items acro
 ### `orders`
 
 ```bash
-chatbotx orders list                                    # [--status --source --paymentStatus --fulfillmentStatus --contactId --from --to --keyword --page --perPage]
+chatbotx orders list                                    # [--status --source --paymentStatus --fulfillmentStatus --adSource --contactId --from --to --keyword --page --perPage]
 chatbotx orders export                                  # The same filters as list, as one CSV (up to 5000 rows)
 chatbotx orders get <id>                                # Lines, totals and status history
-chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal --contact --customerName --customerPhone --shippingAddress --note]
+chatbotx orders quote --items <json>                    # What create would charge now [--shippingType --shippingTotal --discountAmount --discountCode]; writes nothing
+chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal|bankTransfer --markPaid --conversationId --shippingTotal --discountAmount --contact --customerName --customerPhone --shippingAddress --note]; a line may carry `unitPrice`
+chatbotx orders update <id>                             # Customer details only [--customerName --customerPhone --customerEmail --shippingAddress --note]
+chatbotx orders mark-paid <id>                          # Cash on delivery / bank transfer → paid; answers whether a Purchase went to Meta
 chatbotx orders payment-link add <id>                   # Stripe/PayPal page to pay a pending online order; send `url` to the customer
-chatbotx orders accept <id>                             # pending → accepted; an online order only once paid [--message, sent to the customer]
+chatbotx orders accept <id>                             # pending → accepted; an online order only once paid; a manual order needs a phone [--message, sent to the customer]
 chatbotx orders ship <id>                               # accepted → shipped [--message]
 chatbotx orders conclude <id>                           # → completed; COD becomes paid [--message]
 chatbotx orders cancel <id>                             # [--message as the reason] puts stock back; refunds an online payment first
@@ -1576,6 +1804,10 @@ chatbotx open-hours delete <id>                         # Users become always op
 ```bash
 chatbotx ecommerce settings get                         # Store settings (general/payments/shipping/checkout)
 chatbotx ecommerce settings update                      # [--general <json> --payments <json> --shipping <json> --checkout <json>] partial per group
+chatbotx ecommerce order-message-templates get          # Templates Inbox orders are confirmed with, per inbox (WhatsApp, Zalo ZNS)
+chatbotx ecommerce order-message-templates update       # [--whatsapp <json> --zaloZns <json>] replaces them; {} = the confirmation text
+chatbotx ecommerce ad-signals get                       # Which ad platforms paid Inbox orders are reported to (Meta, Google Ads, TikTok)
+chatbotx ecommerce ad-signals update                    # [--meta <json> --googleAds <json> --tiktok <json>] only the platforms given
 chatbotx ecommerce analytics                            # Sales dashboard [--from YYYY-MM-DD --to YYYY-MM-DD], workspace timezone; today by default
 ```
 
@@ -1751,6 +1983,8 @@ chatbotx threads-comments threads-posts                # List eligible Threads p
 chatbotx tiktok-channels list|get <id>
 chatbotx tiktok-channels comment-to-message list <id>  # Live state from TikTok
 chatbotx tiktok-channels comment-to-message update <id> --enabled <enabled>
+chatbotx tiktok-channels welcome-flow list <id>        # Flow sent to a contact's first message (null = none)
+chatbotx tiktok-channels welcome-flow update <id> --welcomeFlowId <flowId|null>  # That first message skips Keywords and Default Reply
 ```
 
 ---
@@ -1805,6 +2039,8 @@ chatbotx webchats delete <id>
 ```bash
 chatbotx zalo-channels list|get <id>
 chatbotx zalo-channels tag-sync update <id> --enabled <enabled>
+chatbotx zalo-channels zns-templates list <id>              # Approved ZNS templates of the OA (permission: denied when Zalo refuses ZNS for it)
+chatbotx zalo-channels zns-template get <id> <templateId>   # One ZNS template with its variables
 ```
 
 ---
@@ -1825,19 +2061,45 @@ chatbotx line-channels test-webhook add <id>   # POST /v1/line-channels/{id}/tes
 A personal Zalo account (not a Zalo OA), connected by QR scan. Unofficial: see `docs/zalo-personal.md`.
 
 ```bash
-chatbotx zalo-personal qr-login start            # returns a QR login id; poll it:
+chatbotx zalo-personal qr-login start            # returns a QR login id; poll it (--accountId <id> re-scans through that account's proxy):
 chatbotx zalo-personal qr-login get <id>         # status qr → show qrImage (base64 PNG); connected → inboxId
 chatbotx zalo-personal qr-login cancel <id>
 chatbotx zalo-personal list|get <id>
-chatbotx zalo-personal reconnect <id>            # resume after `lastError: session_replaced`
+chatbotx zalo-personal reconnect <id>            # resume after `lastError: session_replaced` or `proxy_unreachable` (moves to the first working proxy first)
 chatbotx zalo-personal delete <id>
 chatbotx zalo-personal find-user <id> --phoneNumber 0912345678
 chatbotx zalo-personal send-friend-request <id> --userId <zaloUserId> --message "Chào bạn"
 chatbotx zalo-personal history-sync set <id> --enabled true   # import old 1:1 chats (90 days); --aiReadsSyncedHistory true to let the AI read them
 chatbotx zalo-personal history-sync get <id>                  # progress: run.phase, run.status, chatsDone/chatsTotal, importedMessageCount
+chatbotx zalo-personal proxy test --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'   # results per proxy: ok + latencyMs, or reason (authFailed, unreachable, …)
+chatbotx zalo-personal proxy set <id> --proxyUrls '["http://user:pass@203.0.113.7:3128","http://203.0.113.8:8080"]'  # the channel's own proxies in order (needed for history-sync); the first working one is used, the rest are spares; --proxyUrls null removes them
+chatbotx zalo-personal proxy-retry set <id> --retryAfterMinutes 15   # when every proxy is dead, test them again every 5/15/30/60 min and resume; null turns it off
 ```
 
 The non-derived names come from `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`.
+
+### `voice-channels`
+
+```bash
+chatbotx voice-channels list
+chatbotx voice-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/voice-channels/twilio/numbers; lists the account's numbers
+chatbotx voice-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/voice-channels/twilio; one Voice inbox per number
+chatbotx voice-channels audiocodes --phoneNumbers <+E164...>   # POST /v1/voice-channels/audiocodes; one Voice inbox per number; returns the LiveHub bot URL and the token once
+chatbotx voice-channels audiocodes-endpoint   # GET /v1/voice-channels/audiocodes/endpoint; bot URL + token prefix (never the token)
+chatbotx voice-channels audiocodes-token   # POST /v1/voice-channels/audiocodes/token; new token, the old one stops working at once
+chatbotx voice-channels delete <id>   # restores the number's previous Twilio Voice URL / TwiML App
+```
+
+### `sms-channels`
+
+```bash
+chatbotx sms-channels list
+chatbotx sms-channels twilio-numbers --accountSid <AC...> --authToken <token>   # POST /v1/sms-channels/twilio/numbers; lists the account's numbers
+chatbotx sms-channels twilio --accountSid <AC...> --authToken <token> --numberSids <PN...>   # POST /v1/sms-channels/twilio; one SMS inbox per number behind one Messaging Service
+chatbotx sms-channels delete <id>   # removes the number from the Messaging Service; the last number deletes the service
+```
+
+Nothing is sent to a contact until they are opted in to SMS (the Set SMS Opt-In flow step, a START reply, or `contacts.update` with `smsOptIn: "true"`); see `docs/sms.md`. `contacts update` takes a free-form map of field values (`additionalProperties`), and the CLI derives flags only from named body properties, so it has no `--smsOptIn` flag: set `smsOptIn` through the public API (`PATCH`/`PUT` body `{"smsOptIn":"true"}`) or the MCP `call_tool`.
 
 ---
 

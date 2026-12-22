@@ -14,8 +14,13 @@ export const credentialTypes = z.enum([
   "stripe",
   "smtp",
   "paddle",
+  "paypal",
+  "custom_payment",
+  "midtrans",
+  "sepay",
   "tiktok",
   "tiktokPublishing",
+  "tiktokAds",
   "make",
 ])
 export type CredentialType = z.infer<typeof credentialTypes>
@@ -78,11 +83,24 @@ export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
 >
 
-export const instagramCredentialSchema = z.object({
+const instagramCredentialBaseSchema = z.object({
   clientId: z.string(),
   version: z.string(),
   verifyToken: z.string(),
   clientSecret: z.string(),
+})
+
+export const instagramCredentialSchema = instagramCredentialBaseSchema.extend({
+  // Meta no longer offers Instagram Login to newly-created apps. When set,
+  // this is the Facebook Login for Business configuration used by Unified
+  // Login. Optional keeps every pre-Unified encrypted credential readable.
+  unifiedLoginConfigId: z.string().optional(),
+  // The Instagram Login app kept next to the Unified Login (Meta) app. Its App
+  // ID (public) and secret (never public) offer the Instagram Login option,
+  // and the secret is accepted on the webhooks that app signs: channels
+  // connected through it, before or after the move to Unified Login.
+  legacyClientId: z.string().optional(),
+  legacyClientSecret: z.string().optional(),
 })
 export type InstagramCredential = z.infer<typeof instagramCredentialSchema>
 
@@ -90,17 +108,27 @@ export const instagramCredentialPublicSchema = instagramCredentialSchema.pick({
   clientId: true,
   version: true,
   verifyToken: true,
+  unifiedLoginConfigId: true,
+  legacyClientId: true,
 })
 export type InstagramCredentialPublic = z.infer<
   typeof instagramCredentialPublicSchema
 >
 
-export const instagramFacebookCredentialSchema = instagramCredentialSchema
-export type InstagramFacebookCredential = InstagramCredential
+export const instagramFacebookCredentialSchema = instagramCredentialBaseSchema
+export type InstagramFacebookCredential = z.infer<
+  typeof instagramFacebookCredentialSchema
+>
 
 export const instagramFacebookCredentialPublicSchema =
-  instagramCredentialPublicSchema
-export type InstagramFacebookCredentialPublic = InstagramCredentialPublic
+  instagramFacebookCredentialSchema.pick({
+    clientId: true,
+    version: true,
+    verifyToken: true,
+  })
+export type InstagramFacebookCredentialPublic = z.infer<
+  typeof instagramFacebookCredentialPublicSchema
+>
 
 export const threadsCredentialSchema = z.object({
   clientId: z.string(),
@@ -133,6 +161,14 @@ export type GoogleCredentialPublic = z.infer<
   typeof googleCredentialPublicSchema
 >
 
+/**
+ * What the Google Cloud project is approved for, lowest first. Not a
+ * per-user fact: the super admin sets it on the platform credential.
+ */
+export const googleAdsAccessLevels = ["explorer", "basic", "standard"] as const
+export const googleAdsAccessLevelSchema = z.enum(googleAdsAccessLevels)
+export type GoogleAdsAccessLevel = z.infer<typeof googleAdsAccessLevelSchema>
+
 // Google Ads has its OWN OAuth app, separate from `google` (Sheets / Calendar /
 // sign-in): the sensitive `adwords` scope needs its own Google OAuth
 // verification, which must not gate the other Google features. The developer
@@ -147,11 +183,18 @@ export const googleAdsCredentialSchema = z.object({
   developerToken: z.string().optional(),
   // Absent (every row saved before the choice existed) = Data Manager.
   uploadMethod: googleAdsUploadMethodSchema.optional(),
+  // Absent (every row saved before the setting existed) = explorer.
+  accessLevel: googleAdsAccessLevelSchema.optional(),
 })
 export type GoogleAdsCredential = z.infer<typeof googleAdsCredentialSchema>
 
 export const googleAdsCredentialPublicSchema = googleAdsCredentialSchema
-  .pick({ clientId: true, uploadMethod: true, developerToken: true })
+  .pick({
+    clientId: true,
+    uploadMethod: true,
+    accessLevel: true,
+    developerToken: true,
+  })
   .transform(({ developerToken, ...rest }) => ({
     ...rest,
     hasDeveloperToken: Boolean(developerToken),
@@ -239,6 +282,108 @@ export type PaddleCredentialPublic = z.infer<
   typeof paddleCredentialPublicSchema
 >
 
+export const paypalModeSchema = z.enum(["sandbox", "live"])
+export type PaypalMode = z.infer<typeof paypalModeSchema>
+
+// PayPal REST app. `webhookId` is filled by the enterprise billing layer when
+// it auto-registers the webhook, so it is optional until the first save has
+// run. `clientSecret` never leaves the encrypted blob.
+export const paypalCredentialSchema = z.object({
+  clientId: z.string(),
+  clientSecret: z.string(),
+  mode: paypalModeSchema,
+  webhookId: z.string().optional(),
+})
+export type PaypalCredential = z.infer<typeof paypalCredentialSchema>
+
+export const paypalCredentialPublicSchema = paypalCredentialSchema.pick({
+  clientId: true,
+  mode: true,
+  webhookId: true,
+})
+export type PaypalCredentialPublic = z.infer<
+  typeof paypalCredentialPublicSchema
+>
+
+// Custom payment provider (reseller/platform collects the money itself and
+// reports back through the signed API). `signingSecret` signs outgoing
+// webhooks; `apiKeyHash` is the sha256 of the inbound API key (the key itself
+// is shown once and never stored). Both are optional until first rotated.
+//
+// `collectionMethod` picks who collects the money: the owner's own system
+// (`webhook`, the default and what rows saved before this field mean) or one of
+// the built-in aggregator adapters, whose own credentials live in the
+// `midtrans` / `sepay` rows below.
+export const customPaymentCollectionMethodSchema = z.enum([
+  "webhook",
+  "midtrans",
+  "sepay",
+])
+export type CustomPaymentCollectionMethod = z.infer<
+  typeof customPaymentCollectionMethodSchema
+>
+
+export const customPaymentCredentialSchema = z.object({
+  webhookUrl: z.string().url(),
+  paymentUrlTemplate: z.string().optional(),
+  displayName: z.string(),
+  signingSecret: z.string().optional(),
+  apiKeyHash: z.string().optional(),
+  collectionMethod: customPaymentCollectionMethodSchema.optional(),
+})
+export type CustomPaymentCredential = z.infer<
+  typeof customPaymentCredentialSchema
+>
+
+export const customPaymentCredentialPublicSchema =
+  customPaymentCredentialSchema.pick({
+    webhookUrl: true,
+    paymentUrlTemplate: true,
+    displayName: true,
+    collectionMethod: true,
+  })
+export type CustomPaymentCredentialPublic = z.infer<
+  typeof customPaymentCredentialPublicSchema
+>
+
+// Midtrans (Indonesia: Snap — bank VA, QRIS, GoPay, cards). `serverKey` signs
+// and authenticates server calls and never leaves the encrypted blob;
+// `clientKey` is public.
+export const midtransModeSchema = z.enum(["sandbox", "production"])
+export type MidtransMode = z.infer<typeof midtransModeSchema>
+
+export const midtransCredentialSchema = z.object({
+  serverKey: z.string(),
+  clientKey: z.string(),
+  mode: midtransModeSchema,
+})
+export type MidtransCredential = z.infer<typeof midtransCredentialSchema>
+
+export const midtransCredentialPublicSchema = midtransCredentialSchema.pick({
+  clientKey: true,
+  mode: true,
+})
+export type MidtransCredentialPublic = z.infer<
+  typeof midtransCredentialPublicSchema
+>
+
+// SePay (Vietnam: reads bank transfers from many banks, VietQR). `apiKey`
+// authenticates SePay's webhook; the bank fields only build the transfer QR.
+export const sepayCredentialSchema = z.object({
+  apiKey: z.string(),
+  bankCode: z.string(),
+  accountNumber: z.string(),
+  accountName: z.string(),
+})
+export type SepayCredential = z.infer<typeof sepayCredentialSchema>
+
+export const sepayCredentialPublicSchema = sepayCredentialSchema.pick({
+  bankCode: true,
+  accountNumber: true,
+  accountName: true,
+})
+export type SepayCredentialPublic = z.infer<typeof sepayCredentialPublicSchema>
+
 /**
  * Which halves of the TikTok channel a credential serves. Absent on credentials
  * saved before the switches existed — read as both on. Messaging off is what
@@ -296,6 +441,32 @@ export const makeCredentialSchema = z.object({
 })
 export type MakeCredential = z.infer<typeof makeCredentialSchema>
 
+// TikTok Marketing API (ads) is its OWN developer app, separate from `tiktok`
+// (Business Messaging inbox) and `tiktokPublishing`. TikTok documents no way to
+// build the advertiser authorization URL: it is copied from the app page
+// (My Apps > app > Basic Information). Only TikTok hosts are accepted, so the
+// start never redirects a signed-in user to an arbitrary site.
+export const tiktokAdsAuthorizationUrlSchema = z.url({
+  protocol: /^https$/,
+  hostname: /^(business-api|ads)\.tiktok\.com$/,
+  error: "Must be an https TikTok authorization URL",
+})
+
+export const tiktokAdsCredentialSchema = z.object({
+  appId: z.string(),
+  secret: z.string(),
+  authorizationUrl: tiktokAdsAuthorizationUrlSchema,
+})
+export type TiktokAdsCredential = z.infer<typeof tiktokAdsCredentialSchema>
+
+export const tiktokAdsCredentialPublicSchema = tiktokAdsCredentialSchema.pick({
+  appId: true,
+  authorizationUrl: true,
+})
+export type TiktokAdsCredentialPublic = z.infer<
+  typeof tiktokAdsCredentialPublicSchema
+>
+
 export const makeCredentialPublicSchema = makeCredentialSchema.pick({
   inviteUrl: true,
 })
@@ -314,8 +485,13 @@ export const credentialSchemas = {
   stripe: stripeCredentialSchema,
   smtp: smtpCredentialSchema,
   paddle: paddleCredentialSchema,
+  paypal: paypalCredentialSchema,
+  custom_payment: customPaymentCredentialSchema,
+  midtrans: midtransCredentialSchema,
+  sepay: sepayCredentialSchema,
   tiktok: tiktokCredentialSchema,
   tiktokPublishing: tiktokPublishingCredentialSchema,
+  tiktokAds: tiktokAdsCredentialSchema,
   make: makeCredentialSchema,
 } as const
 
@@ -332,8 +508,13 @@ export const credentialPublicSchemas = {
   stripe: stripeCredentialPublicSchema,
   smtp: smtpCredentialPublicSchema,
   paddle: paddleCredentialPublicSchema,
+  paypal: paypalCredentialPublicSchema,
+  custom_payment: customPaymentCredentialPublicSchema,
+  midtrans: midtransCredentialPublicSchema,
+  sepay: sepayCredentialPublicSchema,
   tiktok: tiktokCredentialPublicSchema,
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
+  tiktokAds: tiktokAdsCredentialPublicSchema,
   make: makeCredentialPublicSchema,
 } as const
 
@@ -350,8 +531,13 @@ export type CredentialByType = {
   stripe: StripeCredential
   smtp: SmtpCredential
   paddle: PaddleCredential
+  paypal: PaypalCredential
+  custom_payment: CustomPaymentCredential
+  midtrans: MidtransCredential
+  sepay: SepayCredential
   tiktok: TiktokCredential
   tiktokPublishing: TiktokPublishingCredential
+  tiktokAds: TiktokAdsCredential
   make: MakeCredential
 }
 
@@ -368,8 +554,13 @@ export type CredentialPublicByType = {
   stripe: StripeCredentialPublic
   smtp: SmtpCredentialPublic
   paddle: PaddleCredentialPublic
+  paypal: PaypalCredentialPublic
+  custom_payment: CustomPaymentCredentialPublic
+  midtrans: MidtransCredentialPublic
+  sepay: SepayCredentialPublic
   tiktok: TiktokCredentialPublic
   tiktokPublishing: TiktokPublishingCredentialPublic
+  tiktokAds: TiktokAdsCredentialPublic
   make: MakeCredentialPublic
 }
 
@@ -413,14 +604,24 @@ export const instagramCredentialUpdateSchema = z.object({
   version: z.string().trim().min(1),
   verifyToken: z.string().trim().min(1),
   clientSecret: z.string().trim().min(1),
+  unifiedLoginConfigId: z.string().trim().optional(),
+  legacyClientId: z.string().trim().optional(),
+  /** Blank keeps the stored value: the form never reads secrets back. */
+  legacyClientSecret: z.string().trim().optional(),
 })
 export type InstagramCredentialUpdate = z.infer<
   typeof instagramCredentialUpdateSchema
 >
 
 export const instagramFacebookCredentialUpdateSchema =
-  instagramCredentialUpdateSchema
-export type InstagramFacebookCredentialUpdate = InstagramCredentialUpdate
+  instagramCredentialUpdateSchema.omit({
+    unifiedLoginConfigId: true,
+    legacyClientId: true,
+    legacyClientSecret: true,
+  })
+export type InstagramFacebookCredentialUpdate = z.infer<
+  typeof instagramFacebookCredentialUpdateSchema
+>
 
 export const threadsCredentialUpdateSchema = z.object({
   clientId: z.string().trim().min(1),
@@ -450,9 +651,21 @@ export const googleAdsCredentialUpdateSchema = z.object({
   clientSecret: z.string().trim().optional(),
   developerToken: z.string().trim().optional(),
   uploadMethod: googleAdsUploadMethodSchema.optional(),
+  accessLevel: googleAdsAccessLevelSchema.optional(),
 })
 export type GoogleAdsCredentialUpdate = z.infer<
   typeof googleAdsCredentialUpdateSchema
+>
+
+// A blank secret keeps the stored one (`updateTiktokAdsSettingsAction` rejects
+// it when none is stored yet).
+export const tiktokAdsCredentialUpdateSchema = z.object({
+  appId: z.string().trim().min(1),
+  secret: z.string().trim().optional(),
+  authorizationUrl: tiktokAdsAuthorizationUrlSchema,
+})
+export type TiktokAdsCredentialUpdate = z.infer<
+  typeof tiktokAdsCredentialUpdateSchema
 >
 
 export const zaloCredentialUpdateSchema = z.object({

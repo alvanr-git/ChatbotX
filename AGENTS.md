@@ -97,7 +97,7 @@ Optional CodeGraph code index for AI editors: setup in `docs/developer/codegraph
 - Schema and migrations: **`packages/database`** (Drizzle). Use the **drizzle-database** skill in `.agents/skills/drizzle-database/SKILL.md` for migrations and query patterns.
 - **Migration safety:** Never run or apply `db:migrate` automatically. Generate and inspect migration SQL when needed, then wait for explicit user approval before applying it. This applies even when a plan lists `db:migrate` as a verification step.
 - **Drift guard:** `db:check-drift` (run by `pnpm lint`) fails when `src/schema` and the migration snapshots disagree.
-- **Database-backed tests (opt-in):** `pnpm --filter @chatbotx.io/database test:db`; they skip themselves under plain `pnpm test`.
+- **Database-backed tests (opt-in):** `pnpm --filter @chatbotx.io/database test:db` (one file: `test:db:parallel <file>`); they skip themselves under plain `pnpm test`.
 - **A drizzle `.default()` is not proof of a database default.** 19 columns have a TypeScript default but no database default; they are pinned in `packages/database/__tests__/integration/schema-default-parity.test.ts`, and every insert path for one of them must write the value explicitly.
 
 ### Workers & queues
@@ -164,7 +164,7 @@ One line each; the full text (reasons, file paths, edge cases) is in `docs/agent
 
 17. **One table, several `FolderType`s** — thread the discriminator into `FolderService.changeFolder`'s where-clause, as Keywords (`AutomatedResponse`) does.
 
-18. **Channel visibility (`Tenant.hiddenChannels`) is a UI gate, not authorization** — gate through `resolveChannelPolicy`/`requireVisibleChannel` with the tenant-aware owner, and keep already-connected channels visible.
+18. **Channel visibility (`Tenant.hiddenChannels`) is a UI gate, not authorization** — gate through `resolveChannelPolicy`/`requireVisibleChannel` keyed by the workspace's tenant (not its owner), and keep already-connected channels visible.
 
 19. **Support access is a synthetic membership** — every membership gate routes through `resolveWorkspaceAccess`; it never writes a `WorkspaceMember` row. See `docs/support-access.md`.
 
@@ -182,6 +182,8 @@ One line each; the full text (reasons, file paths, edge cases) is in `docs/agent
 26. **`User.connectionAuthorizations` is a secret column** — the encrypted backup of each user's latest provider authorization, kept independently of `Connection`/channel rows. Every `User` read that reaches a client, cache, log or `ctx` goes through `userColumnsWithoutSecrets` (`UserModel` omits the column); never declare it in better-auth `additionalFields`; write only through `userService.recordConnectionAuthorization`; guarded by `packages/database/__tests__/user-secret-projection.test.ts`.
 
 27. **Every resource a user builds has a template decision** — declare `TOOL_TEMPLATE_COVERAGE` for a new Tools card, classify every column of a template-copied table in the adapter map, and keep shared `insertInTx`/`deleteInTx` cores; see `template-integration`.
+
+28. **Derive the conversation kind** — `direct` / `comment` / `review` come from `conversationKindOfSource` (TS) and the `isDirect|Review|CommentConversationSql` predicates (SQL); never test `sourceId` by hand (lint-checked).
 <!-- END GENERATED: SHARED-INVARIANTS -->
 
 ## Git conventions
@@ -190,11 +192,9 @@ See **`.agents/rules/git.md`** for the full canonical rules (commit format, bran
 
 ## Docs and support links
 
-- **Core & architecture:** [chatbotx.io/docs](https://chatbotx.io/docs), `docs/tech-stack.md`, `docs/adr/`, `docs/request-workflow.md`, `docs/scaling-messaging.md`, `docs/tenancy.md`, `docs/licensing.md`, `docs/support-access.md`, `docs/developer/workspace-api-tokens.md`.
-- **Channels & messaging:** `docs/email-channel.md`, `docs/line.md`, `docs/telegram-business.md`, `docs/zalo-personal.md`, `docs/whatsapp-business-app-echoes.md`, `docs/whatsapp-conversation-routing.md`, `docs/whatsapp-flow-media-uploads.md`, `docs/whatsapp-payment-requests.md`, `docs/messenger-welcome-message-flows.md`, `docs/meta-business-agent.md`, `docs/messaging-window.md`, `docs/failed-outgoing-messages.md`, `docs/push-notifications.md`.
-- **Inbox, contacts & automation:** `docs/broadcasts.md`, `docs/comment-automation.md`, `docs/posts.md`, `docs/trigger-actions.md`, `docs/bot-block-trigger-events.md`, `docs/inbound-webhooks.md`, `docs/working-hours.md`, `docs/inbox-translation.md`, `docs/inbox-participants.md`, `docs/tags.md`, `docs/contact-scan.md`, `docs/contact-sync.md`, `docs/contact-touchpoints.md`, `docs/contact-activity.md`, `docs/pipelines.md`.
-- **Commerce, ads & tools:** `docs/ecommerce.md`, `docs/shopify.md`, `docs/woocommerce.md`, `docs/product-messages.md`, `docs/ads-conversion-tracking.md`, `docs/google-ads-conversion-tracking.md`, `docs/google-ads-conversion-options-admin-guide.md`, `docs/leaderboard.md`, `docs/short-links.md`, `docs/templates.md`, `docs/templates-testing.md`.
-- **Lifecycle & deletion:** `docs/account-deletion.md`, `docs/resource-deletion-log.md`.
+- Human-facing docs: [chatbotx.io/docs](https://chatbotx.io/docs) (including Quick Start).
+- Tech stack details: `docs/tech-stack.md` · architecture decisions: `docs/adr/` · request flow diagrams: `docs/request-workflow.md`
+- **Feature docs index: `docs/README.md`** — one line per feature doc (channels, inbox, broadcasts, ads, ecommerce, templates, pipelines, tenancy, …) saying what each covers. Before changing a feature, look it up there and read only the doc you need. A new feature doc gets its line in `docs/README.md`, not here.
 
 When unsure, search the codebase for an existing feature that resembles the request and mirror its structure, imports, and error-handling style.
 

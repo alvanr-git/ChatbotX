@@ -5,6 +5,7 @@ import {
   fieldOperationApiNames,
   fieldOperationByApiName,
 } from "@chatbotx.io/utils/custom-field-operation"
+import { TEXT_FORMATTING_DESCRIPTION } from "@chatbotx.io/utils/text-formatting"
 import { z } from "zod"
 import { countMessageCharacters } from "../channel-rules/characters"
 import {
@@ -248,7 +249,7 @@ const sendStepSpecSchema = z
       )
       .optional()
       .meta({
-        description: `Text message body (max ${MAX_SPEC_TEXT_LENGTH} characters). Exactly one of text/imageUrl/fileUrl is required.`,
+        description: `Text message body (max ${MAX_SPEC_TEXT_LENGTH} characters). ${TEXT_FORMATTING_DESCRIPTION} Exactly one of text/imageUrl/fileUrl is required.`,
         maxLength: MAX_SPEC_TEXT_LENGTH,
       }),
     imageUrl: z
@@ -340,7 +341,7 @@ const sendChannelPostStepSpecSchema = z
     ),
   })
   .describe(
-    "Sends one of the business's own posts: Instagram sends the post card, Messenger sends a text with the post's name and link. Set `channel` (instagram or messenger) so publish checks it: it is rejected on any other channel (see `capabilities.get`'s `unsupportedSteps`).",
+    "Sends one of the business's own posts: Instagram sends the post card, Messenger and Zalo OA (its articles) send a text with the post's name and link. Set `channel` (instagram, messenger or zalo) so publish checks it: it is rejected on any other channel (see `capabilities.get`'s `unsupportedSteps`).",
   )
 
 const sendViewCatalogStepSpecSchema = z

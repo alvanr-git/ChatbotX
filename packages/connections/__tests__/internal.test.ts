@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
   upsertConnectionRow: vi.fn(),
 }))
 
-vi.mock("@chatbotx.io/business", () => ({
+vi.mock("@chatbotx.io/business/inbox/service", () => ({
   inboxService: { create: mocks.inboxCreate },
 }))
 
@@ -167,6 +167,44 @@ describe("connectAndPersist — audit on revive", () => {
       missingOwnerError: new Error("no owner"),
     })
 
+    expect(mocks.dispatchAuditRecordSafely).not.toHaveBeenCalled()
+  })
+})
+
+describe("connectAndPersist — onPersisted (connect link consume)", () => {
+  const adapter = { provider: { kind: "integration" }, store: {} }
+  const base = {
+    adapter: adapter as never,
+    provider: "messenger" as never,
+    workspaceId: "ws-1",
+    auth: {} as never,
+    descriptor: { sourceId: "page-1", displayName: "Page One" },
+    extraConfig: {},
+    existing: undefined,
+    ownerId: "owner-1",
+    missingOwnerError: new Error("no owner"),
+  }
+
+  it("persists normally when no onPersisted hook is given", async () => {
+    mocks.upsertConnectionRow.mockResolvedValue({ id: "conn-1" })
+    await expect(connectAndPersist(base)).resolves.toMatchObject({
+      id: "conn-1",
+    })
+  })
+
+  it("runs the hook inside the transaction and propagates its failure, skipping every post-commit step", async () => {
+    mocks.upsertConnectionRow.mockResolvedValue({ id: "conn-1" })
+    const onPersisted = vi.fn().mockRejectedValue(new Error("consume failed"))
+
+    await expect(
+      connectAndPersist({
+        ...base,
+        actorUserId: "user-1",
+        onPersisted,
+      }),
+    ).rejects.toThrow("consume failed")
+
+    expect(onPersisted).toHaveBeenCalledWith({}, { id: "conn-1" }, undefined)
     expect(mocks.dispatchAuditRecordSafely).not.toHaveBeenCalled()
   })
 })

@@ -2,7 +2,10 @@ import { channelTypes } from "@chatbotx.io/utils/channel"
 import { describe, expect, test } from "vitest"
 import { refineStepsByChannel } from "../src/channel-rules/channel-step-refinement"
 import { resolveMediaStepSupport } from "../src/channel-rules/media-step-rules"
-import { CHANNEL_FLOW_POLICIES } from "../src/channel-rules/policies"
+import {
+  CHANNEL_FLOW_POLICIES,
+  channelOffersQuickReplies,
+} from "../src/channel-rules/policies"
 import { resolveSendTextLengthLimits } from "../src/channel-rules/send-text-length-rules"
 import {
   type SendMessageNodeSchema,
@@ -20,6 +23,13 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
   line: ["full", "full", "full", "full", "full"],
   messenger: ["full", "full", "noButtons", "noButtons", "full"],
   omnichannel: ["full", "full", "full", "full", "full"],
+  sms: [
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+  ],
   smtp: [
     "unsupported",
     "unsupported",
@@ -37,6 +47,13 @@ const MEDIA_SUPPORT_BY_CHANNEL = {
   ],
   tiktok: [
     "noButtons",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+    "unsupported",
+  ],
+  voice: [
+    "unsupported",
     "unsupported",
     "unsupported",
     "unsupported",
@@ -69,10 +86,12 @@ const TEXT_LIMITS = {
   line: 5000,
   messenger: 2000,
   omnichannel: 1000,
+  sms: 1600,
   smtp: 6000,
   telegram: 4096,
   threads: 500,
   tiktok: 6000,
+  voice: 1000,
   webchat: 6000,
   whatsapp: 4096,
   zalo: 2000,
@@ -228,5 +247,29 @@ describe("channel flow policies", () => {
     })
 
     expect(collectIssues(node)).toEqual([])
+  })
+})
+
+describe("channelOffersQuickReplies", () => {
+  test("is false for Zalo OA and Zalo personal", () => {
+    expect(channelOffersQuickReplies(channelTypes.enum.zalo)).toBe(false)
+    expect(channelOffersQuickReplies(channelTypes.enum.zaloPersonal)).toBe(
+      false,
+    )
+  })
+
+  test("is true for every other channel and for an unknown one", () => {
+    for (const channel of channelTypes.options) {
+      if (
+        channel === channelTypes.enum.zalo ||
+        channel === channelTypes.enum.zaloPersonal ||
+        channel === channelTypes.enum.sms
+      ) {
+        continue
+      }
+      expect(channelOffersQuickReplies(channel)).toBe(true)
+    }
+    expect(channelOffersQuickReplies(undefined)).toBe(true)
+    expect(channelOffersQuickReplies("legacy-channel")).toBe(true)
   })
 })

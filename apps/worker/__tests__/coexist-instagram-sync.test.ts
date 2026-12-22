@@ -92,6 +92,12 @@ vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
   createHistoricalIdFactory: vi.fn(() => () => "historical-id"),
 }))
 
+// `importInstagramMessagePage` (now in `@chatbotx.io/channel-registry/coexist/`)
+// reaches the message writer at its business home.
+vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
+  bulkImportMessages: mockBulkImportMessages,
+}))
+
 vi.mock("../src/integration/handlers/coexist/instagram-adapter", () => ({
   instagramCoexistAdapter: {
     channel: "instagram",
@@ -406,6 +412,7 @@ describe("coexistInstagramSync", () => {
             sourceId: "customer-1",
             firstName: "Rock",
             lastName: "Phan",
+            displayName: "Rock Phan",
           }),
         ],
       }),

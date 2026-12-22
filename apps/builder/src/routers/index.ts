@@ -62,6 +62,11 @@ export const router = {
       default: m.broadcastAPIs,
     })),
   ),
+  conversionsAPI: lazy(() =>
+    import("@/features/conversions/api").then((m) => ({
+      default: m.conversionsAPI,
+    })),
+  ),
   conversationsAPI: lazy(() =>
     import("@/features/conversations/api").then((m) => ({
       default: m.conversationsAPI,
@@ -189,6 +194,21 @@ export const router = {
       default: m.socialPostsAPIs,
     })),
   ),
+  socialPostsApprovalAPIs: lazy(() =>
+    import("@/features/social-posts/api/approval-private").then((m) => ({
+      default: m.socialPostsApprovalAPIs,
+    })),
+  ),
+  socialPostsAiSeriesAPIs: lazy(() =>
+    import("@/features/social-posts/api/ai-series-private").then((m) => ({
+      default: m.socialPostsAiSeriesAPIs,
+    })),
+  ),
+  elevenlabsAPIs: lazy(() =>
+    import("@/features/integration-elevenlabs/api/private").then((m) => ({
+      default: m.elevenlabsAPIs,
+    })),
+  ),
   socialPostsAiAPIs: lazy(() =>
     import("@/features/social-posts-ai/api/private").then((m) => ({
       default: m.socialPostsAiAPIs,
@@ -292,6 +312,16 @@ export const router = {
   integrationWhatsappAPIs: lazy(() =>
     import("@/features/integration-whatsapp/api").then((m) => ({
       default: m.integrationWhatsappAPIs,
+    })),
+  ),
+  sms: lazy(() =>
+    import("@/features/integration-sms/api").then((m) => ({
+      default: m.smsAPIs,
+    })),
+  ),
+  voice: lazy(() =>
+    import("@/features/integration-voice/api").then((m) => ({
+      default: m.voiceAPIs,
     })),
   ),
   whatsappMessageTemplateAPIs: lazy(() =>
@@ -410,6 +440,9 @@ export const router = {
     import("@/features/platform-credentials/api").then((m) => ({
       default: m.platformCredentialsAPI,
     })),
+  ),
+  ordersAPI: lazy(() =>
+    import("@/features/orders/api").then((m) => ({ default: m.ordersAPI })),
   ),
   productsAPI: lazy(() =>
     import("@/features/products/api").then((m) => ({ default: m.productsAPI })),

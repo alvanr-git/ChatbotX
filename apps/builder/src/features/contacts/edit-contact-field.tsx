@@ -1,7 +1,3 @@
-import {
-  type FillableContactKey,
-  fillableContactKeys,
-} from "@chatbotx.io/database/partials"
 import { SelectField } from "@chatbotx.io/ui/components/form/select-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
@@ -25,10 +21,11 @@ import { useEffect } from "react"
 import { toast } from "sonner"
 import { BotFieldValueInput } from "../bot-fields/account-field-value-input"
 import { getBrowserTimezone } from "../contact-filter/lib/timezone"
+import { useTimeDisplayFormat } from "../workspaces/provider/workspace-display-settings-provider"
 import { deleteContactCustomFieldAction } from "./actions/delete-contact-custom-field.action"
 import { updateContactFieldAction } from "./actions/update-contact-field.action"
 import { updateContactFieldRequest } from "./schema/action"
-import type { ContactEditableField } from "./schema/resource"
+import type { ContactEditableField, ContactResource } from "./schema/resource"
 
 type EditContactField = {
   workspaceId: string
@@ -38,7 +35,11 @@ type EditContactField = {
   targetField: ContactEditableField | null
   /** The clicked field value — the popover opens next to it. */
   anchor: HTMLElement | null
-  onUpdated?: (key: string, value: string) => void
+  onUpdated?: (
+    key: string,
+    value: string,
+    storedContact?: ContactResource,
+  ) => void
   onDeleted?: (key: string) => void
 }
 
@@ -57,6 +58,8 @@ export function EditContactField(props: EditContactField) {
   } = props
 
   const t = useTranslations()
+  // This popover only opens from the Inbox contact panel.
+  const { datePickerProps } = useTimeDisplayFormat()
 
   const { form, handleSubmitWithAction, resetFormAndAction } =
     useHookFormAction(
@@ -64,7 +67,7 @@ export function EditContactField(props: EditContactField) {
       zodResolver(updateContactFieldRequest),
       {
         actionProps: {
-          onSuccess: () => {
+          onSuccess: ({ data }) => {
             toast.success(
               t("messages.updatedSuccess", {
                 feature: t("fields.contact.label"),
@@ -74,6 +77,7 @@ export function EditContactField(props: EditContactField) {
             onUpdated?.(
               targetField?.key ?? "",
               form.getValues(targetField?.key ?? ""),
+              data?.contact,
             )
             resetFormAndAction()
           },
@@ -91,19 +95,23 @@ export function EditContactField(props: EditContactField) {
       },
     )
 
+  // The form holds ONLY the opened field (plus what its request needs). Reset
+  // instead of setValue, so a field opened and cancelled earlier never stays in
+  // the next submit: an empty `phoneNumber` would clear the phone for good.
   useEffect(() => {
-    if (targetField) {
-      const value = targetField.formValue ?? targetField.value ?? ""
-      form.setValue(
-        targetField.key ?? "",
-        isTemporalCustomFieldType(targetField.type)
-          ? resolveTemporalCustomFieldFormValue(targetField.type, value)
-          : value,
-      )
-      form.setValue(contactInboxIdField, targetField.contactInboxId ?? "")
-      form.setValue("clientTimezone", getBrowserTimezone())
+    if (!(open && targetField)) {
+      form.reset({})
+      return
     }
-  }, [targetField, form])
+    const value = targetField.formValue ?? targetField.value ?? ""
+    form.reset({
+      [targetField.key ?? ""]: isTemporalCustomFieldType(targetField.type)
+        ? resolveTemporalCustomFieldFormValue(targetField.type, value)
+        : value,
+      [contactInboxIdField]: targetField.contactInboxId ?? "",
+      clientTimezone: getBrowserTimezone(),
+    })
+  }, [open, targetField, form])
 
   const { execute: executeDelete, isPending: isDeleting } = useAction(
     deleteContactCustomFieldAction.bind(null, workspaceId),
@@ -150,12 +158,19 @@ export function EditContactField(props: EditContactField) {
               />
             ) : (
               <BotFieldValueInput
+                datePickerProps={datePickerProps}
+                maxLength={targetField?.maxLength}
                 name={targetField?.key ?? ""}
                 saveFormat={resolveTemporalCustomFieldSaveFormat(
                   targetField?.type ?? "",
                 )}
                 type={targetField?.type ?? "shortText"}
               />
+            )}
+            {targetField?.hint && (
+              <p className="text-muted-foreground text-xs">
+                {targetField.hint}
+              </p>
             )}
             {targetField?.contactInboxId && (
               <input
@@ -167,12 +182,7 @@ export function EditContactField(props: EditContactField) {
 
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                {!(
-                  targetField?.options ||
-                  fillableContactKeys.includes(
-                    targetField?.key as FillableContactKey,
-                  )
-                ) && (
+                {targetField?.isCustomField && (
                   <Button
                     disabled={isDeleting}
                     onClick={() => {

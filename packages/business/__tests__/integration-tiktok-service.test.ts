@@ -6,6 +6,7 @@ const {
   mockDelete,
   mockDisconnect,
   mockFindByProviderSourceId,
+  mockFindOpenIdHolder,
   mockFindOrFail,
   mockIsConnected,
   mockMarkDegradedByIdentifier,
@@ -30,6 +31,9 @@ const {
     mockDelete,
     mockDisconnect: vi.fn(async () => undefined),
     mockFindByProviderSourceId: vi.fn(async () => undefined),
+    mockFindOpenIdHolder: vi.fn(
+      async (_input: unknown): Promise<{ id: string } | undefined> => undefined,
+    ),
     mockFindOrFail: vi.fn(async () => ({ id: "integration-1" })),
     mockIsConnected: vi.fn(async () => false),
     mockMarkDegradedByIdentifier: vi.fn(async () => null),
@@ -63,7 +67,13 @@ vi.mock("@chatbotx.io/database/client", () => ({
   inArray: vi.fn((field: unknown, values: unknown[]) => ({ field, values })),
 }))
 
-vi.mock("@chatbotx.io/database/schema", () => ({
+// Spread the real schema so the module graph pulled in by the service (the
+// welcome-flow validation reaches `flowService`, whose contact-filter helpers
+// read `contactInboxModel` from here) has every table it needs; only
+// `integrationTiktokModel` is faked, to pin the columns the query assertions
+// below check.
+vi.mock("@chatbotx.io/database/schema", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/database/schema")>()),
   integrationTiktokModel: {
     id: "id",
     openId: "openId",
@@ -149,8 +159,14 @@ describe("tiktokIntegrationService.connect", () => {
       async (_input: unknown, operation: () => Promise<unknown>) =>
         await operation(),
     )
+    mockFindOpenIdHolder.mockResolvedValue(undefined)
     mockTransaction.mockImplementation(
-      async (callback: (tx: unknown) => unknown) => callback({}),
+      async (callback: (tx: unknown) => unknown) =>
+        callback({
+          query: {
+            integrationTiktokModel: { findFirst: mockFindOpenIdHolder },
+          },
+        }),
     )
   })
 
@@ -244,6 +260,33 @@ describe("tiktokIntegrationService.connect", () => {
       }),
     ).rejects.toMatchObject({ code: "channelDuplicated" })
 
+    expect(mockCreateInbox).not.toHaveBeenCalled()
+    expect(mockUpsertConnectionRow).not.toHaveBeenCalled()
+  })
+
+  // Production case: the account was connected to another workspace through a
+  // connect session, which stores the openId as the inbox sourceId. The
+  // username check found nothing, the insert hit `IntegrationTiktok_openId_key`
+  // and the callback answered with a 500 page.
+  test("throws channelDuplicated when another workspace holds this openId under a different inbox sourceId", async () => {
+    mockIsConnected.mockResolvedValue(false)
+    mockFindOpenIdHolder.mockResolvedValue({ id: "integration-elsewhere" })
+
+    await expect(
+      tiktokIntegrationService.connect({
+        workspaceId: "ws-1",
+        ownerId: "owner-1",
+        openId: "open-1",
+        username: "user1",
+        displayName: "User One",
+        auth: { token: "x" },
+      }),
+    ).rejects.toMatchObject({ code: "channelDuplicated" })
+
+    expect(mockFindOpenIdHolder).toHaveBeenCalledWith({
+      columns: { id: true },
+      where: { openId: "open-1", workspaceId: { ne: "ws-1" } },
+    })
     expect(mockCreateInbox).not.toHaveBeenCalled()
     expect(mockUpsertConnectionRow).not.toHaveBeenCalled()
   })

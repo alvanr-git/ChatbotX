@@ -220,6 +220,7 @@ const handleHandover = async (context: HandoverContext): Promise<void> => {
       previousOwnerRole: event.previousOwnerRole,
       ownerAppId: event.newOwnerAppId ?? null,
       previousOwnerAppId: event.previousOwnerAppId ?? null,
+      isHandBackToUs: event.resumeEligible === true,
       occurredAt: event.occurredAt,
       context: event.context,
       handoverNote: event.handoverNote,
@@ -372,14 +373,27 @@ type ResultHandlerContext = Omit<HandoverContext, "event">
  */
 const receiveStandbyMessage = async (
   result: Extract<ThreadControlWebhookResult, { kind: "standbyMessage" }>,
-  { data, inbox }: ResultHandlerContext,
+  context: ResultHandlerContext,
 ): Promise<void> => {
   const received = await receiveMessage({
-    integrationType: data.integrationType,
-    integrationIdentifier: data.integrationIdentifier,
+    integrationType: context.data.integrationType,
+    integrationIdentifier: context.data.integrationIdentifier,
     payload: result.receivePayload,
   })
-  if (!received?.standbyCopy) {
+  if (!received) {
+    return
+  }
+  await handleStandbyCopy(received, result, context)
+  // The last step, also when there is no standby copy to handle.
+  await received.recordConversionOccurrences()
+}
+
+const handleStandbyCopy = async (
+  received: NonNullable<Awaited<ReturnType<typeof receiveMessage>>>,
+  result: Extract<ThreadControlWebhookResult, { kind: "standbyMessage" }>,
+  { data, inbox }: ResultHandlerContext,
+): Promise<void> => {
+  if (!received.standbyCopy) {
     return
   }
   // A standby postback or quick reply is never a call-permission answer; the

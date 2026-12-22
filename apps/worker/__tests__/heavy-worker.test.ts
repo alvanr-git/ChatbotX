@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   failHeavyStep: vi.fn(),
   generateImageOutput: vi.fn(),
   integrationQueueAdd: vi.fn(),
+  hostedQueuesStarts: 0,
   isBlockedWorkspace: vi.fn(),
   processAIFile: vi.fn(),
   waitForHeavyProviderSlot: vi.fn(),
@@ -113,6 +114,11 @@ vi.mock("../src/env", () => ({
   },
 }))
 
+vi.mock("../src/heavy/hosted-queues", () => ({
+  startHostedQueues: () => {
+    mocks.hostedQueuesStarts += 1
+  },
+}))
 vi.mock("../src/lib/bootstrap", () => ({
   ensureBootstrapped: mocks.ensureBootstrapped,
 }))
@@ -224,6 +230,12 @@ function buildGenerateImageJob() {
 describe("heavy worker", () => {
   test("boots on the heavy queue", () => {
     expect(mocks.workerQueueName).toBe("heavy")
+  })
+
+  // One service per worker has no `media-normalize` or `post-studio` service:
+  // heavy is what consumes those queues there.
+  test("also starts the queues it hosts, once", () => {
+    expect(mocks.hostedQueuesStarts).toBe(1)
   })
 
   test("uses the dedicated low concurrency setting", () => {

@@ -7,6 +7,13 @@ import { z } from "zod"
 export const contactResource = createSelectSchema(contactModel, {
   id: z.string(),
   workspaceId: z.string(),
+}).omit({
+  // Inbox-filter bookkeeping: internal, never part of the API.
+  tagsChangedAt: true,
+  phoneNumberClearedAt: true,
+  // The stored full-name text is written through `fullName`, never read back
+  // under its own name.
+  displayName: true,
 })
 export type ContactResource = z.infer<typeof contactResource>
 
@@ -14,6 +21,8 @@ export type ContactEditableField = {
   key: string
   icon: LucideIcon
   label: string
+  // Shown on hover next to the label, e.g. the meaning of an acronym (BSUID).
+  description?: string
   value: string | null | undefined
   formValue?: string | null | undefined
   contactInboxId?: string | null | undefined
@@ -28,4 +37,8 @@ export type ContactEditableField = {
   // on the contact's currently cached values — a freshly added field that has
   // just been given a value is a custom field too.
   isCustomField?: boolean
+  /** One short line under the input in the editor. */
+  hint?: string
+  /** Longest value the editor accepts. */
+  maxLength?: number
 }

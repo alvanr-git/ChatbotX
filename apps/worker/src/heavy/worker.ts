@@ -42,6 +42,7 @@ import { recordHeavyAIStepProviderError } from "./handlers/provider-error"
 import { segmentImageOutput } from "./handlers/segment-image"
 import { speechToTextOutput } from "./handlers/speech-to-text"
 import { textToSpeechOutput } from "./handlers/text-to-speech"
+import { startHostedQueues } from "./hosted-queues"
 import { waitForHeavyProviderSlot } from "./services/provider-rate-limiter"
 import { getMaxHeavyStepAttemptBudgetMs } from "./timeouts"
 
@@ -103,6 +104,7 @@ async function resumeHeavyFlow(input: {
         nodeId: input.continuation.nodeId,
         nodeVisits: input.continuation.nodeVisits,
         outcomeKey: input.outcomeKey,
+        scheduledAt: input.continuation.scheduledAt,
         sendFrom: input.continuation.sendFrom,
         sentByUserId: input.continuation.sentByUserId,
         startFromStepId: input.stepId,
@@ -553,3 +555,4 @@ function startHeavyWorker() {
 }
 
 runWorker("heavy", startHeavyWorker)
+startHostedQueues()

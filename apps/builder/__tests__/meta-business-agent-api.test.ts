@@ -66,6 +66,7 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => true,
   metaBusinessAgentService: service,
   workspaceApiTokenService: { findWorkspaceByTokenHash },
   workspaceMemberService: { findMembership: vi.fn() },
@@ -79,6 +80,7 @@ vi.mock("@chatbotx.io/business/audit", () => ({
   withAuditContext: (_actor: unknown, fn: () => unknown) => fn(),
 }))
 vi.mock("@chatbotx.io/redis", () => ({
+  bloomFilter: {},
   distributedStore: {
     incrWithWindow: vi.fn((key: string) => {
       const next = (counters.get(key) ?? 0) + 1

@@ -7,7 +7,7 @@ import { z } from "zod"
  * this module loads with every integration registry, and a value import would
  * tie that load to `@chatbotx.io/encryption`. Pinned to `EncryptedData` below.
  */
-const storedSessionSchema = z.object({
+const storedBlobSchema = z.object({
   v: z.literal(1),
   kid: z.string().optional(),
   iv: z.string().min(1),
@@ -21,11 +21,19 @@ const storedSessionSchema = z.object({
  * device id, user agent) grants full access to the person's Zalo, so it is
  * never stored in clear: `session` is an AES-GCM blob bound to the account id
  * (see `lib/session.ts`). `zaloUserId` is the account's own Zalo uid.
+ * `proxy`, when set, is the channel's own forward proxy URL, encrypted the
+ * same way (see `lib/proxy.ts`): every Zalo call of the account goes through
+ * it. It lives here, not in a column, so every path that hands a channel its
+ * auth (sends, flow steps, the listener, verification) carries it along.
+ * The blob holds a list; `proxyActive` (not secret) is the index of the one
+ * in use, moved to the next working one when it dies.
  */
 export const zaloPersonalAuthSchema = z.object({
   authType: z.literal("custom"),
   zaloUserId: z.string().trim().min(1),
-  session: storedSessionSchema,
+  session: storedBlobSchema,
+  proxy: storedBlobSchema.optional(),
+  proxyActive: z.number().int().min(0).optional(),
 })
 export type ZaloPersonalAuthValue = z.infer<typeof zaloPersonalAuthSchema>
 

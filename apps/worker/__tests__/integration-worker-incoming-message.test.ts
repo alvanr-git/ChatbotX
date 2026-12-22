@@ -116,6 +116,9 @@ const {
 // ---------------------------------------------------------------------------
 
 // The gated Google click lookup has its own suite (google-click-lookup.test.ts).
+vi.mock("../src/integration/handlers/coexist/ad-conversation-resync", () => ({
+  scheduleAdConversationResync: vi.fn(),
+}))
 vi.mock("../src/integration/handlers/google-click-lookup", () => ({
   lookupAndPersistGoogleClick: vi.fn(async () => null),
   persistNewContactGoogleClick: vi.fn(async () => undefined),
@@ -169,6 +172,12 @@ vi.mock("../src/integration/handlers/ads-automatic-event", () => ({
 vi.mock("../src/integration/handlers/ads-conversion/registry", () => ({
   dispatchAdsConversionJob: vi.fn(),
 }))
+vi.mock(
+  "../src/integration/handlers/ads-conversion/send-conversion-event",
+  () => ({
+    handleSendConversionEvent: vi.fn(),
+  }),
+)
 vi.mock("../src/integration/handlers/automated-response", () => ({
   processAutomatedResponse: vi.fn(),
 }))
@@ -359,8 +368,29 @@ const CONTACT_PROFILE_NAME_CAPABILITIES: Record<
   omnichannel: { inbound: null, onDemand: false },
 }
 
+// The ai and WhatsApp packages import these by subpath, which the barrel mock
+// below does not intercept.
+vi.mock("@chatbotx.io/business/ai-agent/service", () => ({
+  aiAgentService: {},
+}))
+vi.mock("@chatbotx.io/business/ai-file/service", () => ({
+  aiFileService: {},
+}))
+vi.mock("@chatbotx.io/business/contact-custom-field", () => ({
+  contactCustomFieldService: {},
+}))
+vi.mock("@chatbotx.io/business/whatsapp-call/voip-signaling-service", () => ({
+  whatsappVoipSignalingService: {},
+}))
+
 vi.mock("@chatbotx.io/business", () => ({
+  // Ads-eligible channels store the contactReplied occurrence with the
+  // persisted message; these tests are about routing, not that occurrence.
+  adsConversionService: {
+    recordReplyOccurrence: vi.fn(),
+  },
   appointmentService: { cancelAppointmentByToken: vi.fn() },
+  pendingAdClickService: { record: vi.fn(), settleStoredMessage: vi.fn() },
   // Mirror of the real pure helper — the module is fully mocked here.
   getContactInputAttachments: (message: {
     contentAttributes?: unknown
@@ -411,6 +441,7 @@ vi.mock("@chatbotx.io/business", () => ({
     lastName?: string | null
   }) => !(contact.firstName?.trim() || contact.lastName?.trim()),
   contactProfileRefreshService: { refresh: mockContactProfileRefresh },
+  isMissingLateProfileDetails: () => false,
   whatsappCallPermissionService: { recordReply: mockRecordCallPermissionReply },
   recordProfileRefreshFailure: vi.fn().mockResolvedValue(undefined),
   syncExistingContactIdentity: async (props: {
@@ -444,9 +475,13 @@ vi.mock("@chatbotx.io/business", () => ({
   conversationService: {
     findOrCreate: mockConversationFindOrCreate,
     ensureActive: vi.fn().mockResolvedValue(true),
-    recordInboundActivity: vi
-      .fn()
-      .mockResolvedValue({ cacheTags: ["contacts:contact-1:contact-inboxes"] }),
+    reopenOnContactMessage: vi.fn().mockResolvedValue(undefined),
+    recordInboundActivity: vi.fn().mockResolvedValue({
+      trackingInvalidation: {
+        cacheTags: ["contacts:contact-1:contact-inboxes"],
+      },
+      archivedAt: null,
+    }),
   },
   workspaceService: {
     find: vi.fn(),

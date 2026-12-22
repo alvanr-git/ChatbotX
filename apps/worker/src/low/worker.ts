@@ -13,6 +13,7 @@ import {
   type TemporaryFileDeliveryJobData,
 } from "@chatbotx.io/worker-config"
 import type { Job } from "bullmq"
+import { backfillFirstCustomerMessageAt } from "../backfill/first-customer-message-at"
 import { handleLowJobFailed } from "../channel-post-sync/low-job-failed"
 import { recordLiveVideoStatusChange } from "../channel-post-sync/record-live-video"
 import { refreshChannelPost } from "../channel-post-sync/refresh-channel-post"
@@ -21,6 +22,7 @@ import { refreshPostAuthorAvatar } from "../channel-post-sync/refresh-post-autho
 import { syncChannelPosts } from "../channel-post-sync/sync-channel-posts"
 import { env } from "../env"
 import { captureContactProfileSnapshot } from "../integration/handlers/capture-contact-profile-snapshot"
+import { runAdConversationResync } from "../integration/handlers/coexist/ad-conversation-resync"
 import { coexistAttachmentDownload } from "../integration/handlers/coexist/attachment-download"
 import { updateContactAvatar } from "../integration/handlers/contact/update-avatar"
 import { processContactInfoCapture } from "../integration/handlers/contact-info-capture"
@@ -53,8 +55,14 @@ import "../post-publish/register-feed-fetcher"
  * the guard fail open, like every other job that cannot be attributed.
  */
 async function resolveLowJobWorkspaceId(
-  data: LowJobData["data"],
+  jobData: LowJobData,
 ): Promise<string | undefined> {
+  // The backfill covers every workspace, so it has no guard workspace (see its
+  // job JSDoc in worker-config).
+  if (jobData.type === LowJobAction.backfillFirstCustomerMessageAt) {
+    return
+  }
+  const { data } = jobData
   return "workspaceId" in data
     ? data.workspaceId
     : await resolveWorkspaceId(data)
@@ -69,7 +77,7 @@ async function processLowJob(
   job: Job<LowJobData>,
   token: string | undefined,
 ): Promise<void> {
-  const workspaceId = await resolveLowJobWorkspaceId(job.data.data)
+  const workspaceId = await resolveLowJobWorkspaceId(job.data)
   await withBlockedOwnerGuard(workspaceId, async () => {
     await runJobWithAuditContext(
       { workspaceId, source: `low:${job.data.type}` },
@@ -112,6 +120,10 @@ async function processLowJob(
             await syncChannelPosts(jobData.data)
             return
           }
+          case LowJobAction.resyncConversationMessages: {
+            await runAdConversationResync(jobData.data)
+            return
+          }
           case LowJobAction.replayMissedComment: {
             await receiveComment(jobData.data)
             return
@@ -136,6 +148,10 @@ async function processLowJob(
                 processIncomingMessage(jobData.data),
               ),
             )
+            return
+          }
+          case LowJobAction.backfillFirstCustomerMessageAt: {
+            await backfillFirstCustomerMessageAt(jobData.data)
             return
           }
           case LowJobAction.zaloPersonalQrLogin: {

@@ -1,10 +1,10 @@
 /**
  * SINGLE central manifest for every Meta Marketing API enum/literal value the
  * in-app messaging-ads manager (CTM/CTID/CTWA) sends or reads, pinned against
- * `DEFAULT_API_VERSION` (v23.0 — see `../constants.ts`). Sourced from:
+ * `DEFAULT_API_VERSION` (see `../constants.ts`). Sourced from:
  *   - out/plan/ctm-ctid-ads-manager.md (base CTM/CTID flow)
  *   - out/plan/ctwa-ads-manager.md (WhatsApp delta)
- * Every create-side value here has been verified against the v23.0 docs AND a
+ * Every create-side value here has been verified against the v23.0 docs (re-check on v27.0) AND a
  * live ad create (campaign → ad set → creative → ad). The few values that a
  * live create does NOT exercise — read-side insights `action_type` (attribution
  * window per destination) and the `page_welcome_message` JSON contract — are
@@ -150,23 +150,13 @@ export const MESSAGING_AD_CTA_TYPE_BY_CHANNEL: Record<
 
 /**
  * `action_type` Meta's `/insights` `actions[]`/`cost_per_action_type[]`
- * arrays use for "messaging conversation started" — per-channel-overridable
- * (mirrors `messagingAdConfigByChannel`) so a Phase-0 correction touches ONE
- * place. // Phase 0 confirm: the CTM/CTID/CTWA guides' worked examples all
- * show the same 7-day click-attribution
- * `onsite_conversion.messaging_conversation_started_7d` value for this
- * metric, but the exact `action_type` (and its attribution-window suffix)
- * MAY differ per destination (Messenger vs Instagram Direct vs WhatsApp) —
- * not yet verified against a live v23.0 response for all three.
+ * arrays use for "messaging conversation started" on every channel.
+ * To confirm: the CTM/CTID/CTWA guides' worked examples all show this
+ * 7-day click-attribution value, but it is NOT yet verified against a live
+ * response for Messenger, Instagram Direct and WhatsApp (release gate).
  */
-export const MESSAGING_CONVERSATION_STARTED_ACTION_TYPE_BY_CHANNEL: Record<
-  MessagingAdChannel,
-  string
-> = {
-  messenger: "onsite_conversion.messaging_conversation_started_7d",
-  instagram: "onsite_conversion.messaging_conversation_started_7d",
-  whatsapp: "onsite_conversion.messaging_conversation_started_7d",
-}
+export const MESSAGING_CONVERSATION_STARTED_ACTION_TYPE =
+  "onsite_conversion.messaging_conversation_started_7d"
 
 /** Kind of `promoted_object` payload a channel's ad set needs. */
 export type PromotedObjectKind = "pageOnly" | "pageAndWhatsappNumber"
@@ -296,3 +286,44 @@ export function buildPromotedObject(
     whatsapp_phone_number: input.whatsappPhoneNumber,
   }
 }
+
+/**
+ * With any `filtering` present Meta silently drops ads that are not ACTIVE
+ * (verified live: a paused/archived ad returns `data: []`), so every filtered
+ * read, id-list reads included, must widen the status filter or a stopped
+ * campaign would lose its history.
+ */
+export const ALL_ADS_EFFECTIVE_STATUSES = [
+  "ACTIVE",
+  "PAUSED",
+  "DELETED",
+  "PENDING_REVIEW",
+  "DISAPPROVED",
+  "PREAPPROVED",
+  "PENDING_BILLING_INFO",
+  "CAMPAIGN_PAUSED",
+  "ARCHIVED",
+  "ADSET_PAUSED",
+  "IN_PROCESS",
+  "WITH_ISSUES",
+]
+
+// ---------------------------------------------------------------------------
+// Creator partnership ads (Content Discovery API + boost-existing-post creative)
+// https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads
+// ---------------------------------------------------------------------------
+
+export const PARTNERSHIP_PLATFORM_INSTAGRAM = "INSTAGRAM" as const
+
+/** Paired with `billing_event=IMPRESSIONS` on Meta's billing-events page. */
+export const PARTNERSHIP_AD_SET_OPTIMIZATION_GOAL = "POST_ENGAGEMENT" as const
+
+/** `branded_content.ad_format` 1: renders both identities (the documented default). */
+export const PARTNERSHIP_AD_FORMAT_BOTH_IDENTITIES = 1 as const
+
+/** Content Discovery fields; every one is listed in the field table of the API page. */
+export const PARTNERSHIP_CONTENT_FIELDS =
+  "content_id,permalink,caption,media_type,creation_time,author{display_name,ig_user_id},ad_usage,partnership_info{ad_eligibility,permission_status,eligibility_errors{code,message,severity}}"
+
+/** Ad eligibility value meaning Meta accepts the post in an ad. */
+export const PARTNERSHIP_AD_READY = "AD_READY" as const

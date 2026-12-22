@@ -175,11 +175,16 @@ async function applyField(props: {
       return
     }
     if (isRichSystemContactField(target)) {
+      // A blank imported phone is absent data, never a clear.
+      if ((target === "phone" || target === "phone_number") && !value.trim()) {
+        return
+      }
       await contactService.setRichSystemFieldByKey({
         workspaceId,
         contactId,
         fieldName: target,
         value,
+        provenance: "customerProvided",
       })
       return
     }
@@ -275,9 +280,11 @@ export async function processLeadgen(
 
     leadPsid = psid
 
+    const fullName = findValue(fieldData, "full_name")
     const incomingContact: IncomingContact = {
       sourceId: psid,
-      firstName: findValue(fieldData, "full_name"),
+      firstName: fullName,
+      displayName: fullName,
     }
 
     const { contact } = await detectContactAndConversation({

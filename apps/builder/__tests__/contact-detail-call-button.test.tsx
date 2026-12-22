@@ -17,6 +17,7 @@ const translate = (key: string) => key
 // Stable identity: the field-building effect depends on the formatter.
 const formatter = { number: (value: number) => String(value) }
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: () => translate,
   useFormatter: () => formatter,
 }))
@@ -24,6 +25,10 @@ vi.mock("next-intl", () => ({
 const toastErrorMock = vi.fn()
 vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: vi.fn() },
+}))
+
+vi.mock("@/features/contacts/hooks/use-auto-refresh-contact-profile", () => ({
+  useApplyUpdatedContact: () => vi.fn(),
 }))
 
 vi.mock("@/hooks/routing", () => ({
@@ -212,7 +217,11 @@ describe("ContactDetail — call control", () => {
   test("0 WhatsApp numbers: renders no call control", () => {
     chatStoreState.conversations = [{ id: "conv-1", contactInboxes: [] }]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     expect(
       el.querySelector(`[aria-label="whatsapp.calls.startCall"]`),
@@ -227,7 +236,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     const button = el.querySelector(`[aria-label="whatsapp.calls.startCall"]`)
     expect(button).not.toBeNull()
@@ -243,7 +256,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -270,7 +287,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     const trigger = el.querySelector(`[aria-label="whatsapp.calls.startCall"]`)
     expect(trigger).not.toBeNull()
@@ -298,7 +319,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -338,7 +363,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -371,7 +400,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     expect(
       el.querySelector(`[aria-label="whatsapp.calls.startCall"]`),
@@ -393,7 +426,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     expect(
       el.querySelector(`[aria-label="whatsapp.calls.startCall"]`),
@@ -415,7 +452,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
 
     expect(requestCallPermissionDialogMock).toHaveBeenCalledWith(
@@ -436,7 +477,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -477,7 +522,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     const trigger = () =>
       container?.querySelector(`[aria-label="whatsapp.calls.startCall"]`)
@@ -495,7 +544,11 @@ describe("ContactDetail — call control", () => {
     )
 
     rerenderComponent(
-      <ContactDetail activeConversationId="conv-2" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-2"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
 
     // The stale `ci-2` selection from `conv-1` must not resolve against
@@ -522,7 +575,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -559,7 +616,11 @@ describe("ContactDetail — call control", () => {
       },
     ]
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
     act(() => {
       el.querySelector(
@@ -594,7 +655,11 @@ describe("ContactDetail — call control", () => {
     outboundCallModeMock.isError = true
     outboundCallModeMock.error = new Error("network error")
     const el = renderComponent(
-      <ContactDetail activeConversationId="conv-1" contact={baseContact} />,
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={baseContact}
+      />,
     )
 
     const button = el.querySelector(`[aria-label="whatsapp.calls.startCall"]`)

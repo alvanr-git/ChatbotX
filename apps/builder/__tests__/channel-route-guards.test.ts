@@ -21,7 +21,9 @@ const {
     workspaceId: "1",
     canManage: false,
   })),
-  mockRequireWorkspacePermission: vi.fn(async () => undefined),
+  mockRequireWorkspacePermission: vi.fn(async () => ({
+    targetWorkspace: { tenantId: "1" },
+  })),
   mockGetCurrentUserAndTargetWorkspace: vi.fn(),
   mockGetCurrentUserId: vi.fn(),
   mockNotFound: vi.fn(() => {
@@ -46,10 +48,6 @@ vi.mock("@/features/analytics/components/analytics-channel-filter", () => ({
   AnalyticsChannelFilter: () => null,
 }))
 
-vi.mock("@/features/analytics/lib/resolve-analytics-sections", () => ({
-  resolveAnalyticsSections: async () => [],
-}))
-
 vi.mock("next/navigation", () => ({
   notFound: mockNotFound,
   redirect: mockRedirect,
@@ -64,6 +62,7 @@ vi.mock("@chatbotx.io/analytics-nextjs/components/contacts-dashboard", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  isBillingEnabled: async () => false,
   templateInstallIntentService: { clear: vi.fn(async () => undefined) },
   isWorkspaceScheduledForDeletion: (
     workspace:
@@ -107,6 +106,10 @@ vi.mock("@/lib/workspace/preview-channels", () => ({
   PREVIEW_CHANNELS: ["threads"],
   canSeePreviewChannels: vi.fn(async () => true),
   filterPreviewChannels: vi.fn(async (channels: string[]) => [...channels]),
+}))
+
+vi.mock("@/lib/tenant/request-tenant", () => ({
+  resolveRequestTenantId: vi.fn(async () => "1"),
 }))
 
 vi.mock("@/lib/platform-credential-owner", () => ({
@@ -230,7 +233,7 @@ const { default: CreateChannelPage } = await import(
   "../src/app/(no-sidebar)/channels/create/page"
 )
 const { default: DashboardLayout } = await import(
-  "../src/app/space/[workspaceId]/dashboard/layout"
+  "../src/app/space/[workspaceId]/dashboard/(analytics)/layout"
 )
 const { default: MessengerLayout } = await import(
   "../src/app/space/[workspaceId]/messengers/[id]/layout"
@@ -271,6 +274,9 @@ const basePermissions = {
   emailAndPhone: false,
   broadcast: false,
   ecommerce: false,
+  triggers: false,
+  webhooks: false,
+  conversions: false,
 }
 
 describe("channel route guards", () => {

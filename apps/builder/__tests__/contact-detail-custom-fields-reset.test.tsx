@@ -1,7 +1,9 @@
+import type { TimeDisplayFormat } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import type { GetContactResponse } from "@/features/contacts/schema/query"
+import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 
 /**
  * Regression coverage for the reset-custom-fields affordance in
@@ -13,14 +15,42 @@ import type { GetContactResponse } from "@/features/contacts/schema/query"
 
 const translate = (key: string) => key
 // Stable identity: the field-building effect depends on the formatter.
-const formatter = { number: (value: number) => String(value) }
-vi.mock("next-intl", () => ({
-  useTranslations: () => translate,
-  useFormatter: () => formatter,
-}))
+const intl = vi.hoisted(() => ({ locale: "en" }))
+vi.mock("next-intl", async (importOriginal) => {
+  const { createFormatter } = await importOriginal<typeof import("next-intl")>()
+  const formatters = new Map<
+    string,
+    Pick<ReturnType<typeof createFormatter>, "dateTime"> & {
+      number: (value: number) => string
+    }
+  >()
+  return {
+    useLocale: () => intl.locale,
+    useTranslations: () => translate,
+    useFormatter: () => {
+      const existing = formatters.get(intl.locale)
+      if (existing) {
+        return existing
+      }
+      // Real date/time formatting; plain numbers keep the assertions simple.
+      const real = createFormatter({ locale: intl.locale })
+      const created = {
+        dateTime: real.dateTime,
+        number: (value: number) => String(value),
+      }
+      formatters.set(intl.locale, created)
+      return created
+    },
+  }
+})
 
 vi.mock("sonner", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
+}))
+
+const applyUpdatedContactMock = vi.hoisted(() => vi.fn())
+vi.mock("@/features/contacts/hooks/use-auto-refresh-contact-profile", () => ({
+  useApplyUpdatedContact: () => applyUpdatedContactMock,
 }))
 
 vi.mock("@/hooks/routing", () => ({
@@ -140,8 +170,18 @@ vi.mock("@/features/contacts/reset-contact-custom-fields-dialog", () => ({
   ),
 }))
 
+// The editor is reduced to the callback the panel hands it, so a test can answer
+// a save the way the real action does.
+const editorProps = vi.hoisted(() => ({
+  onUpdated: undefined as
+    | undefined
+    | ((key: string, value: string, storedContact?: { id: string }) => void),
+}))
 vi.mock("@/features/contacts/edit-contact-field", () => ({
-  EditContactField: () => null,
+  EditContactField: (props: { onUpdated: typeof editorProps.onUpdated }) => {
+    editorProps.onUpdated = props.onUpdated
+    return null
+  },
 }))
 
 const { ContactDetail } = await import("@/features/contacts/contact-detail")
@@ -234,6 +274,110 @@ afterEach(() => {
   root = null
 })
 
+describe("ContactDetail — datetime custom field display", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    chatStoreState.conversations = [conversation]
+  })
+
+  afterEach(() => {
+    intl.locale = "en"
+  })
+
+  test.each([
+    ["24-hour", "en", "2026-07-22 14:30:00"],
+    ["12-hour", "en", "2026-07-22 2:30:00 PM"],
+    ["12-hour", "vi", "2026-07-22 2:30:00 CH"],
+  ] as const satisfies readonly (readonly [
+    TimeDisplayFormat,
+    string,
+    string,
+  ])[])("shows a stored datetime in the workspace %s format (%s)", (timeDisplayFormat, locale, expected) => {
+    intl.locale = locale
+    const datetimeField = {
+      ...heldField,
+      id: "cf-datetime",
+      name: "Last visit",
+      type: "datetime",
+      value: "2026-07-22T14:30:00.000Z",
+    } as unknown as GetContactResponse["customFields"][number]
+
+    const el = render(
+      <WorkspaceDisplaySettingsProvider timeDisplayFormat={timeDisplayFormat}>
+        <ContactDetail
+          activeConversationId="conv-1"
+          canViewEmailAndPhone
+          contact={buildContact([datetimeField])}
+          onCustomFieldsReset={vi.fn()}
+        />
+      </WorkspaceDisplaySettingsProvider>,
+    )
+
+    expect(el.textContent).toContain(expected)
+  })
+})
+
+describe("ContactDetail — a save answered after the contact changed", () => {
+  const otherConversation: MockConversation = {
+    ...conversation,
+    id: "conv-2",
+    contact: { ...conversation.contact, id: "contact-2", firstName: "Grace" },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    chatStoreState.conversations = [conversation, otherConversation]
+  })
+
+  test("patches the saved contact by its own id and leaves the panel's rows alone", () => {
+    const panel = (contactId: string, conversationId: string) => (
+      <ContactDetail
+        activeConversationId={conversationId}
+        canViewEmailAndPhone
+        contact={{ ...buildContact([]), id: contactId }}
+        onCustomFieldsReset={vi.fn()}
+      />
+    )
+    render(panel("contact-1", "conv-1"))
+    act(() => {
+      root?.render(panel("contact-2", "conv-2"))
+    })
+
+    // The save started on contact-1 answers while contact-2 is on screen.
+    act(() => {
+      editorProps.onUpdated?.("firstName", "Zed", { id: "contact-1" })
+    })
+
+    expect(applyUpdatedContactMock).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      contact: { id: "contact-1" },
+    })
+    expect(container?.textContent).toContain("Grace")
+    expect(container?.textContent).not.toContain("Zed")
+  })
+
+  test("patches the rows and the store for the contact still on screen", () => {
+    render(
+      <ContactDetail
+        activeConversationId="conv-1"
+        canViewEmailAndPhone
+        contact={buildContact([])}
+        onCustomFieldsReset={vi.fn()}
+      />,
+    )
+
+    act(() => {
+      editorProps.onUpdated?.("firstName", "Zed", { id: "contact-1" })
+    })
+
+    expect(applyUpdatedContactMock).toHaveBeenCalledWith({
+      contactId: "contact-1",
+      contact: { id: "contact-1" },
+    })
+    expect(container?.textContent).toContain("Zed")
+  })
+})
+
 describe("ContactDetail — reset custom fields", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -244,6 +388,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([])}
         onCustomFieldsReset={vi.fn()}
       />,
@@ -258,6 +403,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([heldField])}
         onCustomFieldsReset={onCustomFieldsReset}
       />,
@@ -279,6 +425,7 @@ describe("ContactDetail — reset custom fields", () => {
     render(
       <ContactDetail
         activeConversationId="conv-1"
+        canViewEmailAndPhone
         contact={buildContact([])}
         onCustomFieldsReset={onCustomFieldsReset}
       />,
@@ -329,6 +476,7 @@ describe("ContactDetail — channel profile rows", () => {
   const ui = (contact: GetContactResponse) => (
     <ContactDetail
       activeConversationId="conv-1"
+      canViewEmailAndPhone
       contact={contact}
       onCustomFieldsReset={vi.fn()}
     />

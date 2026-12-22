@@ -34,6 +34,8 @@ const refreshTokenAdapter: Record<
   // A Zalo Web session has no token to refresh; a dead one needs a QR scan.
   zaloPersonal: undefined,
   api: undefined,
+  voice: undefined,
+  sms: undefined,
 }
 
 export async function refreshChannelTokens(

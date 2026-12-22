@@ -5,10 +5,15 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import {
   type ChannelType,
+  CONTACT_ACTIVITY_FILTERS,
   CONTACT_ACTIVITY_TRACKED_FIELDS,
+  type ContactBotPauseKindFilterValue,
+  type ContactBotStateFilterValue,
   type ContactFilterField,
   type ContactInfoFilterValue,
   type ContactInfoType,
+  contactBotPauseKindFilterValues,
+  contactBotStateFilterValues,
   contactFilterFields,
   contactInfoFilterValues,
   contactInfoTypes,
@@ -20,7 +25,10 @@ import {
   NO_TOPIC_FIXED_VALUE,
   type OperatorType,
   operatorTypes,
+  orderStatuses,
   type PipelineItemFilterAttribute,
+  type ReviewRecommendationFilter,
+  reviewRecommendationFilters,
 } from "@chatbotx.io/database/partials"
 import type { SelectOption } from "@chatbotx.io/ui/components/form/select-field"
 import { channelTypes } from "@chatbotx.io/utils/channel"
@@ -88,6 +96,8 @@ export type FieldConfig = {
   formField: FormFieldType
   group: ContactFilterFieldGroup
   options?: SelectOption[]
+  /** What `in` / `notIn` offer to pick, when that is only part of `options`. */
+  setOptions?: SelectOption[]
   /**
    * Display-only labels for the ids the current filter references, looked up
    * by id (see `use-filter-value-labels.ts`). Set once loaded, for fields whose
@@ -108,6 +118,8 @@ export type FieldConfig = {
    * a long list is shown as its first few values and a "+N more" count.
    */
   freeTextValues?: true
+  /** Already-translated note the condition dialog shows under the value input. */
+  hint?: string
 }
 
 /** Minimal workspace custom field shape needed to build a per-field filter config. */
@@ -123,7 +135,6 @@ export type ContactFilterFieldGroup =
   | "instagram"
   | "analytics"
   | "facebookInstagramComment"
-  | "sms"
   | "broadcastWhatsapp"
   | "email"
   | "systemTime"
@@ -234,6 +245,24 @@ export const getContactInfoFilterOptions = (
     value,
   }))
 
+// The inbox filters' own labels, so both places name a state the same way.
+const BOT_STATE_LABEL_KEYS = {
+  handling: "inboxFilters.rail.aiHandling",
+  turnedOff: "inboxFilters.rail.aiTurnedOff",
+  handedOver: "inboxFilters.rail.aiHandedOver",
+} as const satisfies Record<ContactBotStateFilterValue, string>
+
+const BOT_PAUSE_KIND_LABEL_KEYS = {
+  scheduled: "condition.botPauseKinds.scheduled",
+  forever: "condition.botPauseKinds.forever",
+} as const satisfies Record<ContactBotPauseKindFilterValue, string>
+
+const REVIEW_RECOMMENDATION_LABEL_KEYS = {
+  positive: "inboxFilters.rail.reviewsRecommends",
+  negative: "inboxFilters.rail.reviewsDoesNotRecommend",
+  unknown: "condition.reviewRecommendationUnknown",
+} as const satisfies Record<ReviewRecommendationFilter, string>
+
 const getLocaleOptions = (t: (key: string) => string): SelectOption[] => {
   const localeOptions = [...languageOptions]
   const existingValues = new Set(localeOptions.map((option) => option.value))
@@ -312,11 +341,21 @@ const resolveContactFilterOptions = (
     case "flowNodes":
       return ctx.flowNodeOptions
     // Searched on the server by the value field, not listed up front. Email
-    // topics carry the one fixed choice that is not a topic row.
+    // topics carry the one fixed choice that is not a topic row. Web pages and
+    // campaign parameters are searched by prefix on the server too.
     case "keywords":
     case "whatsappFlows":
     case "ads":
+    case "webPages":
+    case "webParams":
       return
+    case "adProviders":
+      return Object.keys(
+        CONTACT_ACTIVITY_FILTERS.clickedAdProvider.fixedReferences,
+      ).map((provider) => ({
+        label: ctx.t(`condition.fields.adProviders.${provider}`),
+        value: provider,
+      }))
     case "emailTopics":
       return [
         { label: ctx.t("condition.noTopic"), value: NO_TOPIC_FIXED_VALUE },
@@ -337,6 +376,26 @@ const resolveContactFilterOptions = (
       return ctx.workingHourOptions
     case "products":
       return ctx.productOptions
+    case "orderStatuses":
+      return orderStatuses.options.map((status) => ({
+        label: ctx.t(`orders.statuses.${status}`),
+        value: status,
+      }))
+    case "reviewRecommendations":
+      return reviewRecommendationFilters.options.map((recommendation) => ({
+        label: ctx.t(REVIEW_RECOMMENDATION_LABEL_KEYS[recommendation]),
+        value: recommendation,
+      }))
+    case "botStates":
+      return contactBotStateFilterValues.options.map((state) => ({
+        label: ctx.t(BOT_STATE_LABEL_KEYS[state]),
+        value: state,
+      }))
+    case "botPauseKinds":
+      return contactBotPauseKindFilterValues.options.map((kind) => ({
+        label: ctx.t(BOT_PAUSE_KIND_LABEL_KEYS[kind]),
+        value: kind,
+      }))
     case "ctwaConversionTypes":
       return [
         {
@@ -375,14 +434,21 @@ const CHANNEL_BASE_GROUP_FIELDS: ChannelGroupFields = {
     "verifiedAccountOnInstagram",
     "followerCountOnInstagram",
   ],
+  // The SMS group predates the SMS channel; `sms` is now also a channel type, so
+  // its fields are declared with the channel groups.
+  sms: ["phone", "phoneWasVerified", "optedInForSms"],
 }
 
+// `sms` is listed last among the channel groups so it does not displace the existing order.
 const channelGroupOrder = (): ChannelType[] => [
   ...new Set([
-    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]),
+    ...(Object.keys(CHANNEL_BASE_GROUP_FIELDS) as ChannelType[]).filter(
+      (channel) => channel !== "sms",
+    ),
     ...contactIdentifierFilterFields.options.map(
       (field) => CONTACT_IDENTIFIER_FILTERS[field].channel,
     ),
+    "sms" as const,
   ]),
 ]
 
@@ -410,6 +476,7 @@ const BASE_GROUP_FIELDS = {
     "lastSeenMinutesAgo",
     "lastInteraction",
     "lastInteractionMinutesAgo",
+    "firstMessageAt",
     "unreplied",
     "unread",
     "appliedJobs",
@@ -423,6 +490,11 @@ const BASE_GROUP_FIELDS = {
     "keywordsReceived",
     "executedFlow",
     "executedStep",
+    "visitedWebPage",
+    "visitedWebParam",
+    "privateReplyReceived",
+    "originatedFromWebPage",
+    "originatedFromWebParam",
     "consecutiveAiFailures",
     "questionnaireStarted",
     "questionnaireInProgress",
@@ -432,11 +504,13 @@ const BASE_GROUP_FIELDS = {
   facebookInstagramComment: [
     "lastComment",
     "commentedOnPost",
+    "orderMarked",
+    "commentedDuringLive",
+    "reviewRecommendation",
     "reactedOnPost",
     "lastTotalTaggedUsers",
     "lastTotalNewTaggedUsers",
   ],
-  sms: ["phone", "phoneWasVerified", "optedInForSms"],
   broadcastWhatsapp: [
     "broadcastSent",
     "broadcastDelivered",
@@ -453,7 +527,16 @@ const BASE_GROUP_FIELDS = {
     "emailOpened",
     "emailClicked",
   ],
-  ctwaAds: ["fromCtwaAd", "fromGoogleAd", "clickedAd", "ctwaConversion"],
+  ctwaAds: [
+    "fromCtwaAd",
+    "fromGoogleAd",
+    "fromTiktokAd",
+    "clickedAd",
+    "clickedAdProvider",
+    "originatedFromAd",
+    "originatedFromAdProvider",
+    "ctwaConversion",
+  ],
   systemTime: [
     "isWithinWorkingHours",
     "currentDate",
@@ -467,6 +550,8 @@ const BASE_GROUP_FIELDS = {
     "boughtItems",
     "totalSpent",
     "numberOfOrders",
+    "channelOrderCreated",
+    "orderStatus",
     "shoppingCartTotal",
     "shoppingCartSubtotal",
     "shoppingCartIsEmpty",
@@ -623,23 +708,29 @@ export const getFieldConfigs = ({
       (activityFiltersEnabled || !isContactActivityTrackedField(def.field)),
   ).map((def: ContactFilterFieldDefinition) => {
     const formField = schemaKindToFormField(def.schemaKind)
-    const options =
-      resolveContactFilterOptions(def.optionSource, {
-        t,
-        channelOptions,
-        inboxOptions,
-        tagOptions,
-        flowVersionOptions,
-        broadcastOptions,
-        sequenceOptions,
-        pollOptions,
-        reflinkOptions,
-        assigneeOptions,
-        channelPostOptions,
-        workingHourOptions,
-        flowNodeOptions,
-        productOptions,
-      }) ?? booleanOptionsFor(formField)
+    const sourceOptions = resolveContactFilterOptions(def.optionSource, {
+      t,
+      channelOptions,
+      inboxOptions,
+      tagOptions,
+      flowVersionOptions,
+      broadcastOptions,
+      sequenceOptions,
+      pollOptions,
+      reflinkOptions,
+      assigneeOptions,
+      channelPostOptions,
+      workingHourOptions,
+      flowNodeOptions,
+      productOptions,
+    })
+    // A boolean field with its own option source (yes / no for `is`, the source
+    // for `is any of`) names both, but offers only the source's values to pick.
+    const hasSetOptions =
+      formField === formFieldTypes.enum.boolean && sourceOptions !== undefined
+    const options = hasSetOptions
+      ? [...booleanOptions, ...sourceOptions]
+      : (sourceOptions ?? booleanOptionsFor(formField))
     return {
       name: def.field,
       formField,
@@ -647,7 +738,12 @@ export const getFieldConfigs = ({
       hidden: def.hidden,
       optionSource: def.optionSource,
       options,
+      setOptions: hasSetOptions ? sourceOptions : undefined,
       ...exactMatchConfigProps(def.field, t),
+      hint:
+        def.field === "channelOrderCreated"
+          ? t("condition.channelOrderCreatedHint")
+          : undefined,
       valueLabels: filterValueLabels
         ? buildFilterValueLabels(def.optionSource, filterValueLabels, options)
         : undefined,
@@ -844,8 +940,7 @@ const CTWA_RETARGET_SEGMENT_LABEL_KEYS = {
  * Read-only chip label for the machine-generated `ctwaRetarget` condition
  * (no operator/value to render — see `contact-filter-condition-row.tsx` /
  * `contact-filter-summary.tsx`). Composed from individually translated parts
- * rather than one ICU-templated string, mirroring
- * `ads-analytics-view.tsx`'s `suggestedName`.
+ * rather than one ICU-templated string.
  */
 export const formatCtwaRetargetChipLabel = (
   condition: Pick<

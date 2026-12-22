@@ -33,6 +33,20 @@ class UserRepository {
     })
   }
 
+  /** The names of the given users in one read (a user may have none); a user that no longer exists is simply absent. */
+  async listNames(
+    userIds: string[],
+    tx: DatabaseClient = db,
+  ): Promise<{ id: string; name: string | null }[]> {
+    if (userIds.length === 0) {
+      return []
+    }
+    return await tx.query.userModel.findMany({
+      where: { id: { in: userIds } },
+      columns: { id: true, name: true },
+    })
+  }
+
   async findIdByEmail(
     props: { email: string; tenantId: string },
     tx: DatabaseClient = db,
@@ -98,6 +112,7 @@ class UserRepository {
         deletionRequestedAt: userModel.deletionRequestedAt,
         id: userModel.id,
         scheduledDeletionAt: userModel.scheduledDeletionAt,
+        tenantId: userModel.tenantId,
       })
       .from(userModel)
       .where(eq(userModel.id, userId))

@@ -6,6 +6,8 @@ vi.mock("../src/lib/http-client", () => ({
   instagramBusinessClient: {
     get: instagramGet,
   },
+  getInstagramGraphClient: () => ({ get: instagramGet }),
+  getInstagramGraphClientForLoginType: () => ({ get: instagramGet }),
 }))
 
 const { fetchInstagramContactProfile } = await import(
@@ -71,6 +73,7 @@ describe("fetchInstagramContactProfile", () => {
       } as never),
     ).resolves.toEqual({
       firstName: "Ada",
+      displayName: "Ada",
       profileSnapshot: {
         followsBusiness: true,
         followerCount: 123,

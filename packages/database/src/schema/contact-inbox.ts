@@ -20,11 +20,13 @@ import {
 import {
   type AiReplyWatchOutcome,
   aiReplyWatchOutcomes,
+  type ThreadAiExitReason,
   type ThreadControlEvent,
   type ThreadControlRole,
   type ThreadControlState,
   type ThreadOwnerRoleSource,
   type ThreadRecovery,
+  threadAiExitReasons,
   threadControlEvents,
   threadControlStates,
   threadOwnerRoleSources,
@@ -41,6 +43,8 @@ export type ContactInboxReferral = {
   adBody?: string | null
   sourceUrl?: string | null
   sourcePlatform?: string | null
+  // TikTok Click-to-Message: the ad account the clicked ad belongs to.
+  advertiserId?: string | null
   ctwaClid?: string | null
   postId?: string | null
   photoUrl?: string | null
@@ -95,6 +99,11 @@ export const threadOwnerRoleSourceEnum = pgEnum(
   threadOwnerRoleSources.options as [string, ...string[]],
 )
 
+export const threadAiExitReasonEnum = pgEnum(
+  "threadAiExitReason",
+  threadAiExitReasons.options as [string, ...string[]],
+)
+
 export const aiReplyWatchOutcomeEnum = pgEnum(
   "aiReplyWatchOutcome",
   aiReplyWatchOutcomes.options as [string, ...string[]],
@@ -136,6 +145,9 @@ export const contactInboxModel = pgTable(
     source: text().notNull(),
     sourceId: text().notNull(),
     followsBusiness: boolean(),
+    // When a channel event (a follow webhook) last told us `followsBusiness`:
+    // an older or redelivered event never overwrites a newer one.
+    followsBusinessObservedAt: timestamp(timestampConfig),
     businessFollowsContact: boolean(),
     accountVerified: boolean(),
     followerCount: integer(),
@@ -208,6 +220,11 @@ export const contactInboxModel = pgTable(
     // Set with every automatic take-back (why, and which thread version), so a
     // replay is allowed only on a thread that still carries our take.
     threadRecovery: jsonb().$type<ThreadRecovery>(),
+    // How the channel's business AI left this thread, kept while the same
+    // ownership episode lasts: `turnedOff` (we took it back after the AI was
+    // confirmed off) or `handedOver` (the AI handed it back to us). Written in
+    // the same guarded UPDATE as the transition; NULL = neither / unknown.
+    threadAiExitReason: threadAiExitReasonEnum().$type<ThreadAiExitReason>(),
     // "No reply seen" watch (Meta Business Agent test-only mode): when the first
     // unanswered inbound arrived, which message it was (the one to replay), the
     // CAS generation, and the outcome. All NULL = no watch.

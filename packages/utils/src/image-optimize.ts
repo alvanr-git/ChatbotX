@@ -1,9 +1,6 @@
 import { getChildLogger } from "@chatbotx.io/logger"
 import sharp, { type Sharp } from "sharp"
-import {
-  getImageOptimizationSettings,
-  type ProfileSettings,
-} from "./image-optimize-settings"
+import { getImageOptimizationSettings } from "./image-optimize-settings"
 
 const logger = getChildLogger("image-optimize")
 
@@ -82,8 +79,16 @@ const toBuffer = (bytes: Buffer | ArrayBuffer | Uint8Array): Buffer => {
 const normalizeMimeType = (mimeType: string) =>
   mimeType.split(";")[0]?.trim().toLowerCase() ?? ""
 
-const resizeInside = (image: Sharp, maxDimension: number): Sharp =>
-  image.resize(maxDimension, maxDimension, {
+type EncodeSettings = {
+  maxSize: { height: number; width: number }
+  quality: number
+}
+
+const resizeInside = (
+  image: Sharp,
+  { height, width }: EncodeSettings["maxSize"],
+): Sharp =>
+  image.resize(width, height, {
     fit: "inside",
     withoutEnlargement: true,
   })
@@ -93,14 +98,14 @@ const ENCODERS: Record<
   {
     mimeType: string
     extension: string
-    encode: (image: Sharp, settings: ProfileSettings) => Sharp
+    encode: (image: Sharp, settings: EncodeSettings) => Sharp
   }
 > = {
   avatar: {
     mimeType: "image/webp",
     extension: "webp",
     encode: (image, settings) =>
-      resizeInside(image, settings.maxDimension).webp({
+      resizeInside(image, settings.maxSize).webp({
         quality: settings.quality,
         effort: 4,
       }),
@@ -109,12 +114,19 @@ const ENCODERS: Record<
     mimeType: "image/jpeg",
     extension: "jpg",
     encode: (image, settings) =>
-      resizeInside(image, settings.maxDimension).jpeg({
+      resizeInside(image, settings.maxSize).jpeg({
         quality: settings.quality,
         mozjpeg: true,
         chromaSubsampling: "4:4:4",
       }),
   },
+}
+
+const PNG_ENCODER = {
+  mimeType: "image/png",
+  extension: "png",
+  encode: (image: Sharp, settings: EncodeSettings) =>
+    resizeInside(image, settings.maxSize).png({ compressionLevel: 9 }),
 }
 
 /**
@@ -135,9 +147,53 @@ export const readImageDimensions = async (
   }
 }
 
+/** The size an image is shown at (its EXIF rotation applied), or null when the bytes are not an image libvips can read. */
+export const readDisplayedImageSize = async (
+  bytes: Buffer,
+): Promise<{ height: number; width: number } | null> => {
+  try {
+    const { autoOrient } = await sharp(bytes, {
+      limitInputPixels: false,
+    }).metadata()
+    return { height: autoOrient.height, width: autoOrient.width }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Overrides for a caller that must meet a network's limit rather than save
+ * space (media normalization): the profile's size and quality, an encode kept
+ * whatever it saves, or a PNG kept as PNG.
+ */
+export type ImageOptimizeOverrides = {
+  /** Keep the re-encode even when it saves less than the profile asks (a transparent image is put on white for JPEG). */
+  force?: boolean
+  /** The box the image is scaled down to fit, instead of the profile's square one. */
+  maxSize?: { height: number; width: number }
+  /** Encode PNG (for an image with real transparency) instead of JPEG. */
+  png?: boolean
+  quality?: number
+}
+
+/** True only for an image with an alpha channel that is not fully opaque; false when unreadable. */
+export const hasRealTransparency = async (bytes: Buffer): Promise<boolean> => {
+  try {
+    configureSharp()
+    const options = {
+      limitInputPixels: getImageOptimizationSettings().maxInputPixels,
+    }
+    const { hasAlpha } = await sharp(bytes, options).metadata()
+    return Boolean(hasAlpha) && !(await sharp(bytes, options).stats()).isOpaque
+  } catch {
+    return false
+  }
+}
+
 export async function optimizeImageForStorage(input: {
   bytes: Buffer | ArrayBuffer | Uint8Array
   mimeType: string
+  overrides?: ImageOptimizeOverrides
   profile: ImageOptimizeProfile
 }): Promise<OptimizedImage> {
   const original = toBuffer(input.bytes)
@@ -160,7 +216,15 @@ export async function optimizeImageForStorage(input: {
     // Inside the try: a misconfigured setting keeps the source, like any
     // other reason the encode cannot run.
     const settings = getImageOptimizationSettings()
-    const profileSettings = settings[profile]
+    const { overrides } = input
+    const { maxDimension, minSavingPercent, quality } = settings[profile]
+    const encodeSettings: EncodeSettings = {
+      maxSize: overrides?.maxSize ?? {
+        height: maxDimension,
+        width: maxDimension,
+      },
+      quality: overrides?.quality ?? quality,
+    }
     const options = { limitInputPixels: settings.maxInputPixels }
     const metadata = await sharp(original, options).metadata()
     if ((metadata.pages ?? 1) > 1) {
@@ -170,6 +234,7 @@ export async function optimizeImageForStorage(input: {
     // format. Phone screenshots often carry a fully opaque alpha channel.
     if (
       profile === "media" &&
+      !overrides?.force &&
       metadata.hasAlpha &&
       !(await sharp(original, options).stats()).isOpaque
     ) {
@@ -178,17 +243,22 @@ export async function optimizeImageForStorage(input: {
 
     // `rotate()` with no argument bakes the EXIF orientation into the pixels;
     // the encoders drop metadata by default, so it must not be lost.
-    const { mimeType, extension, encode } = ENCODERS[profile]
+    const { mimeType, extension, encode } = overrides?.png
+      ? PNG_ENCODER
+      : ENCODERS[profile]
+    const upright = sharp(original, options).rotate()
     const { data, info } = await encode(
-      sharp(original, options).rotate(),
-      profileSettings,
+      // JPEG has no alpha: a forced re-encode of a transparent image goes on white.
+      overrides?.force && !overrides.png
+        ? upright.flatten({ background: "#ffffff" })
+        : upright,
+      encodeSettings,
     )
       .timeout({ seconds: settings.encodeTimeoutSeconds })
       .toBuffer({ resolveWithObject: true })
 
-    const maxBytes =
-      original.length * (1 - profileSettings.minSavingPercent / 100)
-    if (data.length > maxBytes) {
+    const maxBytes = original.length * (1 - minSavingPercent / 100)
+    if (!overrides?.force && data.length > maxBytes) {
       return unchanged
     }
 

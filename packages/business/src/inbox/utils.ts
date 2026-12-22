@@ -181,6 +181,9 @@ export function buildInboxLink(
     },
     smtp: undefined,
     api: undefined,
+    // A phone number has no shareable deep link.
+    voice: undefined,
+    sms: undefined,
     omnichannel: undefined,
   }
   const config = allLinkConfigs[inbox.channel as ChannelType]
@@ -229,6 +232,8 @@ export function buildPostLink(channel: ChannelType, postId: string): string {
     webchat: "",
     smtp: "",
     api: "",
+    voice: "",
+    sms: "",
     omnichannel: "",
   }
 
@@ -252,6 +257,8 @@ export function buildMessageLink(
     webchat: "",
     smtp: "",
     api: "",
+    voice: "",
+    sms: "",
     omnichannel: "",
   }
 

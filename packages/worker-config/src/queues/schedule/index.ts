@@ -28,10 +28,11 @@ export const ScheduleJobData = {
   scanSmartDelay: "scanSmartDelay",
   scanAppointmentReminders: "scanAppointmentReminders",
   scanAbandonedCarts: "scanAbandonedCarts",
+  repairPendingAdClicks: "repairPendingAdClicks",
   expireUnpaidOrders: "expireUnpaidOrders",
   syncUserQuota: "syncUserQuota",
+  syncDeploymentQuota: "syncDeploymentQuota",
   reconcileTenants: "reconcileTenants",
-  reconcileMac: "reconcileMac",
   maintainMacPartitions: "maintainMacPartitions",
   maintainLeaderboardPartitions: "maintainLeaderboardPartitions",
   maintainChannelPostMetricPartitions: "maintainChannelPostMetricPartitions",
@@ -46,6 +47,10 @@ export const ScheduleJobData = {
   materializeSocialPostRecurrences: "materializeSocialPostRecurrences",
   scanSocialPostFeeds: "scanSocialPostFeeds",
   pollSmtpInboxes: "pollSmtpInboxes",
+  sweepConnectLinks: "sweepConnectLinks",
+  reconcileStaleAiMediaJobs: "reconcileStaleAiMediaJobs",
+  scanAiSeriesRuns: "scanAiSeriesRuns",
+  expireAiSeriesApprovals: "expireAiSeriesApprovals",
   scanAiHandoverBulkRuns: "scanAiHandoverBulkRuns",
   scanContactSyncRuns: "scanContactSyncRuns",
   reconcileMetaCatalogSyncs: "reconcileMetaCatalogSyncs",
@@ -58,6 +63,12 @@ export const ScheduleJobData = {
   googleAdsHousekeeping: "googleAdsHousekeeping",
   googleAdsSyncSetups: "googleAdsSyncSetups",
   metaCapiHousekeeping: "metaCapiHousekeeping",
+  // Conversions history: stat rollup, retention, the one-off history copy, and
+  // the stale pending Auto send redrive.
+  conversionStatsRollup: "conversionStatsRollup",
+  conversionHousekeeping: "conversionHousekeeping",
+  conversionHistoryBackfill: "conversionHistoryBackfill",
+  adsConversionPendingRedrive: "adsConversionPendingRedrive",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
@@ -72,6 +83,7 @@ export const ScheduleJobData = {
   teardownExpiredTrial: "teardownExpiredTrial",
   pollInstagramComments: "pollInstagramComments",
   purgeExpiredContactExports: "purgeExpiredContactExports",
+  requeueStuckMediaNormalize: "requeueStuckMediaNormalize",
   // WhatsApp calling.
   purgeExpiredCallRecordings: "purgeExpiredCallRecordings",
   sweepStaleWhatsappCalls: "sweepStaleWhatsappCalls",
@@ -251,6 +263,12 @@ export type ScheduleJobScanAppointmentReminders = {
   data: z.infer<typeof scheduleJobScanAppointmentRemindersDataSchema>
 }
 
+/** Every minute: logs the ad touch of a click whose live write never finished. */
+export type ScheduleJobRepairPendingAdClicks = {
+  type: typeof ScheduleJobData.repairPendingAdClicks
+  data: Record<string, never>
+}
+
 export type ScheduleJobScanAbandonedCarts = {
   type: typeof ScheduleJobData.scanAbandonedCarts
   data: Record<string, never>
@@ -264,6 +282,12 @@ export type ScheduleJobExpireUnpaidOrders = {
 
 export type ScheduleJobSyncUserQuota = {
   type: typeof ScheduleJobData.syncUserQuota
+  data: Record<string, never>
+}
+
+/** Enterprise only: grounds the license deployment pool's usage and rolls its UTC month. */
+export type ScheduleJobSyncDeploymentQuota = {
+  type: typeof ScheduleJobData.syncDeploymentQuota
   data: Record<string, never>
 }
 
@@ -300,6 +324,30 @@ export type ScheduleJobEnqueueSocialPostTargets = {
   data: Record<string, never>
 }
 
+/** Hourly: enqueues again the library files stuck in `processing` for over an hour (`mediaNormalize` queue). */
+export type ScheduleJobRequeueStuckMediaNormalize = {
+  type: typeof ScheduleJobData.requeueStuckMediaNormalize
+  data: Record<string, never>
+}
+
+/** Re-enqueues or fails AI media jobs whose worker died or never claimed them (`postStudio` queue). */
+export type ScheduleJobReconcileStaleAiMediaJobs = {
+  type: typeof ScheduleJobData.reconcileStaleAiMediaJobs
+  data: Record<string, never>
+}
+
+/** Claims the AI series runs due for preparation and queues one `postStudio` job for each. */
+export type ScheduleJobScanAiSeriesRuns = {
+  type: typeof ScheduleJobData.scanAiSeriesRuns
+  data: Record<string, never>
+}
+
+/** Moves AI series posts whose slot passed without approval to `expired`, in bounded batches. */
+export type ScheduleJobExpireAiSeriesApprovals = {
+  type: typeof ScheduleJobData.expireAiSeriesApprovals
+  data: Record<string, never>
+}
+
 /** Takes over composed-post targets whose lease ran out (crashed worker, container to read again). */
 export type ScheduleJobRecoverSocialPostTargets = {
   type: typeof ScheduleJobData.recoverSocialPostTargets
@@ -324,6 +372,12 @@ export type ScheduleJobPollSmtpInboxes = {
   data: Record<string, never>
 }
 
+/** Records connect-link expiry, delivers due link callbacks and drops links past retention. */
+export type ScheduleJobSweepConnectLinks = {
+  type: typeof ScheduleJobData.sweepConnectLinks
+  data: Record<string, never>
+}
+
 export type ScheduleJobScanAiHandoverBulkRuns = {
   type: typeof ScheduleJobData.scanAiHandoverBulkRuns
   data: Record<string, never>
@@ -336,11 +390,6 @@ export type ScheduleJobScanContactSyncRuns = {
 
 export type ScheduleJobReconcileMetaCatalogSyncs = {
   type: typeof ScheduleJobData.reconcileMetaCatalogSyncs
-  data: Record<string, never>
-}
-
-export type ScheduleJobReconcileMac = {
-  type: typeof ScheduleJobData.reconcileMac
   data: Record<string, never>
 }
 
@@ -400,6 +449,26 @@ export type ScheduleJobGoogleAdsHousekeeping = {
 
 export type ScheduleJobMetaCapiHousekeeping = {
   type: typeof ScheduleJobData.metaCapiHousekeeping
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionStatsRollup = {
+  type: typeof ScheduleJobData.conversionStatsRollup
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionHousekeeping = {
+  type: typeof ScheduleJobData.conversionHousekeeping
+  data: Record<string, never>
+}
+
+export type ScheduleJobConversionHistoryBackfill = {
+  type: typeof ScheduleJobData.conversionHistoryBackfill
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsConversionPendingRedrive = {
+  type: typeof ScheduleJobData.adsConversionPendingRedrive
   data: Record<string, never>
 }
 
@@ -561,10 +630,11 @@ export type ScheduleJobData =
   | ScheduleJobScanSmartDelay
   | ScheduleJobScanAppointmentReminders
   | ScheduleJobScanAbandonedCarts
+  | ScheduleJobRepairPendingAdClicks
   | ScheduleJobExpireUnpaidOrders
   | ScheduleJobSyncUserQuota
+  | ScheduleJobSyncDeploymentQuota
   | ScheduleJobReconcileTenants
-  | ScheduleJobReconcileMac
   | ScheduleJobMaintainMacPartitions
   | ScheduleJobMaintainLeaderboardPartitions
   | ScheduleJobMaintainChannelPostMetricPartitions
@@ -576,9 +646,14 @@ export type ScheduleJobData =
   | ScheduleJobRefreshSocialAccountTokens
   | ScheduleJobEnqueueSocialPostTargets
   | ScheduleJobRecoverSocialPostTargets
+  | ScheduleJobReconcileStaleAiMediaJobs
+  | ScheduleJobRequeueStuckMediaNormalize
+  | ScheduleJobScanAiSeriesRuns
+  | ScheduleJobExpireAiSeriesApprovals
   | ScheduleJobMaterializeSocialPostRecurrences
   | ScheduleJobScanSocialPostFeeds
   | ScheduleJobPollSmtpInboxes
+  | ScheduleJobSweepConnectLinks
   | ScheduleJobScanAiHandoverBulkRuns
   | ScheduleJobScanContactSyncRuns
   | ScheduleJobReconcileMetaCatalogSyncs
@@ -590,6 +665,10 @@ export type ScheduleJobData =
   | ScheduleJobClearExpiredSupportAccess
   | ScheduleJobGoogleAdsHousekeeping
   | ScheduleJobMetaCapiHousekeeping
+  | ScheduleJobConversionStatsRollup
+  | ScheduleJobConversionHousekeeping
+  | ScheduleJobConversionHistoryBackfill
+  | ScheduleJobAdsConversionPendingRedrive
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens

@@ -9,7 +9,10 @@ import { zodBigintAsString, zodBigintIdAsString } from "@chatbotx.io/utils"
 import z from "zod"
 import { inboxTeamResource } from "@/enterprise/features/inbox-teams/schema/resource"
 import { contactFilterCriteriaSchema } from "@/features/contact-filter/schema"
-import { contactInboxResource } from "@/features/contact-inboxes/schema/resource"
+import {
+  contactInboxLastMessageAt,
+  contactInboxResource,
+} from "@/features/contact-inboxes/schema/resource"
 import { conversationResource } from "@/features/conversations/schema/resource"
 import { inboxResource } from "@/features/inboxes/schema/resource"
 import { tagResource } from "@/features/tags/schema/resource"
@@ -201,11 +204,14 @@ export const contactTableRowResource = contactResource
   })
   .extend({
     contactInboxes: z.array(
-      contactInboxResource.pick({
-        channel: true,
-        source: true,
-        contactLastReadAt: true,
-      }),
+      contactInboxResource
+        .pick({
+          channel: true,
+          source: true,
+          contactLastReadAt: true,
+          inbox: true,
+        })
+        .extend({ lastMessageAt: contactInboxLastMessageAt }),
     ),
     conversation: conversationResource
       .pick({ id: true })
@@ -259,7 +265,7 @@ export const getContactRequest = z.object({
 })
 export type GetContactRequest = z.infer<typeof getContactRequest>
 
-/** A contact inbox's channel profile facts, read live like the profile system fields. */
+/** A contact inbox's channel profile facts: live for a channel read live (Instagram), else the stored values. */
 export const contactInboxProfileResource = contactInboxResource
   .pick({ followsBusiness: true, followerCount: true })
   .extend({ contactInboxId: zodBigintIdAsString() })
