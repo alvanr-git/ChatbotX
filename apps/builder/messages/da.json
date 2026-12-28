@@ -172,7 +172,10 @@
     "editSchedule": "Rediger tidsplan",
     "copyNamed": "Kopiér {name}",
     "showNamed": "Vis {name}",
-    "hideNamed": "Skjul {name}"
+    "hideNamed": "Skjul {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Du skal være super admin for arbejdsområdet for at gøre dette.",
@@ -917,7 +920,8 @@
       }
     },
     "restrictedFilterNote": "Denne målgruppe bruger betingelser, du ikke har tilladelse til at se, så du kan ikke gemme eller sende den. Bed en administrator af arbejdsområdet om at ændre den.",
-    "receiversUnavailable": "Antal er ikke tilgængeligt"
+    "receiversUnavailable": "Antal er ikke tilgængeligt",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -3794,7 +3798,8 @@
         "currencyRequired": "Indtast også valutaen",
         "valueRequired": "Indtast også værdien"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Rod --",
@@ -7579,7 +7584,8 @@
         "notFound": "Denne levering er ikke længere tilgængelig. Leveringer gemmes i 3 dage."
       }
     },
-    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret."
+    "editorDescription": "Vælg, hvilke hændelser der sendes, og hvorhen. Hver levering er signeret.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Indgangslinks",
@@ -8040,7 +8046,8 @@
         "uploaded": "Klar",
         "failed": "Mislykkedes"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8179,7 +8186,8 @@
     }
   },
   "triggers": {
-    "title": "Udløsere"
+    "title": "Udløsere",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "Brugere"
@@ -8268,11 +8276,13 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday",
-    "afterText": "Efter"
+    "afterText": "Efter",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Værktøjer",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

@@ -172,7 +172,10 @@
     "editSchedule": "تعديل الجدول",
     "copyNamed": "نسخ {name}",
     "showNamed": "إظهار {name}",
-    "hideNamed": "إخفاء {name}"
+    "hideNamed": "إخفاء {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "يجب أن تكون مسؤولًا فائقًا لمساحة العمل للقيام بذلك.",
@@ -917,7 +920,8 @@
       }
     },
     "restrictedFilterNote": "يستخدم هذا الجمهور شروطًا لا تملك إذن عرضها، لذا لا يمكنك حفظه أو إرساله. اطلب من مسؤول مساحة العمل تغييره.",
-    "receiversUnavailable": "العدد غير متاح"
+    "receiversUnavailable": "العدد غير متاح",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -4041,7 +4045,8 @@
         "currencyRequired": "أدخل العملة أيضًا",
         "valueRequired": "أدخل القيمة أيضًا"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- الجذر --",
@@ -7579,7 +7584,8 @@
         "notFound": "لم يعد هذا التسليم متاحًا. تُحفظ عمليات التسليم لمدة 3 أيام."
       }
     },
-    "editorDescription": "اختر الأحداث التي تُرسل وإلى أين. كل عملية تسليم موقّعة."
+    "editorDescription": "اختر الأحداث التي تُرسل وإلى أين. كل عملية تسليم موقّعة.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "روابط نقاط الدخول",
@@ -8040,7 +8046,8 @@
         "uploaded": "جاهز",
         "failed": "فشل"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8179,7 +8186,8 @@
     }
   },
   "triggers": {
-    "title": "المشغّلات"
+    "title": "المشغّلات",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "المستخدمون"
@@ -8268,11 +8276,13 @@
     "friday": "الجمعة",
     "saturday": "السبت",
     "sunday": "الأحد",
-    "afterText": "بعد"
+    "afterText": "بعد",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "الأدوات",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

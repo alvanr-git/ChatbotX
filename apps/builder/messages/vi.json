@@ -172,7 +172,10 @@
     "editSchedule": "Sửa lịch",
     "copyNamed": "Sao chép {name}",
     "showNamed": "Hiện {name}",
-    "hideNamed": "Ẩn {name}"
+    "hideNamed": "Ẩn {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này.",
@@ -959,7 +962,8 @@
       }
     },
     "restrictedFilterNote": "Tập đối tượng này dùng các điều kiện bạn không có quyền xem nên không thể lưu hoặc gửi. Hãy nhờ quản trị viên không gian làm việc thay đổi.",
-    "receiversUnavailable": "Không có số lượng"
+    "receiversUnavailable": "Không có số lượng",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -4083,7 +4087,8 @@
         "currencyRequired": "Nhập cả tiền tệ",
         "valueRequired": "Nhập cả giá trị"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Gốc --",
@@ -7641,7 +7646,8 @@
         "uploaded": "Sẵn sàng",
         "failed": "Thất bại"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -7784,7 +7790,8 @@
     }
   },
   "triggers": {
-    "title": "Kích hoạt"
+    "title": "Kích hoạt",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "appointments": {
     "title": "Cuộc hẹn",
@@ -7944,7 +7951,8 @@
         "notFound": "Lần gửi này không còn nữa. Lịch sử chỉ được giữ 3 ngày."
       }
     },
-    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký."
+    "editorDescription": "Chọn sự kiện và URL nhận dữ liệu. Mỗi lần gửi đều được ký.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Liên kết giới thiệu",
@@ -8355,11 +8363,13 @@
     "saturday": "Thứ Bảy",
     "sunday": "Chủ Nhật",
     "afterText": "Sau",
-    "title": "Chăm sóc"
+    "title": "Chăm sóc",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Công cụ",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "users": {
     "title": "Người dùng"

@@ -172,7 +172,10 @@
     "editSchedule": "Modifier le planning",
     "copyNamed": "Copier {name}",
     "showNamed": "Afficher {name}",
-    "hideNamed": "Masquer {name}"
+    "hideNamed": "Masquer {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Vous devez être super-administrateur de l’espace de travail pour effectuer cette action.",
@@ -917,7 +920,8 @@
       }
     },
     "restrictedFilterNote": "Cette audience utilise des conditions que vous n'avez pas l'autorisation d'afficher ; vous ne pouvez donc ni l'enregistrer ni l'envoyer. Demandez à un administrateur de l'espace de travail de la modifier.",
-    "receiversUnavailable": "Nombre indisponible"
+    "receiversUnavailable": "Nombre indisponible",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -3794,7 +3798,8 @@
         "currencyRequired": "Saisissez aussi la devise",
         "valueRequired": "Saisissez aussi la valeur"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Racine --",
@@ -7579,7 +7584,8 @@
         "notFound": "Cette livraison n'est plus disponible. Les livraisons sont conservées pendant 3 jours."
       }
     },
-    "editorDescription": "Choisissez les événements envoyés et où ils le sont. Chaque livraison est signée."
+    "editorDescription": "Choisissez les événements envoyés et où ils le sont. Chaque livraison est signée.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Liens de point d’entrée",
@@ -8040,7 +8046,8 @@
         "uploaded": "Prêt",
         "failed": "Échec"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8179,7 +8186,8 @@
     }
   },
   "triggers": {
-    "title": "Déclencheurs"
+    "title": "Déclencheurs",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "Utilisateurs"
@@ -8268,11 +8276,13 @@
     "friday": "Vendredi",
     "saturday": "Samedi",
     "sunday": "Dimanche",
-    "afterText": "Après"
+    "afterText": "Après",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Outils",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

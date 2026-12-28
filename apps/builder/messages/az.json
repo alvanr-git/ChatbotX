@@ -172,7 +172,10 @@
     "editSchedule": "Cədvəli redaktə et",
     "copyNamed": "{name} kopyala",
     "showNamed": "{name} göstər",
-    "hideNamed": "{name} gizlət"
+    "hideNamed": "{name} gizlət",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Bunu etmək üçün iş sahəsinin super administratoru olmalısınız.",
@@ -959,7 +962,8 @@
       }
     },
     "restrictedFilterNote": "Bu auditoriya görməyə icazəniz olmayan şərtlərdən istifadə edir, ona görə də onu saxlaya və ya göndərə bilməzsiniz. İş sahəsinin adminindən dəyişməsini xahiş edin.",
-    "receiversUnavailable": "Say əlçatan deyil"
+    "receiversUnavailable": "Say əlçatan deyil",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -4779,7 +4783,8 @@
         "currencyRequired": "Valyutanı da daxil edin",
         "valueRequired": "Dəyəri də daxil edin"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Kök --",
@@ -8317,7 +8322,8 @@
         "notFound": "Bu çatdırılma artıq əlçatan deyil. Çatdırılmalar 3 gün saxlanılır."
       }
     },
-    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır."
+    "editorDescription": "Hansı hadisələrin hara göndərildiyini seçin. Hər çatdırılma imzalanır.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Giriş nöqtəsi keçidləri",
@@ -8778,7 +8784,8 @@
         "uploaded": "Hazırdır",
         "failed": "Uğursuz oldu"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8917,7 +8924,8 @@
     }
   },
   "triggers": {
-    "title": "Tətikləyicilər"
+    "title": "Tətikləyicilər",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "appointments": {
     "title": "Görüşlər",
@@ -9058,11 +9066,13 @@
     "friday": "Cümə",
     "saturday": "Şənbə",
     "sunday": "Bazar",
-    "afterText": "Sonra"
+    "afterText": "Sonra",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Alətlər",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

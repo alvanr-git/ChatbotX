@@ -2402,7 +2402,10 @@
     "editSchedule": "編輯排程",
     "copyNamed": "複製{name}",
     "showNamed": "顯示{name}",
-    "hideNamed": "隱藏{name}"
+    "hideNamed": "隱藏{name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "您需要是工作區的超級管理員才能執行此操作。",
@@ -3058,7 +3061,8 @@
       }
     },
     "restrictedFilterNote": "此受眾使用了你無權檢視的條件，因此無法儲存或傳送。請聯絡工作區管理員進行變更。",
-    "receiversUnavailable": "數量無法使用"
+    "receiversUnavailable": "數量無法使用",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -4397,7 +4401,8 @@
         "currencyRequired": "請同時填寫貨幣",
         "valueRequired": "請同時填寫金額"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- 根目錄 --",
@@ -7625,7 +7630,8 @@
         "notFound": "此投遞已不可用。投遞記錄保留 3 天。"
       }
     },
-    "editorDescription": "選擇要傳送哪些事件以及傳送到哪裡。每次投遞都會簽章。"
+    "editorDescription": "選擇要傳送哪些事件以及傳送到哪裡。每次投遞都會簽章。",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "入口點連結",
@@ -8086,7 +8092,8 @@
         "uploaded": "已就緒",
         "failed": "失敗"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8225,7 +8232,8 @@
     }
   },
   "triggers": {
-    "title": "觸發器"
+    "title": "觸發器",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "使用者"
@@ -8314,11 +8322,13 @@
     "friday": "週五",
     "saturday": "星期六",
     "sunday": "週日",
-    "afterText": "之後"
+    "afterText": "之後",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "工具",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

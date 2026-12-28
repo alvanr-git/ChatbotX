@@ -172,7 +172,10 @@
     "editSchedule": "ערוך לוח זמנים",
     "copyNamed": "העתק {name}",
     "showNamed": "הצג {name}",
-    "hideNamed": "הסתר {name}"
+    "hideNamed": "הסתר {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו.",
@@ -1175,7 +1178,8 @@
         "currencyRequired": "הזן גם את המטבע",
         "valueRequired": "הזן גם את הערך"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- ראשי --",
@@ -4960,7 +4964,8 @@
         "notFound": "המשלוח הזה אינו זמין עוד. משלוחים נשמרים למשך 3 ימים."
       }
     },
-    "editorDescription": "בחר אילו אירועים נשלחים ולאן. כל משלוח נחתם."
+    "editorDescription": "בחר אילו אירועים נשלחים ולאן. כל משלוח נחתם.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "קישורים לנקודות כניסה",
@@ -5421,7 +5426,8 @@
         "uploaded": "מוכן",
         "failed": "נכשל"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -5560,7 +5566,8 @@
     }
   },
   "triggers": {
-    "title": "גורמים מפעילים"
+    "title": "גורמים מפעילים",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "משתמשים"
@@ -5649,11 +5656,13 @@
     "friday": "יום שישי",
     "saturday": "שבת",
     "sunday": "יום ראשון",
-    "afterText": "אחרי"
+    "afterText": "אחרי",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "כלים",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",
@@ -11005,7 +11014,8 @@
       }
     },
     "restrictedFilterNote": "קהל זה משתמש בתנאים שאין לך הרשאה להציג, ולכן אי אפשר לשמור או לשלוח אותו. בקש ממנהל סביבת העבודה לשנות אותו.",
-    "receiversUnavailable": "הספירה אינה זמינה"
+    "receiversUnavailable": "הספירה אינה זמינה",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {

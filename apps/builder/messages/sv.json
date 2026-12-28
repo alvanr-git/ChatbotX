@@ -176,7 +176,10 @@
     "editSchedule": "Redigera schema",
     "copyNamed": "Kopiera {name}",
     "showNamed": "Visa {name}",
-    "hideNamed": "Dölj {name}"
+    "hideNamed": "Dölj {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta.",
@@ -997,7 +1000,8 @@
       }
     },
     "restrictedFilterNote": "Den här målgruppen använder villkor som du inte har behörighet att se, så du kan inte spara eller skicka den. Be en administratör för arbetsytan att ändra den.",
-    "receiversUnavailable": "Antalet är inte tillgängligt"
+    "receiversUnavailable": "Antalet är inte tillgängligt",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -1752,7 +1756,8 @@
         "uploaded": "Klar",
         "failed": "Misslyckades"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -5774,7 +5779,8 @@
         "currencyRequired": "Ange även valutan",
         "valueRequired": "Ange även värdet"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Rot --",
@@ -9656,7 +9662,8 @@
       "exception": "Valideringsfel",
       "nameExists": "Sekvensnamnet finns redan"
     },
-    "wednesday": "Onsdag"
+    "wednesday": "Onsdag",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "settings": {
     "agents": {
@@ -10160,7 +10167,8 @@
   },
   "tools": {
     "title": "Verktyg",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "trigger": {
     "actions": {
@@ -10247,7 +10255,8 @@
     "when": "När detta händer"
   },
   "triggers": {
-    "title": "Utlösare"
+    "title": "Utlösare",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "unsubscribePage": {
     "description": "Du kommer inte längre att få e-post från den här avsändaren.",
@@ -10541,7 +10550,8 @@
         "notFound": "Den här leveransen är inte längre tillgänglig. Leveranser sparas i 3 dagar."
       }
     },
-    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras."
+    "editorDescription": "Välj vilka händelser som skickas och vart. Varje leverans signeras.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "whatsapp": {
     "accountHealths": {

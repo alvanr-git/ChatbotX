@@ -176,7 +176,10 @@
     "editSchedule": "编辑计划",
     "copyNamed": "复制{name}",
     "showNamed": "显示{name}",
-    "hideNamed": "隐藏{name}"
+    "hideNamed": "隐藏{name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "activeCampaign": {
     "automations": {
@@ -1842,7 +1845,8 @@
       }
     },
     "restrictedFilterNote": "此受众使用了你无权查看的条件，因此无法保存或发送。请联系工作区管理员进行更改。",
-    "receiversUnavailable": "数量不可用"
+    "receiversUnavailable": "数量不可用",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -2597,7 +2601,8 @@
         "uploaded": "已就绪",
         "failed": "失败"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -5774,7 +5779,8 @@
         "currencyRequired": "请同时填写货币",
         "valueRequired": "请同时填写金额"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- 根目录 --",
@@ -9656,7 +9662,8 @@
       "exception": "验证异常",
       "nameExists": "串行名称已存在"
     },
-    "wednesday": "星期三"
+    "wednesday": "星期三",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "settings": {
     "agents": {
@@ -10160,7 +10167,8 @@
   },
   "tools": {
     "title": "工具",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "trigger": {
     "actions": {
@@ -10247,7 +10255,8 @@
     "when": "当发生这种情况时"
   },
   "triggers": {
-    "title": "触发器"
+    "title": "触发器",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "unsubscribePage": {
     "description": "您将不会再收到来自该寄件者的电子邮件。",
@@ -10541,7 +10550,8 @@
         "notFound": "此投递已不可用。投递记录保留 3 天。"
       }
     },
-    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。"
+    "editorDescription": "选择发送哪些事件以及发送到哪里。每次投递都会签名。",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "whatsapp": {
     "accountHealths": {

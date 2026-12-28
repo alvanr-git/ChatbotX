@@ -172,7 +172,10 @@
     "editSchedule": "Ubah jadwal",
     "copyNamed": "Salin {name}",
     "showNamed": "Tampilkan {name}",
-    "hideNamed": "Sembunyikan {name}"
+    "hideNamed": "Sembunyikan {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini.",
@@ -917,7 +920,8 @@
       }
     },
     "restrictedFilterNote": "Audiens ini menggunakan kondisi yang tidak boleh Anda lihat, sehingga Anda tidak dapat menyimpan atau mengirimnya. Minta admin ruang kerja untuk mengubahnya.",
-    "receiversUnavailable": "Jumlah tidak tersedia"
+    "receiversUnavailable": "Jumlah tidak tersedia",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -3794,7 +3798,8 @@
         "currencyRequired": "Masukkan juga mata uangnya",
         "valueRequired": "Masukkan juga nilainya"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Root --",
@@ -7579,7 +7584,8 @@
         "notFound": "Pengiriman ini tidak tersedia lagi. Pengiriman disimpan selama 3 hari."
       }
     },
-    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani."
+    "editorDescription": "Pilih peristiwa yang dikirim dan ke mana. Setiap pengiriman ditandatangani.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Tautan Titik Masuk",
@@ -8040,7 +8046,8 @@
         "uploaded": "Siap",
         "failed": "Gagal"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8179,7 +8186,8 @@
     }
   },
   "triggers": {
-    "title": "Pemicu"
+    "title": "Pemicu",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "Pengguna"
@@ -8268,11 +8276,13 @@
     "friday": "Jumat",
     "saturday": "Sabtu",
     "sunday": "Minggu",
-    "afterText": "Setelah"
+    "afterText": "Setelah",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Alat",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",

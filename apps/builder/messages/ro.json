@@ -591,7 +591,8 @@
         "currencyRequired": "Introdu și moneda",
         "valueRequired": "Introdu și valoarea"
       }
-    }
+    },
+    "description": "Build and manage interactive chatbot conversational flows, automated logic, and visual step sequences."
   },
   "folders": {
     "rootOption": "-- Rădăcină --",
@@ -2398,7 +2399,10 @@
     "editSchedule": "Editează programarea",
     "copyNamed": "Copiază {name}",
     "showNamed": "Afișează {name}",
-    "hideNamed": "Ascunde {name}"
+    "hideNamed": "Ascunde {name}",
+    "checkDmsAndComments": "Check for DMs & Comments",
+    "checkingDmsAndComments": "Checking for new DMs and comments...",
+    "checkDmsAndCommentsError": "Failed to check for new DMs and comments."
   },
   "errors": {
     "superAdminRequired": "Trebuie să fii superadministrator al spațiului de lucru pentru a face acest lucru.",
@@ -3054,7 +3058,8 @@
       }
     },
     "restrictedFilterNote": "Acest public folosește condiții pe care nu aveți permisiunea să le vedeți, deci nu îl puteți salva sau trimite. Cereți unui administrator al spațiului de lucru să îl modifice.",
-    "receiversUnavailable": "Numărul nu este disponibil"
+    "receiversUnavailable": "Numărul nu este disponibil",
+    "description": "Create, manage, and schedule bulk outbound campaigns to targeted contact segments across your channels."
   },
   "commentAutomation": {
     "stats": {
@@ -7579,7 +7584,8 @@
         "notFound": "Această livrare nu mai este disponibilă. Livrările sunt păstrate 3 zile."
       }
     },
-    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată."
+    "editorDescription": "Alege ce evenimente sunt trimise și unde. Fiecare livrare este semnată.",
+    "description": "Set up HTTP webhooks to broadcast real-time workspace event payloads to external servers and third-party tools."
   },
   "reflinks": {
     "title": "Linkuri de intrare",
@@ -8040,7 +8046,8 @@
         "uploaded": "Gata",
         "failed": "Eșuat"
       }
-    }
+    },
+    "description": "View and manage your subscriber contacts, custom field values, assigned tags, and interaction histories."
   },
   "contactScan": {
     "menu": {
@@ -8179,7 +8186,8 @@
     }
   },
   "triggers": {
-    "title": "Declanșatoare"
+    "title": "Declanșatoare",
+    "description": "Configure event-driven automation rules to trigger flows when specific user actions or system events occur."
   },
   "users": {
     "title": "Utilizatori"
@@ -8268,11 +8276,13 @@
     "friday": "Vineri",
     "saturday": "Sâmbătă",
     "sunday": "Duminică",
-    "afterText": "După"
+    "afterText": "După",
+    "description": "Design multi-step drip messaging series and timed follow-ups for automated subscriber onboarding and nurturing."
   },
   "tools": {
     "title": "Instrumente",
-    "beta": "Beta"
+    "beta": "Beta",
+    "description": "Access growth, acquisition, and utility tools including Reflinks, QR Code Generators, Webchat Widgets, and Magic Links."
   },
   "aiProviders": {
     "openai": "OpenAI",
