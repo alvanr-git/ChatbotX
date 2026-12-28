@@ -671,6 +671,9 @@ describe("retryDraft — a partnership ad resumes through the partnership steps"
     mocks.claimForRetry.mockResolvedValue(record)
     accumulateCreateProgress(record)
     mocks.runAction.mockImplementation((action: string) => {
+      if (action === "listGrantedPermissions") {
+        return ["instagram_branded_content_ads_brand", "business_management"]
+      }
       if (action === "createPartnershipAdSet") {
         return { id: "adset_1" }
       }
@@ -689,6 +692,7 @@ describe("retryDraft — a partnership ad resumes through the partnership steps"
     })
 
     expect(mocks.runAction.mock.calls.map((call) => call[0])).toEqual([
+      "listGrantedPermissions",
       "createPartnershipAdSet",
       "createPartnershipAdCreative",
       "createMessagingAd",
@@ -1110,6 +1114,29 @@ describe("deleteOperation — stored-image cleanup", () => {
         cleanupError: expect.stringContaining("image("),
       }),
     )
+  })
+
+  test("keeps why the create failed: the delete writes only the publish state", async () => {
+    const record = storedImageRecord({
+      metaCampaignId: "camp_1",
+      lastError: "Meta: the ad account has no payment method.",
+    })
+    mocks.findByIdForWorkspace.mockResolvedValue(record)
+    mocks.updatePublishState.mockImplementation((input) =>
+      Promise.resolve({ ...record, ...input }),
+    )
+    mocks.runAction.mockResolvedValue(undefined)
+
+    await messagingAdCampaignService.deleteOperation({
+      workspaceId: "ws_1",
+      operationId: "op_1",
+    })
+
+    for (const [input] of mocks.updatePublishState.mock.calls) {
+      expect(input).toMatchObject({
+        lastError: "Meta: the ad account has no payment method.",
+      })
+    }
   })
 
   test("never touches storage for a legacy imageHash record", async () => {

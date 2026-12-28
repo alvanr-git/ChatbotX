@@ -1,5 +1,7 @@
 import { automatedResponseService } from "@chatbotx.io/automated-response"
 import {
+  type AdsAttributionHints,
+  adsAttributionHints,
   adsConversionService,
   appointmentService,
   buildContext,
@@ -13,7 +15,9 @@ import {
   contactInboxService,
   contactService,
   conversationService,
+  enqueueAdsAttributionRecountForTouches,
   getContactInboxIdentityConflictConstraint,
+  hasMessageWebhookSubscribers,
   hasOnDemandProfileApi,
   hasRealAvatar,
   isUnpromotedStandbyCopy,
@@ -45,6 +49,7 @@ import {
 } from "@chatbotx.io/business/contact-locale"
 import { isInboundConversationMessage } from "@chatbotx.io/business/contact-profile-rules"
 import { toContactInfoCaptureTypes } from "@chatbotx.io/business/detect-contact-info"
+import { decodeTrackingLinkRef } from "@chatbotx.io/business/referral"
 import { and, db, eq } from "@chatbotx.io/database/client"
 import {
   type ChannelType,
@@ -193,6 +198,7 @@ import {
   emitStoredCommerceEvent,
   enrichInboundCommerce,
 } from "./inbound-commerce"
+import { buildInboundWebhookEvent } from "./inbound-webhook-event"
 import { applyIncomingTextUpdate } from "./incoming-message-change"
 import {
   awardCommentLeaderboard,
@@ -348,6 +354,8 @@ const isThirdPartyEcho = (props: {
 type ReceiveMessageProps = IntegrationJobReceiveMessage["data"] & {
   parsedMessage?: ReceivedMessageResult
   smtpRouteLocked?: boolean
+  /** BullMQ is running the job again (a failed attempt or a crash): see `buildInboundWebhookEvent`. */
+  isJobRetry?: boolean
 }
 
 export const receiveMessage = async (
@@ -397,6 +405,13 @@ export const receiveMessage = async (
    * skips the `isNew`-gated work a retry can no longer reach.
    */
   recordConversionOccurrences: () => Promise<void>
+  /**
+   * The message's outbound webhook event (`message_received`, or `message_sent`
+   * for an external echo). Run it right after `recordConversionOccurrences`, as
+   * the very last step, for the same reason; it throws for a received message
+   * so the job retries.
+   */
+  recordWebhookEvent: () => Promise<void>
 } | null> => {
   setWebhookExecutionContext({ source: "webhook" })
 
@@ -606,6 +621,17 @@ export const receiveMessage = async (
       })
     : null
   const tapButtonLabel = postbackButtonLabel ?? stepInputSkipLabel
+  // D3: a tap on a visible flow button is announced as `button_reply` with its
+  // label only. Skip taps, contact hints and appointment cancels stay text.
+  const isVisibleTap =
+    (postbackAction || quickReplyAction) &&
+    !appointmentCancelToken &&
+    !isValueQuickReply
+  const tapTitle = isVisibleTap
+    ? postbackButtonLabel ||
+      parsedMessage.buttonTitle ||
+      (quickReplyAction ? rawIncomingMessage?.text : null)
+    : null
   // A new contact's click was already read and saved while creating it; an
   // existing contact's is looked up here (gated, best effort, saved by itself).
   if (!isNewContact && rawIncomingMessage) {
@@ -681,6 +707,7 @@ export const receiveMessage = async (
   let welcomeFlowStarted = false
   let standbyCopy: MessageWithAttachments | null = null
   let recordConversionOccurrences = async (): Promise<void> => undefined
+  let recordWebhookEvent = async (): Promise<void> => undefined
   // A routing delivery can carry an ownership observation with NO persistable
   // message (e.g. a Messenger standby postback without a message id). The
   // message-coupled recording below never runs for it, so record the
@@ -752,20 +779,35 @@ export const receiveMessage = async (
         })
       : false
 
-    const { message: newMessage, isNew: isNewMessage } =
-      await saveAndBroadcastMessage({
-        inbox,
-        contactInbox,
-        conversation,
-        incomingMessage,
-        storageUrl,
-        // A Business-AI (Meta AI) reply on standby keeps the conversation
-        // unread so a human agent monitors the AI (Integration Guide §5.3).
-        keepUnread: threadControl?.ownerRole === "ai_agent",
-        echoOrigin: parsedMessage.echoOrigin,
-        contactInfoCaptureTypes,
-        ...systemFieldUpdates,
-      })
+    const {
+      message: newMessage,
+      isNew: isNewMessage,
+      isExternalEcho,
+    } = await saveAndBroadcastMessage({
+      inbox,
+      contactInbox,
+      conversation,
+      incomingMessage,
+      storageUrl,
+      // A Business-AI (Meta AI) reply on standby keeps the conversation
+      // unread so a human agent monitors the AI (Integration Guide §5.3).
+      keepUnread: threadControl?.ownerRole === "ai_agent",
+      echoOrigin: parsedMessage.echoOrigin,
+      contactInfoCaptureTypes,
+      ...systemFieldUpdates,
+    })
+
+    recordWebhookEvent = buildInboundWebhookEvent({
+      inbox,
+      contactInbox,
+      conversation,
+      incomingMessage,
+      message: newMessage,
+      isNew: isNewMessage,
+      isJobRetry: props.isJobRetry ?? false,
+      isExternalEcho,
+      tap: tapTitle ? { title: tapTitle } : undefined,
+    })
 
     // The live touch only runs for a new message, so a stored one (redelivery,
     // or a retry after a worker stopped) logs it here. Deduplicated by the
@@ -1208,6 +1250,7 @@ export const receiveMessage = async (
   // lost forever and `runRef` below would run without the persisted
   // referral. The jsonb merge is idempotent, so a retry is safe.
   if (!incomingMessage && parsedMessage.referral) {
+    let adActivity: { occurredAt: Date }[] = []
     await contactInboxService.updateTracking({
       contactInboxId: contactInbox.id,
       contactId: contactInbox.contactId,
@@ -1220,6 +1263,16 @@ export const receiveMessage = async (
             eventKey: String(parsedMessage.occurredAt.getTime()),
           }
         : undefined,
+      onAdActivity: (entries) => {
+        adActivity = entries
+      },
+    })
+    // The touches are committed: messages they can now be credited to are re-derived.
+    await enqueueAdsAttributionRecountForTouches({
+      workspaceId: inbox.workspaceId,
+      contactId: contactInbox.contactId,
+      contactInboxId: contactInbox.id,
+      touches: adActivity,
     })
   }
 
@@ -1235,7 +1288,13 @@ export const receiveMessage = async (
     contactInbox: { id: contactInbox.id, contactId: contactInbox.contactId },
   })
 
-  if (ref && canAutomate) {
+  // A tracking-link ref only logs the ad click (no flow runs), so it is not an
+  // automation: a standby copy or an SMS keyword still counts the click. The
+  // workspace must still be active, as for every other write of this job.
+  if (
+    ref &&
+    (canAutomate || (isWorkspaceActive && decodeTrackingLinkRef(ref) !== null))
+  ) {
     await integrationQueue.add(
       IntegrationJobAction.runRef,
       {
@@ -1246,6 +1305,11 @@ export const receiveMessage = async (
           ref,
           messageId: createdMessage?.id,
           isNewContact,
+          occurredAt: (
+            createdMessage?.createdAt ??
+            parsedMessage.occurredAt ??
+            new Date()
+          ).toISOString(),
         },
       },
       getAdRefJobOptions({
@@ -1288,6 +1352,7 @@ export const receiveMessage = async (
     standbyCopy,
     aiReplyWatchOutcome: contactInbox.aiReplyWatchOutcome ?? null,
     recordConversionOccurrences,
+    recordWebhookEvent,
   }
 }
 
@@ -1504,6 +1569,8 @@ type SavedMessage = MessageWithAttachments
 type SaveMessageResult = {
   message: SavedMessage
   isNew: boolean
+  /** A new echo of a send made outside ChatbotX: our own-send matching ran and found nothing (a failed match is never one). */
+  isExternalEcho: boolean
 }
 
 export type SaveAndBroadcastMessageProps = {
@@ -1641,7 +1708,7 @@ const upsertMessage = async ({
   repository: IMessageRepository
   messageInput: MessageInput
   attachmentInputs: AttachmentInputs
-}): Promise<SaveMessageResult> => {
+}): Promise<Omit<SaveMessageResult, "isExternalEcho">> => {
   if (attachmentInputs.length > 0) {
     const { result: message, isNew } =
       await repository.createOrUpdateWithAttachments(
@@ -1694,6 +1761,7 @@ const emitMessageReceived = ({
   isFirstIncomingMessage,
   contactInfoCaptureTypes,
   conversationCreatedAt,
+  adsAttributionHints,
 }: {
   inbox: InboxModel
   contactInbox: ContactInboxModel
@@ -1703,6 +1771,7 @@ const emitMessageReceived = ({
   isFirstIncomingMessage: boolean
   contactInfoCaptureTypes?: ContactInfoCaptureInfoType[]
   conversationCreatedAt: Date
+  adsAttributionHints: AdsAttributionHints
 }): void => {
   emit(messageEventTypeSchema.enum["message:received"], {
     workspaceId: inbox.workspaceId,
@@ -1716,6 +1785,7 @@ const emitMessageReceived = ({
     origin: inbound ? "inbound" : undefined,
     messageId: message.id,
     isFirstIncomingMessage,
+    ...adsAttributionHints,
     contactInfoCapture:
       inbound && contactInfoCaptureTypes?.length
         ? {
@@ -1761,6 +1831,28 @@ const recordInboundReplyOccurrence = async (props: {
         before: message,
         conversationId: message.conversationId,
       })),
+  })
+}
+
+/**
+ * The ad attribution hints of a stored contact message. `contactInbox` is the
+ * snapshot loaded before this message was recorded, so its last incoming time
+ * is the one before this message. Comments and our own sends carry none.
+ */
+const resolveAdsAttributionHints = (props: {
+  contactInbox: ContactInboxModel
+  incomingMessage: IncomingMessage
+  message: SavedMessage
+  infoTypes: ContactInfoCaptureInfoType[] | undefined
+}): AdsAttributionHints => {
+  const { contactInbox, incomingMessage, message, infoTypes } = props
+  if (!isInboundConversationMessage(incomingMessage)) {
+    return {}
+  }
+  return adsAttributionHints({
+    lastIncomingMessageAt: contactInbox.lastIncomingMessageAt,
+    messageCreatedAt: message.createdAt,
+    infoTypes,
   })
 }
 
@@ -1865,6 +1957,12 @@ const persistMessage = async (
 
   if (isNew) {
     emitMessageReceived({
+      adsAttributionHints: resolveAdsAttributionHints({
+        contactInbox,
+        incomingMessage,
+        message,
+        infoTypes: props.contactInfoCaptureTypes,
+      }),
       inbox,
       contactInbox,
       conversationId: conversation.id,
@@ -1876,7 +1974,46 @@ const persistMessage = async (
     })
   }
 
-  return { message, isNew }
+  return {
+    message,
+    isNew,
+    isExternalEcho:
+      isNew &&
+      isOutgoingDirectMessageEcho &&
+      !isOwnSendEcho &&
+      canMarkReadByEcho &&
+      (await isConfirmedExternalEcho({ inbox, conversation, message })),
+  }
+}
+
+/**
+ * A new outgoing echo the strict own-send match did not claim may still be a
+ * send of ours whose row already holds its provider id (a TikTok private
+ * reply), so the broad text match must clear it too. Read only when a webhook
+ * listens to `message_sent`; any failure counts as "not external" (a missing
+ * echo is better than a duplicate).
+ */
+const isConfirmedExternalEcho = async (props: {
+  inbox: Pick<InboxModel, "id" | "workspaceId">
+  conversation: ConversationModel
+  message: MessageWithAttachments
+}): Promise<boolean> => {
+  const { inbox, conversation, message } = props
+  try {
+    return (
+      (await hasMessageWebhookSubscribers(
+        inbox.workspaceId,
+        "sent",
+        inbox.id,
+      )) && !(await isEchoOfOwnSend({ conversation, message }))
+    )
+  } catch (err) {
+    logger.warn(
+      { err, workspaceId: inbox.workspaceId, messageId: message.id },
+      "Unable to confirm an echo is not our own send; not announcing it",
+    )
+    return false
+  }
 }
 
 const smtpRouteLockKey = async (inboxId: string, sourceAddress: string) => {
@@ -3792,6 +3929,7 @@ const createNewContactAndContactInbox = async (props: {
   // `referral` belongs on the ContactInbox, never on the Contact row.
   const {
     referral: _incomingReferral,
+    trackingLinkRef: _incomingTrackingLinkRef,
     profileSnapshot: incomingSnapshot,
     ...incomingContactFields
   } = incomingContact
@@ -3812,6 +3950,7 @@ const createNewContactAndContactInbox = async (props: {
   // Attribution the channel can only read through this profile call (Zalo
   // `dynamic_param`): stored on the ContactInbox, never on the Contact.
   let lookupReferral: MessageReferral | null = null
+  let lookupTrackingLinkRef: string | null = null
   let isProfileLookedUp = false
   if (hasOnDemandProfileApi(inbox.channel as ChannelType)) {
     const integrationType =
@@ -3844,11 +3983,13 @@ const createNewContactAndContactInbox = async (props: {
         const {
           profileSnapshot: resolvedProfileSnapshot,
           referral: resolvedReferral,
+          trackingLinkRef: resolvedTrackingLinkRef,
           ...profile
         } = userProfile
         profileSnapshot = resolvedProfileSnapshot
         snapshotObservedAt = lookupStartedAt
         lookupReferral = resolvedReferral ?? null
+        lookupTrackingLinkRef = resolvedTrackingLinkRef ?? null
         isProfileLookedUp = true
         // The independent profile lookup can fail while the snapshot (which also
         // carries the handle) succeeds, so fall back to it.
@@ -4036,6 +4177,7 @@ const createNewContactAndContactInbox = async (props: {
       inbox,
       contactInbox,
       referral: lookupReferral,
+      trackingLinkRef: lookupTrackingLinkRef,
     })
   }
 

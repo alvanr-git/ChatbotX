@@ -1,6 +1,11 @@
 import { accountApiTokenRelations } from "./account-api-token"
+import { adsAdOwnershipRelations } from "./ads-ad-ownership"
 import { adsConversionEventRelations } from "./ads-conversion-event"
 import { adsConversionRuleRelations } from "./ads-conversion-rule"
+import { adsSettingsRelations } from "./ads-settings"
+import { adsTrackingLinkRelations } from "./ads-tracking-link"
+import { adsViewPreferenceRelations } from "./ads-view-preference"
+import { advertisingInventoryRelations } from "./advertising-inventory"
 import { aiAgentRelations } from "./ai-agent"
 import { aiConversationSourceRelations } from "./ai-conversation-source"
 import { aiEmbeddingRelations } from "./ai-embedding"
@@ -145,6 +150,7 @@ import { integrationTelegramRelations } from "./integration-telegram"
 import { integrationThreadsRelations } from "./integration-threads"
 import { integrationTiktokRelations } from "./integration-tiktok"
 import { integrationTiktokAdsRelations } from "./integration-tiktok-ads"
+import { integrationTiktokPersonalRelations } from "./integration-tiktok-personal"
 import { integrationVoiceRelations } from "./integration-voice"
 import { integrationWebchatRelations } from "./integration-webchat"
 import { integrationWhatsappRelations } from "./integration-whatsapp"
@@ -179,6 +185,9 @@ import { oauthResourceRelations } from "./oauth-resource"
 import { pendingAdClickRelations } from "./pending-ad-click"
 import { pipelineRelations } from "./pipeline"
 import { placeNearMeRelations } from "./place-near-me"
+import { platformAiChargeRelations } from "./platform-ai-charge"
+import { platformAiModelRelations } from "./platform-ai-model"
+import { platformAiProviderRelations } from "./platform-ai-provider"
 import { pollRelations } from "./poll"
 import { postTopicRelations } from "./post-topic"
 import { productRelations } from "./product"
@@ -310,6 +319,9 @@ export const relations = {
   ...tenantDefaultTemplateEventRelations,
   ...tenantHelpItemRelations,
   ...platformCredentialRelations,
+  ...platformAiChargeRelations,
+  ...platformAiModelRelations,
+  ...platformAiProviderRelations,
   ...userQuotaRelations,
   ...workspaceUsageRelations,
   ...contactCustomFieldRelations,
@@ -341,6 +353,7 @@ export const relations = {
   ...integrationWebchatRelations,
   ...integrationZaloRelations,
   ...integrationZaloPersonalRelations,
+  ...integrationTiktokPersonalRelations,
   ...integrationLineRelations,
   ...invitationRelations,
   ...emailTopicRelations,
@@ -383,6 +396,11 @@ export const relations = {
   ...aiEmbeddingRelations,
   ...integrationGoogleAdsRelations,
   ...googleAdsConversionEventRelations,
+  ...adsAdOwnershipRelations,
+  ...adsSettingsRelations,
+  ...advertisingInventoryRelations,
+  ...adsTrackingLinkRelations,
+  ...adsViewPreferenceRelations,
   ...googleAdsSettingsRelations,
   ...tiktokEventsRelations,
   ...integrationGoogleCalendarRelations,

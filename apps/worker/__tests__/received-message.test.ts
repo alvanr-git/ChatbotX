@@ -337,10 +337,22 @@ const mockFindMessageWithAttachments = vi.hoisted(() =>
   vi.fn(async (_params: unknown): Promise<unknown> => null),
 )
 
+const mockHasSubscribers = vi.hoisted(() => vi.fn().mockResolvedValue(false))
+const mockRecordWebhookBestEffort = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+const mockRecordWebhookStrict = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
+
 const mockRecordReplyOccurrence = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
 const mockHasIncomingBefore = vi.hoisted(() => vi.fn())
+const mockAdsAttributionHints = vi.hoisted(() => vi.fn())
+const mockEnqueueAdsRecount = vi.hoisted(() =>
+  vi.fn().mockResolvedValue(undefined),
+)
 const mockEmitChannelOrderCreated = vi.hoisted(() =>
   vi.fn(async (..._args: unknown[]): Promise<void> => undefined),
 )
@@ -349,6 +361,12 @@ const mockRecordContactActivity = vi.hoisted(() =>
 )
 
 vi.mock("@chatbotx.io/business", () => ({
+  adsAttributionHints: mockAdsAttributionHints,
+  enqueueAdsAttributionRecountForTouches: mockEnqueueAdsRecount,
+  isAdsAttributionEnabled: () => true,
+  hasMessageWebhookSubscribers: mockHasSubscribers,
+  recordMessageWebhookEvent: mockRecordWebhookStrict,
+  recordMessageWebhookEventBestEffort: mockRecordWebhookBestEffort,
   adsConversionService: {
     recordReplyOccurrence: mockRecordReplyOccurrence,
   },
@@ -1411,6 +1429,52 @@ describe("receiveMessage — message repository branch", () => {
       )
     })
 
+    test("asks for a recount from the stored touch time after a referral-only touch", async () => {
+      const occurredAt = new Date("2026-10-20T08:00:00.000Z")
+      const clickedAt = new Date("2026-10-19T08:00:00.000Z")
+      mockRunChannelHandler.mockResolvedValue({
+        message: null,
+        contact: { sourceId: "psid-123" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        referral: googleReferral,
+        occurredAt,
+      })
+      mockUpdateTracking.mockImplementationOnce(
+        (props: { onAdActivity?: (entries: unknown[]) => void }) => {
+          props.onAdActivity?.([{ occurredAt: clickedAt }])
+          return Promise.resolve(null)
+        },
+      )
+
+      await receiveMessage(baseProps)
+
+      expect(mockEnqueueAdsRecount).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        contactId: "contact-1",
+        contactInboxId: "ci-1",
+        touches: [{ occurredAt: clickedAt }],
+      })
+    })
+
+    test("asks for no recount when no touch was recorded", async () => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: null,
+        contact: { sourceId: "psid-123" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        referral: googleReferral,
+      })
+
+      await receiveMessage(baseProps)
+
+      expect(mockEnqueueAdsRecount).toHaveBeenCalledWith(
+        expect.objectContaining({ touches: [] }),
+      )
+    })
+
     test("logs no ad touch for a referral-only delivery without a provider time", async () => {
       mockRunChannelHandler.mockResolvedValue({
         message: null,
@@ -1444,6 +1508,48 @@ describe("receiveMessage — message repository branch", () => {
         "runRef",
         expect.anything(),
       )
+    })
+  })
+
+  describe("tracking-link ref and the automation gate", () => {
+    const deliverRef = (ref: string) =>
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref,
+        threadControl: { delivery: "standby" },
+      })
+    const queuedRefs = () =>
+      mockIntegrationQueueAdd.mock.calls
+        .filter(([action]) => action === "runRef")
+        .map(([, job]) => (job as { data: { ref: string } }).data.ref)
+
+    test("a standby delivery still queues a tracking-link ref (attribution only)", async () => {
+      deliverRef("at_2bX9")
+
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual(["at_2bX9"])
+    })
+
+    test("a standby delivery queues no other ref, nor a malformed tracking ref", async () => {
+      deliverRef("summer_sale")
+      await receiveMessage(baseProps)
+      deliverRef("at_!!")
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual([])
+    })
+
+    test("an inactive workspace queues no tracking-link ref", async () => {
+      mockWorkspaceIsActiveNow.mockReturnValueOnce(false)
+      deliverRef("at_2bX9")
+
+      await receiveMessage(baseProps)
+
+      expect(queuedRefs()).toEqual([])
     })
   })
 
@@ -1866,6 +1972,71 @@ describe("receiveMessage — message repository branch", () => {
     )
   })
 
+  test("hands the contact inbox's earlier last incoming time to the attribution hints and emits them", async () => {
+    const lastIncomingMessageAt = new Date("2025-12-31T00:00:00Z")
+    mockAdsAttributionHints.mockReturnValue({
+      mayStartConversation: true,
+      hasPhone: true,
+    })
+    mockFindContactInbox.mockResolvedValue({
+      ...fakeContactInbox,
+      lastIncomingMessageAt,
+      contact: fakeContact,
+    })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123", firstName: "Test" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: null,
+    })
+
+    await receiveMessage(baseProps)
+
+    expect(mockAdsAttributionHints).toHaveBeenCalledWith(
+      expect.objectContaining({ lastIncomingMessageAt }),
+    )
+    expect(mockEmit).toHaveBeenCalledWith(
+      "message:received",
+      expect.objectContaining({ mayStartConversation: true, hasPhone: true }),
+    )
+  })
+
+  test("the attribution hints read nothing, so a failing workspace read after the save cannot stop message:received", async () => {
+    const { workspaceService } = await import("@chatbotx.io/business")
+    const workspaceRow = {
+      isActive: true,
+      startTime: null,
+      endTime: null,
+      timezone: "UTC",
+    }
+    // The first read is the handler's own; any later one fails.
+    vi.mocked(workspaceService.findById)
+      .mockResolvedValueOnce(workspaceRow as never)
+      .mockRejectedValue(new Error("workspace read failed"))
+    mockAdsAttributionHints.mockReturnValue({ mayStartConversation: true })
+    mockRunChannelHandler.mockResolvedValue({
+      message: { ...baseIncomingMessage, attachments: [] },
+      contact: { sourceId: "psid-123", firstName: "Test" },
+      postbackAction: null,
+      quickReplyAction: null,
+      ref: null,
+    })
+
+    try {
+      await receiveMessage(baseProps)
+    } finally {
+      vi.mocked(workspaceService.findById).mockResolvedValue(
+        workspaceRow as never,
+      )
+    }
+
+    expect(mockEmit).toHaveBeenCalledWith(
+      "message:received",
+      expect.objectContaining({ mayStartConversation: true }),
+    )
+  })
+
   test("emits isFirstIncomingMessage: false when the contact already has a prior inbound message", async () => {
     mockFindContactInbox.mockResolvedValue({
       ...fakeContactInbox,
@@ -2054,6 +2225,83 @@ describe("receiveMessage — message repository branch", () => {
       expect(receivedEvents()).toHaveLength(1)
       expect(receivedEvents()[0]?.[1].contactInfoCapture).toBeUndefined()
       expect(receivedEvents()[0]?.[1].origin).toBe("inbound")
+    })
+  })
+
+  describe("outbound webhook event of an echo", () => {
+    beforeEach(() => {
+      mockHasSubscribers.mockResolvedValue(true)
+    })
+
+    afterEach(() => {
+      mockHasSubscribers.mockResolvedValue(false)
+      mockFindLastByConversation.mockReset()
+      mockFindLastByConversation.mockResolvedValue([])
+    })
+
+    const receiveEcho = async () => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: {
+          ...baseIncomingMessage,
+          messageType: "outgoing",
+          attachments: [],
+        },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+      })
+      mockCreateOrUpdate.mockResolvedValue({
+        message: { ...fakeCreatedMessage, messageType: "outgoing" },
+        isNew: true,
+      })
+      const received = await receiveMessage(baseProps)
+      await received?.recordWebhookEvent()
+    }
+
+    test("an echo no own send matches is announced as message_sent from `external`", async () => {
+      mockFindLastByConversation.mockResolvedValue([])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).toHaveBeenCalledTimes(1)
+      expect(mockRecordWebhookBestEffort).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "sent",
+          sender: { type: "external", userId: null },
+        }),
+      )
+    })
+
+    test("an echo of our own send whose row already has a provider id is not announced", async () => {
+      mockFindLastByConversation.mockResolvedValue([
+        {
+          id: "msg-own-send",
+          sourceId: "provider-id",
+          text: fakeCreatedMessage.text,
+        },
+      ])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
+    })
+
+    test("an echo whose own-send match throws is not announced", async () => {
+      mockFindLastByConversation.mockRejectedValue(new Error("db down"))
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
+    })
+
+    test("reads nothing extra when no webhook listens to message_sent", async () => {
+      mockHasSubscribers.mockResolvedValueOnce(false)
+      mockFindLastByConversation.mockResolvedValue([])
+
+      await receiveEcho()
+
+      expect(mockRecordWebhookBestEffort).not.toHaveBeenCalled()
     })
   })
 
@@ -3585,6 +3833,53 @@ describe("receiveMessage — message repository branch", () => {
     )
   })
 
+  describe("button tap in the message_received event (D3)", () => {
+    const tap = async (overrides: Record<string, unknown>) => {
+      mockRunChannelHandler.mockResolvedValue({
+        message: { ...baseIncomingMessage, attachments: [] },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        ...overrides,
+      })
+      const received = await receiveMessage(baseProps)
+      await received?.recordWebhookEvent()
+    }
+
+    test("a postback tap with a visible title is announced as its title only", async () => {
+      await tap({
+        postbackAction: encodeButtonPayload({ flowId: "42", buttonId: "77" }),
+        buttonTitle: "Nút Messenger",
+      })
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event: "received",
+          tap: { title: "Nút Messenger" },
+        }),
+      )
+    })
+
+    test("a quick reply tap uses the visible text", async () => {
+      await tap({
+        quickReplyAction: encodeButtonPayload({ flowId: "42", buttonId: "7" }),
+      })
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({ tap: { title: "hello" } }),
+      )
+    })
+
+    test("a typed message has no tap", async () => {
+      await tap({})
+
+      expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+        expect.objectContaining({ event: "received", tap: undefined }),
+      )
+    })
+  })
+
   test("sends Vietnamese feedback instead of going silent when an appointment cancel token is invalid", async () => {
     mockParseAppointmentCancelPostback.mockReturnValue("cancel-token")
     mockVerifyAppointmentCancelPostback.mockRejectedValue(
@@ -4819,6 +5114,7 @@ describe("receiveMessage — referral-only events", () => {
           adId: "ad-9",
         },
       },
+      onAdActivity: expect.any(Function),
     })
     // Distinguishes this call from the `persistNewMessageSideEffects` path,
     // which always passes `tx` — this call runs standalone and
@@ -5772,8 +6068,22 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
         inbox: zaloInbox,
         contactInbox: expect.objectContaining({ source: "ads" }),
         referral: lookedUpReferral,
+        trackingLinkRef: null,
       })
       expect(mockLookupAndPersistGoogleClick).not.toHaveBeenCalled()
+    })
+
+    test("a tracking-link ref read by the profile call is handed over after the commit and never stored on the contact", async () => {
+      const { contactRow, contactInboxRow } = await newZaloContactInserts({
+        firstName: "Zalo Contact",
+        trackingLinkRef: "at_15",
+      })
+
+      expect(contactRow).not.toHaveProperty("trackingLinkRef")
+      expect(contactInboxRow).not.toHaveProperty("trackingLinkRef")
+      expect(mockPersistNewContactGoogleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ trackingLinkRef: "at_15" }),
+      )
     })
 
     test("a new contact whose profile call succeeded closes the lookup session", async () => {
@@ -5783,6 +6093,7 @@ describe("receiveMessage — existing contact profile refresh (post-save)", () =
         inbox: zaloInbox,
         contactInbox: expect.anything(),
         referral: null,
+        trackingLinkRef: null,
       })
     })
 

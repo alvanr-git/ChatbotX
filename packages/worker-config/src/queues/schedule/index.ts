@@ -69,11 +69,18 @@ export const ScheduleJobData = {
   conversionHousekeeping: "conversionHousekeeping",
   conversionHistoryBackfill: "conversionHistoryBackfill",
   adsConversionPendingRedrive: "adsConversionPendingRedrive",
+  adsAttributionFactRetention: "adsAttributionFactRetention",
+  adsSyncScan: "adsSyncScan",
+  adsSyncMaintenance: "adsSyncMaintenance",
   purgeExpiredOAuthTokens: "purgeExpiredOAuthTokens",
   purgeBroadcasts: "purgeBroadcasts",
   purgeAutomationThrottle: "purgeAutomationThrottle",
   purgeErrorLogs: "purgeErrorLogs",
+  recoverPlatformAiCharges: "recoverPlatformAiCharges",
+  purgePlatformAiCharges: "purgePlatformAiCharges",
+  purgePlatformAiUsage: "purgePlatformAiUsage",
   redispatchInboundWebhookRequests: "redispatchInboundWebhookRequests",
+  sweepWebhookDeliveries: "sweepWebhookDeliveries",
   redispatchTemplateJobs: "redispatchTemplateJobs",
   purgeInboundWebhookRequests: "purgeInboundWebhookRequests",
   purgeCommentAutomationEvents: "purgeCommentAutomationEvents",
@@ -127,6 +134,22 @@ export const PURGE_BROADCAST_CONCURRENCY = 5
 
 export const broadcastSendJobId = (broadcastId: string) =>
   `broadcast-send-${broadcastId}`
+
+/** The per-recipient send job a broadcast hands off: a flow run, a template send, or both. */
+export const broadcastContactSendKinds = z.enum(["flow", "template"])
+export type BroadcastContactSendKind = z.infer<typeof broadcastContactSendKinds>
+
+// Suffixed with the broadcast's dispatch epoch (`resumeCount`) so a resumed
+// run's jobIds never collide with a completed job from the pre-stop epoch
+// still sitting in the queue's 1-hour removeOnComplete retention window —
+// see `resumeSending` in broadcast/service.ts.
+export const broadcastContactSendJobId = (
+  broadcastId: string,
+  contactId: string,
+  kind: BroadcastContactSendKind,
+  resumeCount: number,
+) =>
+  `broadcast-send-contact-${broadcastId}-${contactId}-${kind}-r${resumeCount}`
 
 /** Shared by every producer of a `prepareBroadcast` job, so the same broadcast is never prepared twice. */
 export const broadcastPrepareJobId = (broadcastId: string) =>
@@ -472,6 +495,21 @@ export type ScheduleJobAdsConversionPendingRedrive = {
   data: Record<string, never>
 }
 
+export type ScheduleJobAdsAttributionFactRetention = {
+  type: typeof ScheduleJobData.adsAttributionFactRetention
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsSyncScan = {
+  type: typeof ScheduleJobData.adsSyncScan
+  data: Record<string, never>
+}
+
+export type ScheduleJobAdsSyncMaintenance = {
+  type: typeof ScheduleJobData.adsSyncMaintenance
+  data: Record<string, never>
+}
+
 export type ScheduleJobGoogleAdsSyncSetups = {
   type: typeof ScheduleJobData.googleAdsSyncSetups
   data: Record<string, never>
@@ -502,8 +540,28 @@ export type ScheduleJobPurgeErrorLogs = {
   data: Record<string, never>
 }
 
+export type ScheduleJobRecoverPlatformAiCharges = {
+  type: typeof ScheduleJobData.recoverPlatformAiCharges
+  data: Record<string, never>
+}
+
+export type ScheduleJobPurgePlatformAiCharges = {
+  type: typeof ScheduleJobData.purgePlatformAiCharges
+  data: Record<string, never>
+}
+
+export type ScheduleJobPurgePlatformAiUsage = {
+  type: typeof ScheduleJobData.purgePlatformAiUsage
+  data: Record<string, never>
+}
+
 export type ScheduleJobRedispatchInboundWebhookRequests = {
   type: typeof ScheduleJobData.redispatchInboundWebhookRequests
+  data: Record<string, never>
+}
+
+export type ScheduleJobSweepWebhookDeliveries = {
+  type: typeof ScheduleJobData.sweepWebhookDeliveries
   data: Record<string, never>
 }
 
@@ -669,13 +727,20 @@ export type ScheduleJobData =
   | ScheduleJobConversionHousekeeping
   | ScheduleJobConversionHistoryBackfill
   | ScheduleJobAdsConversionPendingRedrive
+  | ScheduleJobAdsAttributionFactRetention
+  | ScheduleJobAdsSyncScan
+  | ScheduleJobAdsSyncMaintenance
   | ScheduleJobGoogleAdsSyncSetups
   | ScheduleJobDispatchProfileSnapshots
   | ScheduleJobPurgeExpiredOAuthTokens
   | ScheduleJobPurgeBroadcasts
   | ScheduleJobPurgeAutomationThrottle
   | ScheduleJobPurgeErrorLogs
+  | ScheduleJobRecoverPlatformAiCharges
+  | ScheduleJobPurgePlatformAiCharges
+  | ScheduleJobPurgePlatformAiUsage
   | ScheduleJobRedispatchInboundWebhookRequests
+  | ScheduleJobSweepWebhookDeliveries
   | ScheduleJobRedispatchTemplateJobs
   | ScheduleJobPurgeInboundWebhookRequests
   | ScheduleJobPurgeCommentAutomationEvents

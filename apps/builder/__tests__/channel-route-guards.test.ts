@@ -81,6 +81,7 @@ vi.mock("@chatbotx.io/business", () => ({
   platformCredentialService: {
     resolveForOwner: vi.fn(async () => null),
     resolvePublicForUser: vi.fn(async () => null),
+    findOwnerApp: vi.fn(async () => undefined),
   },
   tenantService: {
     resolveVisibleChannels: vi.fn(async () => [
@@ -134,6 +135,7 @@ vi.mock("@/features/inboxes/components/inbox-card-list", () => ({
 
 vi.mock("@/features/inboxes/queries", () => ({
   listInboxes: vi.fn(async () => ({ data: [] })),
+  listInboxContactCounts: vi.fn(async () => ({ data: [] })),
 }))
 
 vi.mock("@/features/inboxes/components/inbox-select-card", () => ({

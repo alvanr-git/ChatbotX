@@ -3,8 +3,10 @@ import { distributedStore } from "@chatbotx.io/redis"
 import { logger } from "../logger"
 
 /**
- * Report reads allowed per rolling 24 h and Google Cloud project, per access
- * level: 80% of what Google grants (Explorer 2,880, Basic 15,000), so the
+ * Report reads and status-write operations allowed per rolling 24 h and Google
+ * Cloud project, per access level: 80% of what Google grants (Explorer 2,880,
+ * Basic 15,000; a SearchStream is one operation, each mutate operation is one:
+ * https://developers.google.com/google-ads/api/docs/best-practices/quotas), so the
  * Ads API calls of conversion setup and the Conversions page, which this
  * counter does not meter, keep fixed room. Standard is unlimited: no counter.
  * https://developers.google.com/google-ads/api/docs/access-levels
@@ -21,7 +23,11 @@ const BUCKET_TTL_SECONDS = 26 * 60 * 60
 const MIN_RETRY_SECONDS = 60
 
 /** One workspace's share of its credential's cap, so one tenant cannot use up the budget every tenant shares. */
-const WORKSPACE_SHARE_OF_CREDENTIAL_CAP = 0.1
+export const WORKSPACE_SHARE_OF_CREDENTIAL_CAP = 0.1
+
+/** The daily read cap of an access level; null when unlimited. */
+export const getGoogleDailyCap = (level: GoogleAdsAccessLevel): number | null =>
+  GOOGLE_READ_CAP_BY_ACCESS_LEVEL[level]
 
 const credentialBucketKey = (credentialId: string, hour: number): string =>
   `ads:google:read-quota:${credentialId}:${hour}`
@@ -62,17 +68,18 @@ type CounterCharge =
   | { allowed: false; retryAfterSeconds: number }
 
 /**
- * Counts one read in the hourly buckets named by `keyOf`: the read is counted
- * first (an atomic increment), then the window is summed with one MGET; over
- * `cap` the increment is taken back and the read is refused. An allowed read
- * keeps its count (`currentKey` lets the caller take it back).
+ * Counts `operations` in the hourly buckets named by `keyOf`: they are counted
+ * first (one atomic increment), then the window is summed with one MGET; over
+ * `cap` the increment is taken back and the request is refused. An allowed
+ * request keeps its count (`currentKey` lets the caller take it back).
  */
 async function chargeCounter(input: {
   keyOf: (hour: number) => string
   cap: number
   now: number
+  operations: number
 }): Promise<CounterCharge> {
-  const { keyOf, cap, now } = input
+  const { keyOf, cap, now, operations } = input
   const currentHour = Math.floor(now / HOUR_MS)
   const currentKey = keyOf(currentHour)
   const previousKeys = Array.from({ length: PREVIOUS_HOURS }, (_, index) =>
@@ -81,25 +88,27 @@ async function chargeCounter(input: {
   const current = await distributedStore.incrWithWindow(
     currentKey,
     BUCKET_TTL_SECONDS,
+    operations,
   )
   const found = await distributedStore.getAll<number>(previousKeys)
   const buckets = [...previousKeys.map((key) => found[key] ?? 0), current]
   if (buckets.reduce((sum, count) => sum + count, 0) <= cap) {
     return { allowed: true, currentKey }
   }
-  await distributedStore.incrementCounter(currentKey, -1)
+  await distributedStore.incrementCounter(currentKey, -operations)
   return {
     allowed: false,
     retryAfterSeconds: retryAfterSecondsOf({
-      buckets: [...buckets.slice(0, -1), current - 1],
-      cap,
+      buckets: [...buckets.slice(0, -1), current - operations],
+      cap: cap - operations + 1,
       now,
     }),
   }
 }
 
 /**
- * Counts one Google Ads report read against the rolling 24 h budget of the
+ * Counts one Google Ads request (a report read: one operation; a status
+ * mutate: one per object, `operations`) against the rolling 24 h budget of the
  * Google Cloud project behind `credentialId` (the platform credential used,
  * which every owner on it shares) and against the workspace's own share of it
  * (`WORKSPACE_SHARE_OF_CREDENTIAL_CAP`). The workspace share is charged first, so a workspace
@@ -113,19 +122,30 @@ export async function chargeGoogleReadQuota(input: {
   credentialId: string
   workspaceId: string
   accessLevel: GoogleAdsAccessLevel
+  /** API operations the request costs (default 1). */
+  operations?: number
+  /**
+   * The share of the cap this request's job class may fill (default 1: an
+   * interactive read). A background class passes less, so it is refused while
+   * the rest stays reserved for interactive reads (`ads-sync/cost-model.ts`).
+   */
+  ceilingShare?: number
   now?: number
 }): Promise<GoogleReadQuota> {
-  const cap = GOOGLE_READ_CAP_BY_ACCESS_LEVEL[input.accessLevel]
-  if (cap === null) {
+  const fullCap = GOOGLE_READ_CAP_BY_ACCESS_LEVEL[input.accessLevel]
+  if (fullCap === null) {
     return { allowed: true }
   }
+  const cap = Math.floor(fullCap * (input.ceilingShare ?? 1))
   const now = input.now ?? Date.now()
+  const operations = input.operations ?? 1
   try {
     const workspace = await chargeCounter({
       keyOf: (hour) =>
         workspaceBucketKey(input.credentialId, input.workspaceId, hour),
       cap: Math.floor(cap * WORKSPACE_SHARE_OF_CREDENTIAL_CAP),
       now,
+      operations,
     })
     if (!workspace.allowed) {
       return workspace
@@ -134,9 +154,10 @@ export async function chargeGoogleReadQuota(input: {
       keyOf: (hour) => credentialBucketKey(input.credentialId, hour),
       cap,
       now,
+      operations,
     })
     if (!credential.allowed) {
-      await distributedStore.incrementCounter(workspace.currentKey, -1)
+      await distributedStore.incrementCounter(workspace.currentKey, -operations)
       return credential
     }
     return { allowed: true }

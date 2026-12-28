@@ -50,6 +50,7 @@ import type {
   AnalyticsFilterOption,
   ListAllConnectedInboxesRequest,
   ListAllConnectedInboxesResponse,
+  ListInboxContactCountsResponse,
   ListInboxesRequest,
   ListInboxesResponse,
 } from "./schema"
@@ -89,6 +90,7 @@ class InboxService extends BaseService {
     integrationZalo: true,
     integrationLine: true,
     integrationZaloPersonal: true,
+    integrationTiktokPersonal: true,
     integrationTelegram: true,
     integrationSmtp: true,
     integrationTiktok: true,
@@ -163,6 +165,15 @@ class InboxService extends BaseService {
     })
 
     return { data: projectIntegrationSecrets(projectIntegrationSmtp(data)) }
+  }
+
+  /** Contact total per inbox of the workspace (inboxes with none are left out). */
+  async listContactCounts(
+    workspaceId: string,
+  ): Promise<ListInboxContactCountsResponse> {
+    return {
+      data: await inboxRepository.listContactCountsByWorkspace(workspaceId),
+    }
   }
 
   /**

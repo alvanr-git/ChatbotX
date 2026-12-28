@@ -1,5 +1,9 @@
 import { macAnalyticsService } from "@chatbotx.io/analytics"
 import {
+  eventUsageMonth,
+  toUsageAccount,
+} from "@chatbotx.io/analytics/mac-period"
+import {
   type AnyColumn,
   and,
   type DatabaseClient,
@@ -27,6 +31,7 @@ import {
   phoneAutoFillableSql,
   pipelineActivityRepository,
 } from "@chatbotx.io/database/repositories"
+import { advertisingAttributionFactRepository } from "@chatbotx.io/database/repositories/advertising-attribution-fact"
 import { contactInfoCaptureRepository } from "@chatbotx.io/database/repositories/contact-info-capture"
 import {
   contactInboxModel,
@@ -1256,6 +1261,10 @@ class ContactService extends BaseService {
           { contactIds, workspaceId },
           tx,
         )
+        await advertisingAttributionFactRepository.deleteByContactIds(
+          { contactIds, workspaceId },
+          tx,
+        )
         await messageCleanupService.record({ workspaceId, entries, tx })
         await tx
           .delete(contactModel)
@@ -1303,10 +1312,12 @@ class ContactService extends BaseService {
       }
 
       const quota = await userQuotaService.getForUser(workspace.ownerId)
-      const periodStart = quota?.periodStart ?? null
-
       let macActiveContactCount = 0
-      if (periodStart) {
+      if (quota?.periodStart) {
+        const { start: periodStart } = eventUsageMonth(
+          new Date(),
+          toUsageAccount(quota, quota.periodStart),
+        )
         const contactInboxIds = contacts.flatMap((contact) =>
           contact.contactInboxes.map((contactInbox) => contactInbox.id),
         )

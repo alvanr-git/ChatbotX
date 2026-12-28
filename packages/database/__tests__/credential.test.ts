@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest"
 import {
+  credentialPublicSchemas,
+  credentialSchemas,
+  credentialTypes,
   giphyCredentialUpdateSchema,
   googleAdsCredentialPublicSchema,
   googleAdsCredentialSchema,
@@ -332,5 +335,76 @@ describe("tiktokAds credential", () => {
         authorizationUrl: base.authorizationUrl,
       }).success,
     ).toBe(true)
+  })
+})
+
+describe("reseller_api credential", () => {
+  const value = {
+    apiKeyHash: "a".repeat(64),
+    keyPrefix: "rsk_1234",
+    createdAt: "2026-12-23T00:00:00.000Z",
+  }
+
+  test("is a credential type whose value keeps the key hash", () => {
+    expect(credentialTypes.parse("reseller_api")).toBe("reseller_api")
+    expect(credentialSchemas.reseller_api.parse(value)).toEqual(value)
+  })
+
+  test("never puts the key hash in the public config", () => {
+    expect(credentialPublicSchemas.reseller_api.parse(value)).toEqual({
+      keyPrefix: value.keyPrefix,
+      createdAt: value.createdAt,
+    })
+  })
+
+  test.each([
+    "apiKeyHash",
+    "keyPrefix",
+    "createdAt",
+  ])("requires %s", (field) => {
+    expect(
+      credentialSchemas.reseller_api.safeParse({ ...value, [field]: undefined })
+        .success,
+    ).toBe(false)
+  })
+})
+
+describe("metaOwnApp credential", () => {
+  const value = {
+    clientId: "app-1",
+    clientSecret: "secret-1",
+    verifyToken: "verify-1",
+    version: "v23.0",
+  }
+
+  test("is a credential type holding the Messenger app fields, without the Facebook Login for Business config", () => {
+    expect(credentialTypes.parse("metaOwnApp")).toBe("metaOwnApp")
+    expect(credentialSchemas.metaOwnApp.parse(value)).toEqual(value)
+    expect(
+      credentialSchemas.metaOwnApp.parse({
+        ...value,
+        marketingMessagesConfigId: "cfg-1",
+      }),
+    ).toEqual(value)
+  })
+
+  test("exposes the app id, version and webhook verify token, never the secret", () => {
+    expect(credentialPublicSchemas.metaOwnApp.parse(value)).toEqual({
+      clientId: "app-1",
+      version: "v23.0",
+      verifyToken: "verify-1",
+    })
+  })
+
+  test.each([
+    "clientId",
+    "clientSecret",
+    "verifyToken",
+    "version",
+  ])("requires %s", (field) => {
+    expect(
+      credentialSchemas.metaOwnApp.safeParse({ ...value, [field]: undefined })
+        .success,
+    ).toBe(false)
   })
 })

@@ -2,7 +2,7 @@
 
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 import type { MediaCreation } from "../../hooks/use-media-creation"
 import type { MediaCreationRequest } from "../../lib/media-job-memory"
 import {
@@ -25,7 +25,7 @@ import {
 /** Everything the AI-filmed way needs, when the workspace's status offers it. */
 export type StepVideoAi = Omit<
   React.ComponentProps<typeof StepAiVideo>,
-  "workspaceId"
+  "own" | "workspaceId"
 >
 
 /**
@@ -70,8 +70,10 @@ export const StepVideo = ({
   onRender,
   otherBusy = false,
   onScenesChange,
+  own,
   savedVoice,
   savedVoiceName,
+  voiceCreditsPerCall: price,
   scenes,
   workspaceId,
 }: {
@@ -94,10 +96,13 @@ export const StepVideo = ({
   /** Starts the job; the screen adds what only it knows (the post to attach to, the media it saw). */
   onRender: (request: Extract<MediaCreationRequest, { kind: "video" }>) => void
   onScenesChange: (scenes: VideoScene[]) => void
+  /** The seller's own video (the files and the upload), shown after the maker. */
+  own?: ReactNode
   /** The voice the workspace saved (`getStatus` `aiInUse.voice.voice`). */
   savedVoice?: string | null
   /** The name to show for `savedVoice` when it is an ElevenLabs voice id. */
   savedVoiceName?: string | null
+  voiceCreditsPerCall?: number
   scenes: readonly VideoScene[]
   workspaceId: string
 }) => {
@@ -108,7 +113,8 @@ export const StepVideo = ({
     aiFilmed !== undefined && aiFilmed.creation.phase !== "idle",
   )
   const busy = creation.isRunning
-  const drawsMissing = scenes.some((scene) => scene.file === null)
+  const drawCount = scenes.filter((scene) => scene.file === null).length
+  const drawsMissing = drawCount > 0
   const needsImageAi = drawsMissing && !canDraw
   const { format, pickedVoice, setFormat, setPickedVoice, voice } = choices
   const [choosingVoice, setChoosingVoice] = useState(false)
@@ -148,20 +154,35 @@ export const StepVideo = ({
   // The server renders no slideshow: only the AI video is offered, or nothing.
   if (!canMakeVideo) {
     return aiFilmed ? (
-      <StepAiVideo {...aiFilmed} workspaceId={workspaceId} />
-    ) : null
+      <StepAiVideo {...aiFilmed} own={own} workspaceId={workspaceId} />
+    ) : (
+      own
+    )
   }
   if (aiFilmed && filming) {
     return (
       <div className="space-y-3">
         {modes}
-        <StepAiVideo {...aiFilmed} workspaceId={workspaceId} />
+        <StepAiVideo {...aiFilmed} own={own} workspaceId={workspaceId} />
       </div>
     )
   }
   return (
     <div className="space-y-3">
       {modes}
+      {drawsMissing && (
+        <p className="text-muted-foreground text-sm">
+          {t("aiPlatform.imageCount", { count: drawCount })}
+        </p>
+      )}
+      {canSpeak && voice && price !== undefined && (
+        <p className="text-muted-foreground text-sm">
+          {t("aiPlatform.speechEstimate", {
+            count: scenes.length,
+            price: Number((price * scenes.length).toFixed(6)),
+          })}
+        </p>
+      )}
       <VideoScenesEditor
         canSpeak={canSpeak}
         disabled={busy}
@@ -233,6 +254,7 @@ export const StepVideo = ({
         onClick={render}
         otherBusy={otherBusy}
       />
+      {own}
     </div>
   )
 }

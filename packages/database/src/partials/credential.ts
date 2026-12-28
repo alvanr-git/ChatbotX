@@ -4,6 +4,7 @@ import { googleAdsUploadMethodSchema } from "./google-ads"
 export const credentialTypes = z.enum([
   "whatsapp",
   "messenger",
+  "metaOwnApp",
   "instagram",
   "instagramFacebook",
   "threads",
@@ -22,6 +23,7 @@ export const credentialTypes = z.enum([
   "tiktokPublishing",
   "tiktokAds",
   "make",
+  "reseller_api",
 ])
 export type CredentialType = z.infer<typeof credentialTypes>
 
@@ -81,6 +83,29 @@ export const messengerCredentialPublicSchema = messengerCredentialSchema.pick({
 })
 export type MessengerCredentialPublic = z.infer<
   typeof messengerCredentialPublicSchema
+>
+
+/**
+ * The Meta app a workspace owner brings for System User Messenger Pages: the
+ * Messenger credential shape, minus the Facebook Login for Business config it
+ * never uses. Owner-scoped and never delegated to the platform; the owner needs
+ * `verifyToken` back to configure the app's webhook, so it is public here — but
+ * no admin or reseller card ever lists this type.
+ */
+export const metaOwnAppCredentialSchema = messengerCredentialSchema.omit({
+  marketingMessagesConfigId: true,
+})
+export type MetaOwnAppCredential = z.infer<typeof metaOwnAppCredentialSchema>
+
+export const metaOwnAppCredentialPublicSchema = metaOwnAppCredentialSchema.pick(
+  {
+    clientId: true,
+    version: true,
+    verifyToken: true,
+  },
+)
+export type MetaOwnAppCredentialPublic = z.infer<
+  typeof metaOwnAppCredentialPublicSchema
 >
 
 const instagramCredentialBaseSchema = z.object({
@@ -293,6 +318,8 @@ export const paypalCredentialSchema = z.object({
   clientSecret: z.string(),
   mode: paypalModeSchema,
   webhookId: z.string().optional(),
+  // PayPal approved this app to vault (save) wallets. Absent reads as off.
+  vaultApproved: z.boolean().optional(),
 })
 export type PaypalCredential = z.infer<typeof paypalCredentialSchema>
 
@@ -300,6 +327,7 @@ export const paypalCredentialPublicSchema = paypalCredentialSchema.pick({
   clientId: true,
   mode: true,
   webhookId: true,
+  vaultApproved: true,
 })
 export type PaypalCredentialPublic = z.infer<
   typeof paypalCredentialPublicSchema
@@ -472,9 +500,28 @@ export const makeCredentialPublicSchema = makeCredentialSchema.pick({
 })
 export type MakeCredentialPublic = z.infer<typeof makeCredentialPublicSchema>
 
+// Key of a reseller's Reseller API (`rsk_…`), one per reseller. `apiKeyHash` is
+// the sha256 of the key; the key itself is shown once and never stored.
+export const resellerApiCredentialSchema = z.object({
+  apiKeyHash: z.string(),
+  keyPrefix: z.string().max(48),
+  createdAt: z.iso.datetime(),
+})
+export type ResellerApiCredential = z.infer<typeof resellerApiCredentialSchema>
+
+export const resellerApiCredentialPublicSchema =
+  resellerApiCredentialSchema.pick({
+    keyPrefix: true,
+    createdAt: true,
+  })
+export type ResellerApiCredentialPublic = z.infer<
+  typeof resellerApiCredentialPublicSchema
+>
+
 export const credentialSchemas = {
   whatsapp: whatsappCredentialSchema,
   messenger: messengerCredentialSchema,
+  metaOwnApp: metaOwnAppCredentialSchema,
   instagram: instagramCredentialSchema,
   instagramFacebook: instagramFacebookCredentialSchema,
   threads: threadsCredentialSchema,
@@ -493,11 +540,13 @@ export const credentialSchemas = {
   tiktokPublishing: tiktokPublishingCredentialSchema,
   tiktokAds: tiktokAdsCredentialSchema,
   make: makeCredentialSchema,
+  reseller_api: resellerApiCredentialSchema,
 } as const
 
 export const credentialPublicSchemas = {
   whatsapp: whatsappCredentialPublicSchema,
   messenger: messengerCredentialPublicSchema,
+  metaOwnApp: metaOwnAppCredentialPublicSchema,
   instagram: instagramCredentialPublicSchema,
   instagramFacebook: instagramFacebookCredentialPublicSchema,
   threads: threadsCredentialPublicSchema,
@@ -516,11 +565,13 @@ export const credentialPublicSchemas = {
   tiktokPublishing: tiktokPublishingCredentialPublicSchema,
   tiktokAds: tiktokAdsCredentialPublicSchema,
   make: makeCredentialPublicSchema,
+  reseller_api: resellerApiCredentialPublicSchema,
 } as const
 
 export type CredentialByType = {
   whatsapp: WhatsappCredential
   messenger: MessengerCredential
+  metaOwnApp: MetaOwnAppCredential
   instagram: InstagramCredential
   instagramFacebook: InstagramFacebookCredential
   threads: ThreadsCredential
@@ -539,11 +590,13 @@ export type CredentialByType = {
   tiktokPublishing: TiktokPublishingCredential
   tiktokAds: TiktokAdsCredential
   make: MakeCredential
+  reseller_api: ResellerApiCredential
 }
 
 export type CredentialPublicByType = {
   whatsapp: WhatsappCredentialPublic
   messenger: MessengerCredentialPublic
+  metaOwnApp: MetaOwnAppCredentialPublic
   instagram: InstagramCredentialPublic
   instagramFacebook: InstagramFacebookCredentialPublic
   threads: ThreadsCredentialPublic
@@ -562,6 +615,7 @@ export type CredentialPublicByType = {
   tiktokPublishing: TiktokPublishingCredentialPublic
   tiktokAds: TiktokAdsCredentialPublic
   make: MakeCredentialPublic
+  reseller_api: ResellerApiCredentialPublic
 }
 
 // ─── Update schemas (credential fields required except deliberate optionals) ─

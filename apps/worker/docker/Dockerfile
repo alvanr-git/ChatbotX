@@ -33,11 +33,15 @@ RUN node scripts/prune-sourcemaps.mjs apps/worker/dist
 FROM base AS release
 # License verification keys depend on NODE_ENV; never trust the dev key at runtime.
 ENV NODE_ENV=production
+# Self-hosted fork: `chromium` + `fonts-liberation` (~300–500 MB, only used for
+# TikTok personal QR logins) intentionally held back to preserve GCP VM disk space.
+# Uncomment the chromium apt line and CHROME_PATH below if enabling TikTok personal QR.
 RUN apt update && \
   apt install -y tini redis ffmpeg && \
   apt-get autoremove -y && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
+# ENV CHROME_PATH=/usr/bin/chromium
 COPY apps/worker/docker/rootfs/ /
 
 COPY --from=deps /app/apps/worker/dist /app/apps/worker/dist

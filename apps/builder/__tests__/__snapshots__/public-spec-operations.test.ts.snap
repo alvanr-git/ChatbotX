@@ -3,9 +3,44 @@
 exports[`public API spec — operation naming guard > operation list (operationId, method, path) matches the committed snapshot 1`] = `
 [
   {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.exportTransactions",
+    "path": "/v1/account-ai-credit-usage/export",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getBalance",
+    "path": "/v1/account-ai-credit-usage/balance",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getOverview",
+    "path": "/v1/account-ai-credit-usage/overview",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.getTransaction",
+    "path": "/v1/account-ai-credit-usage/transactions/{callId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.listTransactions",
+    "path": "/v1/account-ai-credit-usage/transactions",
+  },
+  {
+    "method": "GET",
+    "operationId": "accountAiCreditUsage.listWorkspaces",
+    "path": "/v1/account-ai-credit-usage/workspaces",
+  },
+  {
     "method": "POST",
     "operationId": "ads.batchCreateRules",
     "path": "/v1/ads/conversion-rules/batch",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.cancelSyncJob",
+    "path": "/v1/ads/sync-jobs/{jobId}",
   },
   {
     "method": "GET",
@@ -24,6 +59,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.createCostEntry",
+    "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.createPartnershipAd",
     "path": "/v1/ads/partnership-ads",
   },
@@ -33,14 +73,29 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules",
   },
   {
+    "method": "POST",
+    "operationId": "ads.createTrackingLink",
+    "path": "/v1/ads/tracking-links",
+  },
+  {
     "method": "DELETE",
     "operationId": "ads.deleteCampaign",
     "path": "/v1/ads/campaigns/{id}",
   },
   {
     "method": "DELETE",
+    "operationId": "ads.deleteCostEntry",
+    "path": "/v1/ads/cost-entries/{id}",
+  },
+  {
+    "method": "DELETE",
     "operationId": "ads.deleteRule",
     "path": "/v1/ads/conversion-rules/{id}",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "ads.deleteTrackingLink",
+    "path": "/v1/ads/tracking-links/{id}",
   },
   {
     "method": "DELETE",
@@ -56,6 +111,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "DELETE",
     "operationId": "ads.disconnectTikTokAds",
     "path": "/v1/ads/tiktok-connection",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.exportReport",
+    "path": "/v1/ads/reports/export",
   },
   {
     "method": "GET",
@@ -76,6 +136,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getAnalyticsTimeseries",
     "path": "/v1/ads/analytics/timeseries",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getAttributedAds",
+    "path": "/v1/ads/reports/attributed-ads",
   },
   {
     "method": "GET",
@@ -114,6 +179,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.getEntityRecommendations",
+    "path": "/v1/ads/entities/recommendations",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.getFunnel",
     "path": "/v1/ads/funnel",
   },
@@ -126,6 +196,26 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "ads.getRule",
     "path": "/v1/ads/conversion-rules/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getSettings",
+    "path": "/v1/ads/settings",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getSyncHealth",
+    "path": "/v1/ads/sync-health",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getSyncJob",
+    "path": "/v1/ads/sync-jobs/{jobId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.getTimeReport",
+    "path": "/v1/ads/reports/time",
   },
   {
     "method": "GET",
@@ -164,6 +254,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "ads.listCostEntries",
+    "path": "/v1/ads/tracking-links/{trackingLinkId}/cost-entries",
+  },
+  {
+    "method": "GET",
     "operationId": "ads.listCustomAudiences",
     "path": "/v1/ads/custom-audiences",
   },
@@ -193,6 +288,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/ads/conversion-rules/stats",
   },
   {
+    "method": "GET",
+    "operationId": "ads.listSyncHealthAccounts",
+    "path": "/v1/ads/sync-health/accounts",
+  },
+  {
+    "method": "GET",
+    "operationId": "ads.listTrackingLinks",
+    "path": "/v1/ads/tracking-links",
+  },
+  {
     "method": "POST",
     "operationId": "ads.pauseCampaign",
     "path": "/v1/ads/campaigns/{id}/pause",
@@ -201,6 +306,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "POST",
     "operationId": "ads.publishCampaign",
     "path": "/v1/ads/campaigns/{id}/publish",
+  },
+  {
+    "method": "POST",
+    "operationId": "ads.rediscoverAdAccounts",
+    "path": "/v1/ads/ad-accounts/rediscover",
   },
   {
     "method": "GET",
@@ -224,6 +334,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "ads.syncAdAccount",
+    "path": "/v1/ads/ad-accounts/sync",
+  },
+  {
+    "method": "POST",
     "operationId": "ads.testRule",
     "path": "/v1/ads/conversion-rules/{id}/test",
   },
@@ -234,6 +349,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "PATCH",
+    "operationId": "ads.updateEntityStatus",
+    "path": "/v1/ads/entities/status",
+  },
+  {
+    "method": "PATCH",
     "operationId": "ads.updateRule",
     "path": "/v1/ads/conversion-rules/{id}",
   },
@@ -241,6 +361,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "ads.updateRuleLegacy",
     "path": "/v1/ads/conversion-rules/{id}",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ads.updateSettings",
+    "path": "/v1/ads/settings",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "ads.updateTrackingLink",
+    "path": "/v1/ads/tracking-links/{id}",
   },
   {
     "method": "POST",
@@ -386,6 +516,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "aiMcpServers.update",
     "path": "/v1/ai-mcp-servers/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "aiPlatform.get",
+    "path": "/v1/ai-platform",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "aiPlatform.update",
+    "path": "/v1/ai-platform",
   },
   {
     "method": "GET",
@@ -2334,6 +2474,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "inboxes.getHealth",
+    "path": "/v1/inboxes/{id}/health",
+  },
+  {
+    "method": "GET",
     "operationId": "inboxes.list",
     "path": "/v1/inboxes",
   },
@@ -2346,6 +2491,16 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "GET",
     "operationId": "inboxes.listChannels",
     "path": "/v1/channels",
+  },
+  {
+    "method": "GET",
+    "operationId": "inboxes.listContactCounts",
+    "path": "/v1/inboxes/contact-counts",
+  },
+  {
+    "method": "POST",
+    "operationId": "inboxes.refreshInfo",
+    "path": "/v1/inboxes/{id}/refresh-info",
   },
   {
     "method": "PATCH",
@@ -2854,6 +3009,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "messengerChannels.connectWithSystemUserToken",
+    "path": "/v1/messenger-channels/system-user/connect",
+  },
+  {
+    "method": "POST",
     "operationId": "messengerChannels.createCommentHelperInvite",
     "path": "/v1/messenger-channels/{id}/comment-helpers/invites",
   },
@@ -2951,6 +3111,11 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "method": "PUT",
     "operationId": "messengerChannels.updateSettings",
     "path": "/v1/messenger-channels/{id}/settings",
+  },
+  {
+    "method": "PUT",
+    "operationId": "messengerChannels.updateSystemUserToken",
+    "path": "/v1/messenger-channels/{id}/system-user-token",
   },
   {
     "method": "PATCH",
@@ -5133,6 +5298,66 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/tiktok-events/connection",
   },
   {
+    "method": "POST",
+    "operationId": "tiktokPersonal.cancelQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}/cancel",
+  },
+  {
+    "method": "DELETE",
+    "operationId": "tiktokPersonal.delete",
+    "path": "/v1/tiktok-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.get",
+    "path": "/v1/tiktok-personal/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.getHistorySync",
+    "path": "/v1/tiktok-personal/{id}/history-sync",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.getQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}",
+  },
+  {
+    "method": "GET",
+    "operationId": "tiktokPersonal.list",
+    "path": "/v1/tiktok-personal",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.reconnect",
+    "path": "/v1/tiktok-personal/{id}/reconnect",
+  },
+  {
+    "method": "PUT",
+    "operationId": "tiktokPersonal.setHistorySync",
+    "path": "/v1/tiktok-personal/{id}/history-sync",
+  },
+  {
+    "method": "PUT",
+    "operationId": "tiktokPersonal.setProxy",
+    "path": "/v1/tiktok-personal/{id}/proxy",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.startQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.testProxy",
+    "path": "/v1/tiktok-personal/proxy-tests",
+  },
+  {
+    "method": "POST",
+    "operationId": "tiktokPersonal.verifyQrLogin",
+    "path": "/v1/tiktok-personal/qr-logins/{id}/verify",
+  },
+  {
     "method": "GET",
     "operationId": "token.get",
     "path": "/v1/token",
@@ -5309,8 +5534,38 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "GET",
+    "operationId": "webhooks.getDelivery",
+    "path": "/v1/webhooks/{id}/deliveries/{deliveryId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "webhooks.getSigningSecret",
+    "path": "/v1/webhooks/{id}/signing-secret",
+  },
+  {
+    "method": "GET",
     "operationId": "webhooks.list",
     "path": "/v1/webhooks",
+  },
+  {
+    "method": "GET",
+    "operationId": "webhooks.listDeliveries",
+    "path": "/v1/webhooks/{id}/deliveries",
+  },
+  {
+    "method": "POST",
+    "operationId": "webhooks.resendDelivery",
+    "path": "/v1/webhooks/{id}/deliveries/{deliveryId}/resend",
+  },
+  {
+    "method": "POST",
+    "operationId": "webhooks.resume",
+    "path": "/v1/webhooks/{id}/resume",
+  },
+  {
+    "method": "POST",
+    "operationId": "webhooks.rotateSigningSecret",
+    "path": "/v1/webhooks/{id}/signing-secret/rotate",
   },
   {
     "method": "PUT",
