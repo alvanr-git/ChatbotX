@@ -9,6 +9,7 @@ import {
   type IntegrationJobDeferredCommentPrivateReply,
   integrationQueue,
 } from "@chatbotx.io/worker-config"
+import { maybeReplyPubliclyOnDmPrivacyFailure } from "../../../lib/dm-privacy-fallback"
 import { logger } from "../../../lib/logger"
 import { integrationService } from "../../../services/integrations"
 import {
@@ -275,6 +276,13 @@ export async function runDeferredCommentPrivateReply(
       replyChannel: "private",
       replyType: privateReply.type,
       error: err,
+    })
+    await maybeReplyPubliclyOnDmPrivacyFailure({
+      error: err,
+      workspaceId,
+      commentId,
+      sourceCommentConversationId: conversationId,
+      contactInbox,
     })
     return
   }

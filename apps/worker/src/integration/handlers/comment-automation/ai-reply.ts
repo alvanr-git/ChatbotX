@@ -9,6 +9,7 @@ import {
 import type { IntegrationType } from "@chatbotx.io/database/partials"
 import type { ContactInboxModel } from "@chatbotx.io/database/types"
 import type { AIJobCommentAIReply } from "@chatbotx.io/worker-config"
+import { maybeReplyPubliclyOnDmPrivacyFailure } from "../../../lib/dm-privacy-fallback"
 import { logger } from "../../../lib/logger"
 import { dispatchWithPrivateReplyMarker } from "../../../lib/private-reply-marker"
 import { integrationService } from "../../../services/integrations"
@@ -433,6 +434,20 @@ async function settleAIReplyFailed(props: {
       workspaceId: props.data.workspaceId,
       contactId: props.data.commentDedup?.contactId,
       error: props.error,
+    })
+    const contactInbox = await contactInboxService.findBy({
+      where: { id: props.data.contactInboxId },
+    })
+    await maybeReplyPubliclyOnDmPrivacyFailure({
+      error: props.error,
+      workspaceId: props.data.workspaceId,
+      commentId: props.data.commentId,
+      sourceCommentConversationId: props.data.conversationId,
+      contactInbox,
+      parentMessageId: props.data.parentMessageId ?? null,
+      parentMessageCreatedAt: props.data.parentMessageCreatedAt
+        ? new Date(props.data.parentMessageCreatedAt)
+        : null,
     })
   }
 }

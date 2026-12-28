@@ -77,6 +77,7 @@ import {
   failCommentModeration,
   settleCommentModeration,
 } from "../../lib/comment-moderation"
+import { maybeReplyPubliclyOnDmPrivacyFailure } from "../../lib/dm-privacy-fallback"
 import { logger } from "../../lib/logger"
 import { dispatchWithPrivateReplyMarker } from "../../lib/private-reply-marker"
 import {
@@ -424,6 +425,10 @@ export async function sendMessageToChannel(
   let isReviewRootReply = false
   // Set once the channel accepted the message: nothing after it may announce a failure.
   let isDispatched = false
+  // A private reply row lives on the contact's DM conversation, so the
+  // comment conversation it answers is the one its parent comment is in.
+  let sourceCommentConversationId: string | undefined
+  let parentSourceId: string | null | undefined
   try {
     routingContactInbox = await threadControlService.refreshForRouting({
       workspaceId: conversation.workspaceId,
@@ -458,12 +463,8 @@ export async function sendMessageToChannel(
     const isComment = message.type === "comment"
 
     let handlerMessage = message
-    // A private reply row lives on the contact's DM conversation, so the
-    // comment conversation it answers is the one its parent comment is in.
-    let sourceCommentConversationId: string | undefined
     // The internal post id the parent comment was stored with.
     let sourceChannelPostId: string | undefined
-    let parentSourceId: string | null | undefined
     if (isComment && message.parentId && message.parentCreatedAt) {
       const parentMsg = await messageService.findWithAttachments({
         id: message.parentId,
@@ -941,6 +942,24 @@ export async function sendMessageToChannel(
         contentAttributes: message?.contentAttributes,
         errorDetail: errorData.message,
       })
+      if (message?.contentAttributes?.isPrivateReply === true) {
+        const replyToCommentId =
+          parentSourceId ??
+          (typeof message.contentAttributes.replyToCommentId === "string"
+            ? message.contentAttributes.replyToCommentId
+            : null)
+        await maybeReplyPubliclyOnDmPrivacyFailure({
+          error,
+          workspaceId: conversation.workspaceId,
+          commentId: replyToCommentId,
+          sourceCommentConversationId,
+          contactInbox,
+          parentMessageId: message.parentId ?? null,
+          parentMessageCreatedAt: message.parentCreatedAt
+            ? new Date(message.parentCreatedAt)
+            : null,
+        })
+      }
     }
     if (
       isReconciledSendError ||

@@ -26,6 +26,7 @@ import {
   chatQueue,
   type IntegrationJobProcessCommentAutomation,
 } from "@chatbotx.io/worker-config"
+import { maybeReplyPubliclyOnDmPrivacyFailure } from "../../../lib/dm-privacy-fallback"
 import { logger } from "../../../lib/logger"
 import { integrationService } from "../../../services/integrations"
 import {
@@ -1015,6 +1016,15 @@ export async function processCommentAutomation(
               replyChannel: "private",
               replyType: replies.privateReply.type,
               error: err,
+            })
+            await maybeReplyPubliclyOnDmPrivacyFailure({
+              error: err,
+              workspaceId,
+              commentId,
+              sourceCommentConversationId: conversationId,
+              contactInbox,
+              parentMessageId,
+              parentMessageCreatedAt,
             })
           }
         }

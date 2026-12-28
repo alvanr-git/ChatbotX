@@ -86,6 +86,7 @@ import {
   settleCommentAutomationDelivered,
   settleCommentAutomationFailure,
 } from "../../lib/comment-automation-anchor"
+import { maybeReplyPubliclyOnDmPrivacyFailure } from "../../lib/dm-privacy-fallback"
 import { logger } from "../../lib/logger"
 import { resolveCallPhoneButtons } from "../utils/call-phone-buttons"
 import {
@@ -1440,6 +1441,19 @@ export async function sendFlowStep({
       contentAttributes: message?.contentAttributes,
       errorDetail: parsedError.message,
     })
+
+    if (
+      commentAnchor?.replyChannel === "private" &&
+      commentAnchor.sourceCommentConversationId
+    ) {
+      await maybeReplyPubliclyOnDmPrivacyFailure({
+        error,
+        workspaceId: conversation.workspaceId,
+        commentId: commentAnchor.commentId,
+        sourceCommentConversationId: commentAnchor.sourceCommentConversationId,
+        contactInbox: deliveryContactInbox,
+      })
+    }
 
     if (trackingContext) {
       await emit("analytics:dashboard", {
