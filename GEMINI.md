@@ -20,6 +20,7 @@ Check worker/builder logs on the VM via `sudo docker compose -f /opt/chatbotx/do
 - **Fork Remote (`origin`):** `https://github.com/alvanr-git/ChatbotX.git` (branch `main`)
 - **Upstream Remote (`upstream`):** `https://github.com/ChatbotXIO/ChatbotX.git`
 - **Automated CI/CD:** Pushing to `origin/main` triggers `.github/workflows/deploy.yml`, which builds Docker images (`builder`, `worker`, `realtime`, `javascript-executor`) to GHCR (`ghcr.io/alvanr-git/chatbotx/*:latest`) and runs `sudo /opt/deploy/zero_downtime_deploy.sh chatbotx` on `chatbotx-server`.
+- **Stagger Deploys with Postiz:** Never push `ChatbotX` and `postiz-app` simultaneously. Both share `chatbotx-server` (48 GB disk); push one, wait for its GitHub Actions deploy to finish and prune old images, then push the other so both do not pull multi-GB Docker images at the same time.
 - **Always pull first** (`git pull origin main`) before editing and **push immediately** (`git push origin main`) when ready to deploy. Never commit `.env` or secrets.
 
 ## 3. Codebase & Agent Conventions
