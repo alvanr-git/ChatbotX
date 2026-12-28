@@ -84,7 +84,7 @@ describe("dm-privacy-fallback", () => {
     }
   })
 
-  test("builds default reply with Alvan's mobile number", () => {
+  test("builds default reply with Alan Lin's mobile number", () => {
     expect(DEFAULT_DM_PRIVACY_FALLBACK_WHATSAPP).toBe("9049 7018")
     expect(buildDmPrivacyFallbackReplyText()).toBe(
       "Hi, we can't message you due to your privacy settings, please dm us instead or whatsapp us at 9049 7018",
